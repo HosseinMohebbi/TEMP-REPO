@@ -1,6 +1,6 @@
-import { rolesContent } from "../data/static-content";
-import { FeatureIcon } from "./ui/FeatureIcon";
-import { SectionBadge } from "./ui/SectionBadge";
+import { rolesContent } from "./data/static-content";
+import { FeatureIcon } from "./FeatureIcon";
+import { SectionBadge } from "./SectionBadge";
 
 export function RolesSection() {
   return (

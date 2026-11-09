@@ -1,5 +1,5 @@
-import { featuresContent } from "../data/static-content";
-import { FeatureIcon } from "./ui/FeatureIcon";
+import { featuresContent } from "./data/static-content";
+import { FeatureIcon } from "./FeatureIcon";
 
 const featureIconShellClass =
   "flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand";

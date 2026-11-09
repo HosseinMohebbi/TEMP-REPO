@@ -1,5 +1,5 @@
-import { footerContent } from "../data/static-content";
-import { Logo } from "./ui/Logo";
+import { footerContent } from "./data/static-content";
+import { Logo } from "./Logo";
 
 export function Footer() {
   return (

@@ -1,4 +1,4 @@
-import { heroContent } from "../data/static-content";
+import { heroContent } from "./data/static-content";
 
 export function HeroSection() {
   return (

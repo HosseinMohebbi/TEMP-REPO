@@ -1,5 +1,5 @@
-import { processContent } from "../data/static-content";
-import { toPersianDigits } from "../utils/toPersianDigits";
+import { processContent } from "./data/static-content";
+import { toPersianDigits } from "@/Application/utils/toPersianDigits";
 
 export function ProcessSection() {
   return (

@@ -1,12 +1,13 @@
-import { categoriesSectionContent } from "../data/static-content";
-import { getCategories } from "../mock/categories";
-import { SectionBadge } from "./ui/SectionBadge";
-
+import { GetCategoriesService } from "@/Application/Attributes/Services/GetCategoriesService";
+import { categoriesSectionContent } from "./data/static-content";
 export async function CategoriesSection() {
-  const categories = await getCategories();
+  const categories = new GetCategoriesService().GetCategories();
 
   return (
-    <section id="categories" className="bg-surface px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+    <section
+      id="categories"
+      className="bg-surface px-4 py-12 sm:px-6 lg:px-8 lg:py-16"
+    >
       <div className="mx-auto max-w-7xl">
         <div className="mb-8 flex flex-col gap-4 sm:mb-10 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex max-w-2xl flex-col items-start">
@@ -32,7 +33,7 @@ export async function CategoriesSection() {
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           {categories.map((category) => (
             <article
-              key={category.id}
+              key={category.Id}
               className="overflow-hidden rounded-xl border border-border bg-white"
             >
               <div
@@ -44,8 +45,12 @@ export async function CategoriesSection() {
                 </span>
               </div>
               <div className="p-3">
-                <h3 className="mb-0.5 text-sm font-bold text-foreground">{category.title}</h3>
-                <p className="text-xs leading-5 text-muted">{category.description}</p>
+                <h3 className="mb-0.5 text-sm font-bold text-foreground">
+                  {category.Name}
+                </h3>
+                <p className="text-xs leading-5 text-muted">
+                  {category.Description}
+                </p>
               </div>
             </article>
           ))}

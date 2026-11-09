@@ -1,6 +1,6 @@
 import { ChevronLeft, Search } from "lucide-react";
-import { navLinks } from "../data/static-content";
-import { Logo } from "./ui/Logo";
+import { navLinks } from "./data/static-content";
+import { Logo } from "./Logo";
 
 export function Header() {
   return (

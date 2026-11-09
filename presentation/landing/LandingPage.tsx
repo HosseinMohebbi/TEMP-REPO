@@ -1,10 +1,10 @@
-import { CategoriesSection } from "./components/CategoriesSection";
-import { FeaturesSection } from "./components/FeaturesSection";
-import { Footer } from "./components/Footer";
-import { Header } from "./components/Header";
-import { HeroSection } from "./components/HeroSection";
-import { ProcessSection } from "./components/ProcessSection";
-import { RolesSection } from "./components/RolesSection";
+import { CategoriesSection } from "./CategoriesSection";
+import { FeaturesSection } from "./FeaturesSection";
+import { Footer } from "./Footer";
+import { Header } from "./Header";
+import { HeroSection } from "./HeroSection";
+import { ProcessSection } from "./ProcessSection";
+import { RolesSection } from "./RolesSection";
 
 export function LandingPage() {
   return (
