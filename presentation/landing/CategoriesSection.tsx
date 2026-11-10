@@ -1,5 +1,5 @@
 import { GetCategoriesService } from "@/Application/Attributes/Services/GetCategoriesService";
-import { categoriesSectionContent } from "./data/static-content";
+import { categoriesSectionContent } from "@/Domain/Contents/CategoriesContent";
 export async function CategoriesSection() {
   const categories = new GetCategoriesService().GetCategories();
 

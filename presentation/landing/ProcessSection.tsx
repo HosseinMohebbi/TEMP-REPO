@@ -1,4 +1,4 @@
-import { processContent } from "./data/static-content";
+import { processContent } from "@/Domain/Contents/ProcessContent";
 import { toPersianDigits } from "@/Application/utils/toPersianDigits";
 
 export function ProcessSection() {

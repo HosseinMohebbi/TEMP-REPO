@@ -1,3 +1,4 @@
+import type { FeatureIconName } from "@/Domain/Contents/FeatureIconName";
 import {
   BarChart3,
   Building2,
@@ -17,9 +18,7 @@ const icons = {
   users: Users,
   gift: Gift,
   building: Building2,
-} as const satisfies Record<string, LucideIcon>;
-
-export type FeatureIconName = keyof typeof icons;
+} as const satisfies Record<FeatureIconName, LucideIcon>;
 
 type FeatureIconProps = {
   name: FeatureIconName;

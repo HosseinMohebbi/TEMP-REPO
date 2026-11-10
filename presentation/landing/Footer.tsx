@@ -1,4 +1,4 @@
-import { footerContent } from "./data/static-content";
+import { footerContent } from "@/Domain/Contents/FooterContent";
 import { Logo } from "./Logo";
 
 export function Footer() {

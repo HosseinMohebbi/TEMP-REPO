@@ -1,5 +1,6 @@
-import { ChevronLeft, Search } from "lucide-react";
-import { navLinks } from "./data/static-content";
+import { navLinks } from "@/Domain/MenuList/HeaderNavLinks";
+import { DemoRolesEntryButton } from "../components/DemoRolesEntryButton";
+import { LoginEntryButton } from "../components/LoginEntryButton";
 import { Logo } from "./Logo";
 
 export function Header() {
@@ -21,20 +22,8 @@ export function Header() {
         </nav>
 
         <div className="flex items-center gap-2 sm:gap-3">
-          <a
-            href="#panels"
-            className="hidden items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-medium text-brand transition-colors hover:bg-brand-soft sm:inline-flex"
-          >
-            <Search className="size-4" aria-hidden strokeWidth={1.8} />
-            گشت‌وگذار در پنل‌ها
-          </a>
-          <a
-            href="#login"
-            className="inline-flex items-center gap-1 rounded-full px-2 py-2 text-sm font-medium text-white/95 transition-colors hover:text-white sm:px-3"
-          >
-            ورود / عضویت
-            <ChevronLeft className="size-4" aria-hidden strokeWidth={1.8} />
-          </a>
+          <DemoRolesEntryButton />
+          <LoginEntryButton />
         </div>
       </div>
     </header>

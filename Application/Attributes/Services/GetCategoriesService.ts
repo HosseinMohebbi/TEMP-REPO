@@ -1,4 +1,4 @@
-import { IRepository } from "@/Application/Interfaces/IRepositroy";
+import { IRepository } from "@/Application/Repos/Interface/IRepositroy";
 import { IGetCategoriesService } from "../Interfaces/IGetCategoriesService";
 import { Repository } from "@/Infrastructure/Repositories/Repository";
 import { GetCategoriesServiceOutputDTO } from "../DTOs/Output/GetCategoriesServiceOutputDTO";

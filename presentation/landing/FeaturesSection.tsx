@@ -1,4 +1,4 @@
-import { featuresContent } from "./data/static-content";
+import { featuresContent } from "@/Domain/Contents/MainPageFeatures";
 import { FeatureIcon } from "./FeatureIcon";
 
 const featureIconShellClass =

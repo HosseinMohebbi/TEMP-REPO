@@ -12,6 +12,7 @@
   --muted: #6b7280;
   --surface: #f7f8f7;
   --surface-warm: #f6f3ea;
+  --hero-cream: #f5f6ee;
   --border: #e5e7eb;
   --footer-bg: #0c1a18;
 }
@@ -26,6 +27,7 @@
   --color-muted: var(--muted);
   --color-surface: var(--surface);
   --color-surface-warm: var(--surface-warm);
+  --color-hero-cream: var(--hero-cream);
   --color-border: var(--border);
   --color-footer: var(--footer-bg);
   --font-sans: var(--font-vazirmatn);
