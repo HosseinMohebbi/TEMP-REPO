@@ -1,5 +1,7 @@
 import { IRepository } from "@/Application/Repos/Interface/IRepositroy";
+import { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
 import { Repository } from "@/Infrastructure/Repositories/Repository";
+import { setCookie } from "@/app/Actions/SetCookie";
 import { LoginServiceInputDTO } from "../DTOs/Input/LoginServiceInputDTO";
 import { LoginServiceOutputDTO } from "../DTOs/Output/LoginServiceOutputDTO";
 import { ILoginService } from "../Interfaces/ILoginService";
@@ -7,19 +9,28 @@ import { ILoginService } from "../Interfaces/ILoginService";
 export class LoginService implements ILoginService {
   private readonly repo: IRepository;
 
-  constructor() {
-    this.repo = new Repository();
+  constructor(http: IHttpMethod) {
+    this.repo = new Repository(http);
   }
 
-  Login = (input: LoginServiceInputDTO): LoginServiceOutputDTO => {
-    const response = this.repo.Auth.Login({
-      username: input.Username,
+  Login = async (input: LoginServiceInputDTO): Promise<LoginServiceOutputDTO> => {
+    const response = await this.repo.Auth.Login({
+      userName: input.Username,
       password: input.Password,
     });
 
+    if (!response.accessToken) {
+      return {
+        Success: false,
+        Message: "ورود ناموفق بود.",
+      };
+    }
+
+    await setCookie("token", response.accessToken);
+
     return {
-      Success: response.success,
-      Message: response.message,
+      Success: true,
+      Message: "ورود با موفقیت انجام شد.",
     };
   };
 }

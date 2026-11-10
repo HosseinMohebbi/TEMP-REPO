@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ChevronLeft } from "lucide-react";
-import { LoginModal } from "./LoginModal";
+import { LoginModal } from "@/presentation/components/LoginModal";
 
 export function LoginEntryButton() {
   const [isOpen, setIsOpen] = useState(false);

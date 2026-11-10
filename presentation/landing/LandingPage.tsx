@@ -1,10 +1,11 @@
-import { CategoriesSection } from "./CategoriesSection";
-import { FeaturesSection } from "./FeaturesSection";
-import { Footer } from "./Footer";
-import { Header } from "./Header";
-import { HeroSection } from "./HeroSection";
-import { ProcessSection } from "./ProcessSection";
-import { RolesSection } from "./RolesSection";
+import { Suspense } from "react";
+import { CategoriesSection } from "@/presentation/landing/CategoriesSection";
+import { FeaturesSection } from "@/presentation/landing/FeaturesSection";
+import { Footer } from "@/presentation/landing/Footer";
+import { Header } from "@/presentation/landing/Header";
+import { HeroSection } from "@/presentation/landing/HeroSection";
+import { ProcessSection } from "@/presentation/landing/ProcessSection";
+import { RolesSection } from "@/presentation/landing/RolesSection";
 
 export function LandingPage() {
   return (
@@ -15,7 +16,9 @@ export function LandingPage() {
         <FeaturesSection />
         <RolesSection />
         <ProcessSection />
-        <CategoriesSection />
+        <Suspense fallback={null}>
+          <CategoriesSection />
+        </Suspense>
       </main>
       <Footer />
     </>

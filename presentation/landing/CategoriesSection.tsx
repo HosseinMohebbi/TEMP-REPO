@@ -1,7 +1,21 @@
+import { GetCategoriesServiceOutputDTO } from "@/Application/Attributes/DTOs/Output/GetCategoriesServiceOutputDTO";
 import { GetCategoriesService } from "@/Application/Attributes/Services/GetCategoriesService";
 import { categoriesSectionContent } from "@/Domain/Contents/CategoriesContent";
+import { HttpServer } from "@/Infrastructure/Services/HttpServer";
+
 export async function CategoriesSection() {
-  const categories = new GetCategoriesService().GetCategories();
+  let categories: GetCategoriesServiceOutputDTO[] = [];
+  let errorMessage: string | null = null;
+
+  try {
+    categories = await new GetCategoriesService(new HttpServer()).GetCategories();
+  } catch (error) {
+    console.error("Failed to load categories:", error);
+    errorMessage =
+      error instanceof Error
+        ? error.message
+        : "بارگذاری گروه‌های کالا ناموفق بود.";
+  }
 
   return (
     <section
@@ -30,31 +44,37 @@ export async function CategoriesSection() {
           </a>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          {categories.map((category) => (
-            <article
-              key={category.Id}
-              className="overflow-hidden rounded-xl border border-border bg-white"
-            >
-              <div
-                className="flex h-20 items-center justify-center bg-gradient-to-br from-brand-soft to-surface-warm"
-                aria-hidden
+        {errorMessage ? (
+          <p className="rounded-xl border border-border bg-white px-4 py-3 text-sm leading-7 text-brand">
+            {errorMessage}
+          </p>
+        ) : (
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            {categories.map((category) => (
+              <article
+                key={category.Id}
+                className="overflow-hidden rounded-xl border border-border bg-white"
               >
-                <span className="rounded-full bg-white/70 px-2 py-0.5 text-[10px] text-brand-muted">
-                  تصویر به‌زودی
-                </span>
-              </div>
-              <div className="p-3">
-                <h3 className="mb-0.5 text-sm font-bold text-foreground">
-                  {category.Name}
-                </h3>
-                <p className="text-xs leading-5 text-muted">
-                  {category.Description}
-                </p>
-              </div>
-            </article>
-          ))}
-        </div>
+                <div
+                  className="flex h-20 items-center justify-center bg-gradient-to-br from-brand-soft to-surface-warm"
+                  aria-hidden
+                >
+                  <span className="rounded-full bg-white/70 px-2 py-0.5 text-[10px] text-brand-muted">
+                    تصویر به‌زودی
+                  </span>
+                </div>
+                <div className="p-3">
+                  <h3 className="mb-0.5 text-sm font-bold text-foreground">
+                    {category.Name}
+                  </h3>
+                  <p className="text-xs leading-5 text-muted">
+                    {category.Description}
+                  </p>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

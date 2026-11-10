@@ -1,24 +1,36 @@
-import {
-  IAuthRepository,
-  LoginRequest,
-  RegisterRequest,
-} from "@/Application/Repos/Interface/IAuthRepository";
-import { LoginResponse } from "../../Application/Repos/Models/LoginResponse";
-import { RegisterResponse } from "../../Application/Repos/Models/RegisterResponse";
+import { IAuthRepository } from "@/Application/Repos/Auth/Interface/IAuthRepository";
+import { LoginRequest } from "@/Application/Repos/Auth/Models/Requests/LoginRequest";
+import { AuthRefreshResponse } from "@/Application/Repos/Auth/Models/Responses/AuthRefreshResponse";
+import { LoginResponse } from "@/Application/Repos/Auth/Models/Responses/LoginResponse";
+import { ApiResponse } from "@/Application/Repos/Models/ApiResponse";
+import { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
 
 export class AuthRepository implements IAuthRepository {
-  Login = (_request: LoginRequest): LoginResponse => {
-    return {
-      success: true,
-      message:
-        "ورود آزمایشی با موفقیت انجام شد. اتصال واقعی در نسخه عملیاتی فعال می‌شود.",
-    };
+  constructor(private readonly _http: IHttpMethod) {}
+
+  Login = async (request: LoginRequest): Promise<LoginResponse> => {
+    const response = await this._http.Fetch(
+      `${process.env.NEXT_PUBLIC_API_URL}/api/Auth/login`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(request),
+      },
+    );
+    const payload: ApiResponse<LoginResponse> = await response.json();
+    return payload.data;
   };
 
-  Register = (_request: RegisterRequest): RegisterResponse => {
-    return {
-      success: false,
-      message: "ثبت‌نام عمومی در حال حاضر فعال نیست.",
-    };
+  AuthRefresh = async (): Promise<AuthRefreshResponse> => {
+    const response = await this._http.Fetch(
+      `${process.env.NEXT_PUBLIC_API_URL}/api/Auth/authrefresh`,
+      {
+        method: "POST",
+      },
+    );
+    const payload: ApiResponse<AuthRefreshResponse> = await response.json();
+    return payload.data;
   };
 }

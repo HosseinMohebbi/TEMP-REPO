@@ -22,6 +22,10 @@ type DemoRolesModalProps = {
   onClose: () => void;
 };
 
+type DemoRolesDialogProps = {
+  onClose: () => void;
+};
+
 const roleIcons = {
   users: Users,
   heart: Heart,
@@ -30,15 +34,11 @@ const roleIcons = {
   package: Package,
 } as const satisfies Record<DemoRoleIconName, LucideIcon>;
 
-export function DemoRolesModal({ isOpen, onClose }: DemoRolesModalProps) {
+function DemoRolesDialog({ onClose }: DemoRolesDialogProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const [resetFeedback, setResetFeedback] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!isOpen) {
-      return;
-    }
-
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
@@ -55,21 +55,7 @@ export function DemoRolesModal({ isOpen, onClose }: DemoRolesModalProps) {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [isOpen, onClose]);
-
-  useEffect(() => {
-    if (!isOpen) {
-      setResetFeedback(null);
-    }
-  }, [isOpen]);
-
-  if (!isOpen) {
-    return null;
-  }
-
-  const handleReset = () => {
-    setResetFeedback("داده‌های آزمایشی بازنشانی شد.");
-  };
+  }, [onClose]);
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
@@ -154,7 +140,7 @@ export function DemoRolesModal({ isOpen, onClose }: DemoRolesModalProps) {
 
           <button
             type="button"
-            onClick={handleReset}
+            onClick={() => setResetFeedback("داده‌های آزمایشی بازنشانی شد.")}
             className="mt-4 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-border bg-white px-4 py-3 text-sm font-medium text-foreground transition-colors hover:bg-surface"
           >
             <RotateCcw className="size-4" aria-hidden strokeWidth={1.8} />
@@ -164,4 +150,12 @@ export function DemoRolesModal({ isOpen, onClose }: DemoRolesModalProps) {
       </div>
     </div>
   );
+}
+
+export function DemoRolesModal({ isOpen, onClose }: DemoRolesModalProps) {
+  if (!isOpen) {
+    return null;
+  }
+
+  return <DemoRolesDialog onClose={onClose} />;
 }

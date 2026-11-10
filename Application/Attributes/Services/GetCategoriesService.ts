@@ -1,19 +1,22 @@
 import { IRepository } from "@/Application/Repos/Interface/IRepositroy";
-import { IGetCategoriesService } from "../Interfaces/IGetCategoriesService";
+import { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
 import { Repository } from "@/Infrastructure/Repositories/Repository";
 import { GetCategoriesServiceOutputDTO } from "../DTOs/Output/GetCategoriesServiceOutputDTO";
+import { IGetCategoriesService } from "../Interfaces/IGetCategoriesService";
 
 export class GetCategoriesService implements IGetCategoriesService {
-    private readonly repo: IRepository;
-    constructor() {
-        this.repo = new Repository();
-    }
+  private readonly repo: IRepository;
 
-    GetCategories = (): GetCategoriesServiceOutputDTO[] => {
-        return this.repo.Attributes.GetCategories().map(response => ({
-            Id: Number(response.id),
-            Name: response.title,
-            Description: response.description,
-        }));
-    };
+  constructor(http: IHttpMethod) {
+    this.repo = new Repository(http);
+  }
+
+  GetCategories = async (): Promise<GetCategoriesServiceOutputDTO[]> => {
+    const categories = await this.repo.Attributes.GetCategories();
+    return categories.map((response) => ({
+      Id: response.id,
+      Name: response.name,
+      Description: response.description,
+    }));
+  };
 }

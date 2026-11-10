@@ -1,80 +1,47 @@
-import { IAttributesRepository } from "@/Application/Repos/Interface/IAttributesRepository";
-import { GetActivityTypesResponse } from "../../Application/Repos/Models/GetActivityTypesResponse";
-import { GetCategoriesResponse } from "../../Application/Repos/Models/GetCategoriesResponse";
-import { GetProvincesResponse } from "../../Application/Repos/Models/GetProvincesResponse";
+import { IAttributesRepository } from "@/Application/Repos/Attributes/Interface/IAttributesRepository";
+import { GetCategoriesResponse } from "@/Application/Repos/Attributes/Models/Responses/GetCategoriesResponse";
+import { GetCitiesResponse } from "@/Application/Repos/Attributes/Models/Responses/GetCitiesResponse";
+import { GetProviderTypesResponse } from "@/Application/Repos/Attributes/Models/Responses/GetProviderTypesResponse";
+import { GetProvincesResponse } from "@/Application/Repos/Attributes/Models/Responses/GetProvincesResponse";
+import { ApiResponse } from "@/Application/Repos/Models/ApiResponse";
+import { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
 
 export class AttributesRepository implements IAttributesRepository {
-  // private readonly _http : IHttpMethod;
-  // constructor(httpMethod : Ihtttmethod)
-  // {
-  //     this._http = new httpMethod();
-  // }
-  GetCategories = (): GetCategoriesResponse[] => {
-    // this._hhtpService.fetch()
-    return [
-      { id: "1", title: "پوشاک", description: "پوشاک، کفش و اقلام ضروری" },
-      {
-        id: "2",
-        title: "خانه و زندگی",
-        description: "لوازم خانه، خواب و آشپزخانه",
-      },
-      { id: "3", title: "آموزشی", description: "لوازم‌التحریر، کیف و ملزومات" },
-      { id: "4", title: "بهداشتی", description: "اقلام سلامت و بهداشت فردی" },
-      {
-        id: "5",
-        title: "کودک و سرگرمی",
-        description: "اسباب‌بازی و ملزومات کودک",
-      },
-      {
-        id: "6",
-        title: "سایر اقلام",
-        description: "سایر نیازهای روزمره و حمایتی",
-      },
-    ];
+  constructor(private readonly _http: IHttpMethod) {}
+
+  GetCategories = async (): Promise<GetCategoriesResponse[]> => {
+    const response = await this._http.Fetch(
+      `${process.env.NEXT_PUBLIC_API_URL}/api/Attributes/getcategories`,
+    );
+    const payload: ApiResponse<GetCategoriesResponse[]> = await response.json();
+    return payload.data ?? [];
   };
 
-  GetProvinces = (): GetProvincesResponse[] => {
-    return [
-      { id: "1", title: "تهران" },
-      { id: "2", title: "اصفهان" },
-      { id: "3", title: "خراسان رضوی" },
-      { id: "4", title: "فارس" },
-      { id: "5", title: "آذربایجان شرقی" },
-      { id: "6", title: "آذربایجان غربی" },
-      { id: "7", title: "اردبیل" },
-      { id: "8", title: "البرز" },
-      { id: "9", title: "ایلام" },
-      { id: "10", title: "بوشهر" },
-      { id: "11", title: "چهارمحال و بختیاری" },
-      { id: "12", title: "خراسان جنوبی" },
-      { id: "13", title: "خراسان شمالی" },
-      { id: "14", title: "خوزستان" },
-      { id: "15", title: "زنجان" },
-      { id: "16", title: "سمنان" },
-      { id: "17", title: "سیستان و بلوچستان" },
-      { id: "18", title: "قزوین" },
-      { id: "19", title: "قم" },
-      { id: "20", title: "کردستان" },
-      { id: "21", title: "کرمان" },
-      { id: "22", title: "کرمانشاه" },
-      { id: "23", title: "کهگیلویه و بویراحمد" },
-      { id: "24", title: "گلستان" },
-      { id: "25", title: "گیلان" },
-      { id: "26", title: "لرستان" },
-      { id: "27", title: "مازندران" },
-      { id: "28", title: "مرکزی" },
-      { id: "29", title: "هرمزگان" },
-      { id: "30", title: "همدان" },
-      { id: "31", title: "یزد" },
-    ];
+  GetProvinces = async (): Promise<GetProvincesResponse[]> => {
+    const response = await this._http.Fetch(
+      `${process.env.NEXT_PUBLIC_API_URL}/api/Geo/getprovinces`,
+    );
+    const payload: ApiResponse<GetProvincesResponse[]> = await response.json();
+    return payload.data ?? [];
   };
 
-  GetActivityTypes = (): GetActivityTypesResponse[] => {
-    return [
-      { id: "1", title: "خیر فردی" },
-      { id: "2", title: "تأمین‌کننده" },
-      { id: "3", title: "شرکت / مجموعه حمایتی" },
-      { id: "4", title: "نهاد حامی" },
-    ];
+  GetCities = async (provinceId?: number): Promise<GetCitiesResponse[]> => {
+    const url = new URL(`${process.env.NEXT_PUBLIC_API_URL}/api/Geo/getcities`);
+
+    if (provinceId != null) {
+      url.searchParams.set("ProvinceId", String(provinceId));
+    }
+
+    const response = await this._http.Fetch(url.toString());
+    const payload: ApiResponse<GetCitiesResponse[]> = await response.json();
+    return payload.data ?? [];
+  };
+
+  GetProviderTypes = async (): Promise<GetProviderTypesResponse[]> => {
+    const response = await this._http.Fetch(
+      `${process.env.NEXT_PUBLIC_API_URL}/api/Attributes/getprovidertypes`,
+    );
+    const payload: ApiResponse<GetProviderTypesResponse[]> = await response.json();
+    return payload.data ?? [];
   };
 }
