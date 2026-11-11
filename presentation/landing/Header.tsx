@@ -1,7 +1,8 @@
+import { Suspense } from "react";
 import { navLinks } from "@/Domain/MenuList/HeaderNavLinks";
-import { DemoRolesEntryButton } from "../components/DemoRolesEntryButton";
-import { LoginEntryButton } from "../components/LoginEntryButton";
-import { Logo } from "./Logo";
+import { AuthEntry } from "@/presentation/components/AuthEntry";
+import { AuthEntryFallback } from "@/presentation/components/AuthEntryFallback";
+import { Logo } from "@/presentation/landing/Logo";
 
 export function Header() {
   return (
@@ -22,8 +23,9 @@ export function Header() {
         </nav>
 
         <div className="flex items-center gap-2 sm:gap-3">
-          <DemoRolesEntryButton />
-          <LoginEntryButton />
+          <Suspense fallback={<AuthEntryFallback />}>
+            <AuthEntry />
+          </Suspense>
         </div>
       </div>
     </header>

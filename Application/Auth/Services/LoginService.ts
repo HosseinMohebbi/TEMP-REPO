@@ -1,37 +1,36 @@
-import type { IHttp } from "@/Application/Http/Interfaces/IHttp";
 import { IRepository } from "@/Application/Repos/Interface/IRepositroy";
+import { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
 import { Repository } from "@/Infrastructure/Repositories/Repository";
+import { setCookie } from "@/app/Actions/SetCookie";
 import { LoginServiceInputDTO } from "../DTOs/Input/LoginServiceInputDTO";
 import { LoginServiceOutputDTO } from "../DTOs/Output/LoginServiceOutputDTO";
 import { ILoginService } from "../Interfaces/ILoginService";
 
-const LOGIN_SUCCESS_STATUS_CODE = 200;
-
 export class LoginService implements ILoginService {
   private readonly repo: IRepository;
 
-  constructor(http: IHttp) {
+  constructor(http: IHttpMethod) {
     this.repo = new Repository(http);
   }
 
-  Login = async (
-    input: LoginServiceInputDTO,
-  ): Promise<LoginServiceOutputDTO> => {
+  Login = async (input: LoginServiceInputDTO): Promise<LoginServiceOutputDTO> => {
     const response = await this.repo.Auth.Login({
-      username: input.Username,
+      userName: input.Username,
       password: input.Password,
     });
 
-    const isSuccess =
-      response.statusCode === LOGIN_SUCCESS_STATUS_CODE &&
-      Boolean(response.data?.accessToken);
+    if (!response.accessToken) {
+      return {
+        Success: false,
+        Message: "ورود ناموفق بود.",
+      };
+    }
+
+    await setCookie("token", response.accessToken);
 
     return {
-      Success: isSuccess,
-      Message: isSuccess
-        ? "ورود با موفقیت انجام شد."
-        : (response.errors?.[0] ?? "ورود ناموفق بود."),
-      Data: response.data,
+      Success: true,
+      Message: "ورود با موفقیت انجام شد.",
     };
   };
 }

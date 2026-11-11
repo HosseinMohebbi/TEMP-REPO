@@ -38,3 +38,21 @@ body {
   color: var(--foreground);
   font-family: var(--font-vazirmatn), Tahoma, sans-serif;
 }
+
+.sidebar-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #ffffff transparent;
+}
+
+.sidebar-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+
+.sidebar-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar-scroll::-webkit-scrollbar-thumb {
+  background-color: #ffffff;
+  border-radius: 999px;
+}

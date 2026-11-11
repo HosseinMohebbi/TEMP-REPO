@@ -1,6 +1,6 @@
 import { rolesContent } from "@/Domain/Contents/RolesContent";
-import { GroupPathEntryButton } from "../components/GroupPathEntryButton";
-import { FeatureIcon } from "./FeatureIcon";
+import { GroupPathEntryButton } from "@/presentation/components/GroupPathEntryButton";
+import { FeatureIcon } from "@/presentation/landing/FeatureIcon";
 
 export function RolesSection() {
   return (

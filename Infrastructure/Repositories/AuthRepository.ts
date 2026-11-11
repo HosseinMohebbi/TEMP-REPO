@@ -1,36 +1,36 @@
-import type { IHttp } from "@/Application/Http/Interfaces/IHttp";
-import {
-  IAuthRepository,
-  LoginRequest,
-  RegisterRequest,
-} from "@/Application/Repos/Interface/IAuthRepository";
-import { LoginResponse } from "../../Application/Repos/Models/LoginResponse";
-import { RegisterResponse } from "../../Application/Repos/Models/RegisterResponse";
+import { IAuthRepository } from "@/Application/Repos/Auth/Interface/IAuthRepository";
+import { LoginRequest } from "@/Application/Repos/Auth/Models/Requests/LoginRequest";
+import { AuthRefreshResponse } from "@/Application/Repos/Auth/Models/Responses/AuthRefreshResponse";
+import { LoginResponse } from "@/Application/Repos/Auth/Models/Responses/LoginResponse";
+import { ApiResponse } from "@/Application/Repos/Models/ApiResponse";
+import { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
 
 export class AuthRepository implements IAuthRepository {
-  private readonly _http: IHttp;
-
-  constructor(http: IHttp) {
-    this._http = http;
-  }
+  constructor(private readonly _http: IHttpMethod) {}
 
   Login = async (request: LoginRequest): Promise<LoginResponse> => {
-    const response = await this._http.fetch<LoginResponse>({
-      url: "/Auth/login",
-      method: "POST",
-      body: {
-        userName: request.username,
-        password: request.password,
+    const response = await this._http.Fetch(
+      `${process.env.NEXT_PUBLIC_API_URL}/api/Auth/login`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(request),
       },
-    });
-
-    return response.data;
+    );
+    const payload: ApiResponse<LoginResponse> = await response.json();
+    return payload.data;
   };
 
-  Register = (_request: RegisterRequest): RegisterResponse => {
-    return {
-      success: false,
-      message: "ثبت‌نام عمومی در حال حاضر فعال نیست.",
-    };
+  AuthRefresh = async (): Promise<AuthRefreshResponse> => {
+    const response = await this._http.Fetch(
+      `${process.env.NEXT_PUBLIC_API_URL}/api/Auth/authrefresh`,
+      {
+        method: "POST",
+      },
+    );
+    const payload: ApiResponse<AuthRefreshResponse> = await response.json();
+    return payload.data;
   };
 }

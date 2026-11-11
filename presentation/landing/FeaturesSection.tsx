@@ -1,5 +1,5 @@
 import { featuresContent } from "@/Domain/Contents/MainPageFeatures";
-import { FeatureIcon } from "./FeatureIcon";
+import { FeatureIcon } from "@/presentation/landing/FeatureIcon";
 
 const featureIconShellClass =
   "flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand";

@@ -1,31 +1,20 @@
-import { NextResponse } from "next/server";
-import type { NextRequest } from "next/server";
-import { getRolesFromAccessToken } from "@/Application/Auth/Utils/jwt";
-import {
-  ACCESS_TOKEN_COOKIE,
-  canAccessAdminPanel,
-} from "@/Application/Auth/Utils/roleRoutes";
+import { NextResponse, type NextRequest } from "next/server";
 
 export function proxy(request: NextRequest) {
-  const { pathname } = request.nextUrl;
+  const token = request.cookies.get("token")?.value;
 
-  if (!pathname.startsWith("/admin")) {
-    return NextResponse.next();
-  }
-
-  const accessToken = request.cookies.get(ACCESS_TOKEN_COOKIE)?.value;
-  if (!accessToken) {
-    return NextResponse.redirect(new URL("/", request.url));
-  }
-
-  const roles = getRolesFromAccessToken(accessToken);
-  if (!canAccessAdminPanel(roles)) {
-    return NextResponse.redirect(new URL("/", request.url));
+  if (!token) {
+    const loginUrl = new URL("/", request.url);
+    loginUrl.searchParams.set(
+      "returnTo",
+      `${request.nextUrl.pathname}${request.nextUrl.search}`,
+    );
+    return NextResponse.redirect(loginUrl);
   }
 
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/admin/:path*"],
+  matcher: ["/panel", "/panel/:path*"],
 };
