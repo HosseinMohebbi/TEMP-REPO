@@ -1,3 +1,4 @@
+import type { IHttp } from "@/Application/Http/Interfaces/IHttp";
 import {
   IAuthRepository,
   LoginRequest,
@@ -7,12 +8,23 @@ import { LoginResponse } from "../../Application/Repos/Models/LoginResponse";
 import { RegisterResponse } from "../../Application/Repos/Models/RegisterResponse";
 
 export class AuthRepository implements IAuthRepository {
-  Login = (_request: LoginRequest): LoginResponse => {
-    return {
-      success: true,
-      message:
-        "ورود آزمایشی با موفقیت انجام شد. اتصال واقعی در نسخه عملیاتی فعال می‌شود.",
-    };
+  private readonly _http: IHttp;
+
+  constructor(http: IHttp) {
+    this._http = http;
+  }
+
+  Login = async (request: LoginRequest): Promise<LoginResponse> => {
+    const response = await this._http.fetch<LoginResponse>({
+      url: "/Auth/login",
+      method: "POST",
+      body: {
+        userName: request.username,
+        password: request.password,
+      },
+    });
+
+    return response.data;
   };
 
   Register = (_request: RegisterRequest): RegisterResponse => {

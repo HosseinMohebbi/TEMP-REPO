@@ -1,0 +1,42 @@
+import type { IHttp } from "@/Application/Http/Interfaces/IHttp";
+import type { IRepository } from "@/Application/Repos/Interface/IRepositroy";
+import { Repository } from "@/Infrastructure/Repositories/Repository";
+import type { CreateStockStoragePositionServiceInputDTO } from "../DTOs/Input/CreateStockStoragePositionServiceInputDTO";
+import type { CreateStockStoragePositionServiceOutputDTO } from "../DTOs/Output/CreateStockStoragePositionServiceOutputDTO";
+import type { ICreateStockStoragePositionService } from "../Interfaces/ICreateStockStoragePositionService";
+
+export class CreateStockStoragePositionService
+  implements ICreateStockStoragePositionService
+{
+  private readonly repo: IRepository;
+
+  constructor(http: IHttp) {
+    this.repo = new Repository(http);
+  }
+
+  Create = async (
+    input: CreateStockStoragePositionServiceInputDTO,
+  ): Promise<CreateStockStoragePositionServiceOutputDTO> => {
+    try {
+      const response = await this.repo.Stock.CreateStoragePosition({
+        stockId: input.StockId,
+        name: input.Name,
+      });
+
+      return {
+        Success: true,
+        Message: "موقعیت انبارش با موفقیت ثبت شد.",
+        StoragePositionId: response.storagePositionId,
+      };
+    } catch (error) {
+      return {
+        Success: false,
+        Message:
+          error instanceof Error
+            ? error.message
+            : "ثبت موقعیت انبارش ناموفق بود.",
+        StoragePositionId: null,
+      };
+    }
+  };
+}

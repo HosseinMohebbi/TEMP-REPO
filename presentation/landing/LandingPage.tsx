@@ -1,4 +1,6 @@
+import { Suspense } from "react";
 import { CategoriesSection } from "./CategoriesSection";
+import { CategoriesSectionSkeleton } from "./CategoriesSectionSkeleton";
 import { FeaturesSection } from "./FeaturesSection";
 import { Footer } from "./Footer";
 import { Header } from "./Header";
@@ -15,7 +17,9 @@ export function LandingPage() {
         <FeaturesSection />
         <RolesSection />
         <ProcessSection />
-        <CategoriesSection />
+        <Suspense fallback={<CategoriesSectionSkeleton />}>
+          <CategoriesSection />
+        </Suspense>
       </main>
       <Footer />
     </>

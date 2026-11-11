@@ -1,4 +1,6 @@
 export interface GetProvincesResponse {
-  id: string;
-  title: string;
+  id: number;
+  name: string;
+  latitude: number;
+  longitude: number;
 }

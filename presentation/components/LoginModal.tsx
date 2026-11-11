@@ -1,8 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { LogIn, X } from "lucide-react";
 import { LoginService } from "@/Application/Auth/Services/LoginService";
+import {
+  resolvePostLoginPath,
+  saveAccessTokenSession,
+} from "@/Application/Auth/Utils/session";
+import { HttpClient } from "@/Infrastructure/Http/HttpClient";
 import { DonorRegisterModal } from "./DonorRegisterModal";
 
 type LoginModalProps = {
@@ -11,6 +17,7 @@ type LoginModalProps = {
 };
 
 export function LoginModal({ isOpen, onClose }: LoginModalProps) {
+  const router = useRouter();
   const dialogRef = useRef<HTMLDivElement>(null);
 
   const [username, setUsername] = useState("");
@@ -58,19 +65,41 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
     return null;
   }
 
-  const handleLogin = () => {
+  const handleLogin = async () => {
     if (!username.trim() || !password) {
       setFeedback("نام کاربری و رمز عبور الزامی است.");
       return;
     }
 
     setIsSubmitting(true);
-    const result = new LoginService().Login({
-      Username: username.trim(),
-      Password: password,
-    });
-    setFeedback(result.Message);
-    setIsSubmitting(false);
+    setFeedback(null);
+
+    try {
+      const result = await new LoginService(new HttpClient()).Login({
+        Username: username.trim(),
+        Password: password,
+      });
+
+      if (!result.Success || !result.Data?.accessToken) {
+        setFeedback(result.Message);
+        return;
+      }
+
+      await saveAccessTokenSession(result.Data.accessToken);
+
+      const panelPath = resolvePostLoginPath(result.Data.accessToken);
+      if (!panelPath) {
+        setFeedback("نقش کاربری برای ورود به پنل یافت نشد.");
+        return;
+      }
+
+      onClose();
+      router.push(panelPath);
+    } catch {
+      setFeedback("خطا در برقراری ارتباط با سرور.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleCloseAll = () => {

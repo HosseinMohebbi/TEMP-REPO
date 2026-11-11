@@ -1,5 +1,5 @@
 import { GetActivityTypesServiceOutputDTO } from "../DTOs/Output/GetActivityTypesServiceOutputDTO";
 
 export interface IGetActivityTypesService {
-  GetActivityTypes: () => GetActivityTypesServiceOutputDTO[];
+  GetActivityTypes: () => Promise<GetActivityTypesServiceOutputDTO[]>;
 }

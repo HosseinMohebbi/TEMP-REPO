@@ -1,5 +1,6 @@
 export interface GetCategoriesResponse {
-    id: string;
-    title: string;
-    description: string;
+  id: number;
+  name: string;
+  description: string;
+  imageFileId: number | null;
 }

@@ -1,4 +1,4 @@
 export interface GetActivityTypesResponse {
-  id: string;
-  title: string;
+  id: number;
+  name: string;
 }

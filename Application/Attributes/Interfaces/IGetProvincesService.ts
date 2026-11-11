@@ -1,5 +1,5 @@
 import { GetProvincesServiceOutputDTO } from "../DTOs/Output/GetProvincesServiceOutputDTO";
 
 export interface IGetProvincesService {
-  GetProvinces: () => GetProvincesServiceOutputDTO[];
+  GetProvinces: () => Promise<GetProvincesServiceOutputDTO[]>;
 }

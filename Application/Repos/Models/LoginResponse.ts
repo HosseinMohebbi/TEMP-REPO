@@ -1,4 +1,9 @@
+export interface LoginResponseData {
+  accessToken: string;
+}
+
 export interface LoginResponse {
-  success: boolean;
-  message: string;
+  statusCode: number;
+  data: LoginResponseData | null;
+  errors: string[] | null;
 }

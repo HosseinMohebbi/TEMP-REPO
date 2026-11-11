@@ -4,8 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import { Check, CircleCheck, X } from "lucide-react";
 import { GetActivityTypesService } from "@/Application/Attributes/Services/GetActivityTypesService";
 import { GetProvincesService } from "@/Application/Attributes/Services/GetProvincesService";
+import type { GetActivityTypesServiceOutputDTO } from "@/Application/Attributes/DTOs/Output/GetActivityTypesServiceOutputDTO";
+import type { GetProvincesServiceOutputDTO } from "@/Application/Attributes/DTOs/Output/GetProvincesServiceOutputDTO";
 import { RegisterService } from "@/Application/Auth/Services/RegisterService";
 import { toPersianDigits } from "@/Application/utils/toPersianDigits";
+import { HttpClient } from "@/Infrastructure/Http/HttpClient";
 import { PublicRegistrationUnavailableModal } from "./PublicRegistrationUnavailableModal";
 
 type DonorRegisterModalProps = {
@@ -15,13 +18,18 @@ type DonorRegisterModalProps = {
 
 export function DonorRegisterModal({ isOpen, onClose }: DonorRegisterModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
-  const provinces = new GetProvincesService().GetProvinces();
-  const activityTypes = new GetActivityTypesService().GetActivityTypes();
+
+  const [provinces, setProvinces] = useState<GetProvincesServiceOutputDTO[]>([]);
+  const [activityTypes, setActivityTypes] = useState<
+    GetActivityTypesServiceOutputDTO[]
+  >([]);
+  const [isOptionsLoading, setIsOptionsLoading] = useState(false);
+  const [optionsError, setOptionsError] = useState<string | null>(null);
 
   const [name, setName] = useState("");
   const [mobile, setMobile] = useState("");
-  const [provinceId, setProvinceId] = useState("1");
-  const [activityTypeId, setActivityTypeId] = useState("1");
+  const [provinceId, setProvinceId] = useState("");
+  const [activityTypeId, setActivityTypeId] = useState("");
   const [feedback, setFeedback] = useState<string | null>(null);
   const [isUnavailableOpen, setIsUnavailableOpen] = useState(false);
 
@@ -52,11 +60,56 @@ export function DonorRegisterModal({ isOpen, onClose }: DonorRegisterModalProps)
     if (!isOpen) {
       setName("");
       setMobile("");
-      setProvinceId("1");
-      setActivityTypeId("1");
+      setProvinceId("");
+      setActivityTypeId("");
       setFeedback(null);
+      setOptionsError(null);
       setIsUnavailableOpen(false);
+      return;
     }
+
+    let cancelled = false;
+
+    const loadOptions = async () => {
+      setIsOptionsLoading(true);
+      setOptionsError(null);
+
+      try {
+        const http = new HttpClient();
+        const [loadedProvinces, loadedActivityTypes] = await Promise.all([
+          new GetProvincesService(http).GetProvinces(),
+          new GetActivityTypesService(http).GetActivityTypes(),
+        ]);
+
+        if (cancelled) {
+          return;
+        }
+
+        setProvinces(loadedProvinces);
+        setActivityTypes(loadedActivityTypes);
+        setProvinceId((current) =>
+          current || (loadedProvinces[0] ? String(loadedProvinces[0].Id) : ""),
+        );
+        setActivityTypeId((current) =>
+          current ||
+          (loadedActivityTypes[0] ? String(loadedActivityTypes[0].Id) : ""),
+        );
+      } catch {
+        if (!cancelled) {
+          setOptionsError("بارگذاری استان‌ها و نوع فعالیت ناموفق بود.");
+        }
+      } finally {
+        if (!cancelled) {
+          setIsOptionsLoading(false);
+        }
+      }
+    };
+
+    void loadOptions();
+
+    return () => {
+      cancelled = true;
+    };
   }, [isOpen]);
 
   if (!isOpen) {
@@ -69,7 +122,7 @@ export function DonorRegisterModal({ isOpen, onClose }: DonorRegisterModalProps)
       return;
     }
 
-    new RegisterService().Register({
+    new RegisterService(new HttpClient()).Register({
       Name: name.trim(),
       Mobile: mobile.trim(),
       ProvinceId: provinceId,
@@ -177,8 +230,12 @@ export function DonorRegisterModal({ isOpen, onClose }: DonorRegisterModalProps)
                     name="province"
                     value={provinceId}
                     onChange={(event) => setProvinceId(event.target.value)}
+                    disabled={isOptionsLoading || provinces.length === 0}
                     className={fieldClassName}
                   >
+                    {isOptionsLoading ? (
+                      <option value="">در حال بارگذاری...</option>
+                    ) : null}
                     {provinces.map((province) => (
                       <option key={province.Id} value={String(province.Id)}>
                         {province.Name}
@@ -194,15 +251,28 @@ export function DonorRegisterModal({ isOpen, onClose }: DonorRegisterModalProps)
                   name="activityType"
                   value={activityTypeId}
                   onChange={(event) => setActivityTypeId(event.target.value)}
+                  disabled={isOptionsLoading || activityTypes.length === 0}
                   className={fieldClassName}
                 >
+                  {isOptionsLoading ? (
+                    <option value="">در حال بارگذاری...</option>
+                  ) : null}
                   {activityTypes.map((activityType) => (
-                    <option key={activityType.Id} value={String(activityType.Id)}>
+                    <option
+                      key={activityType.Id}
+                      value={String(activityType.Id)}
+                    >
                       {activityType.Name}
                     </option>
                   ))}
                 </select>
               </label>
+
+              {optionsError ? (
+                <p className="rounded-xl bg-red-50 px-3 py-2 text-sm leading-6 text-red-700">
+                  {optionsError}
+                </p>
+              ) : null}
 
               {feedback ? (
                 <p className="rounded-xl bg-brand-soft px-3 py-2 text-sm leading-6 text-brand">
@@ -212,7 +282,8 @@ export function DonorRegisterModal({ isOpen, onClose }: DonorRegisterModalProps)
 
               <button
                 type="submit"
-                className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand px-4 py-3 text-sm font-medium text-white transition-colors hover:bg-brand-dark"
+                disabled={isOptionsLoading}
+                className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand px-4 py-3 text-sm font-medium text-white transition-colors hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-70"
               >
                 <Check className="size-4" aria-hidden strokeWidth={2} />
                 ثبت‌نام و مشاهده فروشگاه

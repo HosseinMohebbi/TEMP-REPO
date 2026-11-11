@@ -3,7 +3,7 @@ import { GetCategoriesResponse } from "@/Application/Repos/Models/GetCategoriesR
 import { GetProvincesResponse } from "@/Application/Repos/Models/GetProvincesResponse";
 
 export interface IAttributesRepository {
-  GetCategories: () => GetCategoriesResponse[];
-  GetProvinces: () => GetProvincesResponse[];
-  GetActivityTypes: () => GetActivityTypesResponse[];
+  GetCategories: () => Promise<GetCategoriesResponse[]>;
+  GetProvinces: () => Promise<GetProvincesResponse[]>;
+  GetActivityTypes: () => Promise<GetActivityTypesResponse[]>;
 }

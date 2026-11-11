@@ -14,6 +14,6 @@ export interface RegisterRequest {
 }
 
 export interface IAuthRepository {
-  Login: (request: LoginRequest) => LoginResponse;
+  Login: (request: LoginRequest) => Promise<LoginResponse>;
   Register: (request: RegisterRequest) => RegisterResponse;
 }

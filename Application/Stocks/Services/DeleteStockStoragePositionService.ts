@@ -1,0 +1,36 @@
+import type { IHttp } from "@/Application/Http/Interfaces/IHttp";
+import type { IRepository } from "@/Application/Repos/Interface/IRepositroy";
+import { Repository } from "@/Infrastructure/Repositories/Repository";
+import type { DeleteStockStoragePositionServiceOutputDTO } from "../DTOs/Output/DeleteStockStoragePositionServiceOutputDTO";
+import type { IDeleteStockStoragePositionService } from "../Interfaces/IDeleteStockStoragePositionService";
+
+export class DeleteStockStoragePositionService
+  implements IDeleteStockStoragePositionService
+{
+  private readonly repo: IRepository;
+
+  constructor(http: IHttp) {
+    this.repo = new Repository(http);
+  }
+
+  Delete = async (
+    storagePositionId: number,
+  ): Promise<DeleteStockStoragePositionServiceOutputDTO> => {
+    try {
+      await this.repo.Stock.SoftDeleteStoragePosition(storagePositionId);
+
+      return {
+        Success: true,
+        Message: "موقعیت انبارش با موفقیت حذف شد.",
+      };
+    } catch (error) {
+      return {
+        Success: false,
+        Message:
+          error instanceof Error
+            ? error.message
+            : "حذف موقعیت انبارش ناموفق بود.",
+      };
+    }
+  };
+}

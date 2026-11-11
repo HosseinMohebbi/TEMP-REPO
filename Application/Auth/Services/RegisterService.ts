@@ -1,3 +1,4 @@
+import type { IHttp } from "@/Application/Http/Interfaces/IHttp";
 import { IRepository } from "@/Application/Repos/Interface/IRepositroy";
 import { Repository } from "@/Infrastructure/Repositories/Repository";
 import { RegisterServiceInputDTO } from "../DTOs/Input/RegisterServiceInputDTO";
@@ -7,8 +8,8 @@ import { IRegisterService } from "../Interfaces/IRegisterService";
 export class RegisterService implements IRegisterService {
   private readonly repo: IRepository;
 
-  constructor() {
-    this.repo = new Repository();
+  constructor(http: IHttp) {
+    this.repo = new Repository(http);
   }
 
   Register = (input: RegisterServiceInputDTO): RegisterServiceOutputDTO => {

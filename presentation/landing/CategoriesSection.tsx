@@ -1,7 +1,11 @@
 import { GetCategoriesService } from "@/Application/Attributes/Services/GetCategoriesService";
 import { categoriesSectionContent } from "@/Domain/Contents/CategoriesContent";
+import { HttpServer } from "@/Infrastructure/Http/HttpServer";
+
 export async function CategoriesSection() {
-  const categories = new GetCategoriesService().GetCategories();
+  const categories = await new GetCategoriesService(
+    new HttpServer(),
+  ).GetCategories();
 
   return (
     <section
