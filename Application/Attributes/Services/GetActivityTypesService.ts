@@ -1,20 +1,21 @@
-import type { IHttp } from "@/Application/Http/Interfaces/IHttp";
+import type { IHttpMethod } from "@/Application/interfaces/IHttpMethod";
 import { IRepository } from "@/Application/Repos/Interface/IRepositroy";
 import { Repository } from "@/Infrastructure/Repositories/Repository";
 import { GetActivityTypesServiceOutputDTO } from "../DTOs/Output/GetActivityTypesServiceOutputDTO";
 import { IGetActivityTypesService } from "../Interfaces/IGetActivityTypesService";
 
+/** @deprecated Prefer GetProviderTypesService; kept for existing admin UI call sites. */
 export class GetActivityTypesService implements IGetActivityTypesService {
   private readonly repo: IRepository;
 
-  constructor(http: IHttp) {
+  constructor(http: IHttpMethod) {
     this.repo = new Repository(http);
   }
 
   GetActivityTypes = async (): Promise<GetActivityTypesServiceOutputDTO[]> => {
-    const activityTypes = await this.repo.Attributes.GetActivityTypes();
+    const providerTypes = await this.repo.Attributes.GetProviderTypes();
 
-    return activityTypes.map((response) => ({
+    return providerTypes.map((response) => ({
       Id: response.id,
       Name: response.name,
     }));

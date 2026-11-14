@@ -1,4 +1,4 @@
-import type { IHttp } from "@/Application/Http/Interfaces/IHttp";
+import type { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
 import type { IRepository } from "@/Application/Repos/Interface/IRepositroy";
 import { Repository } from "@/Infrastructure/Repositories/Repository";
 import type { GetAllStocksServiceInputDTO } from "../DTOs/Input/GetAllStocksServiceInputDTO";
@@ -8,7 +8,7 @@ import type { IGetAllStocksService } from "../Interfaces/IGetAllStocksService";
 export class GetAllStocksService implements IGetAllStocksService {
   private readonly repo: IRepository;
 
-  constructor(http: IHttp) {
+  constructor(http: IHttpMethod) {
     this.repo = new Repository(http);
   }
 
@@ -31,9 +31,9 @@ export class GetAllStocksService implements IGetAllStocksService {
           Id: position.id,
           Name: position.name,
         })),
-        Managers: (item.managers ?? []).map((manager) => ({
-          Id: manager.id,
-          Name: manager.name,
+        Managers: (item.keepers ?? item.managers ?? []).map((keeper) => ({
+          Id: keeper.id,
+          Name: keeper.fullName ?? keeper.name ?? "",
         })),
       })),
       Page: response.page,

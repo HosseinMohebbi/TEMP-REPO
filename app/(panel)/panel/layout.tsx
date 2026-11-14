@@ -14,7 +14,9 @@ export default function PanelLayout({
           <Sidebar />
         </SidebarWrapper>
       </Suspense>
-      <main className="min-h-screen flex-1">{children}</main>
+      <main className="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden bg-surface p-3 sm:p-4 lg:p-6">
+        {children}
+      </main>
     </div>
   );
 }

@@ -1,7 +1,7 @@
 export interface LoginServiceOutputDTO {
   Success: boolean;
   Message: string;
-  Data: {
+  data: {
     accessToken: string;
   } | null;
 }

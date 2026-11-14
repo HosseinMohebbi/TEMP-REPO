@@ -1,4 +1,4 @@
-import type { IHttp } from "@/Application/Http/Interfaces/IHttp";
+import type { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
 import type { IRepository } from "@/Application/Repos/Interface/IRepositroy";
 import { Repository } from "@/Infrastructure/Repositories/Repository";
 import type { UpdateUserServiceInputDTO } from "../DTOs/Input/UpdateUserServiceInputDTO";
@@ -8,7 +8,7 @@ import type { IUpdateUserService } from "../Interfaces/IUpdateUserService";
 export class UpdateUserService implements IUpdateUserService {
   private readonly repo: IRepository;
 
-  constructor(http: IHttp) {
+  constructor(http: IHttpMethod) {
     this.repo = new Repository(http);
   }
 
@@ -16,8 +16,7 @@ export class UpdateUserService implements IUpdateUserService {
     input: UpdateUserServiceInputDTO,
   ): Promise<UpdateUserServiceOutputDTO> => {
     try {
-      await this.repo.User.Update({
-        id: input.Id,
+      await this.repo.User.Update(input.Id, {
         name: input.Name,
         lastName: input.LastName,
         phoneNumber: input.PhoneNumber,

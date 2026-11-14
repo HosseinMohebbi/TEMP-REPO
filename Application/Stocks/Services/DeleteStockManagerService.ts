@@ -1,4 +1,4 @@
-import type { IHttp } from "@/Application/Http/Interfaces/IHttp";
+import type { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
 import type { IRepository } from "@/Application/Repos/Interface/IRepositroy";
 import { Repository } from "@/Infrastructure/Repositories/Repository";
 import type { DeleteStockManagerServiceOutputDTO } from "../DTOs/Output/DeleteStockManagerServiceOutputDTO";
@@ -7,7 +7,7 @@ import type { IDeleteStockManagerService } from "../Interfaces/IDeleteStockManag
 export class DeleteStockManagerService implements IDeleteStockManagerService {
   private readonly repo: IRepository;
 
-  constructor(http: IHttp) {
+  constructor(http: IHttpMethod) {
     this.repo = new Repository(http);
   }
 
@@ -15,19 +15,17 @@ export class DeleteStockManagerService implements IDeleteStockManagerService {
     stockManagerId: number,
   ): Promise<DeleteStockManagerServiceOutputDTO> => {
     try {
-      await this.repo.Stock.SoftDeleteManager(stockManagerId);
+      await this.repo.Stock.SoftDeleteKeeper(stockManagerId);
 
       return {
         Success: true,
-        Message: "مدیر انبار با موفقیت حذف شد.",
+        Message: "انباردار با موفقیت حذف شد.",
       };
     } catch (error) {
       return {
         Success: false,
         Message:
-          error instanceof Error
-            ? error.message
-            : "حذف مدیر انبار ناموفق بود.",
+          error instanceof Error ? error.message : "حذف انباردار ناموفق بود.",
       };
     }
   };

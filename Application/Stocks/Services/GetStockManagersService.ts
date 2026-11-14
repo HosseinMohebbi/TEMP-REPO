@@ -1,31 +1,57 @@
-import type { IHttp } from "@/Application/Http/Interfaces/IHttp";
+import type { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
 import type { IRepository } from "@/Application/Repos/Interface/IRepositroy";
 import { Repository } from "@/Infrastructure/Repositories/Repository";
+import type { GetStockManagersServiceInputDTO } from "../DTOs/Input/GetStockManagersServiceInputDTO";
 import type { GetStockManagersServiceOutputDTO } from "../DTOs/Output/GetStockManagersServiceOutputDTO";
 import type { IGetStockManagersService } from "../Interfaces/IGetStockManagersService";
+
+function isKeeperActive(endAt: string | null | undefined): boolean {
+  if (!endAt) {
+    return true;
+  }
+
+  const endDate = new Date(endAt);
+  if (Number.isNaN(endDate.getTime())) {
+    return true;
+  }
+
+  return endDate.getTime() > Date.now();
+}
 
 export class GetStockManagersService implements IGetStockManagersService {
   private readonly repo: IRepository;
 
-  constructor(http: IHttp) {
+  constructor(http: IHttpMethod) {
     this.repo = new Repository(http);
   }
 
-  GetByStockId = async (
-    stockId: number,
+  GetAll = async (
+    input: GetStockManagersServiceInputDTO = {},
   ): Promise<GetStockManagersServiceOutputDTO> => {
-    const response = await this.repo.Stock.GetManagers(stockId);
+    const pageSize = input.PageCount ?? 100;
+    const response = await this.repo.Stock.GetKeepers({
+      stockId: input.StockId,
+      searchQuery: input.SearchQuery,
+      page: input.Page ?? 1,
+      pageCount: pageSize,
+    });
 
     return {
-      Items: (response.managers ?? []).map((item) => ({
+      Items: (response.keepers ?? []).map((item) => ({
         Id: item.id,
         UserId: item.userId,
-        Name: item.name,
-        PhoneNumber: item.phoneNumber,
+        UserName: item.userName ?? "",
+        FullName: item.fullName ?? item.userName ?? "",
+        StockId: item.stockId,
+        StockName: item.stockName ?? "",
         StartAt: item.startAt,
         EndAt: item.endAt,
-        IsActive: item.isActive,
+        IsActive: isKeeperActive(item.endAt),
       })),
+      Page: response.page,
+      TotalPages: Math.max(response.pageCount, 1),
+      TotalCount: response.totalCount,
+      PageSize: pageSize,
     };
   };
 }

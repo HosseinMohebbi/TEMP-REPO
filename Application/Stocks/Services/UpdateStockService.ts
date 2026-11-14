@@ -1,4 +1,4 @@
-import type { IHttp } from "@/Application/Http/Interfaces/IHttp";
+import type { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
 import type { IRepository } from "@/Application/Repos/Interface/IRepositroy";
 import { Repository } from "@/Infrastructure/Repositories/Repository";
 import type { UpdateStockServiceInputDTO } from "../DTOs/Input/UpdateStockServiceInputDTO";
@@ -8,7 +8,7 @@ import type { IUpdateStockService } from "../Interfaces/IUpdateStockService";
 export class UpdateStockService implements IUpdateStockService {
   private readonly repo: IRepository;
 
-  constructor(http: IHttp) {
+  constructor(http: IHttpMethod) {
     this.repo = new Repository(http);
   }
 
@@ -16,8 +16,7 @@ export class UpdateStockService implements IUpdateStockService {
     input: UpdateStockServiceInputDTO,
   ): Promise<UpdateStockServiceOutputDTO> => {
     try {
-      await this.repo.Stock.Update({
-        stockId: input.Id,
+      await this.repo.Stock.Update(input.Id, {
         name: input.Name,
         address: input.Address,
       });

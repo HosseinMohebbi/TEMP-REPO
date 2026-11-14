@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { ACCESS_TOKEN_COOKIE } from "@/Application/Auth/Utils/roleRoutes";
+import { getValidAccessToken } from "@/Application/Auth/Utils/jwt";
 import type {
   HttpRequestInput,
   HttpResponseOutput,
@@ -9,7 +10,9 @@ import { HttpServer } from "./HttpServer";
 
 export async function createAuthenticatedHttpServer(): Promise<IHttp> {
   const cookieStore = await cookies();
-  const accessToken = cookieStore.get(ACCESS_TOKEN_COOKIE)?.value;
+  const accessToken = getValidAccessToken(
+    cookieStore.get(ACCESS_TOKEN_COOKIE)?.value,
+  );
   const http = new HttpServer();
 
   return {

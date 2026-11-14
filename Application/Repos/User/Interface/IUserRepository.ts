@@ -1,6 +1,15 @@
 import { CreateUserRequest } from "@/Application/Repos/User/Models/Requests/CreateUserRequest";
+import { GetAllUsersRequest } from "@/Application/Repos/User/Models/Requests/GetAllUsersRequest";
+import { UpdateUserRequest } from "@/Application/Repos/User/Models/Requests/UpdateUserRequest";
 import { CreateUserResponse } from "@/Application/Repos/User/Models/Responses/CreateUserResponse";
+import { GetAllUsersResponse } from "@/Application/Repos/User/Models/Responses/GetAllUsersResponse";
+import { GetUserResponse } from "@/Application/Repos/User/Models/Responses/GetUserResponse";
 
 export interface IUserRepository {
   CreateUser: (request: CreateUserRequest) => Promise<CreateUserResponse>;
+  GetAll: (request?: GetAllUsersRequest) => Promise<GetAllUsersResponse>;
+  GetById: (id: number) => Promise<GetUserResponse>;
+  Update: (id: number, request: UpdateUserRequest) => Promise<void>;
+  Activate: (id: number) => Promise<void>;
+  Deactivate: (id: number) => Promise<void>;
 }

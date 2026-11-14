@@ -9,6 +9,7 @@ import { GetAllPeopleGroupsResponse } from "@/Application/Repos/PeopleGroup/Mode
 import { GetPeopleGroupResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/GetPeopleGroupResponse";
 import { UpdatePeopleGroupResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/UpdatePeopleGroupResponse";
 import { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
+import { backendUrl } from "@/Infrastructure/Config/backendUrl";
 
 export class PeopleGroupRepository implements IPeopleGroupRepository {
   constructor(private readonly _http: IHttpMethod) {}
@@ -16,7 +17,7 @@ export class PeopleGroupRepository implements IPeopleGroupRepository {
   Create = async (
     request: CreatePeopleGroupRequest,
   ): Promise<CreatePeopleGroupResponse> => {
-    const response = await this._http.Fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/PeopleGroup/create`, {
+    const response = await this._http.Fetch(`${backendUrl("/api/PeopleGroup/create")}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(request),
@@ -29,7 +30,7 @@ export class PeopleGroupRepository implements IPeopleGroupRepository {
     id: number,
     request: UpdatePeopleGroupRequest,
   ): Promise<UpdatePeopleGroupResponse> => {
-    const response = await this._http.Fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/PeopleGroup/update/${id}`, {
+    const response = await this._http.Fetch(`${backendUrl(`/api/PeopleGroup/update/${id}`)}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(request),
@@ -42,7 +43,7 @@ export class PeopleGroupRepository implements IPeopleGroupRepository {
     request: GetAllPeopleGroupsRequest = {},
   ): Promise<GetAllPeopleGroupsResponse> => {
     const url = new URL(
-      `${process.env.NEXT_PUBLIC_API_URL}/api/PeopleGroup/getall`,
+      `${backendUrl("/api/PeopleGroup/getall")}`,
     );
 
     if (request.searchQuery != null) {
@@ -64,13 +65,13 @@ export class PeopleGroupRepository implements IPeopleGroupRepository {
   };
 
   Get = async (id: number): Promise<GetPeopleGroupResponse> => {
-    const response = await this._http.Fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/PeopleGroup/get/${id}`);
+    const response = await this._http.Fetch(`${backendUrl(`/api/PeopleGroup/get/${id}`)}`);
     const payload: ApiResponse<GetPeopleGroupResponse> = await response.json();
     return payload.data;
   };
 
   Active = async (id: number): Promise<ChangePeopleGroupStatusResponse> => {
-    const response = await this._http.Fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/PeopleGroup/active/${id}`, {
+    const response = await this._http.Fetch(`${backendUrl(`/api/PeopleGroup/active/${id}`)}`, {
       method: "PUT",
     });
     const payload: ApiResponse<ChangePeopleGroupStatusResponse> = await response.json();
@@ -78,7 +79,7 @@ export class PeopleGroupRepository implements IPeopleGroupRepository {
   };
 
   DeActive = async (id: number): Promise<ChangePeopleGroupStatusResponse> => {
-    const response = await this._http.Fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/PeopleGroup/deactive/${id}`, {
+    const response = await this._http.Fetch(`${backendUrl(`/api/PeopleGroup/deactive/${id}`)}`, {
       method: "PUT",
     });
     const payload: ApiResponse<ChangePeopleGroupStatusResponse> = await response.json();

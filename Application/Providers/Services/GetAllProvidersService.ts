@@ -1,4 +1,4 @@
-import type { IHttp } from "@/Application/Http/Interfaces/IHttp";
+import type { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
 import type { IRepository } from "@/Application/Repos/Interface/IRepositroy";
 import { Repository } from "@/Infrastructure/Repositories/Repository";
 import { ProviderTypeLabels } from "../Constants/ProviderConstants";
@@ -9,7 +9,7 @@ import type { IGetAllProvidersService } from "../Interfaces/IGetAllProvidersServ
 export class GetAllProvidersService implements IGetAllProvidersService {
   private readonly repo: IRepository;
 
-  constructor(http: IHttp) {
+  constructor(http: IHttpMethod) {
     this.repo = new Repository(http);
   }
 

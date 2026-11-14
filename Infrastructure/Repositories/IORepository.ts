@@ -3,6 +3,7 @@ import { DeleteFileResponse } from "@/Application/Repos/IO/Models/Responses/Dele
 import { UploadFileResponse } from "@/Application/Repos/IO/Models/Responses/UploadFileResponse";
 import { ApiResponse } from "@/Application/Repos/Models/ApiResponse";
 import { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
+import { backendUrl } from "@/Infrastructure/Config/backendUrl";
 
 export class IORepository implements IIORepository {
   constructor(private readonly _http: IHttpMethod) {}
@@ -15,7 +16,7 @@ export class IORepository implements IIORepository {
     formData.append("file", file);
 
     const response = await this._http.Fetch(
-      `${process.env.NEXT_PUBLIC_API_URL}${path}`,
+      `${backendUrl(path)}`,
       {
         method: "POST",
         body: formData,
@@ -28,7 +29,7 @@ export class IORepository implements IIORepository {
 
   private delete = async (path: string): Promise<DeleteFileResponse> => {
     const response = await this._http.Fetch(
-      `${process.env.NEXT_PUBLIC_API_URL}${path}`,
+      `${backendUrl(path)}`,
       {
         method: "DELETE",
       },
@@ -48,21 +49,21 @@ export class IORepository implements IIORepository {
 
   GetImage = async (id: number): Promise<Blob> => {
     const response = await this._http.Fetch(
-      `${process.env.NEXT_PUBLIC_API_URL}/api/IO/getimage/${id}`,
+      `${backendUrl(`/api/IO/getimage/${id}`)}`,
     );
     return response.blob();
   };
 
   GetVideo = async (id: number): Promise<Blob> => {
     const response = await this._http.Fetch(
-      `${process.env.NEXT_PUBLIC_API_URL}/api/IO/getvideo/${id}`,
+      `${backendUrl(`/api/IO/getvideo/${id}`)}`,
     );
     return response.blob();
   };
 
   GetFile = async (id: number): Promise<Blob> => {
     const response = await this._http.Fetch(
-      `${process.env.NEXT_PUBLIC_API_URL}/api/IO/getfile/${id}`,
+      `${backendUrl(`/api/IO/getfile/${id}`)}`,
     );
     return response.blob();
   };

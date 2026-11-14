@@ -12,17 +12,21 @@ type ItemsProps = {
   role?: PanelSidebarRole;
 };
 
+function isPathActive(pathname: string, id: string) {
+  const segments = pathname.split("/").filter(Boolean);
+  return segments.includes(id);
+}
+
 export default function Items({ role = "admin" }: ItemsProps) {
   const pathname = useSidebarPath();
-  const current = pathname.split("/").filter(Boolean).at(-1) ?? "";
   const items = PanelSidebarList[role];
 
   const derivedOpenId = useMemo(
     () =>
       items.find((item) =>
-        item.children?.some((child) => child.id === current),
+        item.children?.some((child) => isPathActive(pathname, child.id)),
       )?.id ?? null,
-    [current, items],
+    [pathname, items],
   );
 
   const [openId, setOpenId] = useState<string | null>(derivedOpenId);
@@ -36,11 +40,14 @@ export default function Items({ role = "admin" }: ItemsProps) {
   return (
     <nav className="sidebar-scroll mt-4 flex w-full flex-1 flex-col gap-1 overflow-y-auto px-1 pb-4">
       {items.map((item) => {
-        const childSelected = item.children?.some(
-          (child) => child.id === current,
+        const childSelected = item.children?.some((child) =>
+          isPathActive(pathname, child.id),
         );
         const isOpen = openId === item.id;
-        const isSelected = Boolean(childSelected);
+        const isSelected = item.children?.length
+          ? Boolean(childSelected)
+          : isPathActive(pathname, item.id) ||
+            (item.id === "dashboard" && pathname === "/panel");
 
         return (
           <div key={item.id} className="flex flex-col gap-1">
@@ -75,7 +82,7 @@ export default function Items({ role = "admin" }: ItemsProps) {
                         id={child.id}
                         title={child.title}
                         icon={child.icon}
-                        isSelected={child.id === current}
+                        isSelected={isPathActive(pathname, child.id)}
                       />
                     ))}
                   </div>

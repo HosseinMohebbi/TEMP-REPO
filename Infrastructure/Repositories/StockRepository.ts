@@ -1,29 +1,34 @@
 import { ApiResponse } from "@/Application/Repos/Models/ApiResponse";
 import { IStockRepository } from "@/Application/Repos/Stock/Interface/IStockRepository";
-import { CreateStockManagerRequest } from "@/Application/Repos/Stock/Models/Requests/CreateStockManagerRequest";
+import { CreateStockKeeperRequest } from "@/Application/Repos/Stock/Models/Requests/CreateStockKeeperRequest";
 import { CreateStockRequest } from "@/Application/Repos/Stock/Models/Requests/CreateStockRequest";
 import { CreateStockStoragePositionRequest } from "@/Application/Repos/Stock/Models/Requests/CreateStockStoragePositionRequest";
 import { GetAllStocksRequest } from "@/Application/Repos/Stock/Models/Requests/GetAllStocksRequest";
-import { UpdateStockManagerRequest } from "@/Application/Repos/Stock/Models/Requests/UpdateStockManagerRequest";
+import { GetStockKeepersRequest } from "@/Application/Repos/Stock/Models/Requests/GetStockKeepersRequest";
+import { UpdateStockKeeperRequest } from "@/Application/Repos/Stock/Models/Requests/UpdateStockKeeperRequest";
+import { UpdateStockRequest } from "@/Application/Repos/Stock/Models/Requests/UpdateStockRequest";
 import { UpdateStockStoragePositionRequest } from "@/Application/Repos/Stock/Models/Requests/UpdateStockStoragePositionRequest";
-import { CreateStockManagerResponse } from "@/Application/Repos/Stock/Models/Responses/CreateStockManagerResponse";
+import { CreateStockKeeperResponse } from "@/Application/Repos/Stock/Models/Responses/CreateStockKeeperResponse";
 import { CreateStockResponse } from "@/Application/Repos/Stock/Models/Responses/CreateStockResponse";
 import { CreateStockStoragePositionResponse } from "@/Application/Repos/Stock/Models/Responses/CreateStockStoragePositionResponse";
 import { GetAllStocksResponse } from "@/Application/Repos/Stock/Models/Responses/GetAllStocksResponse";
+import { GetStockKeepersResponse } from "@/Application/Repos/Stock/Models/Responses/GetStockKeepersResponse";
 import { GetStockStoragePositionsResponse } from "@/Application/Repos/Stock/Models/Responses/GetStockStoragePositionsResponse";
-import { SoftDeleteStockManagerResponse } from "@/Application/Repos/Stock/Models/Responses/SoftDeleteStockManagerResponse";
+import { SoftDeleteStockKeeperResponse } from "@/Application/Repos/Stock/Models/Responses/SoftDeleteStockKeeperResponse";
 import { SoftDeleteStockResponse } from "@/Application/Repos/Stock/Models/Responses/SoftDeleteStockResponse";
 import { SoftDeleteStoragePositionResponse } from "@/Application/Repos/Stock/Models/Responses/SoftDeleteStoragePositionResponse";
-import { UpdateStockManagerResponse } from "@/Application/Repos/Stock/Models/Responses/UpdateStockManagerResponse";
+import { UpdateStockKeeperResponse } from "@/Application/Repos/Stock/Models/Responses/UpdateStockKeeperResponse";
+import { UpdateStockResponse } from "@/Application/Repos/Stock/Models/Responses/UpdateStockResponse";
 import { UpdateStockStoragePositionResponse } from "@/Application/Repos/Stock/Models/Responses/UpdateStockStoragePositionResponse";
-import { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
+import { IHttpMethod } from "@/Application/interfaces/IHttpMethod";
+import { backendUrl } from "@/Infrastructure/Config/backendUrl";
 
 export class StockRepository implements IStockRepository {
   constructor(private readonly _http: IHttpMethod) {}
 
   Create = async (request: CreateStockRequest): Promise<CreateStockResponse> => {
     const response = await this._http.Fetch(
-      `${process.env.NEXT_PUBLIC_API_URL}/api/Stock/create`,
+      `${backendUrl("/api/Stock/create")}`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -37,7 +42,7 @@ export class StockRepository implements IStockRepository {
   GetAll = async (
     request: GetAllStocksRequest = {},
   ): Promise<GetAllStocksResponse> => {
-    const url = new URL(`${process.env.NEXT_PUBLIC_API_URL}/api/Stock/getall`);
+    const url = new URL(`${backendUrl("/api/Stock/getall")}`);
 
     if (request.searchQuery != null) {
       url.searchParams.set("SearchQuery", request.searchQuery);
@@ -49,52 +54,77 @@ export class StockRepository implements IStockRepository {
       url.searchParams.set("PageCount", String(request.pageCount));
     }
 
-    const response = await this._http.Fetch(
-      url.toString(),
-    );
+    const response = await this._http.Fetch(url.toString());
     const payload: ApiResponse<GetAllStocksResponse> = await response.json();
     return payload.data;
   };
 
-  CreateManager = async (
+  CreateKeeper = async (
     stockId: number,
-    request: CreateStockManagerRequest,
-  ): Promise<CreateStockManagerResponse> => {
-    const response = await this._http.Fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/Stock/${stockId}/managers`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(request),
-    });
-    const payload: ApiResponse<CreateStockManagerResponse> = await response.json();
+    request: CreateStockKeeperRequest,
+  ): Promise<CreateStockKeeperResponse> => {
+    const response = await this._http.Fetch(
+      `${backendUrl(`/api/Stock/${stockId}/keepers`)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(request),
+      },
+    );
+    const payload: ApiResponse<CreateStockKeeperResponse> = await response.json();
     return payload.data;
   };
 
-  UpdateManager = async (
-    stockManagerId: number,
-    request: UpdateStockManagerRequest,
-  ): Promise<UpdateStockManagerResponse> => {
+  UpdateKeeper = async (
+    stockKeeperId: number,
+    request: UpdateStockKeeperRequest,
+  ): Promise<UpdateStockKeeperResponse> => {
     const response = await this._http.Fetch(
-      `${process.env.NEXT_PUBLIC_API_URL}/api/Stock/managers/${stockManagerId}`,
+      `${backendUrl(`/api/Stock/keepers/${stockKeeperId}`)}`,
       {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(request),
       },
     );
-    const payload: ApiResponse<UpdateStockManagerResponse> = await response.json();
+    const payload: ApiResponse<UpdateStockKeeperResponse> = await response.json();
     return payload.data;
   };
 
-  SoftDeleteManager = async (
-    stockManagerId: number,
-  ): Promise<SoftDeleteStockManagerResponse> => {
+  SoftDeleteKeeper = async (
+    stockKeeperId: number,
+  ): Promise<SoftDeleteStockKeeperResponse> => {
     const response = await this._http.Fetch(
-      `${process.env.NEXT_PUBLIC_API_URL}/api/Stock/managers/${stockManagerId}`,
+      `${backendUrl(`/api/Stock/keepers/${stockKeeperId}`)}`,
       {
         method: "DELETE",
       },
     );
-    const payload: ApiResponse<SoftDeleteStockManagerResponse> = await response.json();
+    const payload: ApiResponse<SoftDeleteStockKeeperResponse> =
+      await response.json();
+    return payload.data;
+  };
+
+  GetKeepers = async (
+    request: GetStockKeepersRequest = {},
+  ): Promise<GetStockKeepersResponse> => {
+    const url = new URL(`${backendUrl("/api/Stock/keepers/getall")}`);
+
+    if (request.stockId != null) {
+      url.searchParams.set("StockId", String(request.stockId));
+    }
+    if (request.searchQuery != null) {
+      url.searchParams.set("SearchQuery", request.searchQuery);
+    }
+    if (request.page != null) {
+      url.searchParams.set("Page", String(request.page));
+    }
+    if (request.pageCount != null) {
+      url.searchParams.set("PageCount", String(request.pageCount));
+    }
+
+    const response = await this._http.Fetch(url.toString());
+    const payload: ApiResponse<GetStockKeepersResponse> = await response.json();
     return payload.data;
   };
 
@@ -103,14 +133,15 @@ export class StockRepository implements IStockRepository {
     request: CreateStockStoragePositionRequest,
   ): Promise<CreateStockStoragePositionResponse> => {
     const response = await this._http.Fetch(
-      `${process.env.NEXT_PUBLIC_API_URL}/api/Stock/${stockId}/storagepositions`,
+      `${backendUrl(`/api/Stock/${stockId}/storagepositions`)}`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(request),
       },
     );
-    const payload: ApiResponse<CreateStockStoragePositionResponse> = await response.json();
+    const payload: ApiResponse<CreateStockStoragePositionResponse> =
+      await response.json();
     return payload.data;
   };
 
@@ -119,14 +150,15 @@ export class StockRepository implements IStockRepository {
     request: UpdateStockStoragePositionRequest,
   ): Promise<UpdateStockStoragePositionResponse> => {
     const response = await this._http.Fetch(
-      `${process.env.NEXT_PUBLIC_API_URL}/api/Stock/storagepositions/${storagePositionId}`,
+      `${backendUrl(`/api/Stock/storagepositions/${storagePositionId}`)}`,
       {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(request),
       },
     );
-    const payload: ApiResponse<UpdateStockStoragePositionResponse> = await response.json();
+    const payload: ApiResponse<UpdateStockStoragePositionResponse> =
+      await response.json();
     return payload.data;
   };
 
@@ -134,9 +166,10 @@ export class StockRepository implements IStockRepository {
     stockId: number,
   ): Promise<GetStockStoragePositionsResponse> => {
     const response = await this._http.Fetch(
-      `${process.env.NEXT_PUBLIC_API_URL}/api/Stock/${stockId}/storagepositions`,
+      `${backendUrl(`/api/Stock/${stockId}/storagepositions`)}`,
     );
-    const payload: ApiResponse<GetStockStoragePositionsResponse> = await response.json();
+    const payload: ApiResponse<GetStockStoragePositionsResponse> =
+      await response.json();
     return payload.data;
   };
 
@@ -144,20 +177,40 @@ export class StockRepository implements IStockRepository {
     storagePositionId: number,
   ): Promise<SoftDeleteStoragePositionResponse> => {
     const response = await this._http.Fetch(
-      `${process.env.NEXT_PUBLIC_API_URL}/api/Stock/storagepositions/${storagePositionId}`,
+      `${backendUrl(`/api/Stock/storagepositions/${storagePositionId}`)}`,
       {
         method: "DELETE",
       },
     );
-    const payload: ApiResponse<SoftDeleteStoragePositionResponse> = await response.json();
+    const payload: ApiResponse<SoftDeleteStoragePositionResponse> =
+      await response.json();
     return payload.data;
   };
 
   SoftDelete = async (stockId: number): Promise<SoftDeleteStockResponse> => {
-    const response = await this._http.Fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/Stock/${stockId}`, {
-      method: "DELETE",
-    });
+    const response = await this._http.Fetch(
+      `${backendUrl(`/api/Stock/${stockId}`)}`,
+      {
+        method: "DELETE",
+      },
+    );
     const payload: ApiResponse<SoftDeleteStockResponse> = await response.json();
+    return payload.data;
+  };
+
+  Update = async (
+    stockId: number,
+    request: UpdateStockRequest,
+  ): Promise<UpdateStockResponse> => {
+    const response = await this._http.Fetch(
+      `${backendUrl(`/api/Stock/${stockId}`)}`,
+      {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(request),
+      },
+    );
+    const payload: ApiResponse<UpdateStockResponse> = await response.json();
     return payload.data;
   };
 }

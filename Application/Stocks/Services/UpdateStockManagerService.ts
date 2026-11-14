@@ -1,4 +1,4 @@
-import type { IHttp } from "@/Application/Http/Interfaces/IHttp";
+import type { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
 import type { IRepository } from "@/Application/Repos/Interface/IRepositroy";
 import { Repository } from "@/Infrastructure/Repositories/Repository";
 import type { UpdateStockManagerServiceInputDTO } from "../DTOs/Input/UpdateStockManagerServiceInputDTO";
@@ -8,7 +8,7 @@ import type { IUpdateStockManagerService } from "../Interfaces/IUpdateStockManag
 export class UpdateStockManagerService implements IUpdateStockManagerService {
   private readonly repo: IRepository;
 
-  constructor(http: IHttp) {
+  constructor(http: IHttpMethod) {
     this.repo = new Repository(http);
   }
 
@@ -16,15 +16,14 @@ export class UpdateStockManagerService implements IUpdateStockManagerService {
     input: UpdateStockManagerServiceInputDTO,
   ): Promise<UpdateStockManagerServiceOutputDTO> => {
     try {
-      await this.repo.Stock.UpdateManager({
-        stockManagerId: input.StockManagerId,
+      await this.repo.Stock.UpdateKeeper(input.StockManagerId, {
         startAt: input.StartAt,
         endAt: input.EndAt,
       });
 
       return {
         Success: true,
-        Message: "اطلاعات مدیر انبار با موفقیت به‌روزرسانی شد.",
+        Message: "اطلاعات انباردار با موفقیت به‌روزرسانی شد.",
       };
     } catch (error) {
       return {
@@ -32,7 +31,7 @@ export class UpdateStockManagerService implements IUpdateStockManagerService {
         Message:
           error instanceof Error
             ? error.message
-            : "ویرایش مدیر انبار ناموفق بود.",
+            : "ویرایش انباردار ناموفق بود.",
       };
     }
   };

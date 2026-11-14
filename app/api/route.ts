@@ -1,5 +1,7 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import { ACCESS_TOKEN_COOKIE } from "@/Application/Auth/Utils/roleRoutes";
+import { getValidAccessToken } from "@/Application/Auth/Utils/jwt";
 
 type ProxyRequest = RequestInit & {
   url: string;
@@ -13,7 +15,7 @@ export async function POST(request: Request) {
   }
 
   const cookieStore = await cookies();
-  const token = cookieStore.get("token")?.value;
+  const token = getValidAccessToken(cookieStore.get(ACCESS_TOKEN_COOKIE)?.value);
 
   const headers = new Headers(init.headers);
 
@@ -29,9 +31,21 @@ export async function POST(request: Request) {
   const responseHeaders = new Headers(upstream.headers);
   responseHeaders.delete("set-cookie");
 
-  return new NextResponse(upstream.body, {
+  const response = new NextResponse(upstream.body, {
     status: upstream.status,
     statusText: upstream.statusText,
     headers: responseHeaders,
   });
+
+  if (!token) {
+    response.cookies.set(ACCESS_TOKEN_COOKIE, "", {
+      httpOnly: true,
+      sameSite: "lax",
+      path: "/",
+      secure: process.env.NODE_ENV === "production",
+      maxAge: 0,
+    });
+  }
+
+  return response;
 }

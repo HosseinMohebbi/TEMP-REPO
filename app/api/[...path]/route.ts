@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 import { ACCESS_TOKEN_COOKIE } from "@/Application/Auth/Utils/roleRoutes";
+import { getValidAccessToken } from "@/Application/Auth/Utils/jwt";
 import type { HttpMethod } from "@/Application/Http/Interfaces/IHttp";
 import { HttpServer } from "@/Infrastructure/Http/HttpServer";
 
@@ -33,7 +34,9 @@ async function proxyRequest(
     const query = Object.fromEntries(request.nextUrl.searchParams.entries());
     const method = request.method.toUpperCase() as HttpMethod;
     const headers = extractForwardHeaders(request.headers);
-    const accessToken = request.cookies.get(ACCESS_TOKEN_COOKIE)?.value;
+    const accessToken = getValidAccessToken(
+      request.cookies.get(ACCESS_TOKEN_COOKIE)?.value,
+    );
 
     if (accessToken && !headers.authorization && !headers.Authorization) {
       headers.Authorization = `Bearer ${accessToken}`;

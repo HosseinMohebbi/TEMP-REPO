@@ -2,11 +2,20 @@
 
 import { cookies } from "next/headers";
 
-export const setCookie = async (name: string, value: string) => {
+type SetCookieOptions = {
+  maxAge?: number;
+};
+
+export const setCookie = async (
+  name: string,
+  value: string,
+  options?: SetCookieOptions,
+) => {
   (await cookies()).set(name, value, {
     httpOnly: true,
+    sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
-    maxAge: 60 * 60 * 24 * 30,
+    maxAge: options?.maxAge && options.maxAge > 0 ? options.maxAge : 60 * 60,
     path: "/",
   });
 };

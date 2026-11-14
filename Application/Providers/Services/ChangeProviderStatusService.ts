@@ -1,4 +1,4 @@
-import type { IHttp } from "@/Application/Http/Interfaces/IHttp";
+import type { IHttpMethod } from "@/Application/interfaces/IHttpMethod";
 import type { IRepository } from "@/Application/Repos/Interface/IRepositroy";
 import { Repository } from "@/Infrastructure/Repositories/Repository";
 import type { IChangeProviderStatusService } from "../Interfaces/IChangeProviderStatusService";
@@ -6,13 +6,13 @@ import type { IChangeProviderStatusService } from "../Interfaces/IChangeProvider
 export class ChangeProviderStatusService implements IChangeProviderStatusService {
   private readonly repo: IRepository;
 
-  constructor(http: IHttp) {
+  constructor(http: IHttpMethod) {
     this.repo = new Repository(http);
   }
 
   Activate = async (id: number) => {
     try {
-      await this.repo.Provider.Activate(id);
+      await this.repo.Provider.Active(id);
       return {
         Success: true,
         Message: "تأمین‌کننده فعال شد.",
@@ -30,7 +30,7 @@ export class ChangeProviderStatusService implements IChangeProviderStatusService
 
   Deactivate = async (id: number) => {
     try {
-      await this.repo.Provider.Deactivate(id);
+      await this.repo.Provider.DeActive(id);
       return {
         Success: true,
         Message: "تأمین‌کننده غیرفعال شد.",

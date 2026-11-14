@@ -1,4 +1,4 @@
-import type { IHttp } from "@/Application/Http/Interfaces/IHttp";
+import type { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
 import type { IRepository } from "@/Application/Repos/Interface/IRepositroy";
 import { Repository } from "@/Infrastructure/Repositories/Repository";
 import type { CreateUserServiceInputDTO } from "../DTOs/Input/CreateUserServiceInputDTO";
@@ -8,7 +8,7 @@ import type { ICreateUserService } from "../Interfaces/ICreateUserService";
 export class CreateUserService implements ICreateUserService {
   private readonly repo: IRepository;
 
-  constructor(http: IHttp) {
+  constructor(http: IHttpMethod) {
     this.repo = new Repository(http);
   }
 
@@ -16,7 +16,7 @@ export class CreateUserService implements ICreateUserService {
     input: CreateUserServiceInputDTO,
   ): Promise<CreateUserServiceOutputDTO> => {
     try {
-      const response = await this.repo.User.Create({
+      const response = await this.repo.User.CreateUser({
         userName: input.UserName,
         firstName: input.FirstName,
         lastName: input.LastName,

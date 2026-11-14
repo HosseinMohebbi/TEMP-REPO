@@ -1,13 +1,13 @@
-export const ACCESS_TOKEN_COOKIE = "access_token";
+export const ACCESS_TOKEN_COOKIE = "token";
 
 const ADMIN_ROLES = new Set(["ADMIN", "SUPER_ADMIN"]);
 
 export function getPanelPathForRoles(roles: string[]): string | null {
   if (roles.some((role) => ADMIN_ROLES.has(role))) {
-    return "/admin";
+    return "/panel";
   }
 
-  return null;
+  return "/panel";
 }
 
 export function canAccessAdminPanel(roles: string[]): boolean {

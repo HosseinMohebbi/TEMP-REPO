@@ -1,7 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { ACCESS_TOKEN_COOKIE } from "@/Application/Auth/Utils/roleRoutes";
+import { getValidAccessToken } from "@/Application/Auth/Utils/jwt";
 
 export function proxy(request: NextRequest) {
-  const token = request.cookies.get("token")?.value;
+  const token = getValidAccessToken(
+    request.cookies.get(ACCESS_TOKEN_COOKIE)?.value,
+  );
 
   if (!token) {
     const loginUrl = new URL("/", request.url);
@@ -9,7 +13,16 @@ export function proxy(request: NextRequest) {
       "returnTo",
       `${request.nextUrl.pathname}${request.nextUrl.search}`,
     );
-    return NextResponse.redirect(loginUrl);
+
+    const response = NextResponse.redirect(loginUrl);
+    response.cookies.set(ACCESS_TOKEN_COOKIE, "", {
+      httpOnly: true,
+      sameSite: "lax",
+      path: "/",
+      secure: process.env.NODE_ENV === "production",
+      maxAge: 0,
+    });
+    return response;
   }
 
   return NextResponse.next();

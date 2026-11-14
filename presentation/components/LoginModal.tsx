@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { LogIn, X } from "lucide-react";
+import { resolvePostLoginPath } from "@/Application/Auth/Utils/session";
 import { login } from "@/app/Actions/Login";
-import { DonorRegisterModal } from "@/presentation/components/DonorRegisterModal";
+import { DonorRegisterModal } from "@/Presentation/components/DonorRegisterModal";
 
 type LoginModalProps = {
   isOpen: boolean;
@@ -16,6 +18,7 @@ type LoginFormProps = {
 };
 
 function LoginForm({ onClose, onOpenRegister }: LoginFormProps) {
+  const router = useRouter();
   const dialogRef = useRef<HTMLDivElement>(null);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -56,6 +59,15 @@ function LoginForm({ onClose, onOpenRegister }: LoginFormProps) {
         Password: password,
       });
       setFeedback(result.Message);
+
+      if (result.Success) {
+        const redirectTo = result.Data?.accessToken
+          ? (resolvePostLoginPath(result.Data.accessToken) ?? "/panel")
+          : "/panel";
+        onClose();
+        router.replace(redirectTo);
+        router.refresh();
+      }
     } catch (error) {
       console.error("Login failed:", error);
       setFeedback(

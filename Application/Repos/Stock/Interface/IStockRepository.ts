@@ -1,29 +1,55 @@
-import { CreateStockManagerRequest } from "@/Application/Repos/Stock/Models/Requests/CreateStockManagerRequest";
+import { CreateStockKeeperRequest } from "@/Application/Repos/Stock/Models/Requests/CreateStockKeeperRequest";
 import { CreateStockRequest } from "@/Application/Repos/Stock/Models/Requests/CreateStockRequest";
 import { CreateStockStoragePositionRequest } from "@/Application/Repos/Stock/Models/Requests/CreateStockStoragePositionRequest";
 import { GetAllStocksRequest } from "@/Application/Repos/Stock/Models/Requests/GetAllStocksRequest";
-import { UpdateStockManagerRequest } from "@/Application/Repos/Stock/Models/Requests/UpdateStockManagerRequest";
+import { GetStockKeepersRequest } from "@/Application/Repos/Stock/Models/Requests/GetStockKeepersRequest";
+import { UpdateStockKeeperRequest } from "@/Application/Repos/Stock/Models/Requests/UpdateStockKeeperRequest";
+import { UpdateStockRequest } from "@/Application/Repos/Stock/Models/Requests/UpdateStockRequest";
 import { UpdateStockStoragePositionRequest } from "@/Application/Repos/Stock/Models/Requests/UpdateStockStoragePositionRequest";
-import { CreateStockManagerResponse } from "@/Application/Repos/Stock/Models/Responses/CreateStockManagerResponse";
+import { CreateStockKeeperResponse } from "@/Application/Repos/Stock/Models/Responses/CreateStockKeeperResponse";
 import { CreateStockResponse } from "@/Application/Repos/Stock/Models/Responses/CreateStockResponse";
 import { CreateStockStoragePositionResponse } from "@/Application/Repos/Stock/Models/Responses/CreateStockStoragePositionResponse";
 import { GetAllStocksResponse } from "@/Application/Repos/Stock/Models/Responses/GetAllStocksResponse";
+import { GetStockKeepersResponse } from "@/Application/Repos/Stock/Models/Responses/GetStockKeepersResponse";
 import { GetStockStoragePositionsResponse } from "@/Application/Repos/Stock/Models/Responses/GetStockStoragePositionsResponse";
-import { SoftDeleteStockManagerResponse } from "@/Application/Repos/Stock/Models/Responses/SoftDeleteStockManagerResponse";
+import { SoftDeleteStockKeeperResponse } from "@/Application/Repos/Stock/Models/Responses/SoftDeleteStockKeeperResponse";
 import { SoftDeleteStockResponse } from "@/Application/Repos/Stock/Models/Responses/SoftDeleteStockResponse";
 import { SoftDeleteStoragePositionResponse } from "@/Application/Repos/Stock/Models/Responses/SoftDeleteStoragePositionResponse";
-import { UpdateStockManagerResponse } from "@/Application/Repos/Stock/Models/Responses/UpdateStockManagerResponse";
+import { UpdateStockKeeperResponse } from "@/Application/Repos/Stock/Models/Responses/UpdateStockKeeperResponse";
+import { UpdateStockResponse } from "@/Application/Repos/Stock/Models/Responses/UpdateStockResponse";
 import { UpdateStockStoragePositionResponse } from "@/Application/Repos/Stock/Models/Responses/UpdateStockStoragePositionResponse";
 
 export interface IStockRepository {
   Create: (request: CreateStockRequest) => Promise<CreateStockResponse>;
   GetAll: (request?: GetAllStocksRequest) => Promise<GetAllStocksResponse>;
-  CreateManager: (stockId: number, request: CreateStockManagerRequest) => Promise<CreateStockManagerResponse>;
-  UpdateManager: (stockManagerId: number, request: UpdateStockManagerRequest) => Promise<UpdateStockManagerResponse>;
-  SoftDeleteManager: (stockManagerId: number) => Promise<SoftDeleteStockManagerResponse>;
-  CreateStoragePosition: (stockId: number, request: CreateStockStoragePositionRequest) => Promise<CreateStockStoragePositionResponse>;
-  UpdateStoragePosition: (storagePositionId: number, request: UpdateStockStoragePositionRequest) => Promise<UpdateStockStoragePositionResponse>;
-  GetStoragePositions: (stockId: number) => Promise<GetStockStoragePositionsResponse>;
-  SoftDeleteStoragePosition: (storagePositionId: number) => Promise<SoftDeleteStoragePositionResponse>;
+  Update: (stockId: number, request: UpdateStockRequest) => Promise<UpdateStockResponse>;
+  CreateKeeper: (
+    stockId: number,
+    request: CreateStockKeeperRequest,
+  ) => Promise<CreateStockKeeperResponse>;
+  UpdateKeeper: (
+    stockKeeperId: number,
+    request: UpdateStockKeeperRequest,
+  ) => Promise<UpdateStockKeeperResponse>;
+  SoftDeleteKeeper: (
+    stockKeeperId: number,
+  ) => Promise<SoftDeleteStockKeeperResponse>;
+  GetKeepers: (
+    request?: GetStockKeepersRequest,
+  ) => Promise<GetStockKeepersResponse>;
+  CreateStoragePosition: (
+    stockId: number,
+    request: CreateStockStoragePositionRequest,
+  ) => Promise<CreateStockStoragePositionResponse>;
+  UpdateStoragePosition: (
+    storagePositionId: number,
+    request: UpdateStockStoragePositionRequest,
+  ) => Promise<UpdateStockStoragePositionResponse>;
+  GetStoragePositions: (
+    stockId: number,
+  ) => Promise<GetStockStoragePositionsResponse>;
+  SoftDeleteStoragePosition: (
+    storagePositionId: number,
+  ) => Promise<SoftDeleteStoragePositionResponse>;
   SoftDelete: (stockId: number) => Promise<SoftDeleteStockResponse>;
 }

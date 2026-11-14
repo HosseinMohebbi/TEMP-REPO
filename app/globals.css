@@ -56,3 +56,40 @@ body {
   background-color: #ffffff;
   border-radius: 999px;
 }
+
+.rmdp-persian-input {
+  display: block;
+  width: 100%;
+}
+
+.rmdp-persian-input .rmdp-input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.rmdp-calendar {
+  font-family: var(--font-vazirmatn), Tahoma, sans-serif !important;
+}
+
+.rmdp-week-day {
+  color: var(--brand-green) !important;
+}
+
+.rmdp-day.rmdp-selected span:not(.highlight) {
+  background-color: var(--brand-green) !important;
+  box-shadow: none !important;
+}
+
+.rmdp-day.rmdp-today span {
+  background-color: var(--brand-green-soft) !important;
+  color: var(--brand-green) !important;
+}
+
+.rmdp-arrow {
+  border-color: var(--brand-green) !important;
+}
+
+.rmdp-arrow-container:hover {
+  background-color: var(--brand-green) !important;
+  box-shadow: none !important;
+}

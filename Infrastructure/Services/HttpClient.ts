@@ -9,6 +9,7 @@ export class HttpClient implements IHttpMethod {
 
       const response = await fetch("/api", {
         method: "POST",
+        credentials: "same-origin",
         headers: {
           "Content-Type": "application/json",
         },

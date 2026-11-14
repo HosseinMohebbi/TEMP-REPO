@@ -1,4 +1,4 @@
-import type { IHttp } from "@/Application/Http/Interfaces/IHttp";
+import type { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
 import type { IRepository } from "@/Application/Repos/Interface/IRepositroy";
 import { Repository } from "@/Infrastructure/Repositories/Repository";
 import type { CreateStockManagerServiceInputDTO } from "../DTOs/Input/CreateStockManagerServiceInputDTO";
@@ -8,7 +8,7 @@ import type { ICreateStockManagerService } from "../Interfaces/ICreateStockManag
 export class CreateStockManagerService implements ICreateStockManagerService {
   private readonly repo: IRepository;
 
-  constructor(http: IHttp) {
+  constructor(http: IHttpMethod) {
     this.repo = new Repository(http);
   }
 
@@ -16,8 +16,7 @@ export class CreateStockManagerService implements ICreateStockManagerService {
     input: CreateStockManagerServiceInputDTO,
   ): Promise<CreateStockManagerServiceOutputDTO> => {
     try {
-      const response = await this.repo.Stock.CreateManager({
-        stockId: input.StockId,
+      const response = await this.repo.Stock.CreateKeeper(input.StockId, {
         userId: input.UserId,
         startAt: input.StartAt,
         endAt: input.EndAt,
@@ -25,16 +24,14 @@ export class CreateStockManagerService implements ICreateStockManagerService {
 
       return {
         Success: true,
-        Message: "مدیر انبار با موفقیت ثبت شد.",
-        StockManagerId: response.stockManagerId,
+        Message: "انباردار با موفقیت ثبت شد.",
+        StockManagerId: response.stockKeeperId ?? response.id ?? null,
       };
     } catch (error) {
       return {
         Success: false,
         Message:
-          error instanceof Error
-            ? error.message
-            : "ثبت مدیر انبار ناموفق بود.",
+          error instanceof Error ? error.message : "ثبت انباردار ناموفق بود.",
         StockManagerId: null,
       };
     }

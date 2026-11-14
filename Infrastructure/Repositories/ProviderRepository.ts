@@ -12,6 +12,7 @@ import { GetProviderResponse } from "@/Application/Repos/Provider/Models/Respons
 import { GetProviderUsersResponse } from "@/Application/Repos/Provider/Models/Responses/GetProviderUsersResponse";
 import { UpdateProviderResponse } from "@/Application/Repos/Provider/Models/Responses/UpdateProviderResponse";
 import { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
+import { backendUrl } from "@/Infrastructure/Config/backendUrl";
 
 export class ProviderRepository implements IProviderRepository {
   constructor(private readonly _http: IHttpMethod) {}
@@ -19,7 +20,7 @@ export class ProviderRepository implements IProviderRepository {
   Create = async (
     request: CreateProviderRequest,
   ): Promise<CreateProviderResponse> => {
-    const response = await this._http.Fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/Provider/create`, {
+    const response = await this._http.Fetch(`${backendUrl("/api/Provider/create")}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(request),
@@ -32,7 +33,7 @@ export class ProviderRepository implements IProviderRepository {
     id: number,
     request: UpdateProviderRequest,
   ): Promise<UpdateProviderResponse> => {
-    const response = await this._http.Fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/Provider/update/${id}`, {
+    const response = await this._http.Fetch(`${backendUrl(`/api/Provider/update/${id}`)}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(request),
@@ -45,7 +46,7 @@ export class ProviderRepository implements IProviderRepository {
     request: GetAllProvidersRequest = {},
   ): Promise<GetAllProvidersResponse> => {
     const url = new URL(
-      `${process.env.NEXT_PUBLIC_API_URL}/api/Provider/getall`,
+      `${backendUrl("/api/Provider/getall")}`,
     );
 
     if (request.searchQuery != null) {
@@ -74,7 +75,7 @@ export class ProviderRepository implements IProviderRepository {
 
   Get = async (id: number): Promise<GetProviderResponse> => {
     const response = await this._http.Fetch(
-      `${process.env.NEXT_PUBLIC_API_URL}/api/Provider/get/${id}`,
+      `${backendUrl(`/api/Provider/get/${id}`)}`,
     );
     const payload: ApiResponse<GetProviderResponse> = await response.json();
     return payload.data;
@@ -85,7 +86,7 @@ export class ProviderRepository implements IProviderRepository {
     request: CreateProviderUsersRequest,
   ): Promise<CreateProviderUsersResponse> => {
     const response = await this._http.Fetch(
-      `${process.env.NEXT_PUBLIC_API_URL}/api/Provider/createusers/${providerId}`,
+      `${backendUrl(`/api/Provider/createusers/${providerId}`)}`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -97,13 +98,13 @@ export class ProviderRepository implements IProviderRepository {
   };
 
   GetUsers = async (id: number): Promise<GetProviderUsersResponse> => {
-    const response = await this._http.Fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/Provider/getusers/${id}`);
+    const response = await this._http.Fetch(`${backendUrl(`/api/Provider/getusers/${id}`)}`);
     const payload: ApiResponse<GetProviderUsersResponse> = await response.json();
     return payload.data;
   };
 
   Active = async (id: number): Promise<ChangeProviderStatusResponse> => {
-    const response = await this._http.Fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/Provider/active/${id}`, {
+    const response = await this._http.Fetch(`${backendUrl(`/api/Provider/active/${id}`)}`, {
       method: "PUT",
     });
     const payload: ApiResponse<ChangeProviderStatusResponse> = await response.json();
@@ -111,7 +112,7 @@ export class ProviderRepository implements IProviderRepository {
   };
 
   DeActive = async (id: number): Promise<ChangeProviderStatusResponse> => {
-    const response = await this._http.Fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/Provider/deactive/${id}`, {
+    const response = await this._http.Fetch(`${backendUrl(`/api/Provider/deactive/${id}`)}`, {
       method: "PUT",
     });
     const payload: ApiResponse<ChangeProviderStatusResponse> = await response.json();

@@ -55,3 +55,22 @@ export function getTokenMaxAgeSeconds(token: string): number | undefined {
   const seconds = payload.exp - Math.floor(Date.now() / 1000);
   return seconds > 0 ? seconds : undefined;
 }
+
+export function getValidAccessToken(
+  token: string | undefined,
+): string | null {
+  if (!token) {
+    return null;
+  }
+
+  const payload = decodeJwtPayload(token);
+  if (!payload) {
+    return null;
+  }
+
+  if (typeof payload.exp === "number" && payload.exp * 1000 <= Date.now()) {
+    return null;
+  }
+
+  return token;
+}

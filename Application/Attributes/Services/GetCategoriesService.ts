@@ -17,6 +17,10 @@ export class GetCategoriesService implements IGetCategoriesService {
       Id: response.id,
       Name: response.name,
       Description: response.description,
+      ImageFileId:
+        response.imageFileId == null || response.imageFileId === ""
+          ? null
+          : Number(response.imageFileId),
     }));
   };
 }
