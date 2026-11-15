@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { HeartHandIcon } from "@/Presentation/Svgs/HeartHandIcon";
+import { HeartHandIcon } from "@/presentation/Svgs/HeartHandIcon";
 
 const Logo = () => {
   return (

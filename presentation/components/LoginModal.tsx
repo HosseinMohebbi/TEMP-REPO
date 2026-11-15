@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { LogIn, X } from "lucide-react";
 import { resolvePostLoginPath } from "@/Application/Auth/Utils/session";
-import { login } from "@/app/Actions/Login";
-import { DonorRegisterModal } from "@/Presentation/components/DonorRegisterModal";
+import { loginAction } from "@/app/Actions/LoginAction";
+import { DonorRegisterModal } from "@/presentation/components/DonorRegisterModal";
 
 type LoginModalProps = {
   isOpen: boolean;
@@ -54,7 +54,7 @@ function LoginForm({ onClose, onOpenRegister }: LoginFormProps) {
     setIsSubmitting(true);
 
     try {
-      const result = await login({
+      const result = await loginAction({
         Username: username.trim(),
         Password: password,
       });

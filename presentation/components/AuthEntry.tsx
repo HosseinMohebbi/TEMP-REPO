@@ -1,15 +1,15 @@
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
-import { getJwtPayload } from "@/app/Actions/GetJwtPayload";
+import { getJwtPayloadAction } from "@/app/Actions/GetJwtPayloadAction";
 import { getRolesFromPayload } from "@/Application/Auth/Utils/jwt";
 import { getPanelPathForRoles } from "@/Application/Auth/Utils/roleRoutes";
-import { LoginEntryButton } from "@/Presentation/components/LoginEntryButton";
+import { LoginEntryButton } from "@/presentation/components/LoginEntryButton";
 
 const entryClassName =
   "inline-flex items-center gap-1 rounded-full px-2 py-2 text-sm font-medium text-white/95 transition-colors hover:text-white sm:px-3 cursor-pointer";
 
 export async function AuthEntry() {
-  const payload = await getJwtPayload();
+  const payload = await getJwtPayloadAction();
 
   if (payload) {
     const panelPath = getPanelPathForRoles(getRolesFromPayload(payload)) ?? "/";

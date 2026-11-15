@@ -9,7 +9,7 @@ import {
 import type { GetCategoriesServiceOutputDTO } from "@/Application/Attributes/DTOs/Output/GetCategoriesServiceOutputDTO";
 import type { ProductSubCategoryItemDTO } from "@/Application/Attributes/Services/ProductSubCategoriesService";
 import { toPersianDigits } from "@/Application/utils/toPersianDigits";
-import { ImageUploadField } from "@/Presentation/components/io";
+import { ImageUploadField } from "@/presentation/components/io";
 
 export type AttributeValueFormState = {
   Name: string;

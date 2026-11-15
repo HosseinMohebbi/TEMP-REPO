@@ -22,12 +22,14 @@ export type PanelSidebarChild = {
   id: string;
   title: string;
   icon: PanelSidebarIconName;
+  path: string;
 };
 
 export type PanelSidebarItem = {
   id: string;
   title: string;
   icon: PanelSidebarIconName;
+  path?: string;
   children?: PanelSidebarChild[];
 };
 
@@ -40,44 +42,129 @@ export type PanelSidebarRole =
 
 export const PanelSidebarList: Record<PanelSidebarRole, PanelSidebarItem[]> = {
   group: [
-    { id: "dashboard", title: "داشبورد گروه مردمی", icon: "grid" },
-    { id: "group-entry", title: "پروفایل گروه", icon: "people" },
-    { id: "catalog", title: "فروشگاه کالاها", icon: "bag" },
-    { id: "cart", title: "سبد خرید", icon: "cart" },
-    { id: "v3-orders", title: "پیگیری سفارش‌ها", icon: "file" },
-    { id: "distribution", title: "گزارش توزیع", icon: "people" },
-    { id: "support", title: "پشتیبانی", icon: "help" },
+    { id: "dashboard", title: "داشبورد گروه مردمی", icon: "grid", path: "/panel" },
+    {
+      id: "group-entry",
+      title: "پروفایل گروه",
+      icon: "people",
+      path: "/panel/group-entry",
+    },
+    { id: "catalog", title: "فروشگاه کالاها", icon: "bag", path: "/panel/catalog" },
+    { id: "cart", title: "سبد خرید", icon: "cart", path: "/panel/cart" },
+    {
+      id: "v3-orders",
+      title: "پیگیری سفارش‌ها",
+      icon: "file",
+      path: "/panel/v3-orders",
+    },
+    {
+      id: "distribution",
+      title: "گزارش توزیع",
+      icon: "people",
+      path: "/panel/distribution",
+    },
+    { id: "support", title: "پشتیبانی", icon: "help", path: "/panel/support" },
   ],
   donor: [
-    { id: "dashboard", title: "داشبورد خیر", icon: "grid" },
-    { id: "b5-donor-supplies", title: "سوابق تأمین و موجودی", icon: "box" },
-    { id: "b5-donor-distributions", title: "توزیع به گروه‌ها", icon: "truck" },
-    { id: "b5-donor-beneficiaries", title: "دریافت‌کنندگان نهایی", icon: "people" },
-    { id: "catalog", title: "فروشگاه / حمایت از کالا", icon: "bag" },
-    { id: "donate", title: "ثبت اهدای کالا", icon: "gift" },
-    { id: "impact", title: "گزارش اثرگذاری", icon: "chart" },
-    { id: "profile", title: "اطلاعات حساب", icon: "people" },
-    { id: "support", title: "پشتیبانی", icon: "help" },
+    { id: "dashboard", title: "داشبورد خیر", icon: "grid", path: "/panel" },
+    {
+      id: "b5-donor-supplies",
+      title: "سوابق تأمین و موجودی",
+      icon: "box",
+      path: "/panel/b5-donor-supplies",
+    },
+    {
+      id: "b5-donor-distributions",
+      title: "توزیع به گروه‌ها",
+      icon: "truck",
+      path: "/panel/b5-donor-distributions",
+    },
+    {
+      id: "b5-donor-beneficiaries",
+      title: "دریافت‌کنندگان نهایی",
+      icon: "people",
+      path: "/panel/b5-donor-beneficiaries",
+    },
+    {
+      id: "catalog",
+      title: "فروشگاه / حمایت از کالا",
+      icon: "bag",
+      path: "/panel/catalog",
+    },
+    { id: "donate", title: "ثبت اهدای کالا", icon: "gift", path: "/panel/donate" },
+    {
+      id: "impact",
+      title: "گزارش اثرگذاری",
+      icon: "chart",
+      path: "/panel/impact",
+    },
+    {
+      id: "profile",
+      title: "اطلاعات حساب",
+      icon: "people",
+      path: "/panel/profile",
+    },
+    { id: "support", title: "پشتیبانی", icon: "help", path: "/panel/support" },
   ],
   sponsor: [
-    { id: "dashboard", title: "داشبورد نهاد حامی", icon: "grid" },
-    { id: "inventory", title: "کالاهای تأمین‌شده", icon: "box" },
-    { id: "groups", title: "گروه‌های مورد حمایت", icon: "people" },
-    { id: "sponsororders", title: "توزیع و سفارش‌ها", icon: "truck" },
-    { id: "impact", title: "گزارش اثرگذاری", icon: "chart" },
-    { id: "integrations", title: "اتصال و API", icon: "settings" },
+    { id: "dashboard", title: "داشبورد نهاد حامی", icon: "grid", path: "/panel" },
+    {
+      id: "inventory",
+      title: "کالاهای تأمین‌شده",
+      icon: "box",
+      path: "/panel/inventory",
+    },
+    { id: "groups", title: "گروه‌های مورد حمایت", icon: "people", path: "/panel/groups" },
+    {
+      id: "sponsororders",
+      title: "توزیع و سفارش‌ها",
+      icon: "truck",
+      path: "/panel/sponsororders",
+    },
+    {
+      id: "impact",
+      title: "گزارش اثرگذاری",
+      icon: "chart",
+      path: "/panel/impact",
+    },
+    {
+      id: "integrations",
+      title: "اتصال و API",
+      icon: "settings",
+      path: "/panel/integrations",
+    },
   ],
   admin: [
-    { id: "dashboard", title: "داشبورد مدیریت", icon: "grid" },
-    { id: "donations", title: "پیشنهادهای اهدایی", icon: "gift" },
+    { id: "dashboard", title: "داشبورد مدیریت", icon: "grid", path: "/panel" },
+    {
+      id: "donations",
+      title: "پیشنهادهای اهدایی",
+      icon: "gift",
+      path: "/panel/donations",
+    },
     {
       id: "inbound",
       title: "ورود به انبار",
       icon: "download",
       children: [
-        { id: "product-approvals", title: "تأیید و انتشار کالا", icon: "check" },
-        { id: "barcode", title: "بارکد و لیبل", icon: "scan" },
-        { id: "product-editor", title: "تعریف کالای جدید", icon: "plus" },
+        {
+          id: "product-approvals",
+          title: "تأیید و انتشار کالا",
+          icon: "check",
+          path: "/panel/product-approvals",
+        },
+        {
+          id: "barcode",
+          title: "بارکد و لیبل",
+          icon: "scan",
+          path: "/panel/barcode",
+        },
+        {
+          id: "createnewproduct",
+          title: "تعریف کالای جدید",
+          icon: "plus",
+          path: "/panel/createnewproduct",
+        },
       ],
     },
     {
@@ -85,9 +172,24 @@ export const PanelSidebarList: Record<PanelSidebarRole, PanelSidebarItem[]> = {
       title: "خروج از انبار",
       icon: "truck",
       children: [
-        { id: "adminorders", title: "لیست سفارش های ارسالی", icon: "file" },
-        { id: "manager-queue", title: "ثبت حواله خروج انبار", icon: "check" },
-        { id: "shipment-api", title: "ثبت کد رهگیری مرسوله ها", icon: "truck" },
+        {
+          id: "adminorders",
+          title: "لیست سفارش های ارسالی",
+          icon: "file",
+          path: "/panel/adminorders",
+        },
+        {
+          id: "manager-queue",
+          title: "ثبت حواله خروج انبار",
+          icon: "check",
+          path: "/panel/manager-queue",
+        },
+        {
+          id: "shipment-api",
+          title: "ثبت کد رهگیری مرسوله ها",
+          icon: "truck",
+          path: "/panel/shipment-api",
+        },
       ],
     },
     {
@@ -95,30 +197,80 @@ export const PanelSidebarList: Record<PanelSidebarRole, PanelSidebarItem[]> = {
       title: "تنظیمات",
       icon: "settings",
       children: [
-        { id: "users", title: "مدیریت کاربران", icon: "people" },
-        { id: "groups", title: "مدیریت گروه‌ها", icon: "people" },
-        { id: "inventory", title: "مدیریت انبار", icon: "box" },
-        { id: "providers", title: "تعریف تأمین‌کننده/خیر", icon: "shield" },
-        { id: "payments", title: "ثبت تعرفه خدمات", icon: "wallet" },
-        { id: "base-information", title: "تعریف اطلاعات پایه", icon: "settings" },
-        { id: "cms", title: "محتوای سایت", icon: "edit" },
-        { id: "integrations", title: "API و رویدادها", icon: "settings" },
+        { id: "users", title: "مدیریت کاربران", icon: "people", path: "/panel/users" },
+        { id: "groups", title: "مدیریت گروه‌ها", icon: "people", path: "/panel/groups" },
+        {
+          id: "inventory",
+          title: "مدیریت انبار",
+          icon: "box",
+          path: "/panel/inventory",
+        },
+        {
+          id: "providers",
+          title: "تعریف تأمین‌کننده/خیر",
+          icon: "shield",
+          path: "/panel/providers",
+        },
+        {
+          id: "payments",
+          title: "ثبت تعرفه خدمات",
+          icon: "wallet",
+          path: "/panel/payments",
+        },
+        {
+          id: "base-information",
+          title: "تعریف اطلاعات پایه",
+          icon: "settings",
+          path: "/panel/base-information",
+        },
+        { id: "cms", title: "محتوای سایت", icon: "edit", path: "/panel/cms" },
+        {
+          id: "integrations",
+          title: "API و رویدادها",
+          icon: "settings",
+          path: "/panel/integrations",
+        },
       ],
     },
-    { id: "products", title: "لیست کالاها", icon: "bag" },
-    { id: "admin-stock", title: "موجودی و قفسه‌بندی", icon: "box" },
-    { id: "analytics", title: "گزارش‌های مدیریتی", icon: "chart" },
+    { id: "products", title: "لیست کالاها", icon: "bag", path: "/panel/products" },
+    {
+      id: "admin-stock",
+      title: "موجودی و قفسه‌بندی",
+      icon: "box",
+      path: "/panel/admin-stock",
+    },
+    {
+      id: "analytics",
+      title: "گزارش‌های مدیریتی",
+      icon: "chart",
+      path: "/panel/analytics",
+    },
   ],
   warehouse: [
-    { id: "dashboard", title: "داشبورد انباردار", icon: "grid" },
+    { id: "dashboard", title: "داشبورد انباردار", icon: "grid", path: "/panel" },
     {
       id: "in",
       title: "ورود به انبار",
       icon: "download",
       children: [
-        { id: "barcode", title: "بارکد و لیبل", icon: "scan" },
-        { id: "product-editor", title: "تعریف کالای جدید", icon: "plus" },
-        { id: "lot-editor", title: "ثبت رسید انبار", icon: "download" },
+        {
+          id: "barcode",
+          title: "بارکد و لیبل",
+          icon: "scan",
+          path: "/panel/barcode",
+        },
+        {
+          id: "createnewproduct",
+          title: "تعریف کالای جدید",
+          icon: "plus",
+          path: "/panel/createnewproduct",
+        },
+        {
+          id: "lot-editor",
+          title: "ثبت رسید انبار",
+          icon: "download",
+          path: "/panel/lot-editor",
+        },
       ],
     },
     {
@@ -126,12 +278,32 @@ export const PanelSidebarList: Record<PanelSidebarRole, PanelSidebarItem[]> = {
       title: "خروج از انبار",
       icon: "truck",
       children: [
-        { id: "adminorders", title: "لیست سفارش های ارسالی", icon: "file" },
-        { id: "pick-queue", title: "ثبت خروج از انبار", icon: "file" },
-        { id: "dispatch", title: "رهگیری سفارش ها", icon: "truck" },
+        {
+          id: "adminorders",
+          title: "لیست سفارش های ارسالی",
+          icon: "file",
+          path: "/panel/adminorders",
+        },
+        {
+          id: "pick-queue",
+          title: "ثبت خروج از انبار",
+          icon: "file",
+          path: "/panel/pick-queue",
+        },
+        {
+          id: "dispatch",
+          title: "رهگیری سفارش ها",
+          icon: "truck",
+          path: "/panel/dispatch",
+        },
       ],
     },
-    { id: "products", title: "لیست کالاها", icon: "bag" },
-    { id: "inventory", title: "موجودی و قفسه‌بندی", icon: "box" },
+    { id: "products", title: "لیست کالاها", icon: "bag", path: "/panel/products" },
+    {
+      id: "inventory",
+      title: "موجودی و قفسه‌بندی",
+      icon: "box",
+      path: "/panel/inventory",
+    },
   ],
 };

@@ -1,6 +1,7 @@
 import "server-only";
 
 import { cache } from "react";
+import { connection } from "next/server";
 import { cookies } from "next/headers";
 import { ACCESS_TOKEN_COOKIE } from "@/Application/Auth/Utils/roleRoutes";
 import {
@@ -16,7 +17,9 @@ export type JwtPayload = AuthJwtPayload & {
   aud?: string | string[];
 };
 
-export const getJwtPayload = cache(async (): Promise<JwtPayload | null> => {
+export const getJwtPayloadAction = cache(async (): Promise<JwtPayload | null> => {
+  await connection();
+
   const token = getValidAccessToken(
     (await cookies()).get(ACCESS_TOKEN_COOKIE)?.value,
   );

@@ -1,9 +1,7 @@
-import React from 'react'
+import Main from "@/presentation/Panel/createnewproduct/Main";
 
 const page = () => {
-  return (
-    <div>page</div>
-  )
-}
+  return <Main />;
+};
 
-export default page
+export default page;

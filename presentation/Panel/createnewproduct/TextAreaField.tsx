@@ -1,11 +1,14 @@
 import type { Dispatch, SetStateAction } from "react";
 
+type FormDataValue = string | number | Record<string, string | number>;
+type FormDataState = Record<string, FormDataValue>;
+
 type TextAreaFieldProps = {
   label: string;
   name: string;
   placeholder: string;
-  state: string;
-  setter: Dispatch<SetStateAction<string>>;
+  state: FormDataState;
+  setter: Dispatch<SetStateAction<FormDataState>>;
   className?: string;
   secondName?: string;
   required?: boolean;
@@ -13,6 +16,28 @@ type TextAreaFieldProps = {
   validationMessage?: string;
   min?: number;
   max?: number;
+};
+
+const getFieldValue = (
+  state: FormDataState,
+  name: string,
+  secondName?: string,
+): string => {
+  const raw = state[name];
+
+  if (secondName) {
+    if (raw != null && typeof raw === "object") {
+      return String(raw[secondName] ?? "");
+    }
+
+    return "";
+  }
+
+  if (raw != null && typeof raw === "object") {
+    return "";
+  }
+
+  return String(raw ?? "");
 };
 
 const TextAreaField = ({
@@ -29,32 +54,59 @@ const TextAreaField = ({
   min,
   max,
 }: TextAreaFieldProps) => {
-  const isEmpty = state.trim() === "";
-  const length = state.length;
+  const value = getFieldValue(state, name, secondName);
+  const isEmpty = value.trim() === "";
+  const length = value.length;
   const isRequiredInvalid = required && isEmpty;
   const isMinInvalid = min != null && !isEmpty && length < min;
   const isMaxInvalid = max != null && length > max;
   const isInvalid = isRequiredInvalid || isMinInvalid || isMaxInvalid;
 
   return (
-    <label className={className}>
-      <span>
+    <label className={`flex w-full flex-col gap-1.5 ${className ?? ""}`}>
+      <span className="text-sm font-medium text-foreground">
         {label}
-        {required ? " *" : null}
+        {required ? <span className="text-red-500"> *</span> : null}
       </span>
-      {secondName ? <span>{secondName}</span> : null}
       <textarea
-        name={name}
+        name={secondName ? `${name}.${secondName}` : name}
         placeholder={placeholder}
-        value={state}
+        value={value}
         required={required}
         disabled={disabled}
         minLength={min}
         maxLength={max}
         aria-invalid={isInvalid}
-        onChange={(event) => setter(event.target.value)}
+        onChange={(event) => {
+          const nextValue = event.target.value;
+
+          setter((prev) => {
+            if (secondName) {
+              const existing = prev[name];
+              const nested =
+                existing != null && typeof existing === "object" ? existing : {};
+
+              return {
+                ...prev,
+                [name]: {
+                  ...nested,
+                  [secondName]: nextValue,
+                },
+              };
+            }
+
+            return {
+              ...prev,
+              [name]: nextValue,
+            };
+          });
+        }}
+        rows={4}
+        className="min-h-28 w-full resize-y rounded-lg border border-border bg-white px-3.5 py-2.5 text-sm text-foreground outline-none transition-colors placeholder:text-muted/70 focus:border-brand disabled:cursor-not-allowed disabled:bg-surface disabled:opacity-70"
       />
-      {isInvalid && validationMessage ? <span>{validationMessage}</span> : null}
+      {isInvalid && validationMessage ? (
+        <span className="text-xs text-red-500">{validationMessage}</span>
+      ) : null}
     </label>
   );
 };

@@ -12,18 +12,24 @@ export class IORepository implements IIORepository {
     path: string,
     file: File,
   ): Promise<UploadFileResponse> => {
-    const formData = new FormData();
-    formData.append("file", file);
+    if (!file || file.size <= 0) {
+      throw new Error("فایل ارسال نشده است.");
+    }
 
-    const response = await this._http.Fetch(
-      `${backendUrl(path)}`,
-      {
-        method: "POST",
-        body: formData,
-      },
-    );
+    const formData = new FormData();
+    formData.append("file", file, file.name);
+
+    const response = await this._http.Fetch(backendUrl(path), {
+      method: "POST",
+      body: formData,
+    });
 
     const payload: ApiResponse<UploadFileResponse> = await response.json();
+
+    if (!response.ok || !payload.data?.id) {
+      throw new Error(payload.errors?.[0] ?? "آپلود فایل ناموفق بود.");
+    }
+
     return payload.data;
   };
 

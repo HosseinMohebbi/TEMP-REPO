@@ -1,7 +1,7 @@
 import {
   StockManagersPage,
   type StockManagerRole,
-} from "@/Presentation/Panel/Stocks/StockManagersPage";
+} from "@/presentation/Panel/Stocks/StockManagersPage";
 
 type ManagersRouteProps = {
   params: Promise<{

@@ -1,7 +1,7 @@
-import { getJwtPayload } from "@/app/Actions/GetJwtPayload";
+import { getJwtPayloadAction } from "@/app/Actions/GetJwtPayloadAction";
 import { getRolesFromPayload } from "@/Application/Auth/Utils/jwt";
 import { getSidebarRoleForRoles } from "@/Application/Auth/Utils/roleRoutes";
-import { PlaceholderPage } from "@/Presentation/Panel/PlaceholderPage";
+import { PlaceholderPage } from "@/presentation/Panel/PlaceholderPage";
 
 const DASHBOARD_TITLES: Record<string, string> = {
   admin: "داشبورد مدیریت",
@@ -12,7 +12,7 @@ const DASHBOARD_TITLES: Record<string, string> = {
 };
 
 export default async function PanelHomePage() {
-  const roles = getRolesFromPayload(await getJwtPayload());
+  const roles = getRolesFromPayload(await getJwtPayloadAction());
   const sidebarRole = getSidebarRoleForRoles(roles);
   const title =
     (sidebarRole && DASHBOARD_TITLES[sidebarRole]) || "داشبورد";

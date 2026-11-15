@@ -21,6 +21,11 @@ export class AuthRepository implements IAuthRepository {
       },
     );
     const payload: ApiResponse<LoginResponse> = await response.json();
+
+    if (!response.ok || !payload.data?.accessToken) {
+      throw new Error(payload.errors?.[0] ?? "ورود ناموفق بود.");
+    }
+
     return payload.data;
   };
 
@@ -32,6 +37,11 @@ export class AuthRepository implements IAuthRepository {
       },
     );
     const payload: ApiResponse<AuthRefreshResponse> = await response.json();
+
+    if (!response.ok || !payload.data) {
+      throw new Error(payload.errors?.[0] ?? "تمدید نشست ناموفق بود.");
+    }
+
     return payload.data;
   };
 }

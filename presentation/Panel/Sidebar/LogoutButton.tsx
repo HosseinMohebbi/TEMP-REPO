@@ -2,7 +2,7 @@
 
 import { useTransition } from "react";
 import { LogOut } from "lucide-react";
-import { logout } from "@/app/Actions/Logout";
+import { logoutAction } from "@/app/Actions/LogoutAction";
 
 export default function LogoutButton() {
   const [isPending, startTransition] = useTransition();
@@ -14,7 +14,7 @@ export default function LogoutButton() {
         disabled={isPending}
         onClick={() => {
           startTransition(() => {
-            void logout();
+            void logoutAction();
           });
         }}
         className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm text-white transition-colors hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-70"

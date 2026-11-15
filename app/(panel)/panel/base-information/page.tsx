@@ -1,4 +1,4 @@
-import { BaseInformationPage } from "@/Presentation/Panel/BaseInformation/BaseInformationPage";
+import { BaseInformationPage } from "@/presentation/Panel/BaseInformation/BaseInformationPage";
 
 export default function PanelBaseInformationPage() {
   return <BaseInformationPage />;

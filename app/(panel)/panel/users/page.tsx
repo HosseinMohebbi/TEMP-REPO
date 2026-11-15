@@ -1,4 +1,4 @@
-import { UsersManagementPage } from "@/Presentation/Panel/Users/UsersManagementPage";
+import { UsersManagementPage } from "@/presentation/Panel/Users/UsersManagementPage";
 
 export default function PanelUsersPage() {
   return <UsersManagementPage />;

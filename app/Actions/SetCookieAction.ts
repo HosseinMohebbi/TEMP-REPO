@@ -6,7 +6,7 @@ type SetCookieOptions = {
   maxAge?: number;
 };
 
-export const setCookie = async (
+export const setCookieAction = async (
   name: string,
   value: string,
   options?: SetCookieOptions,
