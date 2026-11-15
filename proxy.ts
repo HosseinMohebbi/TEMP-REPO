@@ -1,6 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { ACCESS_TOKEN_COOKIE } from "@/Application/Auth/Utils/roleRoutes";
-import { getValidAccessToken } from "@/Application/Auth/Utils/jwt";
+import {
+  ACCESS_TOKEN_COOKIE,
+  canAccessPanelPath,
+  getPanelPathForRoles,
+} from "@/Application/Auth/Utils/roleRoutes";
+import {
+  getRolesFromAccessToken,
+  getValidAccessToken,
+} from "@/Application/Auth/Utils/jwt";
 
 export function proxy(request: NextRequest) {
   const token = getValidAccessToken(
@@ -23,6 +30,15 @@ export function proxy(request: NextRequest) {
       maxAge: 0,
     });
     return response;
+  }
+
+  const roles = getRolesFromAccessToken(token);
+  const pathname = request.nextUrl.pathname;
+
+  if (!canAccessPanelPath(roles, pathname)) {
+    const allowedPath = getPanelPathForRoles(roles);
+    const redirectUrl = new URL(allowedPath ?? "/", request.url);
+    return NextResponse.redirect(redirectUrl);
   }
 
   return NextResponse.next();
