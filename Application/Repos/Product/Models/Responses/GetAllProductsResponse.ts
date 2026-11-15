@@ -20,12 +20,12 @@ interface GetAllProductsResponseProductBrandItem {
 interface GetAllProductsResponseProductItem {
   id: number;
   productName: string;
-  mainCategory: GetAllProductsResponseMainCategoryItem;
-  subCategory: GetAllProductsResponseSubCategoryItem;
+  mainCategory: GetAllProductsResponseMainCategoryItem | null;
+  subCategory: GetAllProductsResponseSubCategoryItem | null;
   audienceGroup: ProductAudienceGroup;
   productUnit: ProductUnit | null;
   sizeUnit: ProductSizeUnit | null;
-  productBrand: GetAllProductsResponseProductBrandItem;
+  productBrand: GetAllProductsResponseProductBrandItem | null;
   type: string;
   mainImageFileId: number | null;
 }

@@ -15,7 +15,6 @@ const PAGE_TITLES: Record<string, string> = {
   payments: "ثبت تعرفه خدمات",
   cms: "محتوای سایت",
   integrations: "API و رویدادها",
-  products: "لیست کالاها",
   "admin-stock": "موجودی و قفسه‌بندی",
   analytics: "گزارش‌های مدیریتی",
   "group-entry": "پروفایل گروه",

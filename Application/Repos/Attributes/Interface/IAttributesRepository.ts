@@ -12,6 +12,7 @@ import { GetCategoriesResponse } from "@/Application/Repos/Attributes/Models/Res
 import { GetCitiesResponse } from "@/Application/Repos/Attributes/Models/Responses/GetCitiesResponse";
 import { GetProductBrandsResponse } from "@/Application/Repos/Attributes/Models/Responses/GetProductBrandsResponse";
 import { GetProductColorsResponse } from "@/Application/Repos/Attributes/Models/Responses/GetProductColorsResponse";
+import { GetProductMainCategoriesResponse } from "@/Application/Repos/Attributes/Models/Responses/GetProductMainCategoriesResponse";
 import { GetProductMaterialsResponse } from "@/Application/Repos/Attributes/Models/Responses/GetProductMaterialsResponse";
 import { GetProductSubCategoriesResponse } from "@/Application/Repos/Attributes/Models/Responses/GetProductSubCategoriesResponse";
 import { GetProviderTypesResponse } from "@/Application/Repos/Attributes/Models/Responses/GetProviderTypesResponse";
@@ -24,6 +25,7 @@ export interface IAttributesRepository {
   GetCities: (provinceId?: number) => Promise<GetCitiesResponse[]>;
   GetProviderTypes: () => Promise<GetProviderTypesResponse[]>;
 
+  GetProductMainCategories: () => Promise<GetProductMainCategoriesResponse[]>;
   GetProductColors: () => Promise<GetProductColorsResponse[]>;
   CreateProductColor: (request: CreateProductColorRequest) => Promise<void>;
   UpdateProductColor: (
