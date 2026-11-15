@@ -21,12 +21,22 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/admin/settings/users",
-        destination: "/panel/user-management",
+        destination: "/panel/users",
         permanent: false,
       },
       {
         source: "/admin/settings/providers",
-        destination: "/panel/supplier-policies",
+        destination: "/panel/providers",
+        permanent: false,
+      },
+      {
+        source: "/panel/user-management",
+        destination: "/panel/users",
+        permanent: false,
+      },
+      {
+        source: "/panel/supplier-policies",
+        destination: "/panel/providers",
         permanent: false,
       },
       {

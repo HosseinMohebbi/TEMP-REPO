@@ -5,6 +5,13 @@ export interface GetAllPeopleGroupsResponse {
   totalCount: number;
 }
 
+export interface GetAllPeopleGroupsResponseProviderItem {
+  id: number;
+  name: string;
+  type: number;
+  isActive: boolean;
+}
+
 export interface GetAllPeopleGroupsResponsePeopleGroupItem {
   id: number;
   name: string;
@@ -15,4 +22,5 @@ export interface GetAllPeopleGroupsResponsePeopleGroupItem {
   city: string;
   province: string;
   isActive: boolean;
+  provider?: GetAllPeopleGroupsResponseProviderItem | null;
 }

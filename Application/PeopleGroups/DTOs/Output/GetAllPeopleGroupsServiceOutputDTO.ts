@@ -1,0 +1,27 @@
+export interface GetAllPeopleGroupsProviderServiceOutputDTO {
+  Id: number;
+  Name: string;
+  Type: number;
+  IsActive: boolean;
+}
+
+export interface GetAllPeopleGroupsItemServiceOutputDTO {
+  Id: number;
+  Name: string;
+  ManagerName: string;
+  ManagerPhoneNumber: string;
+  ManagerNationalId: string;
+  Address: string;
+  City: string;
+  Province: string;
+  IsActive: boolean;
+  Provider: GetAllPeopleGroupsProviderServiceOutputDTO | null;
+}
+
+export interface GetAllPeopleGroupsServiceOutputDTO {
+  Items: GetAllPeopleGroupsItemServiceOutputDTO[];
+  Page: number;
+  TotalPages: number;
+  TotalCount: number;
+  PageSize: number;
+}

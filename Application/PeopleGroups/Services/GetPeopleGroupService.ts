@@ -1,0 +1,27 @@
+import type { IHttpMethod } from "@/Application/interfaces/IHttpMethod";
+import type { IRepository } from "@/Application/Repos/Interface/IRepositroy";
+import { Repository } from "@/Infrastructure/Repositories/Repository";
+import type { GetPeopleGroupServiceOutputDTO } from "../DTOs/Output/GetPeopleGroupServiceOutputDTO";
+import type { IGetPeopleGroupService } from "../Interfaces/IGetPeopleGroupService";
+
+export class GetPeopleGroupService implements IGetPeopleGroupService {
+  private readonly repo: IRepository;
+
+  constructor(http: IHttpMethod) {
+    this.repo = new Repository(http);
+  }
+
+  GetById = async (id: number): Promise<GetPeopleGroupServiceOutputDTO> => {
+    const response = await this.repo.PeopleGroup.Get(id);
+
+    return {
+      Id: response.id,
+      Name: response.name ?? "",
+      ProviderReferrerId: response.providerReferrerId,
+      ManagerUserId: response.managerUserId,
+      ProvinceId: response.provinceId,
+      CityId: response.cityId,
+      Address: response.address ?? "",
+    };
+  };
+}

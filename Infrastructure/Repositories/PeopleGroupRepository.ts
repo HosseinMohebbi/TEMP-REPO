@@ -8,7 +8,7 @@ import { CreatePeopleGroupResponse } from "@/Application/Repos/PeopleGroup/Model
 import { GetAllPeopleGroupsResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/GetAllPeopleGroupsResponse";
 import { GetPeopleGroupResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/GetPeopleGroupResponse";
 import { UpdatePeopleGroupResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/UpdatePeopleGroupResponse";
-import { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
+import { IHttpMethod } from "@/Application/interfaces/IHttpMethod";
 import { backendUrl } from "@/Infrastructure/Config/backendUrl";
 
 export class PeopleGroupRepository implements IPeopleGroupRepository {
@@ -17,12 +17,20 @@ export class PeopleGroupRepository implements IPeopleGroupRepository {
   Create = async (
     request: CreatePeopleGroupRequest,
   ): Promise<CreatePeopleGroupResponse> => {
-    const response = await this._http.Fetch(`${backendUrl("/api/PeopleGroup/create")}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(request),
-    });
+    const response = await this._http.Fetch(
+      `${backendUrl("/api/PeopleGroup/create")}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(request),
+      },
+    );
     const payload: ApiResponse<CreatePeopleGroupResponse> = await response.json();
+
+    if (!response.ok || !payload.data) {
+      throw new Error(payload.errors?.[0] ?? "ثبت گروه ناموفق بود.");
+    }
+
     return payload.data;
   };
 
@@ -30,21 +38,27 @@ export class PeopleGroupRepository implements IPeopleGroupRepository {
     id: number,
     request: UpdatePeopleGroupRequest,
   ): Promise<UpdatePeopleGroupResponse> => {
-    const response = await this._http.Fetch(`${backendUrl(`/api/PeopleGroup/update/${id}`)}`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(request),
-    });
+    const response = await this._http.Fetch(
+      `${backendUrl(`/api/PeopleGroup/update/${id}`)}`,
+      {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(request),
+      },
+    );
     const payload: ApiResponse<UpdatePeopleGroupResponse> = await response.json();
+
+    if (!response.ok || !payload.data) {
+      throw new Error(payload.errors?.[0] ?? "ویرایش گروه ناموفق بود.");
+    }
+
     return payload.data;
   };
 
   GetAll = async (
     request: GetAllPeopleGroupsRequest = {},
   ): Promise<GetAllPeopleGroupsResponse> => {
-    const url = new URL(
-      `${backendUrl("/api/PeopleGroup/getall")}`,
-    );
+    const url = new URL(`${backendUrl("/api/PeopleGroup/getall")}`);
 
     if (request.searchQuery != null) {
       url.searchParams.set("SearchQuery", request.searchQuery);
@@ -60,29 +74,63 @@ export class PeopleGroupRepository implements IPeopleGroupRepository {
     }
 
     const response = await this._http.Fetch(url.toString());
-    const payload: ApiResponse<GetAllPeopleGroupsResponse> = await response.json();
-    return payload.data;
+    const payload: ApiResponse<GetAllPeopleGroupsResponse> =
+      await response.json();
+
+    return (
+      payload.data ?? {
+        groupes: [],
+        page: 1,
+        pageCount: 1,
+        totalCount: 0,
+      }
+    );
   };
 
   Get = async (id: number): Promise<GetPeopleGroupResponse> => {
-    const response = await this._http.Fetch(`${backendUrl(`/api/PeopleGroup/get/${id}`)}`);
+    const response = await this._http.Fetch(
+      `${backendUrl(`/api/PeopleGroup/get/${id}`)}`,
+    );
     const payload: ApiResponse<GetPeopleGroupResponse> = await response.json();
+
+    if (!response.ok || !payload.data) {
+      throw new Error(payload.errors?.[0] ?? "گروه یافت نشد.");
+    }
+
     return payload.data;
   };
 
   Active = async (id: number): Promise<ChangePeopleGroupStatusResponse> => {
-    const response = await this._http.Fetch(`${backendUrl(`/api/PeopleGroup/active/${id}`)}`, {
-      method: "PUT",
-    });
-    const payload: ApiResponse<ChangePeopleGroupStatusResponse> = await response.json();
+    const response = await this._http.Fetch(
+      `${backendUrl(`/api/PeopleGroup/active/${id}`)}`,
+      {
+        method: "PUT",
+      },
+    );
+    const payload: ApiResponse<ChangePeopleGroupStatusResponse> =
+      await response.json();
+
+    if (!response.ok || !payload.data) {
+      throw new Error(payload.errors?.[0] ?? "فعال‌سازی گروه ناموفق بود.");
+    }
+
     return payload.data;
   };
 
   DeActive = async (id: number): Promise<ChangePeopleGroupStatusResponse> => {
-    const response = await this._http.Fetch(`${backendUrl(`/api/PeopleGroup/deactive/${id}`)}`, {
-      method: "PUT",
-    });
-    const payload: ApiResponse<ChangePeopleGroupStatusResponse> = await response.json();
+    const response = await this._http.Fetch(
+      `${backendUrl(`/api/PeopleGroup/deactive/${id}`)}`,
+      {
+        method: "PUT",
+      },
+    );
+    const payload: ApiResponse<ChangePeopleGroupStatusResponse> =
+      await response.json();
+
+    if (!response.ok || !payload.data) {
+      throw new Error(payload.errors?.[0] ?? "غیرفعال‌سازی گروه ناموفق بود.");
+    }
+
     return payload.data;
   };
 }

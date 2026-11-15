@@ -1,5 +1,5 @@
-import { PanelPageContent } from "@/Presentation/Panel/PanelPageContent";
+import { PlaceholderPage } from "@/Presentation/Panel/PlaceholderPage";
 
 export default function PanelHomePage() {
-  return <PanelPageContent page="dashboard" />;
+  return <PlaceholderPage title="داشبورد مدیریت" />;
 }

@@ -23,19 +23,19 @@ export class GetAllUsersService implements IGetAllUsersService {
     });
 
     return {
-      Items: response.data.map((item) => ({
+      Items: (response.data ?? []).map((item) => ({
         Id: item.id,
-        FirstName: item.firstName,
-        LastName: item.lastName,
-        NationalId: item.nationalId,
-        PhoneNumber: item.phoneNumber,
-        UserName: item.userName,
+        FirstName: item.firstName ?? item.name ?? "",
+        LastName: item.lastName ?? "",
+        NationalId: item.nationalId ?? "",
+        PhoneNumber: item.phoneNumber ?? "",
+        UserName: item.userName ?? "",
         IsActive: item.isActive,
       })),
       Page: response.page,
-      TotalPages: response.totalPages,
+      TotalPages: Math.max(response.totalPages ?? response.pageCount ?? 1, 1),
       TotalCount: response.totalCount,
-      PageSize: response.pageSize,
+      PageSize: response.pageSize ?? input.PageSize ?? 10,
     };
   };
 }

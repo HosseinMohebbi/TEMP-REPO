@@ -95,10 +95,10 @@ export const PanelSidebarList: Record<PanelSidebarRole, PanelSidebarItem[]> = {
       title: "تنظیمات",
       icon: "settings",
       children: [
-        { id: "user-management", title: "مدیریت کاربران", icon: "people" },
+        { id: "users", title: "مدیریت کاربران", icon: "people" },
         { id: "groups", title: "مدیریت گروه‌ها", icon: "people" },
         { id: "inventory", title: "مدیریت انبار", icon: "box" },
-        { id: "supplier-policies", title: "تعریف تأمین‌کننده/خیر", icon: "shield" },
+        { id: "providers", title: "تعریف تأمین‌کننده/خیر", icon: "shield" },
         { id: "payments", title: "ثبت تعرفه خدمات", icon: "wallet" },
         { id: "base-information", title: "تعریف اطلاعات پایه", icon: "settings" },
         { id: "cms", title: "محتوای سایت", icon: "edit" },
