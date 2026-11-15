@@ -13,6 +13,7 @@ import { GetCategoriesResponse } from "@/Application/Repos/Attributes/Models/Res
 import { GetCitiesResponse } from "@/Application/Repos/Attributes/Models/Responses/GetCitiesResponse";
 import { GetProductBrandsResponse } from "@/Application/Repos/Attributes/Models/Responses/GetProductBrandsResponse";
 import { GetProductColorsResponse } from "@/Application/Repos/Attributes/Models/Responses/GetProductColorsResponse";
+import { GetProductMainCategoriesResponse } from "@/Application/Repos/Attributes/Models/Responses/GetProductMainCategoriesResponse";
 import { GetProductMaterialsResponse } from "@/Application/Repos/Attributes/Models/Responses/GetProductMaterialsResponse";
 import { GetProductSubCategoriesResponse } from "@/Application/Repos/Attributes/Models/Responses/GetProductSubCategoriesResponse";
 import { GetProviderTypesResponse } from "@/Application/Repos/Attributes/Models/Responses/GetProviderTypesResponse";
@@ -42,6 +43,20 @@ export class AttributesRepository implements IAttributesRepository {
     );
     const payload: ApiResponse<GetCategoriesResponse[]> = await response.json();
     return payload.data ?? [];
+  };
+
+  GetProductMainCategories = async (): Promise<
+    GetProductMainCategoriesResponse[]
+  > => {
+    const response = await this._http.Fetch(
+      `${backendUrl("/api/Attributes/getproductmaincategories")}`,
+    );
+    return (
+      (await this.readPayload(
+        response,
+        "دریافت دسته‌های اصلی کالا ناموفق بود.",
+      )) ?? []
+    );
   };
 
   GetProvinces = async (): Promise<GetProvincesResponse[]> => {

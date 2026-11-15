@@ -1,0 +1,33 @@
+import type { ProductAudienceGroup } from "@/Application/Domain/Enums/ProductAudienceGroup";
+import type { ProductSizeUnit } from "@/Application/Domain/Enums/ProductSizeUnit";
+import type { ProductUnit } from "@/Application/Domain/Enums/ProductUnit";
+
+export type GetAllProductsItemServiceOutputDTO = {
+  Id: number;
+  ProductName: string;
+  MainCategory: {
+    Id: number;
+    Name: string;
+  } | null;
+  SubCategory: {
+    Id: number;
+    Name: string;
+  } | null;
+  AudienceGroup: ProductAudienceGroup | null;
+  ProductUnit: ProductUnit | null;
+  SizeUnit: ProductSizeUnit | null;
+  ProductBrand: {
+    Id: number;
+    Name: string;
+  } | null;
+  Type: string;
+  MainImageFileId: number | null;
+};
+
+export type GetAllProductsServiceOutputDTO = {
+  Items: GetAllProductsItemServiceOutputDTO[];
+  Page: number;
+  TotalPages: number;
+  TotalCount: number;
+  PageSize: number;
+};

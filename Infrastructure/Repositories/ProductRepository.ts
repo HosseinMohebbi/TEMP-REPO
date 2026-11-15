@@ -30,7 +30,7 @@ export class ProductRepository implements IProductRepository {
   GetAll = async (
     request: GetAllProductsRequest = {},
   ): Promise<GetAllProductsResponse> => {
-    const url = new URL(backendUrl("/api/Product/getall"));
+    const url = new URL(backendUrl("/api/admin/getallproduct"));
 
     if (request.productId != null) {
       url.searchParams.set("ProductId", String(request.productId));
