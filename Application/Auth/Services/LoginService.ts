@@ -1,5 +1,5 @@
 import { IRepository } from "@/Application/Repos/Interface/IRepositroy";
-import { IHttpMethod } from "@/Application/interfaces/IHttpMethod";
+import { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
 import { Repository } from "@/Infrastructure/Repositories/Repository";
 import { setCookie } from "@/app/Actions/SetCookie";
 import { ACCESS_TOKEN_COOKIE } from "../Utils/roleRoutes";

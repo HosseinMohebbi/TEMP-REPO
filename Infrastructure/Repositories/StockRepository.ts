@@ -20,7 +20,7 @@ import { SoftDeleteStoragePositionResponse } from "@/Application/Repos/Stock/Mod
 import { UpdateStockKeeperResponse } from "@/Application/Repos/Stock/Models/Responses/UpdateStockKeeperResponse";
 import { UpdateStockResponse } from "@/Application/Repos/Stock/Models/Responses/UpdateStockResponse";
 import { UpdateStockStoragePositionResponse } from "@/Application/Repos/Stock/Models/Responses/UpdateStockStoragePositionResponse";
-import { IHttpMethod } from "@/Application/interfaces/IHttpMethod";
+import { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
 import { backendUrl } from "@/Infrastructure/Config/backendUrl";
 
 export class StockRepository implements IStockRepository {

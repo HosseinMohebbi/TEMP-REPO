@@ -1,0 +1,76 @@
+import { ApiResponse } from "@/Application/Repos/Models/ApiResponse";
+import { IProductRepository } from "@/Application/Repos/Product/Interface/IProductRepository";
+import { CreateProductRequest } from "@/Application/Repos/Product/Models/Requests/CreateProductRequest";
+import { GetAllProductsRequest } from "@/Application/Repos/Product/Models/Requests/GetAllProductsRequest";
+import { CreateProductResponse } from "@/Application/Repos/Product/Models/Responses/CreateProductResponse";
+import { GetAllProductsResponse } from "@/Application/Repos/Product/Models/Responses/GetAllProductsResponse";
+import { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
+import { backendUrl } from "@/Infrastructure/Config/backendUrl";
+
+export class ProductRepository implements IProductRepository {
+  constructor(private readonly _http: IHttpMethod) {}
+
+  Create = async (
+    request: CreateProductRequest,
+  ): Promise<CreateProductResponse> => {
+    const response = await this._http.Fetch(backendUrl("/api/Product/create"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(request),
+    });
+    const payload: ApiResponse<CreateProductResponse> = await response.json();
+
+    if (!response.ok || !payload.data) {
+      throw new Error(payload.errors?.[0] ?? "ایجاد محصول ناموفق بود.");
+    }
+
+    return payload.data;
+  };
+
+  GetAll = async (
+    request: GetAllProductsRequest = {},
+  ): Promise<GetAllProductsResponse> => {
+    const url = new URL(backendUrl("/api/Product/getall"));
+
+    if (request.productId != null) {
+      url.searchParams.set("ProductId", String(request.productId));
+    }
+    if (request.mainCategoryId != null) {
+      url.searchParams.set("MainCategoryId", String(request.mainCategoryId));
+    }
+    if (request.subCategoryId != null) {
+      url.searchParams.set("SubCategoryId", String(request.subCategoryId));
+    }
+    if (request.serviceCostCategoryId != null) {
+      url.searchParams.set(
+        "ServiceCostCategoryId",
+        String(request.serviceCostCategoryId),
+      );
+    }
+    if (request.searchQuery != null) {
+      url.searchParams.set("SearchQuery", request.searchQuery);
+    }
+    if (request.page != null) {
+      url.searchParams.set("Page", String(request.page));
+    }
+    if (request.pageCount != null) {
+      url.searchParams.set("PageCount", String(request.pageCount));
+    }
+
+    const response = await this._http.Fetch(url.toString());
+    const payload: ApiResponse<GetAllProductsResponse> = await response.json();
+
+    if (!response.ok) {
+      throw new Error(payload.errors?.[0] ?? "دریافت لیست محصولات ناموفق بود.");
+    }
+
+    return (
+      payload.data ?? {
+        products: [],
+        page: request.page ?? 1,
+        pageCount: request.pageCount ?? 10,
+        totalCount: 0,
+      }
+    );
+  };
+}

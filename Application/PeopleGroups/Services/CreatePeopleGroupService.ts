@@ -1,4 +1,4 @@
-import type { IHttpMethod } from "@/Application/interfaces/IHttpMethod";
+import type { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
 import type { IRepository } from "@/Application/Repos/Interface/IRepositroy";
 import { Repository } from "@/Infrastructure/Repositories/Repository";
 import type { CreatePeopleGroupServiceInputDTO } from "../DTOs/Input/CreatePeopleGroupServiceInputDTO";

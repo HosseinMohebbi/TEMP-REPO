@@ -8,7 +8,7 @@ import { CreatePeopleGroupResponse } from "@/Application/Repos/PeopleGroup/Model
 import { GetAllPeopleGroupsResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/GetAllPeopleGroupsResponse";
 import { GetPeopleGroupResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/GetPeopleGroupResponse";
 import { UpdatePeopleGroupResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/UpdatePeopleGroupResponse";
-import { IHttpMethod } from "@/Application/interfaces/IHttpMethod";
+import { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
 import { backendUrl } from "@/Infrastructure/Config/backendUrl";
 
 export class PeopleGroupRepository implements IPeopleGroupRepository {

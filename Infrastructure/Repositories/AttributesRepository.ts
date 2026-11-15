@@ -19,7 +19,7 @@ import { GetProviderTypesResponse } from "@/Application/Repos/Attributes/Models/
 import { GetProvincesResponse } from "@/Application/Repos/Attributes/Models/Responses/GetProvincesResponse";
 import { GetServiceCostCategoriesResponse } from "@/Application/Repos/Attributes/Models/Responses/GetServiceCostCategoriesResponse";
 import { ApiResponse } from "@/Application/Repos/Models/ApiResponse";
-import { IHttpMethod } from "@/Application/interfaces/IHttpMethod";
+import { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
 import { backendUrl } from "@/Infrastructure/Config/backendUrl";
 
 export class AttributesRepository implements IAttributesRepository {

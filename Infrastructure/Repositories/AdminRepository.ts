@@ -1,0 +1,110 @@
+import { IAdminRepository } from "@/Application/Repos/Admin/Interface/IAdminRepository";
+import { GetAllProductsRequest } from "@/Application/Repos/Admin/Models/Requests/GetAllProductsRequest";
+import { ApproveProductResponse } from "@/Application/Repos/Admin/Models/Responses/ApproveProductResponse";
+import { GetAllProductsResponse } from "@/Application/Repos/Admin/Models/Responses/GetAllProductsResponse";
+import { RejectProductResponse } from "@/Application/Repos/Admin/Models/Responses/RejectProductResponse";
+import { SendForReviewProductResponse } from "@/Application/Repos/Admin/Models/Responses/SendForReviewProductResponse";
+import { ApiResponse } from "@/Application/Repos/Models/ApiResponse";
+import { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
+import { backendUrl } from "@/Infrastructure/Config/backendUrl";
+
+export class AdminRepository implements IAdminRepository {
+  constructor(private readonly _http: IHttpMethod) {}
+
+  GetAllProducts = async (
+    request: GetAllProductsRequest = {},
+  ): Promise<GetAllProductsResponse> => {
+    const url = new URL(backendUrl("/api/admin/getallproduct"));
+
+    if (request.productId != null) {
+      url.searchParams.set("ProductId", String(request.productId));
+    }
+    if (request.status != null) {
+      url.searchParams.set("Status", String(request.status));
+    }
+    if (request.mainCategoryId != null) {
+      url.searchParams.set("MainCategoryId", String(request.mainCategoryId));
+    }
+    if (request.subCategoryId != null) {
+      url.searchParams.set("SubCategoryId", String(request.subCategoryId));
+    }
+    if (request.serviceCostCategoryId != null) {
+      url.searchParams.set(
+        "ServiceCostCategoryId",
+        String(request.serviceCostCategoryId),
+      );
+    }
+    if (request.searchQuery != null) {
+      url.searchParams.set("SearchQuery", request.searchQuery);
+    }
+    if (request.page != null) {
+      url.searchParams.set("Page", String(request.page));
+    }
+    if (request.pageCount != null) {
+      url.searchParams.set("PageCount", String(request.pageCount));
+    }
+
+    const response = await this._http.Fetch(url.toString());
+    const payload: ApiResponse<GetAllProductsResponse> = await response.json();
+
+    if (!response.ok) {
+      throw new Error(payload.errors?.[0] ?? "دریافت لیست محصولات ناموفق بود.");
+    }
+
+    return (
+      payload.data ?? {
+        products: [],
+        page: request.page ?? 1,
+        pageCount: request.pageCount ?? 10,
+        totalCount: 0,
+      }
+    );
+  };
+
+  ApproveProduct = async (id: number): Promise<ApproveProductResponse> => {
+    const response = await this._http.Fetch(
+      backendUrl(`/api/admin/approveproduct/${id}`),
+      { method: "PUT" },
+    );
+    const payload: ApiResponse<ApproveProductResponse> = await response.json();
+
+    if (!response.ok || !payload.data) {
+      throw new Error(payload.errors?.[0] ?? "تأیید محصول ناموفق بود.");
+    }
+
+    return payload.data;
+  };
+
+  RejectProduct = async (id: number): Promise<RejectProductResponse> => {
+    const response = await this._http.Fetch(
+      backendUrl(`/api/admin/rejectproduct/${id}`),
+      { method: "PUT" },
+    );
+    const payload: ApiResponse<RejectProductResponse> = await response.json();
+
+    if (!response.ok || !payload.data) {
+      throw new Error(payload.errors?.[0] ?? "رد محصول ناموفق بود.");
+    }
+
+    return payload.data;
+  };
+
+  SendForReviewProduct = async (
+    id: number,
+  ): Promise<SendForReviewProductResponse> => {
+    const response = await this._http.Fetch(
+      backendUrl(`/api/admin/sendforreviewproduct/${id}`),
+      { method: "PUT" },
+    );
+    const payload: ApiResponse<SendForReviewProductResponse> =
+      await response.json();
+
+    if (!response.ok || !payload.data) {
+      throw new Error(
+        payload.errors?.[0] ?? "ارسال محصول برای اصلاح ناموفق بود.",
+      );
+    }
+
+    return payload.data;
+  };
+}
