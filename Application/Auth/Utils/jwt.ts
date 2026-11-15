@@ -3,6 +3,8 @@ const ROLE_CLAIM =
 
 export type JwtPayload = {
   exp?: number;
+  roles?: string | string[];
+  role?: string | string[];
   [key: string]: unknown;
 };
 
@@ -28,22 +30,35 @@ export function decodeJwtPayload(token: string): JwtPayload | null {
   }
 }
 
-export function getRolesFromAccessToken(token: string): string[] {
-  const payload = decodeJwtPayload(token);
+function collectRoles(value: unknown, bucket: Set<string>) {
+  if (typeof value === "string" && value.trim()) {
+    bucket.add(value.trim());
+    return;
+  }
+
+  if (Array.isArray(value)) {
+    for (const item of value) {
+      if (typeof item === "string" && item.trim()) {
+        bucket.add(item.trim());
+      }
+    }
+  }
+}
+
+export function getRolesFromPayload(payload: JwtPayload | null): string[] {
   if (!payload) {
     return [];
   }
 
-  const roleClaim = payload[ROLE_CLAIM] ?? payload.role;
-  if (typeof roleClaim === "string") {
-    return [roleClaim];
-  }
+  const roles = new Set<string>();
+  collectRoles(payload.roles, roles);
+  collectRoles(payload[ROLE_CLAIM], roles);
+  collectRoles(payload.role, roles);
+  return Array.from(roles);
+}
 
-  if (Array.isArray(roleClaim)) {
-    return roleClaim.filter((role): role is string => typeof role === "string");
-  }
-
-  return [];
+export function getRolesFromAccessToken(token: string): string[] {
+  return getRolesFromPayload(decodeJwtPayload(token));
 }
 
 export function getTokenMaxAgeSeconds(token: string): number | undefined {

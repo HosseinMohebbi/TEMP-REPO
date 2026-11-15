@@ -2,12 +2,14 @@
 
 import Link from "next/link";
 import type { PanelSidebarIconName } from "@/Domain/PanelSidebarList";
+import type { PanelBasePath } from "@/Application/Auth/Utils/roleRoutes";
 import SidebarIcon from "./SidebarIcon";
 
 type SidebarItemProps = {
   id: string;
   title: string;
   icon: PanelSidebarIconName;
+  basePath: PanelBasePath;
   isSelected?: boolean;
   hasChildren?: boolean;
   isOpen?: boolean;
@@ -24,11 +26,14 @@ export default function SidebarItem({
   id,
   title,
   icon,
+  basePath,
   isSelected = false,
   hasChildren = false,
   isOpen = false,
   onToggle,
 }: SidebarItemProps) {
+  const href = id === "dashboard" ? basePath : `${basePath}/${id}`;
+
   const content = (
     <>
       <SidebarIcon name={icon} className="size-5 shrink-0" />
@@ -64,7 +69,7 @@ export default function SidebarItem({
   }
 
   return (
-    <Link href={`/panel/${id}`} className={itemClassName(isSelected)}>
+    <Link href={href} className={itemClassName(isSelected)}>
       {content}
     </Link>
   );

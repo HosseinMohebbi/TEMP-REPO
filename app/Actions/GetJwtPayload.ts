@@ -6,16 +6,14 @@ import { ACCESS_TOKEN_COOKIE } from "@/Application/Auth/Utils/roleRoutes";
 import {
   decodeJwtPayload,
   getValidAccessToken,
+  type JwtPayload as AuthJwtPayload,
 } from "@/Application/Auth/Utils/jwt";
 
-export type JwtPayload = {
+export type JwtPayload = AuthJwtPayload & {
   sub?: string;
   jti?: string;
-  exp?: number;
   iss?: string;
   aud?: string | string[];
-  role?: string | string[];
-  [key: string]: unknown;
 };
 
 export const getJwtPayload = cache(async (): Promise<JwtPayload | null> => {

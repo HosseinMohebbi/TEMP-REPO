@@ -61,9 +61,15 @@ function LoginForm({ onClose, onOpenRegister }: LoginFormProps) {
       setFeedback(result.Message);
 
       if (result.Success) {
-        const redirectTo = result.Data?.accessToken
-          ? (resolvePostLoginPath(result.Data.accessToken) ?? "/panel")
-          : "/panel";
+        const redirectTo = result.data?.accessToken
+          ? resolvePostLoginPath(result.data.accessToken)
+          : null;
+
+        if (!redirectTo) {
+          setFeedback("نقش شما به پنلی در سامانه متصل نیست.");
+          return;
+        }
+
         onClose();
         router.replace(redirectTo);
         router.refresh();

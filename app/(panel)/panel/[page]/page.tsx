@@ -1,13 +1,16 @@
 import { PlaceholderPage } from "@/Presentation/Panel/PlaceholderPage";
 
 const PAGE_TITLES: Record<string, string> = {
-  dashboard: "داشبورد مدیریت",
+  dashboard: "داشبورد",
   donations: "پیشنهادهای اهدایی",
   "product-approvals": "تأیید و انتشار کالا",
   barcode: "بارکد و لیبل",
   "product-editor": "تعریف کالای جدید",
+  "lot-editor": "ثبت رسید انبار",
   adminorders: "لیست سفارش‌های ارسالی",
   "manager-queue": "ثبت حواله خروج انبار",
+  "pick-queue": "ثبت خروج از انبار",
+  dispatch: "رهگیری سفارش‌ها",
   "shipment-api": "ثبت کد رهگیری مرسوله‌ها",
   payments: "ثبت تعرفه خدمات",
   cms: "محتوای سایت",
