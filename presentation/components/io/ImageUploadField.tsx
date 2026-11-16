@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { ImagePlus, Trash2 } from "lucide-react";
 import { FileIOService } from "@/Application/IO/Services/FileIOService";
 import { toPersianDigits } from "@/Application/utils/toPersianDigits";
+import ImageHandler from "@/presentation/components/ImageHandler";
 
 type ImageUploadFieldProps = {
   value: number | null;
@@ -13,7 +14,6 @@ type ImageUploadFieldProps = {
   disabled?: boolean;
   accept?: string;
   helperText?: string;
-  /** When true, removing also deletes the file from the server. */
   deleteOnRemove?: boolean;
 };
 
@@ -29,19 +29,11 @@ export function ImageUploadField({
 }: ImageUploadFieldProps) {
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [fileName, setFileName] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!value || value <= 0) {
-      setPreviewUrl(null);
-      return;
-    }
-
-    setPreviewUrl(new FileIOService().GetUrl("image", value));
-  }, [value]);
+  const hasValue = value != null && value > 0;
 
   const handleSelect = async (file: File | null) => {
     if (!file) {
@@ -55,7 +47,6 @@ export function ImageUploadField({
       const service = new FileIOService();
       const uploaded = await service.Upload("image", file);
       setFileName(uploaded.Name);
-      setPreviewUrl(service.GetUrl("image", uploaded.Id));
       onChange(uploaded.Id);
     } catch (uploadError) {
       setError(
@@ -74,7 +65,6 @@ export function ImageUploadField({
   const handleRemove = async () => {
     if (!value || !deleteOnRemove) {
       onChange(null);
-      setPreviewUrl(null);
       setFileName(null);
       return;
     }
@@ -85,7 +75,6 @@ export function ImageUploadField({
     try {
       await new FileIOService().Delete("image", value);
       onChange(null);
-      setPreviewUrl(null);
       setFileName(null);
     } catch (deleteError) {
       setError(
@@ -105,7 +94,7 @@ export function ImageUploadField({
           {label}
           {required ? <span className="text-red-500"> *</span> : null}
         </p>
-        {value ? (
+        {hasValue ? (
           <span className="text-xs text-muted">
             شناسه: {toPersianDigits(value)}
           </span>
@@ -113,14 +102,15 @@ export function ImageUploadField({
       </div>
 
       <div className="rounded-2xl border border-dashed border-border bg-surface p-3">
-        {previewUrl ? (
+        {hasValue ? (
           <div className="space-y-3">
-            <div className="overflow-hidden rounded-xl bg-white">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={previewUrl}
+            <div className="relative mx-auto h-48 w-full overflow-hidden rounded-xl bg-white">
+              <ImageHandler
+                fileId={value}
                 alt={fileName ?? "پیش‌نمایش تصویر"}
-                className="mx-auto max-h-48 w-full object-contain"
+                fill
+                className="object-contain"
+                sizes="(max-width: 768px) 100vw, 480px"
               />
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -152,8 +142,14 @@ export function ImageUploadField({
             onClick={() => inputRef.current?.click()}
             className="flex w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-xl px-3 py-8 text-sm text-muted transition-colors hover:bg-white disabled:cursor-not-allowed disabled:opacity-60"
           >
-            <ImagePlus className="size-6 text-brand" aria-hidden strokeWidth={1.8} />
-            <span>{isUploading ? "در حال آپلود..." : "انتخاب و آپلود تصویر"}</span>
+            <ImagePlus
+              className="size-6 text-brand"
+              aria-hidden
+              strokeWidth={1.8}
+            />
+            <span>
+              {isUploading ? "در حال آپلود..." : "انتخاب و آپلود تصویر"}
+            </span>
           </button>
         )}
       </div>

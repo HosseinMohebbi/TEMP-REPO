@@ -2,7 +2,7 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { ACCESS_TOKEN_COOKIE } from "@/Application/Auth/Utils/roleRoutes";
+import { ACCESS_TOKEN_COOKIE } from "@/Application/Auth/Services/RoleRoutesService";
 
 export async function logoutAction() {
   const cookieStore = await cookies();

@@ -3,14 +3,11 @@ import "server-only";
 import { cache } from "react";
 import { connection } from "next/server";
 import { cookies } from "next/headers";
-import { ACCESS_TOKEN_COOKIE } from "@/Application/Auth/Utils/roleRoutes";
-import {
-  decodeJwtPayload,
-  getValidAccessToken,
-  type JwtPayload as AuthJwtPayload,
-} from "@/Application/Auth/Utils/jwt";
+import type { JwtPayloadServiceInputDTO } from "@/Application/Auth/DTOs/Input/JwtPayloadServiceInputDTO";
+import { JwtService } from "@/Application/Auth/Services/JwtService";
+import { ACCESS_TOKEN_COOKIE } from "@/Application/Auth/Services/RoleRoutesService";
 
-export type JwtPayload = AuthJwtPayload & {
+export type JwtPayload = JwtPayloadServiceInputDTO & {
   sub?: string;
   jti?: string;
   iss?: string;
@@ -20,12 +17,15 @@ export type JwtPayload = AuthJwtPayload & {
 export const getJwtPayloadAction = cache(async (): Promise<JwtPayload | null> => {
   await connection();
 
-  const token = getValidAccessToken(
-    (await cookies()).get(ACCESS_TOKEN_COOKIE)?.value,
-  );
-  if (!token) {
+  const jwtService = new JwtService();
+  const { AccessToken } = jwtService.GetValidAccessToken({
+    Token: (await cookies()).get(ACCESS_TOKEN_COOKIE)?.value,
+  });
+
+  if (!AccessToken) {
     return null;
   }
 
-  return decodeJwtPayload(token) as JwtPayload | null;
+  const { Payload } = jwtService.DecodePayload({ Token: AccessToken });
+  return Payload as JwtPayload | null;
 });

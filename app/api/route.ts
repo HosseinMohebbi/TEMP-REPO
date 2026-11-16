@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import { ACCESS_TOKEN_COOKIE } from "@/Application/Auth/Utils/roleRoutes";
-import { getValidAccessToken } from "@/Application/Auth/Utils/jwt";
+import { JwtService } from "@/Application/Auth/Services/JwtService";
+import { ACCESS_TOKEN_COOKIE } from "@/Application/Auth/Services/RoleRoutesService";
 
 type ProxyRequest = RequestInit & {
   url: string;
@@ -15,7 +15,9 @@ export async function POST(request: Request) {
   }
 
   const cookieStore = await cookies();
-  const token = getValidAccessToken(cookieStore.get(ACCESS_TOKEN_COOKIE)?.value);
+  const { AccessToken: token } = new JwtService().GetValidAccessToken({
+    Token: cookieStore.get(ACCESS_TOKEN_COOKIE)?.value,
+  });
 
   const headers = new Headers(init.headers);
 

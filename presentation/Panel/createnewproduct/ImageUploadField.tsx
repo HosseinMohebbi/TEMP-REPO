@@ -8,7 +8,7 @@ import {
   type SetStateAction,
 } from "react";
 import { uploadImageAction } from "@/app/Actions/UploadImageAction";
-import { UploadImageService } from "@/Application/IO/Services/UploadImageService";
+import ImageHandler from "@/presentation/components/ImageHandler";
 import { UploadIcon } from "@/presentation/Svgs/UploadIcon";
 
 type FormDataValue = string | number | Record<string, string | number>;
@@ -91,11 +91,7 @@ const ImageUploadField = ({
   const value = getFieldValue(state, name, secondName);
   const numericValue = typeof value === "number" ? value : Number(value);
   const hasValue = Number.isFinite(numericValue) && numericValue > 0;
-
-  const serverPreviewUrl = hasValue
-    ? UploadImageService.GetImageUrl(numericValue)
-    : null;
-  const previewUrl = localPreviewUrl ?? serverPreviewUrl;
+  const hasPreview = Boolean(localPreviewUrl) || hasValue;
 
   const clearLocalPreview = () => {
     setLocalPreviewUrl((current) => {
@@ -218,14 +214,24 @@ const ImageUploadField = ({
             : "border-brand-muted/50 bg-brand-soft"
         } ${disabled || isUploading ? "cursor-not-allowed opacity-70" : "hover:border-brand"}`}
       >
-        {previewUrl ? (
+        {hasPreview ? (
           <>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={previewUrl}
-              alt="پیش‌نمایش تصویر"
-              className="absolute inset-0 size-full object-cover"
-            />
+            {localPreviewUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element -- local blob preview before upload finishes
+              <img
+                src={localPreviewUrl}
+                alt="پیش‌نمایش تصویر"
+                className="absolute inset-0 size-full object-cover"
+              />
+            ) : (
+              <ImageHandler
+                fileId={numericValue}
+                alt="پیش‌نمایش تصویر"
+                fill
+                className="object-cover"
+                sizes="200px"
+              />
+            )}
             <div className="absolute inset-0 bg-brand/40" />
             <div className="relative z-10 flex flex-col items-center gap-2 text-white">
               <UploadIcon className="size-8" />

@@ -1,11 +1,8 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { getJwtPayloadAction } from "@/app/Actions/GetJwtPayloadAction";
-import { getRolesFromPayload } from "@/Application/Auth/Utils/jwt";
-import {
-  getPanelPathForRoles,
-  getSidebarRoleForRoles,
-} from "@/Application/Auth/Utils/roleRoutes";
+import { JwtService } from "@/Application/Auth/Services/JwtService";
+import { RoleRoutesService } from "@/Application/Auth/Services/RoleRoutesService";
 import TitleBox from "@/presentation/Panel/Header/TitleBox";
 import TopBar from "@/presentation/Panel/Header/TopBar";
 import Sidebar from "@/presentation/Panel/Sidebar";
@@ -16,9 +13,15 @@ type PanelAuthLayoutProps = {
 
 const PanelAuthLayout = async ({ children }: PanelAuthLayoutProps) => {
   const payload = await getJwtPayloadAction();
-  const roles = getRolesFromPayload(payload);
-  const sidebarRole = getSidebarRoleForRoles(roles);
-  const panelPath = getPanelPathForRoles(roles);
+  const { Roles: roles } = new JwtService().GetRolesFromPayload({
+    Payload: payload,
+  });
+  const roleRoutesService = new RoleRoutesService();
+  const { SidebarRole: sidebarRole } =
+    roleRoutesService.GetSidebarRoleForRoles({ Roles: roles });
+  const { PanelPath: panelPath } = roleRoutesService.GetPanelPathForRoles({
+    Roles: roles,
+  });
 
   if (!sidebarRole || !panelPath) {
     redirect("/");

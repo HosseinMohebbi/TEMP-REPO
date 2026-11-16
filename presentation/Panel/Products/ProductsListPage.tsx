@@ -1,13 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useEffectEvent, useState } from "react";
+import { useEffect, useState } from "react";
 import { FileSpreadsheet, Plus, Search } from "lucide-react";
 import type { ProductSubCategoryItemDTO } from "@/Application/Attributes/Services/ProductSubCategoriesService";
 import { ProductSubCategoriesService } from "@/Application/Attributes/Services/ProductSubCategoriesService";
 import type { ServiceCostCategoryItemDTO } from "@/Application/Attributes/Services/ServiceCostCategoriesService";
 import { ServiceCostCategoriesService } from "@/Application/Attributes/Services/ServiceCostCategoriesService";
-import { FileIOService } from "@/Application/IO/Services/FileIOService";
 import type { GetAllProductsItemServiceOutputDTO } from "@/Application/Products/DTOs/Output/GetAllProductsServiceOutputDTO";
 import { GetAllProductsService } from "@/Application/Products/Services/GetAllProductsService";
 import {
@@ -20,6 +19,7 @@ import {
 } from "@/Application/Products/Utils/productLabels";
 import { toPersianDigits } from "@/Application/utils/toPersianDigits";
 import { HttpClient } from "@/Infrastructure/Services/HttpClient";
+import ImageHandler from "@/presentation/components/ImageHandler";
 
 const PAGE_SIZE_OPTIONS = [10, 20, 50] as const;
 
@@ -42,10 +42,11 @@ function ProductThumbnail({
   }
 
   return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={new FileIOService().GetUrl("image", imageFileId)}
+    <ImageHandler
+      fileId={imageFileId}
       alt={name}
+      width={36}
+      height={36}
       className="size-9 shrink-0 rounded-full object-cover"
     />
   );
@@ -61,6 +62,7 @@ export function ProductsListPage() {
   const [subCategories, setSubCategories] = useState<
     ProductSubCategoryItemDTO[]
   >([]);
+  const [subCategoriesFor, setSubCategoriesFor] = useState("");
   const [serviceCostCategories, setServiceCostCategories] = useState<
     ServiceCostCategoryItemDTO[]
   >([]);
@@ -80,6 +82,9 @@ export function ProductsListPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const visibleSubCategories =
+    subCategoriesFor === mainCategoryId ? subCategories : [];
+
   useEffect(() => {
     const timer = window.setTimeout(() => {
       setDebouncedSearch(searchQuery.trim());
@@ -90,6 +95,7 @@ export function ProductsListPage() {
   }, [searchQuery]);
 
   useEffect(() => {
+    let cancelled = false;
     const http = new HttpClient();
 
     void Promise.all([
@@ -97,63 +103,118 @@ export function ProductsListPage() {
       new ServiceCostCategoriesService(http).GetAll(),
     ])
       .then(([categories, costCategories]) => {
+        if (cancelled) {
+          return;
+        }
         setMainCategories(categories);
         setServiceCostCategories(costCategories);
       })
       .catch((loadError) => {
+        if (cancelled) {
+          return;
+        }
         setError(
           loadError instanceof Error
             ? loadError.message
             : "بارگذاری فیلترها ناموفق بود.",
         );
       });
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
     if (!mainCategoryId) {
-      setSubCategories([]);
       return;
     }
 
-    void new ProductSubCategoriesService(new HttpClient())
-      .GetAll(Number(mainCategoryId))
-      .then(setSubCategories)
-      .catch(() => setSubCategories([]));
+    let cancelled = false;
+
+    const loadSubCategories = async () => {
+      try {
+        const items = await new ProductSubCategoriesService(
+          new HttpClient(),
+        ).GetAll(Number(mainCategoryId));
+
+        if (!cancelled) {
+          setSubCategories(items);
+          setSubCategoriesFor(mainCategoryId);
+        }
+      } catch {
+        if (!cancelled) {
+          setSubCategories([]);
+          setSubCategoriesFor(mainCategoryId);
+        }
+      }
+    };
+
+    void loadSubCategories();
+
+    return () => {
+      cancelled = true;
+    };
   }, [mainCategoryId]);
 
-  const loadProducts = useEffectEvent(async () => {
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      const result = await new GetAllProductsService(new HttpClient()).GetAll({
-        SearchQuery: debouncedSearch || undefined,
-        MainCategoryId: mainCategoryId ? Number(mainCategoryId) : undefined,
-        SubCategoryId: subCategoryId ? Number(subCategoryId) : undefined,
-        ServiceCostCategoryId: serviceCostCategoryId
-          ? Number(serviceCostCategoryId)
-          : undefined,
-        Page: page,
-        PageSize: pageSize,
-      });
-
-      setProducts(result.Items);
-      setTotalPages(Math.max(result.TotalPages, 1));
-      setTotalCount(result.TotalCount);
-    } catch (loadError) {
-      setProducts([]);
-      setError(
-        loadError instanceof Error
-          ? loadError.message
-          : "بارگذاری لیست کالاها ناموفق بود.",
-      );
-    } finally {
-      setIsLoading(false);
-    }
-  });
-
   useEffect(() => {
+    let cancelled = false;
+
+    const loadProducts = async () => {
+      await Promise.resolve();
+      if (cancelled) {
+        return;
+      }
+
+      setIsLoading(true);
+      setError(null);
+
+      try {
+        const result = await new GetAllProductsService(new HttpClient()).GetAll(
+          {
+            SearchQuery: debouncedSearch || undefined,
+            MainCategoryId: mainCategoryId
+              ? Number(mainCategoryId)
+              : undefined,
+            SubCategoryId: subCategoryId ? Number(subCategoryId) : undefined,
+            ServiceCostCategoryId: serviceCostCategoryId
+              ? Number(serviceCostCategoryId)
+              : undefined,
+            Page: page,
+            PageSize: pageSize,
+          },
+        );
+
+        if (cancelled) {
+          return;
+        }
+
+        setProducts(result.Items);
+        setTotalPages(Math.max(result.TotalPages, 1));
+        setTotalCount(result.TotalCount);
+      } catch (loadError) {
+        if (cancelled) {
+          return;
+        }
+
+        setProducts([]);
+        setError(
+          loadError instanceof Error
+            ? loadError.message
+            : "بارگذاری لیست کالاها ناموفق بود.",
+        );
+      } finally {
+        if (!cancelled) {
+          setIsLoading(false);
+        }
+      }
+    };
+
     void loadProducts();
+
+    return () => {
+      cancelled = true;
+    };
   }, [
     debouncedSearch,
     mainCategoryId,
@@ -242,7 +303,7 @@ export function ProductsListPage() {
               className={filterFieldClassName}
             >
               <option value="">همه زیرگروه‌ها</option>
-              {subCategories.map((item) => (
+              {visibleSubCategories.map((item) => (
                 <option key={item.Id} value={item.Id}>
                   {toPersianDigits(item.Name)}
                 </option>
@@ -304,7 +365,7 @@ export function ProductsListPage() {
         </div>
 
         <div className="-mx-px overflow-x-auto">
-          <table className="min-w-[72rem] w-full text-sm">
+          <table className="min-w-6xl w-full text-sm">
             <thead className="bg-surface text-foreground">
               <tr className="border-b border-border">
                 <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
@@ -362,7 +423,7 @@ export function ProductsListPage() {
                     className="border-b border-border last:border-b-0"
                   >
                     <td className="px-3 py-3 text-foreground sm:px-4">
-                      <div className="flex min-w-[12rem] items-center gap-2.5">
+                      <div className="flex min-w-48 items-center gap-2.5">
                         <ProductThumbnail
                           imageFileId={product.MainImageFileId}
                           name={product.ProductName}

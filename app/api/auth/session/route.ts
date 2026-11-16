@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { ACCESS_TOKEN_COOKIE } from "@/Application/Auth/Utils/roleRoutes";
+import { ACCESS_TOKEN_COOKIE } from "@/Application/Auth/Services/RoleRoutesService";
 
 type SessionBody = {
   accessToken?: string;

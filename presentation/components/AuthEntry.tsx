@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import { getJwtPayloadAction } from "@/app/Actions/GetJwtPayloadAction";
-import { getRolesFromPayload } from "@/Application/Auth/Utils/jwt";
-import { getPanelPathForRoles } from "@/Application/Auth/Utils/roleRoutes";
+import { JwtService } from "@/Application/Auth/Services/JwtService";
+import { RoleRoutesService } from "@/Application/Auth/Services/RoleRoutesService";
 import { LoginEntryButton } from "@/presentation/components/LoginEntryButton";
 
 const entryClassName =
@@ -12,7 +12,13 @@ export async function AuthEntry() {
   const payload = await getJwtPayloadAction();
 
   if (payload) {
-    const panelPath = getPanelPathForRoles(getRolesFromPayload(payload)) ?? "/";
+    const { Roles: roles } = new JwtService().GetRolesFromPayload({
+      Payload: payload,
+    });
+    const { PanelPath } = new RoleRoutesService().GetPanelPathForRoles({
+      Roles: roles,
+    });
+    const panelPath = PanelPath ?? "/";
 
     return (
       <Link href={panelPath} className={entryClassName}>

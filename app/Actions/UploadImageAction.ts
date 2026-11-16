@@ -3,15 +3,15 @@
 import { cookies } from "next/headers";
 import type { UploadImageServiceOutputDTO } from "@/Application/IO/DTOs/Output/UploadImageServiceOutputDTO";
 import { UploadImageService } from "@/Application/IO/Services/UploadImageService";
-import { ACCESS_TOKEN_COOKIE } from "@/Application/Auth/Utils/roleRoutes";
-import { getValidAccessToken } from "@/Application/Auth/Utils/jwt";
+import { JwtService } from "@/Application/Auth/Services/JwtService";
+import { ACCESS_TOKEN_COOKIE } from "@/Application/Auth/Services/RoleRoutesService";
 import type { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
 import { HttpServer } from "@/Infrastructure/Services/HttpServer";
 
 async function createHttpWithAuth(): Promise<IHttpMethod> {
-  const accessToken = getValidAccessToken(
-    (await cookies()).get(ACCESS_TOKEN_COOKIE)?.value,
-  );
+  const { AccessToken: accessToken } = new JwtService().GetValidAccessToken({
+    Token: (await cookies()).get(ACCESS_TOKEN_COOKIE)?.value,
+  });
   const http = new HttpServer();
 
   return {

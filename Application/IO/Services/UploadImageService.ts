@@ -66,5 +66,5 @@ export class UploadImageService implements IUploadImageService {
 
   GetUrl = (id: number): string => UploadImageService.GetImageUrl(id);
 
-  static GetImageUrl = (id: number): string => `/api/io/image/${id}`;
+  static GetImageUrl = (id: number): string => `/api/image?fileId=${id}`;
 }

@@ -1,20 +1,19 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { JwtService } from "@/Application/Auth/Services/JwtService";
 import {
   ACCESS_TOKEN_COOKIE,
-  canAccessPanelPath,
-  getPanelPathForRoles,
-} from "@/Application/Auth/Utils/roleRoutes";
-import {
-  getRolesFromAccessToken,
-  getValidAccessToken,
-} from "@/Application/Auth/Utils/jwt";
+  RoleRoutesService,
+} from "@/Application/Auth/Services/RoleRoutesService";
 
 export function proxy(request: NextRequest) {
-  const token = getValidAccessToken(
-    request.cookies.get(ACCESS_TOKEN_COOKIE)?.value,
-  );
+  const jwtService = new JwtService();
+  const roleRoutesService = new RoleRoutesService();
 
-  if (!token) {
+  const { AccessToken } = jwtService.GetValidAccessToken({
+    Token: request.cookies.get(ACCESS_TOKEN_COOKIE)?.value,
+  });
+
+  if (!AccessToken) {
     const loginUrl = new URL("/", request.url);
     loginUrl.searchParams.set(
       "returnTo",
@@ -32,12 +31,15 @@ export function proxy(request: NextRequest) {
     return response;
   }
 
-  const roles = getRolesFromAccessToken(token);
+  const { Roles } = jwtService.GetRolesFromAccessToken({ Token: AccessToken });
   const pathname = request.nextUrl.pathname;
 
-  if (!canAccessPanelPath(roles, pathname)) {
-    const allowedPath = getPanelPathForRoles(roles);
-    const redirectUrl = new URL(allowedPath ?? "/", request.url);
+  if (
+    !roleRoutesService.CanAccessPanelPath({ Roles, Pathname: pathname })
+      .CanAccess
+  ) {
+    const { PanelPath } = roleRoutesService.GetPanelPathForRoles({ Roles });
+    const redirectUrl = new URL(PanelPath ?? "/", request.url);
     return NextResponse.redirect(redirectUrl);
   }
 

@@ -1,11 +1,15 @@
-import { ACCESS_TOKEN_COOKIE } from "./roleRoutes";
-import { getRolesFromAccessToken, getTokenMaxAgeSeconds } from "./jwt";
-import { getPanelPathForRoles } from "./roleRoutes";
+import { JwtService } from "../Services/JwtService";
+import {
+  ACCESS_TOKEN_COOKIE,
+  RoleRoutesService,
+} from "../Services/RoleRoutesService";
 
 export async function saveAccessTokenSession(
   accessToken: string,
 ): Promise<void> {
-  const maxAge = getTokenMaxAgeSeconds(accessToken);
+  const { MaxAgeSeconds } = new JwtService().GetTokenMaxAgeSeconds({
+    Token: accessToken,
+  });
 
   await fetch("/api/auth/session", {
     method: "POST",
@@ -16,14 +20,19 @@ export async function saveAccessTokenSession(
     credentials: "same-origin",
     body: JSON.stringify({
       accessToken,
-      maxAge,
+      maxAge: MaxAgeSeconds ?? undefined,
     }),
   });
 }
 
 export function resolvePostLoginPath(accessToken: string): string | null {
-  const roles = getRolesFromAccessToken(accessToken);
-  return getPanelPathForRoles(roles);
+  const { Roles } = new JwtService().GetRolesFromAccessToken({
+    Token: accessToken,
+  });
+  const { PanelPath } = new RoleRoutesService().GetPanelPathForRoles({
+    Roles,
+  });
+  return PanelPath;
 }
 
 export { ACCESS_TOKEN_COOKIE };

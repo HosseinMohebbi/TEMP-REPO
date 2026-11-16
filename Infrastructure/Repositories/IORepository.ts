@@ -57,6 +57,28 @@ export class IORepository implements IIORepository {
     const response = await this._http.Fetch(
       `${backendUrl(`/api/IO/getimage/${id}`)}`,
     );
+
+    if (!response.ok) {
+      throw new Error("دریافت تصویر ناموفق بود.");
+    }
+
+    return response.blob();
+  };
+
+  GetImageFromNext = async (id: number): Promise<Blob> => {
+    if (!Number.isFinite(id) || id <= 0) {
+      throw new Error("شناسه فایل نامعتبر است.");
+    }
+
+    const response = await fetch(`/api/image?fileId=${id}`, {
+      method: "GET",
+      credentials: "same-origin",
+    });
+
+    if (!response.ok) {
+      throw new Error("دریافت تصویر ناموفق بود.");
+    }
+
     return response.blob();
   };
 
