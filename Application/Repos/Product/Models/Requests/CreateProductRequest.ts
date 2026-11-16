@@ -12,7 +12,7 @@ export interface CreateProductRequest {
   mainCategoryId: number;
   subCategoryId: number;
   audienceGroup: ProductAudienceGroup;
-  colorId: number;
+  colorIds: number[];
   brandId: number;
   type: string;
   materialId?: number | null;
@@ -20,6 +20,6 @@ export interface CreateProductRequest {
   description: string;
   serviceCostCategoryId: number;
   productUnit?: ProductUnit | null;
-  sizeUnit?: ProductSizeUnit | null;
+  sizeUnits: ProductSizeUnit[];
   imageItems: CreateProductRequestImageItem[];
 }

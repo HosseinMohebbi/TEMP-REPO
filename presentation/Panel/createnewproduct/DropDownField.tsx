@@ -1,20 +1,21 @@
 import type { Dispatch, SetStateAction } from "react";
+import type {
+  CreateProductFormData,
+  CreateProductFormDataValue,
+} from "@/Application/Product/DTOs/Input/CreateProductServiceInputDTO";
 
 type DropDownOption = {
   name: string;
   id: number;
 };
 
-type FormDataValue = string | number | Record<string, string | number>;
-type FormDataState = Record<string, FormDataValue>;
-
 type DropDownFieldProps = {
   label: string;
   name: string;
   placeholder: string;
   options: DropDownOption[];
-  state: FormDataState;
-  setter: Dispatch<SetStateAction<FormDataState>>;
+  state: CreateProductFormData;
+  setter: Dispatch<SetStateAction<CreateProductFormData>>;
   className?: string;
   secondName?: string;
   required?: boolean;
@@ -22,16 +23,24 @@ type DropDownFieldProps = {
   validationMessage?: string;
 };
 
+const isNestedRecord = (
+  value: CreateProductFormDataValue | undefined,
+): value is Record<string, string | number | number[]> =>
+  value != null && typeof value === "object" && !Array.isArray(value);
+
 const getFieldValue = (
-  state: FormDataState,
+  state: CreateProductFormData,
   name: string,
   secondName?: string,
 ): string | number => {
   const raw = state[name];
 
   if (secondName) {
-    if (raw != null && typeof raw === "object") {
-      return raw[secondName] ?? "";
+    if (isNestedRecord(raw)) {
+      const nested = raw[secondName];
+      return typeof nested === "string" || typeof nested === "number"
+        ? nested
+        : "";
     }
 
     return "";
@@ -80,8 +89,7 @@ const DropDownField = ({
           setter((prev) => {
             if (secondName) {
               const existing = prev[name];
-              const nested =
-                existing != null && typeof existing === "object" ? existing : {};
+              const nested = isNestedRecord(existing) ? existing : {};
 
               return {
                 ...prev,

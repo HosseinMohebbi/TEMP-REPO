@@ -51,6 +51,20 @@ const getOptionalEnumNumber = (
   return Number.isFinite(value) ? value : null;
 };
 
+const getNumberArray = (
+  formData: CreateProductFormData,
+  key: string,
+): number[] => {
+  const value = formData[key];
+  if (!Array.isArray(value)) {
+    return [];
+  }
+
+  return value.filter(
+    (item): item is number => typeof item === "number" && Number.isFinite(item),
+  );
+};
+
 const mapFormDataToRequest = (
   formData: CreateProductFormData,
 ): CreateProductRequest => {
@@ -73,7 +87,11 @@ const mapFormDataToRequest = (
 
   const imagesValue = formData.images;
   const images =
-    imagesValue != null && typeof imagesValue === "object" ? imagesValue : {};
+    imagesValue != null &&
+    typeof imagesValue === "object" &&
+    !Array.isArray(imagesValue)
+      ? imagesValue
+      : {};
 
   const imageItems: CreateProductRequest["imageItems"] = [];
   for (const slot of IMAGE_SLOTS) {
@@ -88,8 +106,13 @@ const mapFormDataToRequest = (
     throw new Error("حداقل یک تصویر برای محصول الزامی است.");
   }
 
+  const colorIds = getNumberArray(formData, "ColorIds");
+  if (colorIds.length === 0) {
+    throw new Error("حداقل یک رنگ برای محصول الزامی است.");
+  }
+
+  const sizeUnits = getNumberArray(formData, "SizeUnits") as ProductSizeUnit[];
   const productUnit = getOptionalEnumNumber(formData, "ProductUnit");
-  const sizeUnit = getOptionalEnumNumber(formData, "SizeUnit");
   const materialId = getOptionalEnumNumber(formData, "MaterialId");
 
   return {
@@ -105,7 +128,7 @@ const mapFormDataToRequest = (
       "AudienceGroup",
       "گروه استفاده‌کننده",
     ) as ProductAudienceGroup,
-    colorId: getRequiredNumber(formData, "ColorId", "رنگ"),
+    colorIds,
     brandId: getRequiredNumber(formData, "BrandId", "برند"),
     type,
     materialId,
@@ -117,7 +140,7 @@ const mapFormDataToRequest = (
       "رده هزینه خدمات",
     ),
     productUnit: productUnit as ProductUnit | null,
-    sizeUnit: sizeUnit as ProductSizeUnit | null,
+    sizeUnits,
     imageItems,
   };
 };

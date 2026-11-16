@@ -21,6 +21,7 @@ import type {
 } from "@/Application/Product/DTOs/Input/CreateProductServiceInputDTO";
 import DropDownField from "./DropDownField";
 import InputField from "./InputField";
+import MultiSelectDropDown from "./MultiSelectDropDown";
 import TextAreaField from "./TextAreaField";
 
 type OptionItem = {
@@ -297,23 +298,23 @@ const Form = ({ formData, setFormData }: FormProps) => {
           state={formData}
           setter={setFormDataWithCascade}
         />
-        <DropDownField
+        <MultiSelectDropDown
           label="سایزها"
-          name="SizeUnit"
+          name="SizeUnits"
           placeholder="انتخاب کنید..."
           options={sizeOptions}
           state={formData}
           setter={setFormDataWithCascade}
         />
-        <DropDownField
+        <MultiSelectDropDown
           label="رنگ / ترکیب رنگ"
-          name="ColorId"
+          name="ColorIds"
           placeholder="انتخاب کنید..."
           options={colorOptions}
           state={formData}
           setter={setFormDataWithCascade}
           required
-          validationMessage="رنگ را انتخاب کنید"
+          validationMessage="حداقل یک رنگ را انتخاب کنید"
         />
         <DropDownField
           label="برند"

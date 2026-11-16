@@ -1,7 +1,8 @@
 export type CreateProductFormDataValue =
   | string
   | number
-  | Record<string, string | number>;
+  | number[]
+  | Record<string, string | number | number[]>;
 
 export type CreateProductFormData = Record<string, CreateProductFormDataValue>;
 

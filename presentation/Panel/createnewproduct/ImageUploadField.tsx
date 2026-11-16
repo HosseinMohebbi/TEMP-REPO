@@ -8,31 +8,40 @@ import {
   type SetStateAction,
 } from "react";
 import { uploadImageAction } from "@/app/Actions/UploadImageAction";
+import type {
+  CreateProductFormData,
+  CreateProductFormDataValue,
+} from "@/Application/Product/DTOs/Input/CreateProductServiceInputDTO";
 import ImageHandler from "@/presentation/components/ImageHandler";
 import { UploadIcon } from "@/presentation/Svgs/UploadIcon";
 
-type FormDataValue = string | number | Record<string, string | number>;
-type FormDataState = Record<string, FormDataValue>;
-
 type ImageUploadFieldProps = {
   name: string;
-  state: FormDataState;
-  setter: Dispatch<SetStateAction<FormDataState>>;
+  state: CreateProductFormData;
+  setter: Dispatch<SetStateAction<CreateProductFormData>>;
   secondName?: string;
   disabled?: boolean;
   accept?: string;
 };
 
+const isNestedRecord = (
+  value: CreateProductFormDataValue | undefined,
+): value is Record<string, string | number | number[]> =>
+  value != null && typeof value === "object" && !Array.isArray(value);
+
 const getFieldValue = (
-  state: FormDataState,
+  state: CreateProductFormData,
   name: string,
   secondName?: string,
 ): string | number => {
   const raw = state[name];
 
   if (secondName) {
-    if (raw != null && typeof raw === "object") {
-      return raw[secondName] ?? "";
+    if (isNestedRecord(raw)) {
+      const nested = raw[secondName];
+      return typeof nested === "string" || typeof nested === "number"
+        ? nested
+        : "";
     }
 
     return "";
@@ -46,7 +55,7 @@ const getFieldValue = (
 };
 
 const setFieldValue = (
-  setter: Dispatch<SetStateAction<FormDataState>>,
+  setter: Dispatch<SetStateAction<CreateProductFormData>>,
   name: string,
   secondName: string | undefined,
   nextValue: string | number,
@@ -54,8 +63,7 @@ const setFieldValue = (
   setter((prev) => {
     if (secondName) {
       const existing = prev[name];
-      const nested =
-        existing != null && typeof existing === "object" ? existing : {};
+      const nested = isNestedRecord(existing) ? existing : {};
 
       return {
         ...prev,
