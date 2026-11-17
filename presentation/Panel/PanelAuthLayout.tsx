@@ -3,9 +3,9 @@ import { redirect } from "next/navigation";
 import { getJwtPayloadAction } from "@/app/Actions/GetJwtPayloadAction";
 import { JwtService } from "@/Application/Auth/Services/JwtService";
 import { RoleRoutesService } from "@/Application/Auth/Services/RoleRoutesService";
-import TitleBox from "@/presentation/Panel/Header/TitleBox";
-import TopBar from "@/presentation/Panel/Header/TopBar";
-import Sidebar from "@/presentation/Panel/Sidebar";
+import TitleBox from "@/Presentation/Panel/Header/TitleBox";
+import TopBar from "@/Presentation/Panel/Header/TopBar";
+import Sidebar from "@/Presentation/Panel/Sidebar";
 
 type PanelAuthLayoutProps = {
   children: React.ReactNode;
@@ -13,6 +13,10 @@ type PanelAuthLayoutProps = {
 
 const PanelAuthLayout = async ({ children }: PanelAuthLayoutProps) => {
   const payload = await getJwtPayloadAction();
+  if (!payload) {
+    redirect("/");
+  }
+
   const { Roles: roles } = new JwtService().GetRolesFromPayload({
     Payload: payload,
   });

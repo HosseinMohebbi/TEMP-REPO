@@ -25,10 +25,6 @@ import {
   ProductSubCategoriesService,
   type ProductSubCategoryItemDTO,
 } from "@/Application/Attributes/Services/ProductSubCategoriesService";
-import {
-  ServiceCostCategoriesService,
-  type ServiceCostCategoryItemDTO,
-} from "@/Application/Attributes/Services/ServiceCostCategoriesService";
 import { toPersianDigits } from "@/Application/utils/toPersianDigits";
 import { HttpClient } from "@/Infrastructure/Services/HttpClient";
 import {
@@ -250,22 +246,6 @@ export function BaseInformationPage() {
             },
           })),
         );
-      } else {
-        const items = await new ServiceCostCategoriesService(http).GetAll();
-        setRows(
-          items.map((item: ServiceCostCategoryItemDTO) => ({
-            Id: item.Id,
-            Title: item.Name,
-            Raw: {
-              Id: item.Id,
-              Name: item.Name,
-              MainColor: "",
-              ProductCategoryId: "",
-              SubCategoryId: "",
-              ImageFileId: "0",
-            },
-          })),
-        );
       }
     } catch (loadError) {
       setRows([]);
@@ -303,14 +283,10 @@ export function BaseInformationPage() {
         Name: values.Name,
         SubCategoryId: Number(values.SubCategoryId),
       });
-    } else if (fieldId === "product-materials") {
+    } else {
       result = await new ProductMaterialsService(http).Create({
         Name: values.Name,
         SubCategoryId: Number(values.SubCategoryId),
-      });
-    } else {
-      result = await new ServiceCostCategoriesService(http).Create({
-        Name: values.Name,
       });
     }
 
@@ -350,13 +326,8 @@ export function BaseInformationPage() {
         Id: editingRow.Id,
         Name: values.Name,
       });
-    } else if (fieldId === "product-materials") {
-      result = await new ProductMaterialsService(http).Update({
-        Id: editingRow.Id,
-        Name: values.Name,
-      });
     } else {
-      result = await new ServiceCostCategoriesService(http).Update({
+      result = await new ProductMaterialsService(http).Update({
         Id: editingRow.Id,
         Name: values.Name,
       });

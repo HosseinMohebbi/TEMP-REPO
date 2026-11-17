@@ -12,7 +12,6 @@ const PAGE_TITLES: Record<string, string> = {
   "pick-queue": "ثبت خروج از انبار",
   dispatch: "رهگیری سفارش‌ها",
   "shipment-api": "ثبت کد رهگیری مرسوله‌ها",
-  payments: "ثبت تعرفه خدمات",
   cms: "محتوای سایت",
   integrations: "API و رویدادها",
   "admin-stock": "موجودی و قفسه‌بندی",
