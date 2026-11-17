@@ -9,6 +9,7 @@ import {
 import { GetCategoriesService } from "@/Application/Attributes/Services/GetCategoriesService";
 import { ProductBrandsService } from "@/Application/Attributes/Services/ProductBrandsService";
 import { ProductColorsService } from "@/Application/Attributes/Services/ProductColorsService";
+import { ProductMaterialsService } from "@/Application/Attributes/Services/ProductMaterialsService";
 import { ProductSubCategoriesService } from "@/Application/Attributes/Services/ProductSubCategoriesService";
 import { ServiceCostCategoriesService } from "@/Application/Attributes/Services/ServiceCostCategoriesService";
 import { ProductAudienceGroup } from "@/Application/Domain/Enums/ProductAudienceGroup";
@@ -98,6 +99,8 @@ const Form = ({ formData, setFormData }: FormProps) => {
   const [colorOptions, setColorOptions] = useState<OptionItem[]>([]);
   const [brandOptions, setBrandOptions] = useState<OptionItem[]>([]);
   const [brandsFor, setBrandsFor] = useState<string | number>("");
+  const [materialOptions, setMaterialOptions] = useState<OptionItem[]>([]);
+  const [materialsFor, setMaterialsFor] = useState<string | number>("");
   const [serviceCostCategoryOptions, setServiceCostCategoryOptions] = useState<
     OptionItem[]
   >([]);
@@ -118,6 +121,7 @@ const Form = ({ formData, setFormData }: FormProps) => {
           ...next,
           SubCategoryId: "",
           BrandId: "",
+          MaterialId: "",
         };
       }
 
@@ -125,6 +129,7 @@ const Form = ({ formData, setFormData }: FormProps) => {
         return {
           ...next,
           BrandId: "",
+          MaterialId: "",
         };
       }
 
@@ -213,28 +218,36 @@ const Form = ({ formData, setFormData }: FormProps) => {
     }
 
     let cancelled = false;
+    const http = new HttpClient();
 
-    const loadBrands = async () => {
+    const loadSubCategoryOptions = async () => {
       try {
-        const items = await new ProductBrandsService(new HttpClient()).GetAll(
-          Number(subCategoryId),
-        );
+        const [brands, materials] = await Promise.all([
+          new ProductBrandsService(http).GetAll(Number(subCategoryId)),
+          new ProductMaterialsService(http).GetAll(Number(subCategoryId)),
+        ]);
 
         if (!cancelled) {
           setBrandOptions(
-            items.map((item) => ({ id: item.Id, name: item.Name })),
+            brands.map((item) => ({ id: item.Id, name: item.Name })),
           );
           setBrandsFor(subCategoryId);
+          setMaterialOptions(
+            materials.map((item) => ({ id: item.Id, name: item.Name })),
+          );
+          setMaterialsFor(subCategoryId);
         }
       } catch {
         if (!cancelled) {
           setBrandOptions([]);
           setBrandsFor(subCategoryId);
+          setMaterialOptions([]);
+          setMaterialsFor(subCategoryId);
         }
       }
     };
 
-    void loadBrands();
+    void loadSubCategoryOptions();
 
     return () => {
       cancelled = true;
@@ -245,6 +258,8 @@ const Form = ({ formData, setFormData }: FormProps) => {
     subCategoriesFor === mainCategoryId ? subCategoryOptions : [];
   const visibleBrandOptions =
     brandsFor === subCategoryId ? brandOptions : [];
+  const visibleMaterialOptions =
+    materialsFor === subCategoryId ? materialOptions : [];
 
   return (
     <div className="flex w-full flex-col gap-5">
@@ -326,6 +341,25 @@ const Form = ({ formData, setFormData }: FormProps) => {
           required
           disabled={subCategoryId === ""}
           validationMessage="برند را انتخاب کنید"
+        />
+        <InputField
+          label="مدل"
+          name="Type"
+          placeholder="مدل کالا"
+          state={formData}
+          setter={setFormDataWithCascade}
+          required
+          validationMessage="مدل کالا را وارد کنید"
+          validationFunction={validateName}
+        />
+        <DropDownField
+          label="جنس"
+          name="MaterialId"
+          placeholder="انتخاب کنید..."
+          options={visibleMaterialOptions}
+          state={formData}
+          setter={setFormDataWithCascade}
+          disabled={subCategoryId === ""}
         />
       </div>
 

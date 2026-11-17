@@ -83,7 +83,10 @@ const mapFormDataToRequest = (
     throw new Error("توضیحات محصول الزامی است.");
   }
 
-  const type = getScalar(formData, "Type") || name;
+  const type = getScalar(formData, "Type");
+  if (!type) {
+    throw new Error("مدل کالا الزامی است.");
+  }
 
   const imagesValue = formData.images;
   const images =
