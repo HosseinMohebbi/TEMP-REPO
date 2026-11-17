@@ -35,6 +35,9 @@ export class ProductRepository implements IProductRepository {
     if (request.productId != null) {
       url.searchParams.set("ProductId", String(request.productId));
     }
+    if (request.status != null) {
+      url.searchParams.set("Status", String(request.status));
+    }
     if (request.mainCategoryId != null) {
       url.searchParams.set("MainCategoryId", String(request.mainCategoryId));
     }

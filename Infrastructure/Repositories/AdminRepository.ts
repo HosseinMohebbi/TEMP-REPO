@@ -1,4 +1,5 @@
 import { IAdminRepository } from "@/Application/Repos/Admin/Interface/IAdminRepository";
+import { ApproveProductRequest } from "@/Application/Repos/Admin/Models/Requests/ApproveProductRequest";
 import { GetAllProductsRequest } from "@/Application/Repos/Admin/Models/Requests/GetAllProductsRequest";
 import { ApproveProductResponse } from "@/Application/Repos/Admin/Models/Responses/ApproveProductResponse";
 import { GetAllProductsResponse } from "@/Application/Repos/Admin/Models/Responses/GetAllProductsResponse";
@@ -61,10 +62,20 @@ export class AdminRepository implements IAdminRepository {
     );
   };
 
-  ApproveProduct = async (id: number): Promise<ApproveProductResponse> => {
+  ApproveProduct = async (
+    id: number,
+    request: ApproveProductRequest,
+  ): Promise<ApproveProductResponse> => {
     const response = await this._http.Fetch(
       backendUrl(`/api/admin/approveproduct/${id}`),
-      { method: "PUT" },
+      {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ourPrice: request.ourPrice,
+          realPrice: request.realPrice,
+        }),
+      },
     );
     const payload: ApiResponse<ApproveProductResponse> = await response.json();
 

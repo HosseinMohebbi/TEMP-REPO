@@ -1,5 +1,6 @@
 import type { ProductAudienceGroup } from "@/Application/Domain/Enums/ProductAudienceGroup";
 import type { ProductSizeUnit } from "@/Application/Domain/Enums/ProductSizeUnit";
+import type { ProductStatus } from "@/Application/Domain/Enums/ProductStatus";
 import type { ProductUnit } from "@/Application/Domain/Enums/ProductUnit";
 
 export type GetAllProductsItemServiceOutputDTO = {
@@ -21,6 +22,7 @@ export type GetAllProductsItemServiceOutputDTO = {
     Name: string;
   } | null;
   Type: string;
+  Status: ProductStatus | null;
   MainImageFileId: number | null;
 };
 

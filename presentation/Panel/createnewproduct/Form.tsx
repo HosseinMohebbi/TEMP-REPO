@@ -20,10 +20,12 @@ import type {
   CreateProductFormData,
   CreateProductFormDataValue,
 } from "@/Application/Product/DTOs/Input/CreateProductServiceInputDTO";
-import DropDownField from "./DropDownField";
-import InputField from "./InputField";
-import MultiSelectDropDown from "./MultiSelectDropDown";
-import TextAreaField from "./TextAreaField";
+import {
+  DropDownField,
+  InputField,
+  MultiSelectDropDown,
+  TextAreaField,
+} from "@/Presentation/Panel/ui";
 
 type OptionItem = {
   id: number;

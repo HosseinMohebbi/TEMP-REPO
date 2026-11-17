@@ -1,9 +1,8 @@
-import { PlaceholderPage } from "@/presentation/Panel/PlaceholderPage";
+import { PlaceholderPage } from "@/Presentation/Panel/PlaceholderPage";
 
 const PAGE_TITLES: Record<string, string> = {
   dashboard: "داشبورد",
   donations: "پیشنهادهای اهدایی",
-  "product-approvals": "تأیید و انتشار کالا",
   barcode: "بارکد و لیبل",
   createnewproduct: "تعریف کالای جدید",
   "lot-editor": "ثبت رسید انبار",
