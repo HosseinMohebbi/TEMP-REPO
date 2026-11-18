@@ -4,6 +4,7 @@ import { CreateProductRequest } from "@/Application/Repos/Product/Models/Request
 import { GetAllProductsRequest } from "@/Application/Repos/Product/Models/Requests/GetAllProductsRequest";
 import { CreateProductResponse } from "@/Application/Repos/Product/Models/Responses/CreateProductResponse";
 import { GetAllProductsResponse } from "@/Application/Repos/Product/Models/Responses/GetAllProductsResponse";
+import { GetProductResponse } from "@/Application/Repos/Product/Models/Responses/GetProductResponse";
 import { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
 import { backendUrl } from "@/Infrastructure/Config/backendUrl";
 
@@ -22,6 +23,19 @@ export class ProductRepository implements IProductRepository {
 
     if (!response.ok || !payload.data) {
       throw new Error(payload.errors?.[0] ?? "ایجاد محصول ناموفق بود.");
+    }
+
+    return payload.data;
+  };
+
+  GetById = async (productId: number): Promise<GetProductResponse> => {
+    const response = await this._http.Fetch(
+      backendUrl(`/api/Product/get/${productId}`),
+    );
+    const payload: ApiResponse<GetProductResponse> = await response.json();
+
+    if (!response.ok || !payload.data) {
+      throw new Error(payload.errors?.[0] ?? "دریافت جزئیات محصول ناموفق بود.");
     }
 
     return payload.data;

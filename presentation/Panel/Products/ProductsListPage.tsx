@@ -428,15 +428,18 @@ export function ProductsListPage() {
                     className="border-b border-border last:border-b-0"
                   >
                     <td className="px-3 py-3 text-foreground sm:px-4">
-                      <div className="flex min-w-48 items-center gap-2.5">
+                      <Link
+                        href={`/panel/products/${product.Id}`}
+                        className="flex min-w-48 items-center gap-2.5 transition-colors hover:text-brand"
+                      >
                         <ProductThumbnail
                           imageFileId={product.MainImageFileId}
                           name={product.ProductName}
                         />
-                        <span className="line-clamp-2">
+                        <span className="line-clamp-2 underline-offset-2 hover:underline">
                           {toPersianDigits(product.ProductName || "—")}
                         </span>
-                      </div>
+                      </Link>
                     </td>
                     <td className="whitespace-nowrap px-3 py-3 text-foreground sm:px-4">
                       {toPersianDigits(product.Id)}
