@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { getJwtPayloadAction } from "@/app/Actions/GetJwtPayloadAction";
 import { JwtService } from "@/Application/Auth/Services/JwtService";
 import { RoleRoutesService } from "@/Application/Auth/Services/RoleRoutesService";
-import TitleBox from "@/Presentation/Panel/Header/TitleBox";
+import PanelTitleBox from "@/Presentation/Panel/Header/PanelTitleBox";
 import TopBar from "@/Presentation/Panel/Header/TopBar";
 import Sidebar from "@/Presentation/Panel/Sidebar";
 
@@ -40,7 +40,7 @@ const PanelAuthLayout = async ({ children }: PanelAuthLayoutProps) => {
         <TopBar />
         <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
           <div className="flex flex-col gap-3 p-3 sm:gap-4 sm:p-4 lg:gap-6 lg:p-6">
-            <TitleBox title="بارکد و لیبل" description="پنل انباردار" />
+            <PanelTitleBox />
             {children}
           </div>
         </div>
