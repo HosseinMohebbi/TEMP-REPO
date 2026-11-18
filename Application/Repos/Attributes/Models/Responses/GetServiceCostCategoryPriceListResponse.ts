@@ -1,4 +1,4 @@
-export interface GetServiceCostCategoryPriceListItem {
+export interface GetServiceCostCategoryPriceListResponsePriceItem {
   id: number;
   cost: number;
   isActive: boolean;
@@ -8,5 +8,5 @@ export interface GetServiceCostCategoryPriceListItem {
 export interface GetServiceCostCategoryPriceListResponse {
   serviceCostCategoryId: number;
   serviceCostCategoryName: string;
-  prices: GetServiceCostCategoryPriceListItem[];
+  prices: GetServiceCostCategoryPriceListResponsePriceItem[];
 }

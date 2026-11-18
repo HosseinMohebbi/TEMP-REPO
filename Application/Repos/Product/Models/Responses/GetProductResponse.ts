@@ -20,6 +20,12 @@ export interface GetProductResponsePeopleGroupItem {
   cost: number;
 }
 
+export interface GetProductResponseServiceCostCategoryItem {
+  id: number;
+  name: string;
+  activeCost: number | null;
+}
+
 export interface GetProductResponseImageItem {
   id: number;
   fileId: number;
@@ -34,6 +40,7 @@ export interface GetProductResponse {
   sizes: GetProductResponseNamedItem[];
   colors: GetProductResponseNamedItem[];
   material: GetProductResponseNamedItem | null;
+  serviceCostCategory?: GetProductResponseServiceCostCategoryItem | null;
   peopleGroups: GetProductResponsePeopleGroupItem[];
   images: GetProductResponseImageItem[];
 }

@@ -12,7 +12,7 @@ export class GetProvincesService implements IGetProvincesService {
   }
 
   GetProvinces = async (): Promise<GetProvincesServiceOutputDTO[]> => {
-    const provinces = await this.repo.Attributes.GetProvinces();
+    const provinces = await this.repo.Geo.GetProvinces();
     return provinces.map((response) => ({
       Id: response.id,
       Name: response.name,

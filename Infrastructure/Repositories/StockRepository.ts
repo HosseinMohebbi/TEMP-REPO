@@ -20,6 +20,11 @@ import { SoftDeleteStoragePositionResponse } from "@/Application/Repos/Stock/Mod
 import { UpdateStockKeeperResponse } from "@/Application/Repos/Stock/Models/Responses/UpdateStockKeeperResponse";
 import { UpdateStockResponse } from "@/Application/Repos/Stock/Models/Responses/UpdateStockResponse";
 import { UpdateStockStoragePositionResponse } from "@/Application/Repos/Stock/Models/Responses/UpdateStockStoragePositionResponse";
+import { CheckProductWithBarcodeRequest } from "@/Application/Repos/Stock/Models/Requests/CheckProductWithBarcodeRequest";
+import { CreateStockReceiptRequest } from "@/Application/Repos/Stock/Models/Requests/CreateStockReceiptRequest";
+import { CheckProductWithBarcodeResponse } from "@/Application/Repos/Stock/Models/Responses/CheckProductWithBarcodeResponse";
+import { CreateStockReceiptResponse } from "@/Application/Repos/Stock/Models/Responses/CreateStockReceiptResponse";
+import { RevokeStockReceiptResponse } from "@/Application/Repos/Stock/Models/Responses/RevokeStockReceiptResponse";
 import { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
 import { backendUrl } from "@/Infrastructure/Config/backendUrl";
 
@@ -211,6 +216,50 @@ export class StockRepository implements IStockRepository {
       },
     );
     const payload: ApiResponse<UpdateStockResponse> = await response.json();
+    return payload.data;
+  };
+
+  CreateReceipt = async (
+    request: CreateStockReceiptRequest,
+  ): Promise<CreateStockReceiptResponse> => {
+    const response = await this._http.Fetch(
+      `${backendUrl("/api/Stock/createreceipt")}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(request),
+      },
+    );
+    const payload: ApiResponse<CreateStockReceiptResponse> =
+      await response.json();
+    return payload.data;
+  };
+
+  RevokeReceipt = async (
+    receiptId: number,
+  ): Promise<RevokeStockReceiptResponse> => {
+    const response = await this._http.Fetch(
+      `${backendUrl(`/api/Stock/revokereceipt/${receiptId}`)}`,
+      { method: "POST" },
+    );
+    const payload: ApiResponse<RevokeStockReceiptResponse> =
+      await response.json();
+    return payload.data;
+  };
+
+  CheckProductWithBarcode = async (
+    request: CheckProductWithBarcodeRequest,
+  ): Promise<CheckProductWithBarcodeResponse> => {
+    const response = await this._http.Fetch(
+      `${backendUrl("/api/Stock/checkproductwithbarcode")}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(request),
+      },
+    );
+    const payload: ApiResponse<CheckProductWithBarcodeResponse> =
+      await response.json();
     return payload.data;
   };
 }

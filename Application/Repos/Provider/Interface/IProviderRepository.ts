@@ -9,6 +9,7 @@ import { GetAllProvidersResponse } from "@/Application/Repos/Provider/Models/Res
 import { GetProviderResponse } from "@/Application/Repos/Provider/Models/Responses/GetProviderResponse";
 import { GetProviderUsersResponse } from "@/Application/Repos/Provider/Models/Responses/GetProviderUsersResponse";
 import { UpdateProviderResponse } from "@/Application/Repos/Provider/Models/Responses/UpdateProviderResponse";
+import { SoftDeleteProviderResponse } from "@/Application/Repos/Provider/Models/Responses/SoftDeleteProviderResponse";
 
 export interface IProviderRepository {
   Create: (request: CreateProviderRequest) => Promise<CreateProviderResponse>;
@@ -19,4 +20,5 @@ export interface IProviderRepository {
   GetUsers: (id: number) => Promise<GetProviderUsersResponse>;
   Active: (id: number) => Promise<ChangeProviderStatusResponse>;
   DeActive: (id: number) => Promise<ChangeProviderStatusResponse>;
+  SoftDelete: (id: number) => Promise<SoftDeleteProviderResponse>;
 }

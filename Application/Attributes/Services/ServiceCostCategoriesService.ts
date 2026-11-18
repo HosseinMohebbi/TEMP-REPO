@@ -66,9 +66,9 @@ export class ServiceCostCategoriesService {
     serviceCostCategoryId: number,
   ): Promise<ServiceCostCategoryPriceListDTO> => {
     const response =
-      await this.repo.Attributes.GetServiceCostCategoryPriceList(
+      await this.repo.Attributes.GetServiceCostCategoryPriceList({
         serviceCostCategoryId,
-      );
+      });
 
     return {
       ServiceCostCategoryId: response.serviceCostCategoryId,

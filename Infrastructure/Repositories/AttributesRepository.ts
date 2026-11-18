@@ -1,23 +1,23 @@
 import { IAttributesRepository } from "@/Application/Repos/Attributes/Interface/IAttributesRepository";
+import { CreateNewPriceForServiceCostCategoryRequest } from "@/Application/Repos/Attributes/Models/Requests/CreateNewPriceForServiceCostCategoryRequest";
 import { CreateProductBrandRequest } from "@/Application/Repos/Attributes/Models/Requests/CreateProductBrandRequest";
 import { CreateProductColorRequest } from "@/Application/Repos/Attributes/Models/Requests/CreateProductColorRequest";
 import { CreateProductMaterialRequest } from "@/Application/Repos/Attributes/Models/Requests/CreateProductMaterialRequest";
 import { CreateProductSubCategoryRequest } from "@/Application/Repos/Attributes/Models/Requests/CreateProductSubCategoryRequest";
-import { CreateNewPriceForServiceCostCategoryRequest } from "@/Application/Repos/Attributes/Models/Requests/CreateNewPriceForServiceCostCategoryRequest";
 import { CreateServiceCostCategoryRequest } from "@/Application/Repos/Attributes/Models/Requests/CreateServiceCostCategoryRequest";
+import { GetServiceCostCategoryPriceListRequest } from "@/Application/Repos/Attributes/Models/Requests/GetServiceCostCategoryPriceListRequest";
 import { UpdateProductBrandRequest } from "@/Application/Repos/Attributes/Models/Requests/UpdateProductBrandRequest";
 import { UpdateProductColorRequest } from "@/Application/Repos/Attributes/Models/Requests/UpdateProductColorRequest";
 import { UpdateProductMaterialRequest } from "@/Application/Repos/Attributes/Models/Requests/UpdateProductMaterialRequest";
 import { UpdateProductSubCategoryRequest } from "@/Application/Repos/Attributes/Models/Requests/UpdateProductSubCategoryRequest";
+import { CreateNewPriceForServiceCostCategoryResponse } from "@/Application/Repos/Attributes/Models/Responses/CreateNewPriceForServiceCostCategoryResponse";
 import { GetCategoriesResponse } from "@/Application/Repos/Attributes/Models/Responses/GetCategoriesResponse";
-import { GetCitiesResponse } from "@/Application/Repos/Attributes/Models/Responses/GetCitiesResponse";
 import { GetProductBrandsResponse } from "@/Application/Repos/Attributes/Models/Responses/GetProductBrandsResponse";
 import { GetProductColorsResponse } from "@/Application/Repos/Attributes/Models/Responses/GetProductColorsResponse";
 import { GetProductMainCategoriesResponse } from "@/Application/Repos/Attributes/Models/Responses/GetProductMainCategoriesResponse";
 import { GetProductMaterialsResponse } from "@/Application/Repos/Attributes/Models/Responses/GetProductMaterialsResponse";
 import { GetProductSubCategoriesResponse } from "@/Application/Repos/Attributes/Models/Responses/GetProductSubCategoriesResponse";
 import { GetProviderTypesResponse } from "@/Application/Repos/Attributes/Models/Responses/GetProviderTypesResponse";
-import { GetProvincesResponse } from "@/Application/Repos/Attributes/Models/Responses/GetProvincesResponse";
 import { GetServiceCostCategoriesResponse } from "@/Application/Repos/Attributes/Models/Responses/GetServiceCostCategoriesResponse";
 import { GetServiceCostCategoryPriceListResponse } from "@/Application/Repos/Attributes/Models/Responses/GetServiceCostCategoryPriceListResponse";
 import { ApiResponse } from "@/Application/Repos/Models/ApiResponse";
@@ -58,26 +58,6 @@ export class AttributesRepository implements IAttributesRepository {
         "دریافت دسته‌های اصلی کالا ناموفق بود.",
       )) ?? []
     );
-  };
-
-  GetProvinces = async (): Promise<GetProvincesResponse[]> => {
-    const response = await this._http.Fetch(
-      `${backendUrl("/api/Geo/getprovinces")}`,
-    );
-    const payload: ApiResponse<GetProvincesResponse[]> = await response.json();
-    return payload.data ?? [];
-  };
-
-  GetCities = async (provinceId?: number): Promise<GetCitiesResponse[]> => {
-    const url = new URL(`${backendUrl("/api/Geo/getcities")}`);
-
-    if (provinceId != null) {
-      url.searchParams.set("ProvinceId", String(provinceId));
-    }
-
-    const response = await this._http.Fetch(url.toString());
-    const payload: ApiResponse<GetCitiesResponse[]> = await response.json();
-    return payload.data ?? [];
   };
 
   GetProviderTypes = async (): Promise<GetProviderTypesResponse[]> => {
@@ -278,7 +258,7 @@ export class AttributesRepository implements IAttributesRepository {
   CreateNewPriceForServiceCostCategory = async (
     id: number,
     request: CreateNewPriceForServiceCostCategoryRequest,
-  ): Promise<void> => {
+  ): Promise<CreateNewPriceForServiceCostCategoryResponse> => {
     const response = await this._http.Fetch(
       `${backendUrl(`/api/Attributes/createnewpriceforservicecostcategory/${id}`)}`,
       {
@@ -287,21 +267,27 @@ export class AttributesRepository implements IAttributesRepository {
         body: JSON.stringify(request),
       },
     );
-    await this.readPayload(
-      response,
-      "ثبت هزینه جدید برای تعرفه خدمات ناموفق بود.",
-    );
+    const payload: ApiResponse<CreateNewPriceForServiceCostCategoryResponse> =
+      await response.json();
+
+    if (!response.ok || !payload.data) {
+      throw new Error(
+        payload.errors?.[0] ?? "ثبت هزینه جدید برای تعرفه خدمات ناموفق بود.",
+      );
+    }
+
+    return payload.data;
   };
 
   GetServiceCostCategoryPriceList = async (
-    serviceCostCategoryId: number,
+    request: GetServiceCostCategoryPriceListRequest,
   ): Promise<GetServiceCostCategoryPriceListResponse> => {
     const url = new URL(
       backendUrl("/api/Attributes/getservicecostcategorypricelist"),
     );
     url.searchParams.set(
       "ServiceCostCategoryId",
-      String(serviceCostCategoryId),
+      String(request.serviceCostCategoryId),
     );
 
     const response = await this._http.Fetch(url.toString());
@@ -310,7 +296,7 @@ export class AttributesRepository implements IAttributesRepository {
         response,
         "دریافت سوابق تعرفه خدمات ناموفق بود.",
       )) ?? {
-        serviceCostCategoryId,
+        serviceCostCategoryId: request.serviceCostCategoryId,
         serviceCostCategoryName: "",
         prices: [],
       }

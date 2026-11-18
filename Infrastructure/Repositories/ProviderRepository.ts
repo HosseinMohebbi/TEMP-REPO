@@ -11,6 +11,7 @@ import { GetAllProvidersResponse } from "@/Application/Repos/Provider/Models/Res
 import { GetProviderResponse } from "@/Application/Repos/Provider/Models/Responses/GetProviderResponse";
 import { GetProviderUsersResponse } from "@/Application/Repos/Provider/Models/Responses/GetProviderUsersResponse";
 import { UpdateProviderResponse } from "@/Application/Repos/Provider/Models/Responses/UpdateProviderResponse";
+import { SoftDeleteProviderResponse } from "@/Application/Repos/Provider/Models/Responses/SoftDeleteProviderResponse";
 import { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
 import { backendUrl } from "@/Infrastructure/Config/backendUrl";
 
@@ -116,6 +117,14 @@ export class ProviderRepository implements IProviderRepository {
       method: "PUT",
     });
     const payload: ApiResponse<ChangeProviderStatusResponse> = await response.json();
+    return payload.data;
+  };
+
+  SoftDelete = async (id: number): Promise<SoftDeleteProviderResponse> => {
+    const response = await this._http.Fetch(`${backendUrl(`/api/Provider/${id}`)}`, {
+      method: "DELETE",
+    });
+    const payload: ApiResponse<SoftDeleteProviderResponse> = await response.json();
     return payload.data;
   };
 }
