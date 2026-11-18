@@ -3,12 +3,12 @@ import { CreateProductBrandRequest } from "@/Application/Repos/Attributes/Models
 import { CreateProductColorRequest } from "@/Application/Repos/Attributes/Models/Requests/CreateProductColorRequest";
 import { CreateProductMaterialRequest } from "@/Application/Repos/Attributes/Models/Requests/CreateProductMaterialRequest";
 import { CreateProductSubCategoryRequest } from "@/Application/Repos/Attributes/Models/Requests/CreateProductSubCategoryRequest";
+import { CreateNewPriceForServiceCostCategoryRequest } from "@/Application/Repos/Attributes/Models/Requests/CreateNewPriceForServiceCostCategoryRequest";
 import { CreateServiceCostCategoryRequest } from "@/Application/Repos/Attributes/Models/Requests/CreateServiceCostCategoryRequest";
 import { UpdateProductBrandRequest } from "@/Application/Repos/Attributes/Models/Requests/UpdateProductBrandRequest";
 import { UpdateProductColorRequest } from "@/Application/Repos/Attributes/Models/Requests/UpdateProductColorRequest";
 import { UpdateProductMaterialRequest } from "@/Application/Repos/Attributes/Models/Requests/UpdateProductMaterialRequest";
 import { UpdateProductSubCategoryRequest } from "@/Application/Repos/Attributes/Models/Requests/UpdateProductSubCategoryRequest";
-import { UpdateServiceCostCategoryRequest } from "@/Application/Repos/Attributes/Models/Requests/UpdateServiceCostCategoryRequest";
 import { GetCategoriesResponse } from "@/Application/Repos/Attributes/Models/Responses/GetCategoriesResponse";
 import { GetCitiesResponse } from "@/Application/Repos/Attributes/Models/Responses/GetCitiesResponse";
 import { GetProductBrandsResponse } from "@/Application/Repos/Attributes/Models/Responses/GetProductBrandsResponse";
@@ -19,6 +19,7 @@ import { GetProductSubCategoriesResponse } from "@/Application/Repos/Attributes/
 import { GetProviderTypesResponse } from "@/Application/Repos/Attributes/Models/Responses/GetProviderTypesResponse";
 import { GetProvincesResponse } from "@/Application/Repos/Attributes/Models/Responses/GetProvincesResponse";
 import { GetServiceCostCategoriesResponse } from "@/Application/Repos/Attributes/Models/Responses/GetServiceCostCategoriesResponse";
+import { GetServiceCostCategoryPriceListResponse } from "@/Application/Repos/Attributes/Models/Responses/GetServiceCostCategoryPriceListResponse";
 import { ApiResponse } from "@/Application/Repos/Models/ApiResponse";
 import { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
 import { backendUrl } from "@/Infrastructure/Config/backendUrl";
@@ -274,18 +275,45 @@ export class AttributesRepository implements IAttributesRepository {
     await this.readPayload(response, "ثبت دسته هزینه خدمات ناموفق بود.");
   };
 
-  UpdateServiceCostCategory = async (
+  CreateNewPriceForServiceCostCategory = async (
     id: number,
-    request: UpdateServiceCostCategoryRequest,
+    request: CreateNewPriceForServiceCostCategoryRequest,
   ): Promise<void> => {
     const response = await this._http.Fetch(
-      `${backendUrl(`/api/Attributes/updateservicecostcategory/${id}`)}`,
+      `${backendUrl(`/api/Attributes/createnewpriceforservicecostcategory/${id}`)}`,
       {
-        method: "PUT",
+        method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(request),
       },
     );
-    await this.readPayload(response, "ویرایش دسته هزینه خدمات ناموفق بود.");
+    await this.readPayload(
+      response,
+      "ثبت هزینه جدید برای تعرفه خدمات ناموفق بود.",
+    );
+  };
+
+  GetServiceCostCategoryPriceList = async (
+    serviceCostCategoryId: number,
+  ): Promise<GetServiceCostCategoryPriceListResponse> => {
+    const url = new URL(
+      backendUrl("/api/Attributes/getservicecostcategorypricelist"),
+    );
+    url.searchParams.set(
+      "ServiceCostCategoryId",
+      String(serviceCostCategoryId),
+    );
+
+    const response = await this._http.Fetch(url.toString());
+    return (
+      (await this.readPayload(
+        response,
+        "دریافت سوابق تعرفه خدمات ناموفق بود.",
+      )) ?? {
+        serviceCostCategoryId,
+        serviceCostCategoryName: "",
+        prices: [],
+      }
+    );
   };
 }

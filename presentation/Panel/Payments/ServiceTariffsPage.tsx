@@ -97,7 +97,7 @@ export function ServiceTariffsPage() {
         </p>
       ) : null}
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      {/* <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {isLoading
           ? Array.from({ length: 3 }).map((_, index) => (
               <div
@@ -140,7 +140,7 @@ export function ServiceTariffsPage() {
                 هنوز تعرفه‌ای ثبت نشده است.
               </div>
             )}
-      </div>
+      </div> */}
 
       <section className="overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
         <div className="border-b border-border px-4 py-3 sm:px-5">
@@ -201,8 +201,10 @@ export function ServiceTariffsPage() {
                     <td className="whitespace-nowrap px-3 py-3 text-foreground sm:px-4">
                       {toPersianDigits(item.Name)}
                     </td>
-                    <td className="whitespace-nowrap px-3 py-3 text-muted sm:px-4">
-                      —
+                    <td className="whitespace-nowrap px-3 py-3 text-foreground sm:px-4">
+                      {item.CurrentCost != null
+                        ? `${toPersianDigits(item.CurrentCost)} تومان`
+                        : "—"}
                     </td>
                     <td className="whitespace-nowrap px-3 py-3 sm:px-4">
                       <button
@@ -218,7 +220,7 @@ export function ServiceTariffsPage() {
                         type="button"
                         onClick={() => setEditingItem(item)}
                         className="inline-flex size-9 cursor-pointer items-center justify-center rounded-lg bg-brand-soft text-brand transition-colors hover:bg-brand/15"
-                        aria-label={`ویرایش ${item.Name}`}
+                        aria-label={`ثبت هزینه جدید برای ${item.Name}`}
                       >
                         <Pencil
                           className="size-4"
@@ -250,6 +252,7 @@ export function ServiceTariffsPage() {
         mode="edit"
         tariffId={editingItem?.Id ?? null}
         initialName={editingItem?.Name ?? ""}
+        initialCost={editingItem?.CurrentCost ?? null}
         onClose={() => setEditingItem(null)}
         onSaved={(message) => {
           setStatusMessage(message);
@@ -259,6 +262,7 @@ export function ServiceTariffsPage() {
 
       <ServiceTariffHistoryModal
         isOpen={historyItem !== null}
+        tariffId={historyItem?.Id ?? null}
         tariffName={historyItem?.Name ?? ""}
         onClose={() => setHistoryItem(null)}
       />

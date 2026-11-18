@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { ServiceCostCategoriesService } from "@/Application/Attributes/Services/ServiceCostCategoriesService";
+import { toPersianDigits } from "@/Application/utils/toPersianDigits";
 import { HttpClient } from "@/Infrastructure/Services/HttpClient";
 
 type ServiceTariffFormModalProps = {
@@ -10,6 +11,7 @@ type ServiceTariffFormModalProps = {
   mode: "create" | "edit";
   tariffId?: number | null;
   initialName?: string;
+  initialCost?: number | null;
   onClose: () => void;
   onSaved: (message: string) => void;
 };
@@ -22,11 +24,13 @@ export function ServiceTariffFormModal({
   mode,
   tariffId = null,
   initialName = "",
+  initialCost = null,
   onClose,
   onSaved,
 }: ServiceTariffFormModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const [name, setName] = useState("");
+  const [cost, setCost] = useState("");
   const [feedback, setFeedback] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -56,27 +60,47 @@ export function ServiceTariffFormModal({
   useEffect(() => {
     if (!isOpen) {
       setName("");
+      setCost("");
       setFeedback(null);
       setIsSubmitting(false);
       return;
     }
 
     setName(initialName);
+    setCost(
+      initialCost != null && Number.isFinite(initialCost)
+        ? String(initialCost)
+        : "",
+    );
     setFeedback(null);
     setIsSubmitting(false);
-  }, [isOpen, initialName]);
+  }, [isOpen, initialName, initialCost]);
 
   if (!isOpen) {
     return null;
   }
 
-  const title = mode === "create" ? "تعریف تعرفه جدید" : "ویرایش تعرفه";
-  const submitLabel = mode === "create" ? "ثبت تعرفه" : "ذخیره تغییرات";
+  const title =
+    mode === "create" ? "تعریف تعرفه جدید" : "ثبت هزینه جدید برای تعرفه";
+  const submitLabel = mode === "create" ? "ثبت تعرفه" : "ثبت هزینه جدید";
 
   const handleSubmit = async () => {
     const trimmedName = name.trim();
-    if (!trimmedName) {
+    const trimmedCost = cost.trim();
+
+    if (mode === "create" && !trimmedName) {
       setFeedback("نام تعرفه الزامی است.");
+      return;
+    }
+
+    if (!trimmedCost) {
+      setFeedback("هزینه خدمات به ازای هر قلم الزامی است.");
+      return;
+    }
+
+    const parsedCost = Number(trimmedCost);
+    if (!Number.isFinite(parsedCost) || parsedCost <= 0) {
+      setFeedback("هزینه خدمات باید عددی بزرگ‌تر از صفر باشد.");
       return;
     }
 
@@ -91,8 +115,11 @@ export function ServiceTariffFormModal({
     const service = new ServiceCostCategoriesService(new HttpClient());
     const result =
       mode === "create"
-        ? await service.Create({ Name: trimmedName })
-        : await service.Update({ Id: tariffId as number, Name: trimmedName });
+        ? await service.Create({ Name: trimmedName, Cost: parsedCost })
+        : await service.CreateNewPrice({
+            Id: tariffId as number,
+            Cost: parsedCost,
+          });
 
     setIsSubmitting(false);
 
@@ -134,15 +161,38 @@ export function ServiceTariffFormModal({
           </button>
         </div>
 
-        <label className="block text-sm font-bold text-foreground">
-          نام تعرفه <span className="text-red-500">*</span>
+        {mode === "create" ? (
+          <label className="block text-sm font-bold text-foreground">
+            نام تعرفه <span className="text-red-500">*</span>
+            <input
+              type="text"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              placeholder="نام تعرفه را وارد کنید"
+              className={fieldClassName}
+              autoFocus
+            />
+          </label>
+        ) : (
+          <div className="rounded-xl bg-surface px-3.5 py-3 text-sm text-foreground">
+            <span className="text-muted">تعرفه: </span>
+            {toPersianDigits(initialName || "—")}
+          </div>
+        )}
+
+        <label className="mt-4 block text-sm font-bold text-foreground">
+          هزینه خدمات به ازای هر قلم (تومان){" "}
+          <span className="text-red-500">*</span>
           <input
             type="text"
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            placeholder="نام تعرفه را وارد کنید"
+            inputMode="numeric"
+            value={cost}
+            onChange={(event) =>
+              setCost(event.target.value.replace(/[^\d.]/g, ""))
+            }
+            placeholder="مثلاً ۷۰۰۰۰"
             className={fieldClassName}
-            autoFocus
+            autoFocus={mode === "edit"}
           />
         </label>
 
