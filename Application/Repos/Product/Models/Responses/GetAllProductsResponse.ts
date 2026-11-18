@@ -32,8 +32,10 @@ interface GetAllProductsResponseProductItem {
   productUnit: ProductUnit | null;
   sizeUnits: ProductSizeUnit[];
   colors: GetAllProductsResponseProductColorItem[];
-  productBrand: GetAllProductsResponseProductBrandItem;
+  productBrand: GetAllProductsResponseProductBrandItem | null;
   type: string;
+  ourPrice: number | null;
+  realPrice: number | null;
   mainImageFileId: number | null;
 }
 

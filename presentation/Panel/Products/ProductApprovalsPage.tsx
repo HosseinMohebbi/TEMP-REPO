@@ -22,7 +22,7 @@ import {
 import { toPersianDigits } from "@/Application/utils/toPersianDigits";
 import { HttpClient } from "@/Infrastructure/Services/HttpClient";
 import ImageHandler from "@/presentation/components/ImageHandler";
-import { DropDownField, InputField } from "@/presentation/Panel/ui";
+import { DropDownField, InputField } from "@/Presentation/Panel/ui";
 import { ApproveProductConfirmModal } from "./ApproveProductConfirmModal";
 import {
   ProductPriceModal,

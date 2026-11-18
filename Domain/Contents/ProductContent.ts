@@ -1,6 +1,7 @@
 import { ProductAudienceGroup } from "@/Application/Domain/Enums/ProductAudienceGroup";
 import { ProductStatus } from "@/Application/Domain/Enums/ProductStatus";
 import { ProductUnit } from "@/Application/Domain/Enums/ProductUnit";
+import { toPersianDigits } from "@/Application/utils/toPersianDigits";
 
 const AUDIENCE_GROUP_LABELS: Record<ProductAudienceGroup, string> = {
   [ProductAudienceGroup.GENERAL]: "عمومی",
@@ -43,6 +44,50 @@ export function getProductUnitLabel(
   }
 
   return PRODUCT_UNIT_LABELS[value] ?? "—";
+}
+
+export function getProductUnitBadgeLabel(
+  value: ProductUnit | null | undefined,
+): string {
+  if (value == null) {
+    return "تکی";
+  }
+
+  switch (value) {
+    case ProductUnit.PACK:
+      return "بسته";
+    case ProductUnit.PAIR:
+      return "جفت";
+    case ProductUnit.CARTON:
+      return "کارتن";
+    case ProductUnit.HALF_DOZEN:
+      return "نیم‌دوجین";
+    default:
+      return "تکی";
+  }
+}
+
+export function formatMoneyFa(value: number): string {
+  return toPersianDigits(Math.round(value).toLocaleString("en-US"));
+}
+
+export function getDiscountPercent(
+  realPrice: number | null | undefined,
+  ourPrice: number | null | undefined,
+): number | null {
+  if (
+    realPrice == null ||
+    ourPrice == null ||
+    !Number.isFinite(realPrice) ||
+    !Number.isFinite(ourPrice) ||
+    realPrice <= 0 ||
+    ourPrice < 0 ||
+    ourPrice >= realPrice
+  ) {
+    return null;
+  }
+
+  return Math.round(((realPrice - ourPrice) / realPrice) * 100);
 }
 
 export function getProductStatusLabel(
