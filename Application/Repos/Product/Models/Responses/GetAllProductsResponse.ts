@@ -1,5 +1,6 @@
 import { ProductAudienceGroup } from "@/Application/Domain/Enums/ProductAudienceGroup";
 import { ProductSizeUnit } from "@/Application/Domain/Enums/ProductSizeUnit";
+import { ProductStatus } from "@/Application/Domain/Enums/ProductStatus";
 import { ProductUnit } from "@/Application/Domain/Enums/ProductUnit";
 
 interface GetAllProductsResponseMainCategoryItem {
@@ -27,6 +28,7 @@ interface GetAllProductsResponseProductItem {
   sizeUnit: ProductSizeUnit | null;
   productBrand: GetAllProductsResponseProductBrandItem | null;
   type: string;
+  status: ProductStatus;
   mainImageFileId: number | null;
 }
 

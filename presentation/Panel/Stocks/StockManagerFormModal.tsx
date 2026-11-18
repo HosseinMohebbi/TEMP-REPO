@@ -10,7 +10,7 @@ import {
   isoToDateInput,
 } from "@/Application/utils/date";
 import { toPersianDigits } from "@/Application/utils/toPersianDigits";
-import { PersianDateInput } from "@/presentation/components/PersianDateInput";
+import { PersianDateInput } from "@/Presentation/components/PersianDateInput";
 import { HttpClient } from "@/Infrastructure/Services/HttpClient";
 
 type StockManagerFormModalProps = {

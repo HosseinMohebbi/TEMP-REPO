@@ -13,10 +13,12 @@ import {
   ProductMainCategoriesService,
   type ProductMainCategoryItemDTO,
 } from "@/Application/Products/Services/ProductMainCategoriesService";
+import { ProductStatus } from "@/Application/Domain/Enums/ProductStatus";
 import {
   getAudienceGroupLabel,
+  getProductStatusLabel,
   getProductUnitLabel,
-} from "@/Application/Products/Utils/productLabels";
+} from "@/Domain/Contents/ProductContent";
 import { toPersianDigits } from "@/Application/utils/toPersianDigits";
 import { HttpClient } from "@/Infrastructure/Services/HttpClient";
 import ImageHandler from "@/presentation/components/ImageHandler";
@@ -393,6 +395,9 @@ export function ProductsListPage() {
                   مدل
                 </th>
                 <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
+                  وضعیت انتشار
+                </th>
+                <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
                   عملیات
                 </th>
               </tr>
@@ -401,7 +406,7 @@ export function ProductsListPage() {
               {isLoading ? (
                 <tr>
                   <td
-                    colSpan={9}
+                    colSpan={10}
                     className="px-4 py-10 text-center text-muted"
                   >
                     در حال بارگذاری...
@@ -410,7 +415,7 @@ export function ProductsListPage() {
               ) : products.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={9}
+                    colSpan={10}
                     className="px-4 py-10 text-center text-muted"
                   >
                     کالایی یافت نشد.
@@ -453,6 +458,21 @@ export function ProductsListPage() {
                     </td>
                     <td className="whitespace-nowrap px-3 py-3 text-foreground sm:px-4">
                       {toPersianDigits(product.Type || "—")}
+                    </td>
+                    <td className="whitespace-nowrap px-3 py-3 sm:px-4">
+                      <span
+                        className={`inline-flex rounded-lg px-2.5 py-1 text-xs font-medium ${
+                          product.Status === ProductStatus.PENDING
+                            ? "bg-amber-50 text-amber-800"
+                            : product.Status === ProductStatus.APPROVED
+                              ? "bg-brand-soft text-brand"
+                              : product.Status === ProductStatus.REJECTED
+                                ? "bg-red-50 text-red-700"
+                                : "bg-surface text-muted"
+                        }`}
+                      >
+                        {getProductStatusLabel(product.Status)}
+                      </span>
                     </td>
                     <td className="whitespace-nowrap px-3 py-3 sm:px-4">
                       <div className="flex flex-col items-start gap-1">

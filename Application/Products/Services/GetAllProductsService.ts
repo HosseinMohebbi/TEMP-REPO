@@ -17,6 +17,7 @@ export class GetAllProductsService {
     const pageSize = input.PageSize ?? 10;
     const response = await this.repo.Product.GetAll({
       productId: input.ProductId,
+      status: input.Status,
       mainCategoryId: input.MainCategoryId,
       subCategoryId: input.SubCategoryId,
       serviceCostCategoryId: input.ServiceCostCategoryId,
@@ -51,6 +52,7 @@ export class GetAllProductsService {
             }
           : null,
         Type: item.type ?? "",
+        Status: item.status ?? null,
         MainImageFileId:
           item.mainImageFileId && item.mainImageFileId > 0
             ? item.mainImageFileId

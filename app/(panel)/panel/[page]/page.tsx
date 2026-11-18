@@ -1,9 +1,8 @@
-import { PlaceholderPage } from "@/presentation/Panel/PlaceholderPage";
+import { PlaceholderPage } from "@/Presentation/Panel/PlaceholderPage";
 
 const PAGE_TITLES: Record<string, string> = {
   dashboard: "داشبورد",
   donations: "پیشنهادهای اهدایی",
-  "product-approvals": "تأیید و انتشار کالا",
   barcode: "بارکد و لیبل",
   createnewproduct: "تعریف کالای جدید",
   "lot-editor": "ثبت رسید انبار",
@@ -12,7 +11,6 @@ const PAGE_TITLES: Record<string, string> = {
   "pick-queue": "ثبت خروج از انبار",
   dispatch: "رهگیری سفارش‌ها",
   "shipment-api": "ثبت کد رهگیری مرسوله‌ها",
-  payments: "ثبت تعرفه خدمات",
   cms: "محتوای سایت",
   integrations: "API و رویدادها",
   "admin-stock": "موجودی و قفسه‌بندی",

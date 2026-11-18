@@ -27,6 +27,7 @@ const ADMIN_ONLY_SEGMENTS = new Set([
   "groups",
   "providers",
   "base-information",
+  "payments",
 ]);
 
 export class RoleRoutesService implements IRoleRoutesService {
@@ -80,6 +81,11 @@ export class RoleRoutesService implements IRoleRoutesService {
 
     if (this.CanAccessWarehousePanel(input).CanAccess) {
       return { SidebarRole: "warehouse" };
+    }
+
+    // توکن با roles خالی = گروه مردمی
+    if (input.Roles.length === 0) {
+      return { SidebarRole: "group" };
     }
 
     return { SidebarRole: null };

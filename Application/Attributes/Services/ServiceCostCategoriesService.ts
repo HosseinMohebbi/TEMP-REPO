@@ -30,14 +30,14 @@ export class ServiceCostCategoriesService {
       await this.repo.Attributes.CreateServiceCostCategory({
         name: input.Name,
       });
-      return { Success: true, Message: "دسته هزینه خدمات با موفقیت ثبت شد." };
+      return { Success: true, Message: "تعرفه خدمات با موفقیت ثبت شد." };
     } catch (error) {
       return {
         Success: false,
         Message:
           error instanceof Error
             ? error.message
-            : "ثبت دسته هزینه خدمات ناموفق بود.",
+            : "ثبت تعرفه خدمات ناموفق بود.",
       };
     }
   };
@@ -52,7 +52,7 @@ export class ServiceCostCategoriesService {
       });
       return {
         Success: true,
-        Message: "دسته هزینه خدمات با موفقیت به‌روزرسانی شد.",
+        Message: "تعرفه خدمات با موفقیت به‌روزرسانی شد.",
       };
     } catch (error) {
       return {
@@ -60,7 +60,7 @@ export class ServiceCostCategoriesService {
         Message:
           error instanceof Error
             ? error.message
-            : "ویرایش دسته هزینه خدمات ناموفق بود.",
+            : "ویرایش تعرفه خدمات ناموفق بود.",
       };
     }
   };
