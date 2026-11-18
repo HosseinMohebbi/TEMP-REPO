@@ -173,16 +173,16 @@ export const PanelSidebarList: Record<PanelSidebarRole, PanelSidebarItem[]> = {
       icon: "truck",
       children: [
         {
-          id: "adminorders",
+          id: "orders",
           title: "لیست سفارش های ارسالی",
           icon: "file",
-          path: "/panel/adminorders",
+          path: "/panel/orders",
         },
         {
-          id: "manager-queue",
+          id: "stockoutbound",
           title: "ثبت حواله خروج انبار",
           icon: "check",
-          path: "/panel/manager-queue",
+          path: "/panel/stockoutbound",
         },
         {
           id: "shipment-api",
@@ -279,10 +279,10 @@ export const PanelSidebarList: Record<PanelSidebarRole, PanelSidebarItem[]> = {
       icon: "truck",
       children: [
         {
-          id: "adminorders",
+          id: "orders",
           title: "لیست سفارش های ارسالی",
           icon: "file",
-          path: "/panel/adminorders",
+          path: "/panel/orders",
         },
         {
           id: "pick-queue",

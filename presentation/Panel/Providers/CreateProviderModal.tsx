@@ -34,6 +34,19 @@ export function CreateProviderModal({
   onClose,
   onCreated,
 }: CreateProviderModalProps) {
+  if (!isOpen) {
+    return null;
+  }
+
+  return (
+    <CreateProviderModalContent onClose={onClose} onCreated={onCreated} />
+  );
+}
+
+function CreateProviderModalContent({
+  onClose,
+  onCreated,
+}: Omit<CreateProviderModalProps, "isOpen">) {
   const dialogRef = useRef<HTMLDivElement>(null);
 
   const [name, setName] = useState("");
@@ -52,13 +65,9 @@ export function CreateProviderModal({
   >([]);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isLoadingOptions, setIsLoadingOptions] = useState(false);
+  const [isLoadingOptions, setIsLoadingOptions] = useState(true);
 
   useEffect(() => {
-    if (!isOpen) {
-      return;
-    }
-
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
@@ -75,28 +84,12 @@ export function CreateProviderModal({
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [isOpen, onClose]);
+  }, [onClose]);
 
   useEffect(() => {
-    if (!isOpen) {
-      setName("");
-      setProviderType("");
-      setIsActive("true");
-      setDescription("");
-      setPricingPolicy(String(PricingPolicy.Free));
-      setDiscountPercent("");
-      setHasOrderLimit("false");
-      setMaxOrdersCount("");
-      setSelectedUserNames([]);
-      setFeedback(null);
-      setIsSubmitting(false);
-      return;
-    }
-
     let cancelled = false;
 
     const loadOptions = async () => {
-      setIsLoadingOptions(true);
       try {
         const http = new HttpClient();
         const [types, usersResult] = await Promise.all([
@@ -139,11 +132,7 @@ export function CreateProviderModal({
     return () => {
       cancelled = true;
     };
-  }, [isOpen]);
-
-  if (!isOpen) {
-    return null;
-  }
+  }, []);
 
   const availableUsers = activeUsers.filter(
     (user) => user.UserName && !selectedUserNames.includes(user.UserName),
@@ -171,7 +160,7 @@ export function CreateProviderModal({
       return "لطفاً فیلدهای الزامی اطلاعات تأمین‌کننده را تکمیل کنید.";
     }
 
-    if (Number(pricingPolicy) === PricingPolicy.Off) {
+    if (Number(pricingPolicy) === PricingPolicy.Discount) {
       const discount = Number(discountPercent);
       if (
         !discountPercent.trim() ||
@@ -240,7 +229,7 @@ export function CreateProviderModal({
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-stretch justify-center overflow-hidden sm:items-center sm:p-4">
+    <div className="fixed inset-0 z-100 flex items-stretch justify-center overflow-hidden sm:items-center sm:p-4">
       <button
         type="button"
         className="absolute inset-0 bg-brand-dark/55 backdrop-blur-[2px]"
@@ -254,7 +243,7 @@ export function CreateProviderModal({
         aria-modal="true"
         aria-label="ثبت تأمین‌کننده / خیر جدید"
         tabIndex={-1}
-        className="relative z-10 h-[100dvh] w-full max-w-full overflow-x-hidden overflow-y-auto overscroll-contain bg-white p-4 shadow-xl outline-none sm:h-auto sm:max-h-[90vh] sm:max-w-xl sm:rounded-2xl sm:p-6"
+        className="relative z-10 h-dvh w-full max-w-full overflow-x-hidden overflow-y-auto overscroll-contain bg-white p-4 shadow-xl outline-none sm:h-auto sm:max-h-[90vh] sm:max-w-xl sm:rounded-2xl sm:p-6"
       >
         <div className="mb-5 flex items-start justify-between gap-3">
           <h2 className="text-lg font-bold text-foreground">
@@ -353,13 +342,13 @@ export function CreateProviderModal({
                   className={fieldClassName}
                 >
                   <option value={PricingPolicy.Free}>رایگان</option>
-                  <option value={PricingPolicy.Off}>
+                  <option value={PricingPolicy.Discount}>
                     اعمال درصد تخفیف از ارزش مرجع کالا
                   </option>
                 </select>
               </label>
 
-              {Number(pricingPolicy) === PricingPolicy.Off ? (
+              {Number(pricingPolicy) === PricingPolicy.Discount ? (
                 <label className="block text-sm font-bold text-foreground">
                   درصد تخفیف از ارزش مرجع کالا{" "}
                   <span className="text-red-500">*</span>

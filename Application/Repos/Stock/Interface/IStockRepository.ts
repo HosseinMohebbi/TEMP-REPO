@@ -18,10 +18,16 @@ import { SoftDeleteStoragePositionResponse } from "@/Application/Repos/Stock/Mod
 import { UpdateStockKeeperResponse } from "@/Application/Repos/Stock/Models/Responses/UpdateStockKeeperResponse";
 import { UpdateStockResponse } from "@/Application/Repos/Stock/Models/Responses/UpdateStockResponse";
 import { UpdateStockStoragePositionResponse } from "@/Application/Repos/Stock/Models/Responses/UpdateStockStoragePositionResponse";
+import { AddProductToStockOutboundRequest } from "@/Application/Repos/Stock/Models/Requests/AddProductToStockOutboundRequest";
 import { CheckProductWithBarcodeRequest } from "@/Application/Repos/Stock/Models/Requests/CheckProductWithBarcodeRequest";
+import { ConfirmStockOutboundRequest } from "@/Application/Repos/Stock/Models/Requests/ConfirmStockOutboundRequest";
 import { CreateStockReceiptRequest } from "@/Application/Repos/Stock/Models/Requests/CreateStockReceiptRequest";
+import { GetOrderItemsListForStockOutboundingRequest } from "@/Application/Repos/Stock/Models/Requests/GetOrderItemsListForStockOutboundingRequest";
+import { AddProductToStockOutboundResponse } from "@/Application/Repos/Stock/Models/Responses/AddProductToStockOutboundResponse";
 import { CheckProductWithBarcodeResponse } from "@/Application/Repos/Stock/Models/Responses/CheckProductWithBarcodeResponse";
+import { ConfirmStockOutboundResponse } from "@/Application/Repos/Stock/Models/Responses/ConfirmStockOutboundResponse";
 import { CreateStockReceiptResponse } from "@/Application/Repos/Stock/Models/Responses/CreateStockReceiptResponse";
+import { GetOrderItemsListForStockOutboundingResponse } from "@/Application/Repos/Stock/Models/Responses/GetOrderItemsListForStockOutboundingResponse";
 import { RevokeStockReceiptResponse } from "@/Application/Repos/Stock/Models/Responses/RevokeStockReceiptResponse";
 
 export interface IStockRepository {
@@ -64,4 +70,13 @@ export interface IStockRepository {
   CheckProductWithBarcode: (
     request: CheckProductWithBarcodeRequest,
   ) => Promise<CheckProductWithBarcodeResponse>;
+  AddProductToOutbound: (
+    request: AddProductToStockOutboundRequest,
+  ) => Promise<AddProductToStockOutboundResponse>;
+  GetOrderItemsForStockOutbounding: (
+    request: GetOrderItemsListForStockOutboundingRequest,
+  ) => Promise<GetOrderItemsListForStockOutboundingResponse>;
+  ConfirmOutbound: (
+    request: ConfirmStockOutboundRequest,
+  ) => Promise<ConfirmStockOutboundResponse>;
 }

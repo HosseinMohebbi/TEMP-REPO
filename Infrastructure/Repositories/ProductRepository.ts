@@ -7,6 +7,8 @@ import { GetAllProductsResponse } from "@/Application/Repos/Product/Models/Respo
 import { GetProductResponse } from "@/Application/Repos/Product/Models/Responses/GetProductResponse";
 import { GetProductAvailableCountResponse } from "@/Application/Repos/Product/Models/Responses/GetProductAvailableCountResponse";
 import { GetProductStockCountResponse } from "@/Application/Repos/Product/Models/Responses/GetProductStockCountResponse";
+import { GetProductStockStoragePositionsListResponse } from "@/Application/Repos/Product/Models/Responses/GetProductStockStoragePositionsListResponse";
+import { GetProductStocksListResponse } from "@/Application/Repos/Product/Models/Responses/GetProductStocksListResponse";
 import { GetProductStoragePositionResponse } from "@/Application/Repos/Product/Models/Responses/GetProductStoragePositionResponse";
 import { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
 import { backendUrl } from "@/Infrastructure/Config/backendUrl";
@@ -103,6 +105,48 @@ export class ProductRepository implements IProductRepository {
     if (!response.ok || !payload.data) {
       throw new Error(
         payload.errors?.[0] ?? "دریافت موقعیت‌های انبار محصول ناموفق بود.",
+      );
+    }
+
+    return payload.data;
+  };
+
+  GetStocksList = async (
+    productBarcode: string,
+  ): Promise<GetProductStocksListResponse> => {
+    const response = await this._http.Fetch(
+      backendUrl(
+        `/api/Product/getstockslist/${encodeURIComponent(productBarcode)}`,
+      ),
+    );
+    const payload: ApiResponse<GetProductStocksListResponse> =
+      await response.json();
+
+    if (!response.ok || !payload.data) {
+      throw new Error(
+        payload.errors?.[0] ?? "دریافت لیست انبارهای محصول ناموفق بود.",
+      );
+    }
+
+    return payload.data;
+  };
+
+  GetStockStoragePositionsList = async (
+    productId: number,
+    stockId: number,
+  ): Promise<GetProductStockStoragePositionsListResponse> => {
+    const response = await this._http.Fetch(
+      backendUrl(
+        `/api/Product/getstockstoragepositionslist/${productId}/${stockId}`,
+      ),
+    );
+    const payload: ApiResponse<GetProductStockStoragePositionsListResponse> =
+      await response.json();
+
+    if (!response.ok || !payload.data) {
+      throw new Error(
+        payload.errors?.[0] ??
+          "دریافت لیست موقعیت‌های انبار محصول ناموفق بود.",
       );
     }
 

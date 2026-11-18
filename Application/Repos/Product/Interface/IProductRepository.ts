@@ -5,6 +5,8 @@ import { GetAllProductsResponse } from "@/Application/Repos/Product/Models/Respo
 import { GetProductResponse } from "@/Application/Repos/Product/Models/Responses/GetProductResponse";
 import { GetProductAvailableCountResponse } from "@/Application/Repos/Product/Models/Responses/GetProductAvailableCountResponse";
 import { GetProductStockCountResponse } from "@/Application/Repos/Product/Models/Responses/GetProductStockCountResponse";
+import { GetProductStockStoragePositionsListResponse } from "@/Application/Repos/Product/Models/Responses/GetProductStockStoragePositionsListResponse";
+import { GetProductStocksListResponse } from "@/Application/Repos/Product/Models/Responses/GetProductStocksListResponse";
 import { GetProductStoragePositionResponse } from "@/Application/Repos/Product/Models/Responses/GetProductStoragePositionResponse";
 
 export interface IProductRepository {
@@ -14,6 +16,13 @@ export interface IProductRepository {
   GetStoragePositions: (
     productId: number,
   ) => Promise<GetProductStoragePositionResponse>;
+  GetStocksList: (
+    productBarcode: string,
+  ) => Promise<GetProductStocksListResponse>;
+  GetStockStoragePositionsList: (
+    productId: number,
+    stockId: number,
+  ) => Promise<GetProductStockStoragePositionsListResponse>;
   GetStockCount: (productId: number) => Promise<GetProductStockCountResponse>;
   GetAvailableCount: (
     productId: number,

@@ -1,0 +1,27 @@
+import ListHeader from "@/presentation/Panel/Orders/ListHeader";
+import ListItems, {
+  type ListItemsProps,
+} from "@/presentation/Panel/Orders/ListItems";
+
+type ListContainerProps = {
+  orders: ListItemsProps[];
+};
+
+const ListContainer = ({ orders }: ListContainerProps) => {
+  return (
+    <div className="overflow-x-auto rounded-2xl border border-border bg-white">
+      <div className="min-w-max">
+        <ListHeader />
+        {orders.length > 0 ? (
+          orders.map((order) => <ListItems key={order.orderId} {...order} />)
+        ) : (
+          <p className="px-4 py-8 text-center text-sm text-muted">
+            سفارشی یافت نشد.
+          </p>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default ListContainer;

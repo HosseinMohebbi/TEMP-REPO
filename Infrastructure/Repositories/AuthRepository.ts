@@ -36,12 +36,47 @@ export class AuthRepository implements IAuthRepository {
         method: "POST",
       },
     );
-    const payload: ApiResponse<AuthRefreshResponse> = await response.json();
+    const text = await response.text();
+    const parsed: unknown = text ? JSON.parse(text) : null;
+    const accessToken = readAccessToken(parsed);
 
-    if (!response.ok || !payload.data) {
-      throw new Error(payload.errors?.[0] ?? "تمدید نشست ناموفق بود.");
+    if (!response.ok || !accessToken) {
+      throw new Error(readFirstError(parsed) ?? "تمدید نشست ناموفق بود.");
     }
 
-    return payload.data;
+    return { accessToken };
   };
+}
+
+function readAccessToken(value: unknown): string | null {
+  if (!isRecord(value)) {
+    return null;
+  }
+
+  if (!isRecord(value.data)) {
+    return null;
+  }
+
+  if (!isNonEmptyString(value.data.accessToken)) {
+    return null;
+  }
+
+  return value.data.accessToken.trim();
+}
+
+function readFirstError(value: unknown): string | null {
+  if (!isRecord(value) || !Array.isArray(value.errors)) {
+    return null;
+  }
+
+  const first = value.errors[0];
+  return isNonEmptyString(first) ? first : null;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object";
+}
+
+function isNonEmptyString(value: unknown): value is string {
+  return typeof value === "string" && value.trim().length > 0;
 }

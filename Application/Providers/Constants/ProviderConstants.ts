@@ -1,6 +1,6 @@
 export const PricingPolicy = {
   Free: 1,
-  Off: 2,
+  Discount: 2,
 } as const;
 
 export const UnlimitedMaxOrdersCount = 2147483647;

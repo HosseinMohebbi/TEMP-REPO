@@ -20,10 +20,16 @@ import { SoftDeleteStoragePositionResponse } from "@/Application/Repos/Stock/Mod
 import { UpdateStockKeeperResponse } from "@/Application/Repos/Stock/Models/Responses/UpdateStockKeeperResponse";
 import { UpdateStockResponse } from "@/Application/Repos/Stock/Models/Responses/UpdateStockResponse";
 import { UpdateStockStoragePositionResponse } from "@/Application/Repos/Stock/Models/Responses/UpdateStockStoragePositionResponse";
+import { AddProductToStockOutboundRequest } from "@/Application/Repos/Stock/Models/Requests/AddProductToStockOutboundRequest";
 import { CheckProductWithBarcodeRequest } from "@/Application/Repos/Stock/Models/Requests/CheckProductWithBarcodeRequest";
+import { ConfirmStockOutboundRequest } from "@/Application/Repos/Stock/Models/Requests/ConfirmStockOutboundRequest";
 import { CreateStockReceiptRequest } from "@/Application/Repos/Stock/Models/Requests/CreateStockReceiptRequest";
+import { GetOrderItemsListForStockOutboundingRequest } from "@/Application/Repos/Stock/Models/Requests/GetOrderItemsListForStockOutboundingRequest";
+import { AddProductToStockOutboundResponse } from "@/Application/Repos/Stock/Models/Responses/AddProductToStockOutboundResponse";
 import { CheckProductWithBarcodeResponse } from "@/Application/Repos/Stock/Models/Responses/CheckProductWithBarcodeResponse";
+import { ConfirmStockOutboundResponse } from "@/Application/Repos/Stock/Models/Responses/ConfirmStockOutboundResponse";
 import { CreateStockReceiptResponse } from "@/Application/Repos/Stock/Models/Responses/CreateStockReceiptResponse";
+import { GetOrderItemsListForStockOutboundingResponse } from "@/Application/Repos/Stock/Models/Responses/GetOrderItemsListForStockOutboundingResponse";
 import { RevokeStockReceiptResponse } from "@/Application/Repos/Stock/Models/Responses/RevokeStockReceiptResponse";
 import { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
 import { backendUrl } from "@/Infrastructure/Config/backendUrl";
@@ -262,4 +268,151 @@ export class StockRepository implements IStockRepository {
       await response.json();
     return payload.data;
   };
+
+  AddProductToOutbound = async (
+    request: AddProductToStockOutboundRequest,
+  ): Promise<AddProductToStockOutboundResponse> => {
+    const response = await this._http.Fetch(
+      `${backendUrl("/api/Stock/addproducttooutbound")}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(request),
+      },
+    );
+    const payload: ApiResponse<AddProductToStockOutboundResponse> =
+      await response.json();
+
+    if (!response.ok || !payload.data) {
+      throw new Error(
+        payload.errors?.[0] ?? "ثبت کالا در خروج انبار ناموفق بود.",
+      );
+    }
+
+    return payload.data;
+  };
+
+  GetOrderItemsForStockOutbounding = async (
+    request: GetOrderItemsListForStockOutboundingRequest,
+  ): Promise<GetOrderItemsListForStockOutboundingResponse> => {
+    const url = new URL(
+      `${backendUrl("/api/Stock/getorderitemsforstockoutbounding")}`,
+    );
+    url.searchParams.set("OrderId", String(request.orderId));
+
+    const response = await this._http.Fetch(url.toString());
+    const text = await response.text();
+    const parsed: unknown = text ? JSON.parse(text) : null;
+    const data = readOrderItemsForStockOutboundingData(parsed);
+
+    if (!response.ok || !data) {
+      throw new Error(
+        readFirstApiError(parsed) ??
+          "دریافت اقلام سفارش برای خروج انبار ناموفق بود.",
+      );
+    }
+
+    return data;
+  };
+
+  ConfirmOutbound = async (
+    request: ConfirmStockOutboundRequest,
+  ): Promise<ConfirmStockOutboundResponse> => {
+    const response = await this._http.Fetch(
+      `${backendUrl("/api/Stock/confirmoutbound")}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(request),
+      },
+    );
+    const payload: ApiResponse<ConfirmStockOutboundResponse> =
+      await response.json();
+    return payload.data;
+  };
 }
+
+function readOrderItemsForStockOutboundingData(
+  value: unknown,
+): GetOrderItemsListForStockOutboundingResponse | null {
+  if (!isRecord(value) || !isRecord(value.data)) {
+    return null;
+  }
+
+  const data = value.data;
+  const stockOutboundId =
+    data.stockOutboundId === null
+      ? null
+      : isFiniteNumber(data.stockOutboundId)
+        ? data.stockOutboundId
+        : null;
+
+  if (!Array.isArray(data.items)) {
+    return null;
+  }
+
+  const items: GetOrderItemsListForStockOutboundingResponse["items"] = [];
+
+  for (const item of data.items) {
+    if (!isRecord(item)) {
+      return null;
+    }
+
+    if (
+      !isFiniteNumber(item.id) ||
+      !isString(item.name) ||
+      !isString(item.provider) ||
+      !isFiniteNumber(item.count) ||
+      !isFiniteNumber(item.stockOutboundCount) ||
+      !isFiniteNumber(item.remainingCount) ||
+      !isBoolean(item.status)
+    ) {
+      return null;
+    }
+
+    items.push({
+      id: item.id,
+      name: item.name,
+      provider: item.provider,
+      count: item.count,
+      stockOutboundCount: item.stockOutboundCount,
+      remainingCount: item.remainingCount,
+      status: item.status,
+    });
+  }
+
+  return {
+    stockOutboundId,
+    items,
+  };
+}
+
+function readFirstApiError(value: unknown): string | null {
+  if (!isRecord(value) || !Array.isArray(value.errors)) {
+    return null;
+  }
+
+  const first = value.errors[0];
+  return isNonEmptyString(first) ? first : null;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object";
+}
+
+function isString(value: unknown): value is string {
+  return typeof value === "string";
+}
+
+function isNonEmptyString(value: unknown): value is string {
+  return typeof value === "string" && value.trim().length > 0;
+}
+
+function isFiniteNumber(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value);
+}
+
+function isBoolean(value: unknown): value is boolean {
+  return typeof value === "boolean";
+}
+

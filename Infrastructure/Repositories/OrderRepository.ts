@@ -1,16 +1,31 @@
 import { ApiResponse } from "@/Application/Repos/Models/ApiResponse";
 import { IOrderRepository } from "@/Application/Repos/Order/Interface/IOrderRepository";
 import { CreateOrderRequest } from "@/Application/Repos/Order/Models/Requests/CreateOrderRequest";
+import { GetActiveOrdersForStockHolderRequest } from "@/Application/Repos/Order/Models/Requests/GetActiveOrdersForStockHolderRequest";
+import { GetAllOrdersCountRequest } from "@/Application/Repos/Order/Models/Requests/GetAllOrdersCountRequest";
 import { GetAllOrdersRequest } from "@/Application/Repos/Order/Models/Requests/GetAllOrdersRequest";
 import { SetOrderPaidRequest } from "@/Application/Repos/Order/Models/Requests/SetOrderPaidRequest";
 import { UpdateOrderRequest } from "@/Application/Repos/Order/Models/Requests/UpdateOrderRequest";
 import { CancelOrderResponse } from "@/Application/Repos/Order/Models/Responses/CancelOrderResponse";
 import { CreateOrderResponse } from "@/Application/Repos/Order/Models/Responses/CreateOrderResponse";
+import { GetActiveOrdersForStockHolderResponse } from "@/Application/Repos/Order/Models/Responses/GetActiveOrdersForStockHolderResponse";
+import { GetAllOrdersCountResponse } from "@/Application/Repos/Order/Models/Responses/GetAllOrdersCountResponse";
 import { GetAllOrdersResponse } from "@/Application/Repos/Order/Models/Responses/GetAllOrdersResponse";
+import { GetOrderResponse } from "@/Application/Repos/Order/Models/Responses/GetOrderResponse";
 import { SetOrderPaidResponse } from "@/Application/Repos/Order/Models/Responses/SetOrderPaidResponse";
 import { UpdateOrderResponse } from "@/Application/Repos/Order/Models/Responses/UpdateOrderResponse";
+import { OrderStatus } from "@/Application/Domain/Enums/OrderStatus";
+import { PricingPolicy } from "@/Application/Domain/Enums/PricingPolicy";
 import { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
 import { backendUrl } from "@/Infrastructure/Config/backendUrl";
+
+function toStatusQueryValue(status: OrderStatus): string {
+  return OrderStatus[status] ?? String(status);
+}
+
+function toPricingPolicyQueryValue(policy: PricingPolicy): string {
+  return PricingPolicy[policy] ?? String(policy);
+}
 
 export class OrderRepository implements IOrderRepository {
   constructor(private readonly _http: IHttpMethod) {}
@@ -88,7 +103,7 @@ export class OrderRepository implements IOrderRepository {
     const url = new URL(backendUrl("/api/Order/getall"));
 
     if (request.status != null) {
-      url.searchParams.set("Status", String(request.status));
+      url.searchParams.set("Status", toStatusQueryValue(request.status));
     }
     if (request.page != null) {
       url.searchParams.set("Page", String(request.page));
@@ -98,19 +113,90 @@ export class OrderRepository implements IOrderRepository {
     }
 
     const response = await this._http.Fetch(url.toString());
-    const payload: ApiResponse<GetAllOrdersResponse> = await response.json();
+    const payload = (await response.json()) as Record<string, unknown>;
 
     if (!response.ok) {
-      throw new Error(payload.errors?.[0] ?? "دریافت لیست سفارش‌ها ناموفق بود.");
+      const errors = payload.errors as string[] | null | undefined;
+      throw new Error(errors?.[0] ?? "دریافت لیست سفارش‌ها ناموفق بود.");
     }
 
-    return (
-      payload.data ?? {
-        orders: [],
-        page: request.page ?? 1,
-        pageCount: request.pageCount ?? 10,
-        totalCount: 0,
-      }
+    const data = (payload.data ?? payload.Data ?? {}) as Record<string, unknown>;
+    const rawOrders = (data.orders ?? data.Orders ?? []) as GetAllOrdersResponse["orders"];
+
+    return {
+      orders: Array.isArray(rawOrders) ? rawOrders : [],
+      page: Number(data.page ?? data.Page ?? request.page ?? 1),
+      pageCount: Number(data.pageCount ?? data.PageCount ?? request.pageCount ?? 10),
+      totalCount: Number(data.totalCount ?? data.TotalCount ?? 0),
+    };
+  };
+
+  GetAllCount = async (
+    request: GetAllOrdersCountRequest = {},
+  ): Promise<GetAllOrdersCountResponse> => {
+    const url = new URL(backendUrl("/api/Order/getallcount"));
+
+    if (request.status != null) {
+      url.searchParams.set("Status", toStatusQueryValue(request.status));
+    }
+
+    const response = await this._http.Fetch(url.toString());
+    const payload: ApiResponse<GetAllOrdersCountResponse> =
+      await response.json();
+
+    if (!response.ok || !payload.data) {
+      throw new Error(
+        payload.errors?.[0] ?? "دریافت تعداد سفارش‌ها ناموفق بود.",
+      );
+    }
+
+    return payload.data;
+  };
+
+  GetActiveForStockHolder = async (
+    request: GetActiveOrdersForStockHolderRequest = {},
+  ): Promise<GetActiveOrdersForStockHolderResponse> => {
+    const url = new URL(backendUrl("/api/Order/getactiveforstockholder"));
+
+    if (request.peopleGroupId != null) {
+      url.searchParams.set("PeopleGroupId", String(request.peopleGroupId));
+    }
+    if (request.productName) {
+      url.searchParams.set("ProductName", request.productName);
+    }
+    if (request.providerId != null) {
+      url.searchParams.set("ProviderId", String(request.providerId));
+    }
+    if (request.pricingPolicy != null) {
+      url.searchParams.set(
+        "PricingPolicy",
+        toPricingPolicyQueryValue(request.pricingPolicy),
+      );
+    }
+
+    const response = await this._http.Fetch(url.toString());
+    const payload: ApiResponse<GetActiveOrdersForStockHolderResponse> =
+      await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        payload.errors?.[0] ?? "دریافت سفارش‌های فعال انباردار ناموفق بود.",
+      );
+    }
+
+    return payload.data ?? { orders: [] };
+  };
+
+  Get = async (orderId: number): Promise<GetOrderResponse> => {
+    const response = await this._http.Fetch(
+      backendUrl(`/api/Order/get/${orderId}`),
     );
+    const payload: ApiResponse<GetOrderResponse> = await response.json();
+
+    if (!response.ok || !payload.data) {
+      throw new Error(payload.errors?.[0] ?? "دریافت جزئیات سفارش ناموفق بود.");
+    }
+
+    return payload.data;
   };
 }

@@ -1,10 +1,15 @@
 import { CreateOrderRequest } from "@/Application/Repos/Order/Models/Requests/CreateOrderRequest";
+import { GetActiveOrdersForStockHolderRequest } from "@/Application/Repos/Order/Models/Requests/GetActiveOrdersForStockHolderRequest";
+import { GetAllOrdersCountRequest } from "@/Application/Repos/Order/Models/Requests/GetAllOrdersCountRequest";
 import { GetAllOrdersRequest } from "@/Application/Repos/Order/Models/Requests/GetAllOrdersRequest";
 import { SetOrderPaidRequest } from "@/Application/Repos/Order/Models/Requests/SetOrderPaidRequest";
 import { UpdateOrderRequest } from "@/Application/Repos/Order/Models/Requests/UpdateOrderRequest";
 import { CancelOrderResponse } from "@/Application/Repos/Order/Models/Responses/CancelOrderResponse";
 import { CreateOrderResponse } from "@/Application/Repos/Order/Models/Responses/CreateOrderResponse";
+import { GetActiveOrdersForStockHolderResponse } from "@/Application/Repos/Order/Models/Responses/GetActiveOrdersForStockHolderResponse";
+import { GetAllOrdersCountResponse } from "@/Application/Repos/Order/Models/Responses/GetAllOrdersCountResponse";
 import { GetAllOrdersResponse } from "@/Application/Repos/Order/Models/Responses/GetAllOrdersResponse";
+import { GetOrderResponse } from "@/Application/Repos/Order/Models/Responses/GetOrderResponse";
 import { SetOrderPaidResponse } from "@/Application/Repos/Order/Models/Responses/SetOrderPaidResponse";
 import { UpdateOrderResponse } from "@/Application/Repos/Order/Models/Responses/UpdateOrderResponse";
 
@@ -17,4 +22,11 @@ export interface IOrderRepository {
   Cancel: (orderId: number) => Promise<CancelOrderResponse>;
   SetPaid: (request: SetOrderPaidRequest) => Promise<SetOrderPaidResponse>;
   GetAll: (request?: GetAllOrdersRequest) => Promise<GetAllOrdersResponse>;
+  GetAllCount: (
+    request?: GetAllOrdersCountRequest,
+  ) => Promise<GetAllOrdersCountResponse>;
+  GetActiveForStockHolder: (
+    request?: GetActiveOrdersForStockHolderRequest,
+  ) => Promise<GetActiveOrdersForStockHolderResponse>;
+  Get: (orderId: number) => Promise<GetOrderResponse>;
 }
