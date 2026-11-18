@@ -3,9 +3,11 @@ import type {
   HttpRequestInput,
   HttpResponseOutput,
 } from "@/Application/Http/Interfaces/IHttp";
+import { saveAccessTokenSession } from "@/Application/Auth/Utils/session";
 import { executeHttpRequest } from "./executeHttpRequest";
 
 const API_PREFIX = "/api";
+const AUTH_REFRESH_PATH = "/Auth/authrefresh";
 
 export class HttpClient implements IHttp {
   fetch = async <TResponse>(
@@ -18,37 +20,89 @@ export class HttpClient implements IHttp {
       headers.set("Accept", "application/json");
     }
 
-    const targetUrl = appendQuery(`${API_PREFIX}${route}`, input.query);
+    let targetUrl = `${API_PREFIX}${route}`;
 
-    return executeHttpRequest<TResponse>({
+    if (input.query) {
+      const params = new URLSearchParams();
+
+      for (const [key, value] of Object.entries(input.query)) {
+        if (value === undefined || value === null) {
+          continue;
+        }
+
+        params.set(key, String(value));
+      }
+
+      const qs = params.toString();
+      if (qs) {
+        targetUrl = `${targetUrl}?${qs}`;
+      }
+    }
+
+    const requestInput: HttpRequestInput = {
+      ...input,
+      headers: Object.fromEntries(headers.entries()),
+    };
+
+    const response = await executeHttpRequest<TResponse>({
       targetUrl,
+      input: requestInput,
+      credentials: "same-origin",
+    });
+
+    if (
+      response.status !== 401 ||
+      /\/?Auth\/authrefresh\/?$/i.test(input.url.split("?")[0] ?? input.url)
+    ) {
+      return response;
+    }
+
+    const refreshResult = await executeHttpRequest<unknown>({
+      targetUrl: `${API_PREFIX}${AUTH_REFRESH_PATH}`,
       input: {
-        ...input,
-        headers: Object.fromEntries(headers.entries()),
+        url: AUTH_REFRESH_PATH,
+        method: "POST",
+        headers: {
+          Accept: "application/json",
+        },
       },
       credentials: "same-origin",
     });
-  };
-}
 
-function appendQuery(
-  route: string,
-  query: HttpRequestInput["query"],
-): string {
-  if (!query) {
-    return route;
-  }
+    let accessToken: string | null = null;
 
-  const params = new URLSearchParams();
+    if (refreshResult.ok && refreshResult.data && typeof refreshResult.data === "object") {
+      const root = refreshResult.data as Record<string, unknown>;
 
-  for (const [key, value] of Object.entries(query)) {
-    if (value === undefined || value === null) {
-      continue;
+      if (root.data && typeof root.data === "object") {
+        const nested = root.data as Record<string, unknown>;
+        if (
+          typeof nested.accessToken === "string" &&
+          nested.accessToken.trim()
+        ) {
+          accessToken = nested.accessToken.trim();
+        }
+      }
+
+      if (
+        !accessToken &&
+        typeof root.accessToken === "string" &&
+        root.accessToken.trim()
+      ) {
+        accessToken = root.accessToken.trim();
+      }
     }
 
-    params.set(key, String(value));
-  }
+    if (!accessToken) {
+      return response;
+    }
 
-  const qs = params.toString();
-  return qs ? `${route}?${qs}` : route;
+    await saveAccessTokenSession(accessToken);
+
+    return executeHttpRequest<TResponse>({
+      targetUrl,
+      input: requestInput,
+      credentials: "same-origin",
+    });
+  };
 }
