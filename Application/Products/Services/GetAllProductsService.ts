@@ -15,7 +15,7 @@ export class GetAllProductsService {
     input: GetAllProductsServiceInputDTO = {},
   ): Promise<GetAllProductsServiceOutputDTO> => {
     const pageSize = input.PageSize ?? 10;
-    const response = await this.repo.Product.GetAll({
+    const response = await this.repo.Admin.GetAllProducts({
       productId: input.ProductId,
       status: input.Status,
       mainCategoryId: input.MainCategoryId,
@@ -44,7 +44,13 @@ export class GetAllProductsService {
           : null,
         AudienceGroup: item.audienceGroup ?? null,
         ProductUnit: item.productUnit ?? null,
-        SizeUnit: item.sizeUnit ?? null,
+        SizeUnits: item.sizeUnits ?? [],
+        SizeUnit: item.sizeUnits?.[0] ?? null,
+        Colors: (item.colors ?? []).map((color) => ({
+          Id: color.id,
+          Name: color.name ?? "",
+          MainColor: color.mainColor,
+        })),
         ProductBrand: item.productBrand
           ? {
               Id: item.productBrand.id,

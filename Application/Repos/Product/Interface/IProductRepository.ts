@@ -3,9 +3,19 @@ import { GetAllProductsRequest } from "@/Application/Repos/Product/Models/Reques
 import { CreateProductResponse } from "@/Application/Repos/Product/Models/Responses/CreateProductResponse";
 import { GetAllProductsResponse } from "@/Application/Repos/Product/Models/Responses/GetAllProductsResponse";
 import { GetProductResponse } from "@/Application/Repos/Product/Models/Responses/GetProductResponse";
+import { GetProductAvailableCountResponse } from "@/Application/Repos/Product/Models/Responses/GetProductAvailableCountResponse";
+import { GetProductStockCountResponse } from "@/Application/Repos/Product/Models/Responses/GetProductStockCountResponse";
+import { GetProductStoragePositionResponse } from "@/Application/Repos/Product/Models/Responses/GetProductStoragePositionResponse";
 
 export interface IProductRepository {
   Create: (request: CreateProductRequest) => Promise<CreateProductResponse>;
   GetAll: (request?: GetAllProductsRequest) => Promise<GetAllProductsResponse>;
   GetById: (productId: number) => Promise<GetProductResponse>;
+  GetStoragePositions: (
+    productId: number,
+  ) => Promise<GetProductStoragePositionResponse>;
+  GetStockCount: (productId: number) => Promise<GetProductStockCountResponse>;
+  GetAvailableCount: (
+    productId: number,
+  ) => Promise<GetProductAvailableCountResponse>;
 }

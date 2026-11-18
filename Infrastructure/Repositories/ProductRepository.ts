@@ -5,6 +5,9 @@ import { GetAllProductsRequest } from "@/Application/Repos/Product/Models/Reques
 import { CreateProductResponse } from "@/Application/Repos/Product/Models/Responses/CreateProductResponse";
 import { GetAllProductsResponse } from "@/Application/Repos/Product/Models/Responses/GetAllProductsResponse";
 import { GetProductResponse } from "@/Application/Repos/Product/Models/Responses/GetProductResponse";
+import { GetProductAvailableCountResponse } from "@/Application/Repos/Product/Models/Responses/GetProductAvailableCountResponse";
+import { GetProductStockCountResponse } from "@/Application/Repos/Product/Models/Responses/GetProductStockCountResponse";
+import { GetProductStoragePositionResponse } from "@/Application/Repos/Product/Models/Responses/GetProductStoragePositionResponse";
 import { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
 import { backendUrl } from "@/Infrastructure/Config/backendUrl";
 
@@ -44,13 +47,10 @@ export class ProductRepository implements IProductRepository {
   GetAll = async (
     request: GetAllProductsRequest = {},
   ): Promise<GetAllProductsResponse> => {
-    const url = new URL(backendUrl("/api/admin/getallproduct"));
+    const url = new URL(backendUrl("/api/Product/getall"));
 
     if (request.productId != null) {
       url.searchParams.set("ProductId", String(request.productId));
-    }
-    if (request.status != null) {
-      url.searchParams.set("Status", String(request.status));
     }
     if (request.mainCategoryId != null) {
       url.searchParams.set("MainCategoryId", String(request.mainCategoryId));
@@ -89,5 +89,57 @@ export class ProductRepository implements IProductRepository {
         totalCount: 0,
       }
     );
+  };
+
+  GetStoragePositions = async (
+    productId: number,
+  ): Promise<GetProductStoragePositionResponse> => {
+    const response = await this._http.Fetch(
+      backendUrl(`/api/Product/getstoragepositions/${productId}`),
+    );
+    const payload: ApiResponse<GetProductStoragePositionResponse> =
+      await response.json();
+
+    if (!response.ok || !payload.data) {
+      throw new Error(
+        payload.errors?.[0] ?? "دریافت موقعیت‌های انبار محصول ناموفق بود.",
+      );
+    }
+
+    return payload.data;
+  };
+
+  GetStockCount = async (
+    productId: number,
+  ): Promise<GetProductStockCountResponse> => {
+    const response = await this._http.Fetch(
+      backendUrl(`/api/Product/getstockcount/${productId}`),
+    );
+    const payload: ApiResponse<GetProductStockCountResponse> =
+      await response.json();
+
+    if (!response.ok || !payload.data) {
+      throw new Error(payload.errors?.[0] ?? "دریافت موجودی انبار ناموفق بود.");
+    }
+
+    return payload.data;
+  };
+
+  GetAvailableCount = async (
+    productId: number,
+  ): Promise<GetProductAvailableCountResponse> => {
+    const response = await this._http.Fetch(
+      backendUrl(`/api/Product/getavailablecount/${productId}`),
+    );
+    const payload: ApiResponse<GetProductAvailableCountResponse> =
+      await response.json();
+
+    if (!response.ok || !payload.data) {
+      throw new Error(
+        payload.errors?.[0] ?? "دریافت موجودی قابل فروش ناموفق بود.",
+      );
+    }
+
+    return payload.data;
   };
 }

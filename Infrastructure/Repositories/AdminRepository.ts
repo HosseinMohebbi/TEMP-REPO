@@ -5,6 +5,7 @@ import { ApproveProductResponse } from "@/Application/Repos/Admin/Models/Respons
 import { GetAllProductsResponse } from "@/Application/Repos/Admin/Models/Responses/GetAllProductsResponse";
 import { RejectProductResponse } from "@/Application/Repos/Admin/Models/Responses/RejectProductResponse";
 import { SendForReviewProductResponse } from "@/Application/Repos/Admin/Models/Responses/SendForReviewProductResponse";
+import { ChangeOrderStatusResponse } from "@/Application/Repos/Admin/Models/Responses/ChangeOrderStatusResponse";
 import { ApiResponse } from "@/Application/Repos/Models/ApiResponse";
 import { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
 import { backendUrl } from "@/Infrastructure/Config/backendUrl";
@@ -114,6 +115,34 @@ export class AdminRepository implements IAdminRepository {
       throw new Error(
         payload.errors?.[0] ?? "ارسال محصول برای اصلاح ناموفق بود.",
       );
+    }
+
+    return payload.data;
+  };
+
+  ApproveOrder = async (orderId: number): Promise<ChangeOrderStatusResponse> => {
+    const response = await this._http.Fetch(
+      backendUrl(`/api/admin/approveorder/${orderId}`),
+      { method: "PUT" },
+    );
+    const payload: ApiResponse<ChangeOrderStatusResponse> = await response.json();
+
+    if (!response.ok || !payload.data) {
+      throw new Error(payload.errors?.[0] ?? "تأیید سفارش ناموفق بود.");
+    }
+
+    return payload.data;
+  };
+
+  RejectOrder = async (orderId: number): Promise<ChangeOrderStatusResponse> => {
+    const response = await this._http.Fetch(
+      backendUrl(`/api/admin/rejectorder/${orderId}`),
+      { method: "PUT" },
+    );
+    const payload: ApiResponse<ChangeOrderStatusResponse> = await response.json();
+
+    if (!response.ok || !payload.data) {
+      throw new Error(payload.errors?.[0] ?? "رد سفارش ناموفق بود.");
     }
 
     return payload.data;

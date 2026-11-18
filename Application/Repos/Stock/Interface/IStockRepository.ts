@@ -18,6 +18,11 @@ import { SoftDeleteStoragePositionResponse } from "@/Application/Repos/Stock/Mod
 import { UpdateStockKeeperResponse } from "@/Application/Repos/Stock/Models/Responses/UpdateStockKeeperResponse";
 import { UpdateStockResponse } from "@/Application/Repos/Stock/Models/Responses/UpdateStockResponse";
 import { UpdateStockStoragePositionResponse } from "@/Application/Repos/Stock/Models/Responses/UpdateStockStoragePositionResponse";
+import { CheckProductWithBarcodeRequest } from "@/Application/Repos/Stock/Models/Requests/CheckProductWithBarcodeRequest";
+import { CreateStockReceiptRequest } from "@/Application/Repos/Stock/Models/Requests/CreateStockReceiptRequest";
+import { CheckProductWithBarcodeResponse } from "@/Application/Repos/Stock/Models/Responses/CheckProductWithBarcodeResponse";
+import { CreateStockReceiptResponse } from "@/Application/Repos/Stock/Models/Responses/CreateStockReceiptResponse";
+import { RevokeStockReceiptResponse } from "@/Application/Repos/Stock/Models/Responses/RevokeStockReceiptResponse";
 
 export interface IStockRepository {
   Create: (request: CreateStockRequest) => Promise<CreateStockResponse>;
@@ -52,4 +57,11 @@ export interface IStockRepository {
     storagePositionId: number,
   ) => Promise<SoftDeleteStoragePositionResponse>;
   SoftDelete: (stockId: number) => Promise<SoftDeleteStockResponse>;
+  CreateReceipt: (
+    request: CreateStockReceiptRequest,
+  ) => Promise<CreateStockReceiptResponse>;
+  RevokeReceipt: (receiptId: number) => Promise<RevokeStockReceiptResponse>;
+  CheckProductWithBarcode: (
+    request: CheckProductWithBarcodeRequest,
+  ) => Promise<CheckProductWithBarcodeResponse>;
 }

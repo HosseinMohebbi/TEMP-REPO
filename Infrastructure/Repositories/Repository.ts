@@ -8,6 +8,8 @@ import { IProductRepository } from "@/Application/Repos/Product/Interface/IProdu
 import { IProviderRepository } from "@/Application/Repos/Provider/Interface/IProviderRepository";
 import { IStockRepository } from "@/Application/Repos/Stock/Interface/IStockRepository";
 import { IUserRepository } from "@/Application/Repos/User/Interface/IUserRepository";
+import { IGeoRepository } from "@/Application/Repos/Geo/Interface/IGeoRepository";
+import { IOrderRepository } from "@/Application/Repos/Order/Interface/IOrderRepository";
 import { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
 import { AdminRepository } from "./AdminRepository";
 import { AttributesRepository } from "./AttributesRepository";
@@ -18,6 +20,8 @@ import { ProductRepository } from "./ProductRepository";
 import { ProviderRepository } from "./ProviderRepository";
 import { StockRepository } from "./StockRepository";
 import { UserRepository } from "./UserRepository";
+import { GeoRepository } from "./GeoRepository";
+import { OrderRepository } from "./OrderRepository";
 
 export class Repository implements IRepository {
   Admin: IAdminRepository;
@@ -29,6 +33,8 @@ export class Repository implements IRepository {
   Product: IProductRepository;
   Provider: IProviderRepository;
   Stock: IStockRepository;
+  Order: IOrderRepository;
+  Geo: IGeoRepository;
 
   constructor(http: IHttpMethod) {
     this.Admin = new AdminRepository(http);
@@ -40,5 +46,7 @@ export class Repository implements IRepository {
     this.Product = new ProductRepository(http);
     this.Provider = new ProviderRepository(http);
     this.Stock = new StockRepository(http);
+    this.Order = new OrderRepository(http);
+    this.Geo = new GeoRepository(http);
   }
 }

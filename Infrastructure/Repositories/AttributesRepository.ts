@@ -10,15 +10,17 @@ import { UpdateProductMaterialRequest } from "@/Application/Repos/Attributes/Mod
 import { UpdateProductSubCategoryRequest } from "@/Application/Repos/Attributes/Models/Requests/UpdateProductSubCategoryRequest";
 import { UpdateServiceCostCategoryRequest } from "@/Application/Repos/Attributes/Models/Requests/UpdateServiceCostCategoryRequest";
 import { GetCategoriesResponse } from "@/Application/Repos/Attributes/Models/Responses/GetCategoriesResponse";
-import { GetCitiesResponse } from "@/Application/Repos/Attributes/Models/Responses/GetCitiesResponse";
 import { GetProductBrandsResponse } from "@/Application/Repos/Attributes/Models/Responses/GetProductBrandsResponse";
 import { GetProductColorsResponse } from "@/Application/Repos/Attributes/Models/Responses/GetProductColorsResponse";
 import { GetProductMainCategoriesResponse } from "@/Application/Repos/Attributes/Models/Responses/GetProductMainCategoriesResponse";
 import { GetProductMaterialsResponse } from "@/Application/Repos/Attributes/Models/Responses/GetProductMaterialsResponse";
 import { GetProductSubCategoriesResponse } from "@/Application/Repos/Attributes/Models/Responses/GetProductSubCategoriesResponse";
 import { GetProviderTypesResponse } from "@/Application/Repos/Attributes/Models/Responses/GetProviderTypesResponse";
-import { GetProvincesResponse } from "@/Application/Repos/Attributes/Models/Responses/GetProvincesResponse";
 import { GetServiceCostCategoriesResponse } from "@/Application/Repos/Attributes/Models/Responses/GetServiceCostCategoriesResponse";
+import { CreateNewPriceForServiceCostCategoryRequest } from "@/Application/Repos/Attributes/Models/Requests/CreateNewPriceForServiceCostCategoryRequest";
+import { GetServiceCostCategoryPriceListRequest } from "@/Application/Repos/Attributes/Models/Requests/GetServiceCostCategoryPriceListRequest";
+import { CreateNewPriceForServiceCostCategoryResponse } from "@/Application/Repos/Attributes/Models/Responses/CreateNewPriceForServiceCostCategoryResponse";
+import { GetServiceCostCategoryPriceListResponse } from "@/Application/Repos/Attributes/Models/Responses/GetServiceCostCategoryPriceListResponse";
 import { ApiResponse } from "@/Application/Repos/Models/ApiResponse";
 import { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
 import { backendUrl } from "@/Infrastructure/Config/backendUrl";
@@ -57,26 +59,6 @@ export class AttributesRepository implements IAttributesRepository {
         "دریافت دسته‌های اصلی کالا ناموفق بود.",
       )) ?? []
     );
-  };
-
-  GetProvinces = async (): Promise<GetProvincesResponse[]> => {
-    const response = await this._http.Fetch(
-      `${backendUrl("/api/Geo/getprovinces")}`,
-    );
-    const payload: ApiResponse<GetProvincesResponse[]> = await response.json();
-    return payload.data ?? [];
-  };
-
-  GetCities = async (provinceId?: number): Promise<GetCitiesResponse[]> => {
-    const url = new URL(`${backendUrl("/api/Geo/getcities")}`);
-
-    if (provinceId != null) {
-      url.searchParams.set("ProvinceId", String(provinceId));
-    }
-
-    const response = await this._http.Fetch(url.toString());
-    const payload: ApiResponse<GetCitiesResponse[]> = await response.json();
-    return payload.data ?? [];
   };
 
   GetProviderTypes = async (): Promise<GetProviderTypesResponse[]> => {
@@ -287,5 +269,45 @@ export class AttributesRepository implements IAttributesRepository {
       },
     );
     await this.readPayload(response, "ویرایش دسته هزینه خدمات ناموفق بود.");
+  };
+
+  GetServiceCostCategoryPriceList = async (
+    request: GetServiceCostCategoryPriceListRequest,
+  ): Promise<GetServiceCostCategoryPriceListResponse> => {
+    const url = new URL(
+      `${backendUrl("/api/Attributes/getservicecostcategorypricelist")}`,
+    );
+    url.searchParams.set(
+      "ServiceCostCategoryId",
+      String(request.serviceCostCategoryId),
+    );
+
+    const response = await this._http.Fetch(url.toString());
+    return await this.readPayload<GetServiceCostCategoryPriceListResponse>(
+      response,
+      "دریافت لیست قیمت دسته هزینه خدمات ناموفق بود.",
+    );
+  };
+
+  CreateNewPriceForServiceCostCategory = async (
+    id: number,
+    request: CreateNewPriceForServiceCostCategoryRequest,
+  ): Promise<CreateNewPriceForServiceCostCategoryResponse> => {
+    const response = await this._http.Fetch(
+      `${backendUrl(`/api/Attributes/createnewpriceforservicecostcategory/${id}`)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(request),
+      },
+    );
+    const payload: ApiResponse<CreateNewPriceForServiceCostCategoryResponse> =
+      await response.json();
+
+    if (!response.ok || !payload.data) {
+      throw new Error(payload.errors?.[0] ?? "ثبت قیمت جدید ناموفق بود.");
+    }
+
+    return payload.data;
   };
 }

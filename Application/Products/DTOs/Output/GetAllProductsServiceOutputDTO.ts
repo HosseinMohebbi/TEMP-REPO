@@ -16,7 +16,14 @@ export type GetAllProductsItemServiceOutputDTO = {
   } | null;
   AudienceGroup: ProductAudienceGroup | null;
   ProductUnit: ProductUnit | null;
+  SizeUnits: ProductSizeUnit[];
+  /** @deprecated use SizeUnits */
   SizeUnit: ProductSizeUnit | null;
+  Colors: Array<{
+    Id: number;
+    Name: string;
+    MainColor: number;
+  }>;
   ProductBrand: {
     Id: number;
     Name: string;

@@ -7,6 +7,8 @@ import { IProductRepository } from "@/Application/Repos/Product/Interface/IProdu
 import { IProviderRepository } from "@/Application/Repos/Provider/Interface/IProviderRepository";
 import { IStockRepository } from "@/Application/Repos/Stock/Interface/IStockRepository";
 import { IUserRepository } from "@/Application/Repos/User/Interface/IUserRepository";
+import { IGeoRepository } from "@/Application/Repos/Geo/Interface/IGeoRepository";
+import { IOrderRepository } from "@/Application/Repos/Order/Interface/IOrderRepository";
 
 export interface IRepository {
   Admin: IAdminRepository;
@@ -18,4 +20,6 @@ export interface IRepository {
   Product: IProductRepository;
   Provider: IProviderRepository;
   Stock: IStockRepository;
+  Order: IOrderRepository;
+  Geo: IGeoRepository;
 }

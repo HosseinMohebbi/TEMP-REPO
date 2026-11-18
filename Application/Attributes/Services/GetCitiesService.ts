@@ -14,7 +14,7 @@ export class GetCitiesService implements IGetCitiesService {
   GetCities = async (
     provinceId?: number,
   ): Promise<GetCitiesServiceOutputDTO[]> => {
-    const cities = await this.repo.Attributes.GetCities(provinceId);
+    const cities = await this.repo.Geo.GetCities(provinceId);
     return cities.map((response) => ({
       Id: response.id,
       Name: response.name,

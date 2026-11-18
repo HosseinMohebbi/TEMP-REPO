@@ -9,20 +9,20 @@ import { UpdateProductMaterialRequest } from "@/Application/Repos/Attributes/Mod
 import { UpdateProductSubCategoryRequest } from "@/Application/Repos/Attributes/Models/Requests/UpdateProductSubCategoryRequest";
 import { UpdateServiceCostCategoryRequest } from "@/Application/Repos/Attributes/Models/Requests/UpdateServiceCostCategoryRequest";
 import { GetCategoriesResponse } from "@/Application/Repos/Attributes/Models/Responses/GetCategoriesResponse";
-import { GetCitiesResponse } from "@/Application/Repos/Attributes/Models/Responses/GetCitiesResponse";
 import { GetProductBrandsResponse } from "@/Application/Repos/Attributes/Models/Responses/GetProductBrandsResponse";
 import { GetProductColorsResponse } from "@/Application/Repos/Attributes/Models/Responses/GetProductColorsResponse";
 import { GetProductMainCategoriesResponse } from "@/Application/Repos/Attributes/Models/Responses/GetProductMainCategoriesResponse";
 import { GetProductMaterialsResponse } from "@/Application/Repos/Attributes/Models/Responses/GetProductMaterialsResponse";
 import { GetProductSubCategoriesResponse } from "@/Application/Repos/Attributes/Models/Responses/GetProductSubCategoriesResponse";
 import { GetProviderTypesResponse } from "@/Application/Repos/Attributes/Models/Responses/GetProviderTypesResponse";
-import { GetProvincesResponse } from "@/Application/Repos/Attributes/Models/Responses/GetProvincesResponse";
 import { GetServiceCostCategoriesResponse } from "@/Application/Repos/Attributes/Models/Responses/GetServiceCostCategoriesResponse";
+import { CreateNewPriceForServiceCostCategoryRequest } from "@/Application/Repos/Attributes/Models/Requests/CreateNewPriceForServiceCostCategoryRequest";
+import { GetServiceCostCategoryPriceListRequest } from "@/Application/Repos/Attributes/Models/Requests/GetServiceCostCategoryPriceListRequest";
+import { CreateNewPriceForServiceCostCategoryResponse } from "@/Application/Repos/Attributes/Models/Responses/CreateNewPriceForServiceCostCategoryResponse";
+import { GetServiceCostCategoryPriceListResponse } from "@/Application/Repos/Attributes/Models/Responses/GetServiceCostCategoryPriceListResponse";
 
 export interface IAttributesRepository {
   GetCategories: () => Promise<GetCategoriesResponse[]>;
-  GetProvinces: () => Promise<GetProvincesResponse[]>;
-  GetCities: (provinceId?: number) => Promise<GetCitiesResponse[]>;
   GetProviderTypes: () => Promise<GetProviderTypesResponse[]>;
 
   GetProductMainCategories: () => Promise<GetProductMainCategoriesResponse[]>;
@@ -70,4 +70,11 @@ export interface IAttributesRepository {
     id: number,
     request: UpdateServiceCostCategoryRequest,
   ) => Promise<void>;
+  GetServiceCostCategoryPriceList: (
+    request: GetServiceCostCategoryPriceListRequest,
+  ) => Promise<GetServiceCostCategoryPriceListResponse>;
+  CreateNewPriceForServiceCostCategory: (
+    id: number,
+    request: CreateNewPriceForServiceCostCategoryRequest,
+  ) => Promise<CreateNewPriceForServiceCostCategoryResponse>;
 }

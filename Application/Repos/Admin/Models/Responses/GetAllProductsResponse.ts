@@ -18,6 +18,12 @@ interface GetAllProductsResponseProductBrandItem {
   name: string;
 }
 
+interface GetAllProductsResponseProductColorItem {
+  id: number;
+  name: string;
+  mainColor: number;
+}
+
 interface GetAllProductsResponseProductItem {
   id: number;
   productName: string;
@@ -25,7 +31,8 @@ interface GetAllProductsResponseProductItem {
   subCategory: GetAllProductsResponseSubCategoryItem;
   audienceGroup: ProductAudienceGroup;
   productUnit: ProductUnit | null;
-  sizeUnit: ProductSizeUnit | null;
+  sizeUnits: ProductSizeUnit[];
+  colors: GetAllProductsResponseProductColorItem[];
   productBrand: GetAllProductsResponseProductBrandItem;
   type: string;
   status: ProductStatus;

@@ -25,10 +25,12 @@ export class ServiceCostCategoriesService {
 
   Create = async (input: {
     Name: string;
+    Cost?: number | null;
   }): Promise<AttributeMutationServiceOutputDTO> => {
     try {
       await this.repo.Attributes.CreateServiceCostCategory({
         name: input.Name,
+        cost: input.Cost,
       });
       return { Success: true, Message: "تعرفه خدمات با موفقیت ثبت شد." };
     } catch (error) {

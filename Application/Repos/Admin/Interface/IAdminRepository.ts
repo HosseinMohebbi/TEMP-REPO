@@ -4,6 +4,7 @@ import { ApproveProductResponse } from "@/Application/Repos/Admin/Models/Respons
 import { GetAllProductsResponse } from "@/Application/Repos/Admin/Models/Responses/GetAllProductsResponse";
 import { RejectProductResponse } from "@/Application/Repos/Admin/Models/Responses/RejectProductResponse";
 import { SendForReviewProductResponse } from "@/Application/Repos/Admin/Models/Responses/SendForReviewProductResponse";
+import { ChangeOrderStatusResponse } from "@/Application/Repos/Admin/Models/Responses/ChangeOrderStatusResponse";
 
 export interface IAdminRepository {
   GetAllProducts: (
@@ -15,4 +16,6 @@ export interface IAdminRepository {
   ) => Promise<ApproveProductResponse>;
   RejectProduct: (id: number) => Promise<RejectProductResponse>;
   SendForReviewProduct: (id: number) => Promise<SendForReviewProductResponse>;
+  ApproveOrder: (orderId: number) => Promise<ChangeOrderStatusResponse>;
+  RejectOrder: (orderId: number) => Promise<ChangeOrderStatusResponse>;
 }

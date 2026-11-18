@@ -1,6 +1,5 @@
 import { ProductAudienceGroup } from "@/Application/Domain/Enums/ProductAudienceGroup";
 import { ProductSizeUnit } from "@/Application/Domain/Enums/ProductSizeUnit";
-import { ProductStatus } from "@/Application/Domain/Enums/ProductStatus";
 import { ProductUnit } from "@/Application/Domain/Enums/ProductUnit";
 
 interface GetAllProductsResponseMainCategoryItem {
@@ -18,17 +17,23 @@ interface GetAllProductsResponseProductBrandItem {
   name: string;
 }
 
+interface GetAllProductsResponseProductColorItem {
+  id: number;
+  name: string;
+  mainColor: number;
+}
+
 interface GetAllProductsResponseProductItem {
   id: number;
   productName: string;
-  mainCategory: GetAllProductsResponseMainCategoryItem | null;
-  subCategory: GetAllProductsResponseSubCategoryItem | null;
+  mainCategory: GetAllProductsResponseMainCategoryItem;
+  subCategory: GetAllProductsResponseSubCategoryItem;
   audienceGroup: ProductAudienceGroup;
   productUnit: ProductUnit | null;
-  sizeUnit: ProductSizeUnit | null;
-  productBrand: GetAllProductsResponseProductBrandItem | null;
+  sizeUnits: ProductSizeUnit[];
+  colors: GetAllProductsResponseProductColorItem[];
+  productBrand: GetAllProductsResponseProductBrandItem;
   type: string;
-  status: ProductStatus;
   mainImageFileId: number | null;
 }
 
