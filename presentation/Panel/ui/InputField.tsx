@@ -1,4 +1,6 @@
-import type { Dispatch, SetStateAction } from "react";
+"use client";
+
+import { useState, type Dispatch, type SetStateAction } from "react";
 import type {
   CreateProductFormData,
   CreateProductFormDataValue,
@@ -61,6 +63,7 @@ const InputField = ({
   validationMessage,
   validationFunction,
 }: InputFieldProps) => {
+  const [touched, setTouched] = useState(false);
   const value = getFieldValue(state, name, secondName);
   const isEmpty = value === "" || value === null || value === undefined;
   const isRequiredInvalid = required && isEmpty;
@@ -69,6 +72,7 @@ const InputField = ({
       ? !validationFunction(value)
       : false;
   const isInvalid = isRequiredInvalid || isCustomInvalid;
+  const showValidation = touched && isInvalid;
 
   return (
     <label className={`flex w-full flex-col gap-1.5 ${className ?? ""}`}>
@@ -83,7 +87,10 @@ const InputField = ({
         value={value}
         required={required}
         disabled={disabled}
-        aria-invalid={isInvalid}
+        aria-invalid={showValidation}
+        onBlur={() => {
+          setTouched(true);
+        }}
         onChange={(event) => {
           const nextValue = event.target.value;
 
@@ -109,7 +116,7 @@ const InputField = ({
         }}
         className="w-full rounded-lg border border-border bg-white px-3.5 py-2.5 text-sm text-foreground outline-none transition-colors placeholder:text-muted/70 focus:border-brand disabled:cursor-not-allowed disabled:bg-surface disabled:opacity-70"
       />
-      {isInvalid && validationMessage ? (
+      {showValidation && validationMessage ? (
         <span className="text-xs text-red-500">{validationMessage}</span>
       ) : null}
     </label>

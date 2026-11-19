@@ -24,6 +24,12 @@ export type GetProductImageServiceOutputDTO = {
   IsMain: boolean;
 };
 
+export type GetProductServiceCostCategoryServiceOutputDTO = {
+  Id: number;
+  Name: string;
+  ActiveCost: number | null;
+};
+
 export type GetProductServiceOutputDTO = {
   ProductName: string;
   ProductDescription: string;
@@ -32,6 +38,7 @@ export type GetProductServiceOutputDTO = {
   Sizes: GetProductNamedItemServiceOutputDTO[];
   Colors: GetProductNamedItemServiceOutputDTO[];
   Material: GetProductNamedItemServiceOutputDTO | null;
+  ServiceCostCategory: GetProductServiceCostCategoryServiceOutputDTO | null;
   PeopleGroups: GetProductPeopleGroupServiceOutputDTO[];
   Images: GetProductImageServiceOutputDTO[];
 };

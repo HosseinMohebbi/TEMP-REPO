@@ -1,12 +1,24 @@
+import { Suspense } from "react";
 import BarcodeInputs from "@/presentation/Panel/StockOutbound/BarcodeConfirm/BarcodeInputs";
 import OrdersContainer from "@/presentation/Panel/StockOutbound/BarcodeConfirm/OrdersContainer";
+import ScannedProductsContainer from "@/presentation/Panel/StockOutbound/BarcodeConfirm/ScannedProductsContainer";
 
 type BarcodeConfirmProps = {
   id: string;
-  peopleGroupId?: string;
 };
 
-const BarcodeConfirm = ({ id, peopleGroupId }: BarcodeConfirmProps) => {
+const ListFallback = ({ title }: { title: string }) => (
+  <div className="rounded-2xl border border-border bg-white p-4 shadow-sm sm:p-5">
+    <h2 className="mb-4 text-base font-bold text-foreground sm:text-lg">
+      {title}
+    </h2>
+    <p className="px-4 py-8 text-center text-sm text-muted">
+      در حال بارگذاری...
+    </p>
+  </div>
+);
+
+const BarcodeConfirm = ({ id }: BarcodeConfirmProps) => {
   const orderId = Number(id);
 
   if (!Number.isFinite(orderId) || orderId <= 0) {
@@ -17,21 +29,17 @@ const BarcodeConfirm = ({ id, peopleGroupId }: BarcodeConfirmProps) => {
     );
   }
 
-  const parsedPeopleGroupId = peopleGroupId ? Number(peopleGroupId) : undefined;
-
   return (
     <div className="space-y-5">
-      <BarcodeInputs
-        orderId={orderId}
-        peopleGroupId={
-          parsedPeopleGroupId != null &&
-          Number.isFinite(parsedPeopleGroupId) &&
-          parsedPeopleGroupId > 0
-            ? parsedPeopleGroupId
-            : undefined
-        }
-      />
-      <OrdersContainer orderId={orderId} />
+      <BarcodeInputs orderId={orderId} />
+
+      <Suspense fallback={<ListFallback title="اقلام داخل سفارش" />}>
+        <OrdersContainer orderId={orderId} />
+      </Suspense>
+
+      <Suspense fallback={<ListFallback title="اقلام اسکن‌شده" />}>
+        <ScannedProductsContainer orderId={orderId} />
+      </Suspense>
     </div>
   );
 };

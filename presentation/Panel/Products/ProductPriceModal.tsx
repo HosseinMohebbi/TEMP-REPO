@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import type { CreateProductFormData } from "@/Application/Product/DTOs/Input/CreateProductServiceInputDTO";
 import { toPersianDigits } from "@/Application/utils/toPersianDigits";
-import { InputField } from "@/presentation/Panel/ui";
+import InputField from "@/presentation/Panel/ui/InputField";
 
 export type ProductPriceValues = {
   RealPrice: number;

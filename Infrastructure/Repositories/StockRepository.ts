@@ -25,12 +25,15 @@ import { CheckProductWithBarcodeRequest } from "@/Application/Repos/Stock/Models
 import { ConfirmStockOutboundRequest } from "@/Application/Repos/Stock/Models/Requests/ConfirmStockOutboundRequest";
 import { CreateStockReceiptRequest } from "@/Application/Repos/Stock/Models/Requests/CreateStockReceiptRequest";
 import { GetOrderItemsListForStockOutboundingRequest } from "@/Application/Repos/Stock/Models/Requests/GetOrderItemsListForStockOutboundingRequest";
+import { GetOrderOutboundItemsRequest } from "@/Application/Repos/Stock/Models/Requests/GetOrderOutboundItemsRequest";
 import { AddProductToStockOutboundResponse } from "@/Application/Repos/Stock/Models/Responses/AddProductToStockOutboundResponse";
 import { CheckProductWithBarcodeResponse } from "@/Application/Repos/Stock/Models/Responses/CheckProductWithBarcodeResponse";
 import { ConfirmStockOutboundResponse } from "@/Application/Repos/Stock/Models/Responses/ConfirmStockOutboundResponse";
 import { CreateStockReceiptResponse } from "@/Application/Repos/Stock/Models/Responses/CreateStockReceiptResponse";
 import { GetOrderItemsListForStockOutboundingResponse } from "@/Application/Repos/Stock/Models/Responses/GetOrderItemsListForStockOutboundingResponse";
+import { GetOrderOutboundItemsResponse } from "@/Application/Repos/Stock/Models/Responses/GetOrderOutboundItemsResponse";
 import { RevokeStockReceiptResponse } from "@/Application/Repos/Stock/Models/Responses/RevokeStockReceiptResponse";
+import { SoftDeleteStockOutboundItemResponse } from "@/Application/Repos/Stock/Models/Responses/SoftDeleteStockOutboundItemResponse";
 import { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
 import { backendUrl } from "@/Infrastructure/Config/backendUrl";
 
@@ -315,6 +318,49 @@ export class StockRepository implements IStockRepository {
     return data;
   };
 
+  GetOrderOutboundItems = async (
+    request: GetOrderOutboundItemsRequest,
+  ): Promise<GetOrderOutboundItemsResponse> => {
+    const url = new URL(`${backendUrl("/api/Stock/getorderoutbounditems")}`);
+    url.searchParams.set("OrderId", String(request.orderId));
+
+    const response = await this._http.Fetch(url.toString());
+    const text = await response.text();
+    const parsed: unknown = text ? JSON.parse(text) : null;
+    const data = readOrderOutboundItemsData(parsed);
+
+    if (!response.ok || !data) {
+      throw new Error(
+        readFirstApiError(parsed) ??
+          "دریافت آیتم‌های خروج انبار سفارش ناموفق بود.",
+      );
+    }
+
+    return data;
+  };
+
+  async SoftDeleteOutboundItem(
+    stockOutboundItemId: number,
+  ): Promise<SoftDeleteStockOutboundItemResponse> {
+    const response = await this._http.Fetch(
+      `${backendUrl(`/api/Stock/outbounditems/${stockOutboundItemId}`)}`,
+      {
+        method: "DELETE",
+      },
+    );
+    const text = await response.text();
+    const parsed: unknown = text ? JSON.parse(text) : null;
+    const data = readSoftDeleteOutboundItemData(parsed);
+
+    if (!response.ok || !data) {
+      throw new Error(
+        readFirstApiError(parsed) ?? "حذف آیتم خروج انبار ناموفق بود.",
+      );
+    }
+
+    return data;
+  }
+
   ConfirmOutbound = async (
     request: ConfirmStockOutboundRequest,
   ): Promise<ConfirmStockOutboundResponse> => {
@@ -328,6 +374,13 @@ export class StockRepository implements IStockRepository {
     );
     const payload: ApiResponse<ConfirmStockOutboundResponse> =
       await response.json();
+
+    if (!response.ok || !payload.data) {
+      throw new Error(
+        payload.errors?.[0] ?? "تأیید خروج انبار ناموفق بود.",
+      );
+    }
+
     return payload.data;
   };
 }
@@ -360,6 +413,7 @@ function readOrderItemsForStockOutboundingData(
 
     if (
       !isFiniteNumber(item.id) ||
+      !isFiniteNumber(item.productId) ||
       !isString(item.name) ||
       !isString(item.provider) ||
       !isFiniteNumber(item.count) ||
@@ -372,12 +426,85 @@ function readOrderItemsForStockOutboundingData(
 
     items.push({
       id: item.id,
+      productId: item.productId,
       name: item.name,
       provider: item.provider,
       count: item.count,
       stockOutboundCount: item.stockOutboundCount,
       remainingCount: item.remainingCount,
       status: item.status,
+    });
+  }
+
+  return {
+    stockOutboundId,
+    items,
+  };
+}
+
+function readSoftDeleteOutboundItemData(
+  value: unknown,
+): SoftDeleteStockOutboundItemResponse | null {
+  if (!isRecord(value) || !isRecord(value.data)) {
+    return null;
+  }
+
+  const data = value.data;
+  if (!isFiniteNumber(data.stockOutboundItemId)) {
+    return null;
+  }
+
+  return {
+    stockOutboundItemId: data.stockOutboundItemId,
+  };
+}
+
+function readOrderOutboundItemsData(
+  value: unknown,
+): GetOrderOutboundItemsResponse | null {
+  if (!isRecord(value) || !isRecord(value.data)) {
+    return null;
+  }
+
+  const data = value.data;
+  const stockOutboundId =
+    data.stockOutboundId === null
+      ? null
+      : isFiniteNumber(data.stockOutboundId)
+        ? data.stockOutboundId
+        : null;
+
+  if (!Array.isArray(data.items)) {
+    return null;
+  }
+
+  const items: GetOrderOutboundItemsResponse["items"] = [];
+
+  for (const item of data.items) {
+    if (!isRecord(item)) {
+      return null;
+    }
+
+    if (
+      !isFiniteNumber(item.id) ||
+      !isFiniteNumber(item.productId) ||
+      !isString(item.name) ||
+      !isString(item.provider) ||
+      !isString(item.storagePosition) ||
+      !isString(item.stock) ||
+      !isFiniteNumber(item.count)
+    ) {
+      return null;
+    }
+
+    items.push({
+      id: item.id,
+      productId: item.productId,
+      name: item.name,
+      provider: item.provider,
+      storagePosition: item.storagePosition,
+      stock: item.stock,
+      count: item.count,
     });
   }
 

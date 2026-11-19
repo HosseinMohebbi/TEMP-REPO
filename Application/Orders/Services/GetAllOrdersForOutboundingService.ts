@@ -25,6 +25,7 @@ export class GetAllOrdersForOutboundingService
       StockOutboundId: response.stockOutboundId,
       Items: (response.items ?? []).map((item) => ({
         Id: item.id,
+        ProductId: item.productId,
         Name: item.name,
         Provider: item.provider,
         Count: item.count,

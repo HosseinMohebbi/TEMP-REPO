@@ -1,5 +1,16 @@
 import { OrderStatus } from "@/Application/Domain/Enums/OrderStatus";
 
+export interface GetOrderResponseOrderItem {
+  id: number;
+  productId: number;
+  productName: string;
+  providerId: number;
+  providerName: string;
+  count: number;
+  ourPrice: number | null;
+  realPrice: number | null;
+}
+
 export interface GetOrderResponse {
   id: number;
   productsCount: number;
@@ -8,5 +19,8 @@ export interface GetOrderResponse {
   status: OrderStatus;
   userId: number;
   userName: string;
+  peopleGroupId: number;
+  peopleGroupName: string;
   createdAt: string;
+  items: GetOrderResponseOrderItem[];
 }

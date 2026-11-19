@@ -1,4 +1,6 @@
-import type { Dispatch, SetStateAction } from "react";
+"use client";
+
+import { useState, type Dispatch, type SetStateAction } from "react";
 import type {
   CreateProductFormData,
   CreateProductFormDataValue,
@@ -60,6 +62,7 @@ const TextAreaField = ({
   min,
   max,
 }: TextAreaFieldProps) => {
+  const [touched, setTouched] = useState(false);
   const value = getFieldValue(state, name, secondName);
   const isEmpty = value.trim() === "";
   const length = value.length;
@@ -67,6 +70,7 @@ const TextAreaField = ({
   const isMinInvalid = min != null && !isEmpty && length < min;
   const isMaxInvalid = max != null && length > max;
   const isInvalid = isRequiredInvalid || isMinInvalid || isMaxInvalid;
+  const showValidation = touched && isInvalid;
 
   return (
     <label className={`flex w-full flex-col gap-1.5 ${className ?? ""}`}>
@@ -82,7 +86,10 @@ const TextAreaField = ({
         disabled={disabled}
         minLength={min}
         maxLength={max}
-        aria-invalid={isInvalid}
+        aria-invalid={showValidation}
+        onBlur={() => {
+          setTouched(true);
+        }}
         onChange={(event) => {
           const nextValue = event.target.value;
 
@@ -109,7 +116,7 @@ const TextAreaField = ({
         rows={4}
         className="min-h-28 w-full resize-y rounded-lg border border-border bg-white px-3.5 py-2.5 text-sm text-foreground outline-none transition-colors placeholder:text-muted/70 focus:border-brand disabled:cursor-not-allowed disabled:bg-surface disabled:opacity-70"
       />
-      {isInvalid && validationMessage ? (
+      {showValidation && validationMessage ? (
         <span className="text-xs text-red-500">{validationMessage}</span>
       ) : null}
     </label>

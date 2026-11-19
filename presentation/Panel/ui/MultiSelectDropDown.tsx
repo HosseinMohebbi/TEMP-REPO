@@ -105,10 +105,12 @@ const MultiSelectDropDown = ({
   const listboxId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const [isOpen, setIsOpen] = useState(false);
+  const [touched, setTouched] = useState(false);
 
   const selectedIds = getSelectedIds(state, name, secondName);
   const isEmpty = selectedIds.length === 0;
   const isInvalid = required && isEmpty;
+  const showValidation = touched && isInvalid;
 
   const selectedLabels = options
     .filter((option) => selectedIds.includes(option.id))
@@ -122,15 +124,20 @@ const MultiSelectDropDown = ({
       return;
     }
 
+    const close = () => {
+      setIsOpen(false);
+      setTouched(true);
+    };
+
     const onPointerDown = (event: MouseEvent) => {
       if (!rootRef.current?.contains(event.target as Node)) {
-        setIsOpen(false);
+        close();
       }
     };
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        setIsOpen(false);
+        close();
       }
     };
 
@@ -168,14 +175,22 @@ const MultiSelectDropDown = ({
       <button
         type="button"
         disabled={disabled}
-        aria-invalid={isInvalid}
+        aria-invalid={showValidation}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
         aria-controls={listboxId}
         onClick={() => {
-          if (!disabled) {
-            setIsOpen((open) => !open);
+          if (disabled) {
+            return;
           }
+
+          if (isOpen) {
+            setTouched(true);
+            setIsOpen(false);
+            return;
+          }
+
+          setIsOpen(true);
         }}
         className="flex w-full items-center justify-between gap-2 rounded-lg border border-border bg-white px-3.5 py-2.5 text-start text-sm text-foreground outline-none transition-colors focus:border-brand disabled:cursor-not-allowed disabled:bg-surface disabled:opacity-70"
       >
@@ -243,7 +258,7 @@ const MultiSelectDropDown = ({
         readOnly
       />
 
-      {isInvalid && validationMessage ? (
+      {showValidation && validationMessage ? (
         <span className="text-xs text-red-500">{validationMessage}</span>
       ) : null}
     </div>

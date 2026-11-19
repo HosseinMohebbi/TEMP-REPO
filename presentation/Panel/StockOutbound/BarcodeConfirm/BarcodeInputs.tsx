@@ -1,6 +1,11 @@
 "use client";
 
-import { useState, type Dispatch, type SetStateAction } from "react";
+import {
+  useEffect,
+  useState,
+  type Dispatch,
+  type SetStateAction,
+} from "react";
 import { useRouter } from "next/navigation";
 import type { CreateProductFormData } from "@/Application/Product/DTOs/Input/CreateProductServiceInputDTO";
 import { GetProductStockStoragePositionsListService } from "@/Application/Products/Services/GetProductStockStoragePositionsListService";
@@ -9,11 +14,11 @@ import { AddProductToOutboundService } from "@/Application/Stocks/Services/AddPr
 import { toPersianDigits } from "@/Application/utils/toPersianDigits";
 import { HttpClient } from "@/Infrastructure/Services/HttpClient";
 import CustomButton from "@/presentation/Panel/StockOutbound/CustomButton";
-import { DropDownField, InputField } from "@/presentation/Panel/ui";
+import DropDownField from "@/presentation/Panel/ui/DropDownField";
+import InputField from "@/presentation/Panel/ui/InputField";
 
 type BarcodeInputsProps = {
   orderId: number;
-  peopleGroupId?: number;
 };
 
 type StockOption = {
@@ -33,7 +38,7 @@ const INITIAL_FORM: CreateProductFormData = {
   Count: "",
 };
 
-const BarcodeInputs = ({ orderId, peopleGroupId }: BarcodeInputsProps) => {
+const BarcodeInputs = ({ orderId }: BarcodeInputsProps) => {
   const router = useRouter();
   const [formState, setFormState] =
     useState<CreateProductFormData>(INITIAL_FORM);
@@ -56,45 +61,9 @@ const BarcodeInputs = ({ orderId, peopleGroupId }: BarcodeInputsProps) => {
       : 0;
   const canSelectPositions = productId != null && stockId > 0;
 
-  const loadStoragePositions = async (
-    nextProductId: number,
-    nextStockId: number,
-  ) => {
-    setIsLoadingPositions(true);
-    setStorageOptions([]);
-    setError(null);
-
-    try {
-      const result = await new GetProductStockStoragePositionsListService(
-        new HttpClient(),
-      ).GetByProductAndStock({
-        ProductId: nextProductId,
-        StockId: nextStockId,
-      });
-
-      setStorageOptions(
-        result.StoragePositions.map((item) => ({
-          id: item.StoragePositionId,
-          name: `${item.StoragePositionName} (${toPersianDigits(item.Count)})`,
-        })),
-      );
-    } catch (loadError) {
-      setStorageOptions([]);
-      setError(
-        loadError instanceof Error
-          ? loadError.message
-          : "دریافت موقعیت‌های انبار ناموفق بود.",
-      );
-    } finally {
-      setIsLoadingPositions(false);
-    }
-  };
-
   const setFormStateWithCascade: Dispatch<
     SetStateAction<CreateProductFormData>
   > = (updater) => {
-    let changedStockId: number | null = null;
-
     setFormState((prev) => {
       const next = typeof updater === "function" ? updater(prev) : updater;
 
@@ -102,29 +71,69 @@ const BarcodeInputs = ({ orderId, peopleGroupId }: BarcodeInputsProps) => {
         return next;
       }
 
-      const nextStockId =
-        typeof next.StockId === "number" && Number.isFinite(next.StockId)
-          ? next.StockId
-          : 0;
-      changedStockId = nextStockId;
-
       return {
         ...next,
         StoragePositionId: "",
       };
     });
-
-    if (changedStockId == null) {
-      return;
-    }
-
-    if (productId != null && changedStockId > 0) {
-      void loadStoragePositions(productId, changedStockId);
-      return;
-    }
-
-    setStorageOptions([]);
   };
+
+  useEffect(() => {
+    if (productId == null || stockId <= 0) {
+      setStorageOptions([]);
+      setIsLoadingPositions(false);
+      return;
+    }
+
+    let cancelled = false;
+
+    const loadStoragePositions = async () => {
+      setIsLoadingPositions(true);
+      setStorageOptions([]);
+      setError(null);
+
+      try {
+        const result = await new GetProductStockStoragePositionsListService(
+          new HttpClient(),
+        ).GetByProductAndStock({
+          ProductId: productId,
+          StockId: stockId,
+        });
+
+        if (cancelled) {
+          return;
+        }
+
+        setStorageOptions(
+          result.StoragePositions.map((item) => ({
+            id: item.StoragePositionId,
+            name: `${item.StoragePositionName} (${toPersianDigits(item.Count)})`,
+          })),
+        );
+      } catch (loadError) {
+        if (cancelled) {
+          return;
+        }
+
+        setStorageOptions([]);
+        setError(
+          loadError instanceof Error
+            ? loadError.message
+            : "دریافت موقعیت‌های انبار ناموفق بود.",
+        );
+      } finally {
+        if (!cancelled) {
+          setIsLoadingPositions(false);
+        }
+      }
+    };
+
+    void loadStoragePositions();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [productId, stockId]);
 
   const handleCheckBarcode = async () => {
     const barcodeValue = formState.Barcode;
@@ -212,15 +221,6 @@ const BarcodeInputs = ({ orderId, peopleGroupId }: BarcodeInputsProps) => {
       return;
     }
 
-    if (
-      peopleGroupId == null ||
-      !Number.isFinite(peopleGroupId) ||
-      peopleGroupId <= 0
-    ) {
-      setError("شناسه گروه مردم برای ثبت خروج انبار الزامی است.");
-      return;
-    }
-
     setIsSubmitting(true);
     setError(null);
     setFeedback(null);
@@ -230,7 +230,6 @@ const BarcodeInputs = ({ orderId, peopleGroupId }: BarcodeInputsProps) => {
         new HttpClient(),
       ).Add({
         OrderId: orderId,
-        PeopleGroupId: peopleGroupId,
         ProductId: productId,
         Count: count,
         StockId: stockId,

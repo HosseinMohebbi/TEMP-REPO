@@ -25,49 +25,23 @@ export class GetActiveOrdersForStockHolderService
     });
 
     return {
-      Orders: (response.orders ?? []).map((order) => {
-        const rawOrder = order as typeof order & Record<string, unknown>;
-
-        return {
-          Id: Number(rawOrder.id ?? rawOrder.Id ?? 0),
-          UserFirstName: String(
-            rawOrder.userFirstName ?? rawOrder.UserFirstName ?? "",
-          ),
-          CreatedAt: String(rawOrder.createdAt ?? rawOrder.CreatedAt ?? ""),
-          Status: Number(rawOrder.status ?? rawOrder.Status ?? 0) as never,
-          Items: (order.items ?? (rawOrder.Items as typeof order.items) ?? []).map(
-            (item) => {
-              const rawItem = item as typeof item & Record<string, unknown>;
-
-              return {
-                Id: Number(rawItem.id ?? rawItem.Id ?? 0),
-                ProductId: Number(rawItem.productId ?? rawItem.ProductId ?? 0),
-                ProductName: String(
-                  rawItem.productName ?? rawItem.ProductName ?? "",
-                ),
-                ProviderId: Number(
-                  rawItem.providerId ?? rawItem.ProviderId ?? 0,
-                ),
-                ProviderName: String(
-                  rawItem.providerName ?? rawItem.ProviderName ?? "",
-                ),
-                Count: Number(rawItem.count ?? rawItem.Count ?? 0),
-                OurPrice:
-                  rawItem.ourPrice != null || rawItem.OurPrice != null
-                    ? Number(rawItem.ourPrice ?? rawItem.OurPrice)
-                    : null,
-                RealPrice:
-                  rawItem.realPrice != null || rawItem.RealPrice != null
-                    ? Number(rawItem.realPrice ?? rawItem.RealPrice)
-                    : null,
-                PricingPolicy: Number(
-                  rawItem.pricingPolicy ?? rawItem.PricingPolicy ?? 0,
-                ) as never,
-              };
-            },
-          ),
-        };
-      }),
+      Orders: (response.orders ?? []).map((order) => ({
+        Id: order.id,
+        UserFirstName: order.userFirstName,
+        CreatedAt: order.createdAt,
+        Status: order.status,
+        Items: (order.items ?? []).map((item) => ({
+          Id: item.id,
+          ProductId: item.productId,
+          ProductName: item.productName,
+          ProviderId: item.providerId,
+          ProviderName: item.providerName,
+          Count: item.count,
+          OurPrice: item.ourPrice,
+          RealPrice: item.realPrice,
+          PricingPolicy: item.pricingPolicy,
+        })),
+      })),
     };
   };
 }

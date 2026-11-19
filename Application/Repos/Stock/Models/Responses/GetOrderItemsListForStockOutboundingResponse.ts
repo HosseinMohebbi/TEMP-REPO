@@ -1,5 +1,6 @@
 export interface GetOrderItemsListForStockOutboundingResponseOrderItem {
   id: number;
+  productId: number;
   name: string;
   provider: string;
   count: number;

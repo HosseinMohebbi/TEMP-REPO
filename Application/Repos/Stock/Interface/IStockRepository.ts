@@ -23,12 +23,15 @@ import { CheckProductWithBarcodeRequest } from "@/Application/Repos/Stock/Models
 import { ConfirmStockOutboundRequest } from "@/Application/Repos/Stock/Models/Requests/ConfirmStockOutboundRequest";
 import { CreateStockReceiptRequest } from "@/Application/Repos/Stock/Models/Requests/CreateStockReceiptRequest";
 import { GetOrderItemsListForStockOutboundingRequest } from "@/Application/Repos/Stock/Models/Requests/GetOrderItemsListForStockOutboundingRequest";
+import { GetOrderOutboundItemsRequest } from "@/Application/Repos/Stock/Models/Requests/GetOrderOutboundItemsRequest";
 import { AddProductToStockOutboundResponse } from "@/Application/Repos/Stock/Models/Responses/AddProductToStockOutboundResponse";
 import { CheckProductWithBarcodeResponse } from "@/Application/Repos/Stock/Models/Responses/CheckProductWithBarcodeResponse";
 import { ConfirmStockOutboundResponse } from "@/Application/Repos/Stock/Models/Responses/ConfirmStockOutboundResponse";
 import { CreateStockReceiptResponse } from "@/Application/Repos/Stock/Models/Responses/CreateStockReceiptResponse";
 import { GetOrderItemsListForStockOutboundingResponse } from "@/Application/Repos/Stock/Models/Responses/GetOrderItemsListForStockOutboundingResponse";
+import { GetOrderOutboundItemsResponse } from "@/Application/Repos/Stock/Models/Responses/GetOrderOutboundItemsResponse";
 import { RevokeStockReceiptResponse } from "@/Application/Repos/Stock/Models/Responses/RevokeStockReceiptResponse";
+import { SoftDeleteStockOutboundItemResponse } from "@/Application/Repos/Stock/Models/Responses/SoftDeleteStockOutboundItemResponse";
 
 export interface IStockRepository {
   Create: (request: CreateStockRequest) => Promise<CreateStockResponse>;
@@ -76,6 +79,12 @@ export interface IStockRepository {
   GetOrderItemsForStockOutbounding: (
     request: GetOrderItemsListForStockOutboundingRequest,
   ) => Promise<GetOrderItemsListForStockOutboundingResponse>;
+  GetOrderOutboundItems: (
+    request: GetOrderOutboundItemsRequest,
+  ) => Promise<GetOrderOutboundItemsResponse>;
+  SoftDeleteOutboundItem: (
+    stockOutboundItemId: number,
+  ) => Promise<SoftDeleteStockOutboundItemResponse>;
   ConfirmOutbound: (
     request: ConfirmStockOutboundRequest,
   ) => Promise<ConfirmStockOutboundResponse>;

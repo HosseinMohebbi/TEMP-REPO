@@ -1,9 +1,5 @@
-import { cookies } from "next/headers";
-import { connection } from "next/server";
-import { ACCESS_TOKEN_COOKIE } from "@/Application/Auth/Services/RoleRoutesService";
 import { OrderStatus } from "@/Application/Domain/Enums/OrderStatus";
 import { PricingPolicy } from "@/Application/Domain/Enums/PricingPolicy";
-import type { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
 import { GetActiveOrdersForStockHolderService } from "@/Application/Orders/Services/GetActiveOrdersForStockHolderService";
 import { formatIsoDateFa } from "@/Application/utils/date";
 import { HttpServer } from "@/Infrastructure/Services/HttpServer";
@@ -33,31 +29,6 @@ export type StockOutboundPageSearchParams = FilterBarSearchParams;
 type StockOutboundPageProps = {
   searchParams?: StockOutboundPageSearchParams;
 };
-
-async function createHttpWithAuth(): Promise<IHttpMethod> {
-  await connection();
-  const accessToken = (await cookies()).get(ACCESS_TOKEN_COOKIE)?.value;
-  const http = new HttpServer();
-
-  return {
-    Fetch: async (url, options) => {
-      const headers = new Headers(options?.headers);
-
-      if (
-        accessToken &&
-        !headers.has("Authorization") &&
-        !headers.has("authorization")
-      ) {
-        headers.set("Authorization", `Bearer ${accessToken}`);
-      }
-
-      return http.Fetch(url, {
-        ...options,
-        headers,
-      });
-    },
-  };
-}
 
 function parsePricingPolicy(
   value: string | undefined,
@@ -99,7 +70,7 @@ const StockOutboundPage = async ({
 
   try {
     const result = await new GetActiveOrdersForStockHolderService(
-      await createHttpWithAuth(),
+      new HttpServer(),
     ).GetActive({
       PeopleGroupId:
         peopleGroupId != null && Number.isFinite(peopleGroupId)
@@ -114,6 +85,7 @@ const StockOutboundPage = async ({
     });
 
     orders = result.Orders.map((order) => ({
+      orderId: order.Id,
       requesterName: order.UserFirstName || "—",
       orderDate: formatIsoDateFa(order.CreatedAt),
       status: ORDER_STATUS_LABELS[order.Status] ?? String(order.Status),
@@ -151,11 +123,8 @@ const StockOutboundPage = async ({
 
       {orders.length > 0 ? (
         <div className="space-y-4">
-          {orders.map((order, index) => (
-            <OrdersContainer
-              key={`${order.requesterName}-${order.orderDate}-${index}`}
-              {...order}
-            />
+          {orders.map((order) => (
+            <OrdersContainer key={order.orderId} {...order} />
           ))}
         </div>
       ) : !errorMessage ? (

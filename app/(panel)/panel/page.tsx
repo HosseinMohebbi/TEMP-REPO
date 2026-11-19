@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { getJwtPayloadAction } from "@/app/Actions/GetJwtPayloadAction";
 import { JwtService } from "@/Application/Auth/Services/JwtService";
 import { RoleRoutesService } from "@/Application/Auth/Services/RoleRoutesService";
@@ -11,7 +12,15 @@ const DASHBOARD_TITLES: Record<string, string> = {
   sponsor: "داشبورد نهاد حامی",
 };
 
-export default async function PanelHomePage() {
+export default function PanelHomePage() {
+  return (
+    <Suspense fallback={<PlaceholderPage title="داشبورد" />}>
+      <PanelHomeContent />
+    </Suspense>
+  );
+}
+
+async function PanelHomeContent() {
   const { Roles: roles } = new JwtService().GetRolesFromPayload({
     Payload: await getJwtPayloadAction(),
   });

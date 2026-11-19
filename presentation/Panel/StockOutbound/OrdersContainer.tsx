@@ -1,4 +1,4 @@
-import CustomButton from "@/presentation/Panel/StockOutbound/CustomButton";
+import Link from "next/link";
 import OrderItem from "@/presentation/Panel/StockOutbound/OrderItem";
 import OrdersContainerHeader from "@/presentation/Panel/StockOutbound/OrdersContainerHeader";
 import OrdersContainerItem, {
@@ -6,21 +6,19 @@ import OrdersContainerItem, {
 } from "@/presentation/Panel/StockOutbound/OrdersContainerItem";
 
 export type OrdersContainerProps = {
+  orderId: number;
   requesterName: string;
   orderDate: string;
   status: string;
   items: OrdersContainerItemProps[];
-  onConfirm?: () => void;
-  onViewDetails?: () => void;
 };
 
 const OrdersContainer = ({
+  orderId,
   requesterName,
   orderDate,
   status,
   items,
-  onConfirm,
-  onViewDetails,
 }: OrdersContainerProps) => {
   return (
     <div className="rounded-2xl border border-border bg-white p-4 shadow-sm sm:p-5">
@@ -49,12 +47,20 @@ const OrdersContainer = ({
       </div>
 
       <div className="mt-4 flex flex-wrap justify-end gap-2">
-        <CustomButton variant="outline" onClick={onViewDetails}>
+        <Link
+          href={`/print/stockoutbound/${orderId}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex h-10 items-center justify-center rounded-xl border border-border bg-white px-4 text-sm font-bold text-brand transition-colors hover:bg-surface"
+        >
           مشاهده جزئیات
-        </CustomButton>
-        <CustomButton variant="primary" onClick={onConfirm}>
+        </Link>
+        <Link
+          href={`/panel/stockoutbound/scan/${orderId}`}
+          className="inline-flex h-10 items-center justify-center rounded-xl border border-brand bg-brand px-4 text-sm font-bold text-white transition-colors hover:border-brand-dark hover:bg-brand-dark"
+        >
           تأیید خروج قطعی
-        </CustomButton>
+        </Link>
       </div>
     </div>
   );

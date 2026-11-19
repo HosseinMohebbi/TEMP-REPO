@@ -1,5 +1,6 @@
 export type GetAllOrdersForOutboundingItemOutputDTO = {
   Id: number;
+  ProductId: number;
   Name: string;
   Provider: string;
   Count: number;

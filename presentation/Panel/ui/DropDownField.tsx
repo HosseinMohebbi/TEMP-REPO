@@ -1,4 +1,6 @@
-import type { Dispatch, SetStateAction } from "react";
+"use client";
+
+import { useState, type Dispatch, type SetStateAction } from "react";
 import type {
   CreateProductFormData,
   CreateProductFormDataValue,
@@ -66,9 +68,11 @@ const DropDownField = ({
   disabled = false,
   validationMessage,
 }: DropDownFieldProps) => {
+  const [touched, setTouched] = useState(false);
   const value = getFieldValue(state, name, secondName);
   const isEmpty = value === "" || value === null || value === undefined;
   const isInvalid = required && isEmpty;
+  const showValidation = touched && isInvalid;
 
   return (
     <label className={`flex w-full flex-col gap-1.5 ${className ?? ""}`}>
@@ -81,8 +85,12 @@ const DropDownField = ({
         value={value}
         required={required}
         disabled={disabled}
-        aria-invalid={isInvalid}
+        aria-invalid={showValidation}
+        onBlur={() => {
+          setTouched(true);
+        }}
         onChange={(event) => {
+          setTouched(true);
           const rawValue = event.target.value;
           const nextValue = rawValue === "" ? "" : Number(rawValue);
 
@@ -118,7 +126,7 @@ const DropDownField = ({
           </option>
         ))}
       </select>
-      {isInvalid && validationMessage ? (
+      {showValidation && validationMessage ? (
         <span className="text-xs text-red-500">{validationMessage}</span>
       ) : null}
     </label>

@@ -19,10 +19,6 @@ export class AddProductToOutboundService implements IAddProductToOutboundService
       throw new Error("شناسه سفارش نامعتبر است.");
     }
 
-    if (!Number.isFinite(input.PeopleGroupId) || input.PeopleGroupId <= 0) {
-      throw new Error("شناسه گروه مردم نامعتبر است.");
-    }
-
     if (!Number.isFinite(input.ProductId) || input.ProductId <= 0) {
       throw new Error("شناسه محصول نامعتبر است.");
     }
@@ -44,7 +40,6 @@ export class AddProductToOutboundService implements IAddProductToOutboundService
 
     const response = await this.repo.Stock.AddProductToOutbound({
       orderId: input.OrderId,
-      peopleGroupId: input.PeopleGroupId,
       productId: input.ProductId,
       count: input.Count,
       stockId: input.StockId,

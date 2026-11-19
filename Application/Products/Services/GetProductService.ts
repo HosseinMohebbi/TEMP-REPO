@@ -48,6 +48,13 @@ export class GetProductService {
             Name: response.material.name ?? "",
           }
         : null,
+      ServiceCostCategory: response.serviceCostCategory
+        ? {
+            Id: response.serviceCostCategory.id,
+            Name: response.serviceCostCategory.name ?? "",
+            ActiveCost: response.serviceCostCategory.activeCost ?? null,
+          }
+        : null,
       PeopleGroups: (response.peopleGroups ?? []).map((item) => ({
         Id: item.id,
         Name: item.name ?? "",
