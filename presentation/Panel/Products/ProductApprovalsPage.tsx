@@ -21,7 +21,7 @@ import {
 } from "@/Domain/Contents/ProductContent";
 import { toPersianDigits } from "@/Application/utils/toPersianDigits";
 import { HttpClient } from "@/Infrastructure/Services/HttpClient";
-import ImageHandler from "@/presentation/components/ImageHandler";
+import ImageHandler from "@/Presentation/components/ImageHandler";
 import DropDownField from "@/Presentation/Panel/ui/DropDownField";
 import InputField from "@/Presentation/Panel/ui/InputField";
 import { ApproveProductConfirmModal } from "./ApproveProductConfirmModal";

@@ -1,4 +1,4 @@
-import { UserIcon } from "@/presentation/Svgs/UserIcon";
+import { UserIcon } from "@/Presentation/Svgs/UserIcon";
 
 type UserDetailProps = {
   name: string;

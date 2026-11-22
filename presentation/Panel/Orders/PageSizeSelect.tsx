@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { toPersianDigits } from "@/Application/utils/toPersianDigits";
-import type { OrdersPaginationQuery } from "@/presentation/Panel/Orders/Pagination";
+import type { OrdersPaginationQuery } from "@/Presentation/Panel/Orders/Pagination";
 
 const PAGE_SIZE_OPTIONS = [10, 20, 50] as const;
 

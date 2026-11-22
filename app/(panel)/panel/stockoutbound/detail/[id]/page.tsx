@@ -1,4 +1,4 @@
-import { PlaceholderPage } from "@/presentation/Panel/PlaceholderPage";
+import { PlaceholderPage } from "@/Presentation/Panel/PlaceholderPage";
 
 type PageProps = {
   params: Promise<{ id: string }>;

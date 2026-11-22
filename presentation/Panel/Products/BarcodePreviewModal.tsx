@@ -5,7 +5,7 @@ import { Download, Printer, X } from "lucide-react";
 import { GetImageFromNextService } from "@/Application/IO/Services/GetImageFromNextService";
 import { toPersianDigits } from "@/Application/utils/toPersianDigits";
 import { HttpClient } from "@/Infrastructure/Services/HttpClient";
-import ImageHandler from "@/presentation/components/ImageHandler";
+import ImageHandler from "@/Presentation/components/ImageHandler";
 
 type BarcodePreviewModalProps = {
   isOpen: boolean;

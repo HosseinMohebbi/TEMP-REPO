@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ConfirmOutboundService } from "@/Application/Stocks/Services/ConfirmOutboundService";
 import { HttpClient } from "@/Infrastructure/Services/HttpClient";
-import ShowResultMessage from "@/presentation/Panel/ui/ShowResultMessage";
+import ShowResultMessage from "@/Presentation/Panel/ui/ShowResultMessage";
 
 type SubmitReceiptButtonProps = {
   stockOutboundId: number | null;

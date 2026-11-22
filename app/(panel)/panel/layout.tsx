@@ -1,6 +1,6 @@
 import { Suspense } from "react";
-import PanelAuthFallback from "@/presentation/Panel/PanelAuthFallback";
-import PanelAuthLayout from "@/presentation/Panel/PanelAuthLayout";
+import PanelAuthFallback from "@/Presentation/Panel/PanelAuthFallback";
+import PanelAuthLayout from "@/Presentation/Panel/PanelAuthLayout";
 
 export default function PanelLayout({
   children,

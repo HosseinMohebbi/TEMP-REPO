@@ -1,4 +1,4 @@
-import { ShieldIcon } from "@/presentation/Svgs/ShieldIcon";
+import { ShieldIcon } from "@/Presentation/Svgs/ShieldIcon";
 import type { PanelSidebarRole } from "@/Domain/PanelSidebarList";
 
 type UserDetailProps = {

@@ -11,7 +11,7 @@ import { GetProvincesService } from "@/Application/Attributes/Services/GetProvin
 import { RegisterService } from "@/Application/Auth/Services/RegisterService";
 import { toPersianDigits } from "@/Application/utils/toPersianDigits";
 import { HttpClient } from "@/Infrastructure/Services/HttpClient";
-import { PublicRegistrationUnavailableModal } from "@/presentation/components/PublicRegistrationUnavailableModal";
+import { PublicRegistrationUnavailableModal } from "@/Presentation/components/PublicRegistrationUnavailableModal";
 
 type DonorRegisterModalProps = {
   isOpen: boolean;

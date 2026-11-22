@@ -1,4 +1,4 @@
-import { CartIcon } from "@/presentation/Svgs/CartIcon";
+import { CartIcon } from "@/Presentation/Svgs/CartIcon";
 import AddToCart from "./AddToCart";
 import OrderPricingDetail, {
   type OrderPricingDetailProps,

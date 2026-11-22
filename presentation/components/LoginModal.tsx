@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { LogIn, X } from "lucide-react";
 import { resolvePostLoginPath } from "@/Application/Auth/Utils/session";
 import { loginAction } from "@/app/Actions/LoginAction";
-import { DonorRegisterModal } from "@/presentation/components/DonorRegisterModal";
+import { DonorRegisterModal } from "@/Presentation/components/DonorRegisterModal";
 
 type LoginModalProps = {
   isOpen: boolean;

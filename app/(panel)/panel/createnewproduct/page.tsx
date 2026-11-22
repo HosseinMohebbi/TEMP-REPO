@@ -1,4 +1,4 @@
-import Main from "@/presentation/Panel/createnewproduct/Main";
+import Main from "@/Presentation/Panel/createnewproduct/Main";
 
 const page = () => {
   return <Main />;

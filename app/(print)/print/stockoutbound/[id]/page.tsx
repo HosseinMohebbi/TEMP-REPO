@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import PrintPage from "@/presentation/Panel/StockOutbound/PrintPage";
+import PrintPage from "@/Presentation/Panel/StockOutbound/PrintPage";
 
 type PageProps = {
   params: Promise<{ id: string }>;

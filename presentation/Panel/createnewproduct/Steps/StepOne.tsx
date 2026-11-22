@@ -1,6 +1,6 @@
 import type { Dispatch, SetStateAction } from "react";
 import type { CreateProductFormData } from "@/Application/Product/DTOs/Input/CreateProductServiceInputDTO";
-import { CartIcon } from "@/presentation/Svgs/CartIcon";
+import { CartIcon } from "@/Presentation/Svgs/CartIcon";
 import Form from "../Form";
 import StepTitleBox from "../StepTitleBox";
 

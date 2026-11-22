@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import PageContent, {
   type ShopSearchParams,
-} from "@/presentation/Panel/Shop/PageContent";
+} from "@/Presentation/Panel/Shop/PageContent";
 
 type PageProps = {
   searchParams: Promise<ShopSearchParams>;

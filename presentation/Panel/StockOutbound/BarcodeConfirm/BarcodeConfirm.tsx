@@ -1,7 +1,7 @@
 import { Suspense } from "react";
-import BarcodeInputs from "@/presentation/Panel/StockOutbound/BarcodeConfirm/BarcodeInputs";
-import OrdersContainer from "@/presentation/Panel/StockOutbound/BarcodeConfirm/OrdersContainer";
-import ScannedProductsContainer from "@/presentation/Panel/StockOutbound/BarcodeConfirm/ScannedProductsContainer";
+import BarcodeInputs from "@/Presentation/Panel/StockOutbound/BarcodeConfirm/BarcodeInputs";
+import OrdersContainer from "@/Presentation/Panel/StockOutbound/BarcodeConfirm/OrdersContainer";
+import ScannedProductsContainer from "@/Presentation/Panel/StockOutbound/BarcodeConfirm/ScannedProductsContainer";
 
 type BarcodeConfirmProps = {
   id: string;

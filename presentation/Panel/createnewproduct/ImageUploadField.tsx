@@ -12,8 +12,8 @@ import type {
   CreateProductFormData,
   CreateProductFormDataValue,
 } from "@/Application/Product/DTOs/Input/CreateProductServiceInputDTO";
-import ImageHandler from "@/presentation/components/ImageHandler";
-import { UploadIcon } from "@/presentation/Svgs/UploadIcon";
+import ImageHandler from "@/Presentation/components/ImageHandler";
+import { UploadIcon } from "@/Presentation/Svgs/UploadIcon";
 
 type ImageUploadFieldProps = {
   name: string;

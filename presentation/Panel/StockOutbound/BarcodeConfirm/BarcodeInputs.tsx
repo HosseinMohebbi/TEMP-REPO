@@ -13,9 +13,9 @@ import { GetProductStocksListService } from "@/Application/Products/Services/Get
 import { AddProductToOutboundService } from "@/Application/Stocks/Services/AddProductToOutboundService";
 import { toPersianDigits } from "@/Application/utils/toPersianDigits";
 import { HttpClient } from "@/Infrastructure/Services/HttpClient";
-import CustomButton from "@/presentation/Panel/StockOutbound/CustomButton";
-import DropDownField from "@/presentation/Panel/ui/DropDownField";
-import InputField from "@/presentation/Panel/ui/InputField";
+import CustomButton from "@/Presentation/Panel/StockOutbound/CustomButton";
+import DropDownField from "@/Presentation/Panel/ui/DropDownField";
+import InputField from "@/Presentation/Panel/ui/InputField";
 
 type BarcodeInputsProps = {
   orderId: number;

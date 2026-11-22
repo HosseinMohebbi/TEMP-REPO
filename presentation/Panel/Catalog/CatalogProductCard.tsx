@@ -9,7 +9,7 @@ import {
   getProductUnitBadgeLabel,
 } from "@/Domain/Contents/ProductContent";
 import { toPersianDigits } from "@/Application/utils/toPersianDigits";
-import ImageHandler from "@/presentation/components/ImageHandler";
+import ImageHandler from "@/Presentation/components/ImageHandler";
 
 function getBadgeClassName(unit: ProductUnit | null | undefined): string {
   if (unit == null) {

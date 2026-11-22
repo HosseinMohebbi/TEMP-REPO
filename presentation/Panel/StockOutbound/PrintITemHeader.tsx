@@ -2,7 +2,7 @@ import {
   PRINT_TABLE_CELL,
   PRINT_TABLE_CELL_LAST,
   PRINT_TABLE_ROW,
-} from "@/presentation/Panel/StockOutbound/printTableStyles";
+} from "@/Presentation/Panel/StockOutbound/printTableStyles";
 
 const PrintITemHeader = () => {
   return (

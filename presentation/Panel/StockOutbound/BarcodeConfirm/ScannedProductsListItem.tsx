@@ -1,5 +1,5 @@
 import { toPersianDigits } from "@/Application/utils/toPersianDigits";
-import DeleteScannedProductButton from "@/presentation/Panel/StockOutbound/BarcodeConfirm/DeleteScannedProductButton";
+import DeleteScannedProductButton from "@/Presentation/Panel/StockOutbound/BarcodeConfirm/DeleteScannedProductButton";
 
 export type ScannedProductsListItemProps = {
   stockOutboundItemId: number;

@@ -1,6 +1,6 @@
 import OrdersPage, {
   type OrdersPageSearchParams,
-} from "@/presentation/Panel/Orders/OrdersPage";
+} from "@/Presentation/Panel/Orders/OrdersPage";
 
 type PageProps = {
   searchParams: Promise<OrdersPageSearchParams>;

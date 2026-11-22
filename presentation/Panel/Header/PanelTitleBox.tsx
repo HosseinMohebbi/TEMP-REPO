@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import TitleBox from "@/Presentation/Panel/Header/TitleBox";
-import { BagIcon } from "@/presentation/Svgs/BagIcon";
+import { BagIcon } from "@/Presentation/Svgs/BagIcon";
 
 const PAGE_TITLES: Record<
   string,

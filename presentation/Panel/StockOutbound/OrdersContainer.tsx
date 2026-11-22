@@ -1,9 +1,9 @@
 import Link from "next/link";
-import OrderItem from "@/presentation/Panel/StockOutbound/OrderItem";
-import OrdersContainerHeader from "@/presentation/Panel/StockOutbound/OrdersContainerHeader";
+import OrderItem from "@/Presentation/Panel/StockOutbound/OrderItem";
+import OrdersContainerHeader from "@/Presentation/Panel/StockOutbound/OrdersContainerHeader";
 import OrdersContainerItem, {
   type OrdersContainerItemProps,
-} from "@/presentation/Panel/StockOutbound/OrdersContainerItem";
+} from "@/Presentation/Panel/StockOutbound/OrdersContainerItem";
 
 export type OrdersContainerProps = {
   orderId: number;

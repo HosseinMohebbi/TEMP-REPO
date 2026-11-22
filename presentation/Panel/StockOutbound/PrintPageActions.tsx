@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import PrintBotton from "@/presentation/Panel/StockOutbound/PrintBotton";
+import PrintBotton from "@/Presentation/Panel/StockOutbound/PrintBotton";
 
 type PrintPageActionsProps = {
   backHref: string;

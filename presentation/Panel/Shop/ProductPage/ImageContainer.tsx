@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import ImageHandler from "@/presentation/components/ImageHandler";
+import ImageHandler from "@/Presentation/components/ImageHandler";
 
 export type ProductImageItem = {
   id: number;

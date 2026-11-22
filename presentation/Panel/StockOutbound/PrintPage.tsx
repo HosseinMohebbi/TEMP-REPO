@@ -4,9 +4,9 @@ import type { GetProductServiceOutputDTO } from "@/Application/Products/DTOs/Out
 import { GetOrderOutboundItemsService } from "@/Application/Stocks/Services/GetOrderOutboundItemsService";
 import { formatIsoDateFa } from "@/Application/utils/date";
 import { HttpServer } from "@/Infrastructure/Services/HttpServer";
-import type { PrintITemProps } from "@/presentation/Panel/StockOutbound/PrintITem";
-import PrintITemsContainer from "@/presentation/Panel/StockOutbound/PrintITemsContainer";
-import PrintPageActions from "@/presentation/Panel/StockOutbound/PrintPageActions";
+import type { PrintITemProps } from "@/Presentation/Panel/StockOutbound/PrintITem";
+import PrintITemsContainer from "@/Presentation/Panel/StockOutbound/PrintITemsContainer";
+import PrintPageActions from "@/Presentation/Panel/StockOutbound/PrintPageActions";
 
 export type PrintPageProps = {
   orderId: number;

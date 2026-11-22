@@ -1,6 +1,6 @@
 import type { Dispatch, SetStateAction } from "react";
 import type { CreateProductFormData } from "@/Application/Product/DTOs/Input/CreateProductServiceInputDTO";
-import { DocumentIcon } from "@/presentation/Svgs/DocumentIcon";
+import { DocumentIcon } from "@/Presentation/Svgs/DocumentIcon";
 import StepTitleBox from "../StepTitleBox";
 import UploadContainer from "../UploadContainer";
 

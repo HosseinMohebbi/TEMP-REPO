@@ -1,7 +1,7 @@
-import ListHeader from "@/presentation/Panel/Orders/ListHeader";
+import ListHeader from "@/Presentation/Panel/Orders/ListHeader";
 import ListItems, {
   type ListItemsProps,
-} from "@/presentation/Panel/Orders/ListItems";
+} from "@/Presentation/Panel/Orders/ListItems";
 
 type ListContainerProps = {
   orders: ListItemsProps[];

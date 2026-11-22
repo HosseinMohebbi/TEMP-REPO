@@ -1,7 +1,7 @@
 import { GetAllOrdersForOutboundingService } from "@/Application/Orders/Services/GetAllOrdersForOutboundingService";
 import { HttpServer } from "@/Infrastructure/Services/HttpServer";
-import OrdersListHeader from "@/presentation/Panel/StockOutbound/BarcodeConfirm/OrdersListHeader";
-import OrdersListItem from "@/presentation/Panel/StockOutbound/BarcodeConfirm/OrdersListItem";
+import OrdersListHeader from "@/Presentation/Panel/StockOutbound/BarcodeConfirm/OrdersListHeader";
+import OrdersListItem from "@/Presentation/Panel/StockOutbound/BarcodeConfirm/OrdersListItem";
 
 type OrdersListContainerProps = {
   orderId: number;

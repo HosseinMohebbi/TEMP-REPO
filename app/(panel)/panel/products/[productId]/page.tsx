@@ -1,4 +1,4 @@
-import { ProductDetailsPage } from "@/presentation/Panel/Products/ProductDetailsPage";
+import { ProductDetailsPage } from "@/Presentation/Panel/Products/ProductDetailsPage";
 
 type ProductDetailsRouteProps = {
   params: Promise<{

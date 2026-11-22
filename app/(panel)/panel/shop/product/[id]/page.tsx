@@ -1,4 +1,4 @@
-import ProductPage from "@/presentation/Panel/Shop/ProductPage/ProductPage";
+import ProductPage from "@/Presentation/Panel/Shop/ProductPage/ProductPage";
 
 type PageProps = {
   params: Promise<{

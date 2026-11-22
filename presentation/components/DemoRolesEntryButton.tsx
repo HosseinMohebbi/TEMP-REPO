@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Search } from "lucide-react";
-import { DemoRolesModal } from "@/presentation/components/DemoRolesModal";
+import { DemoRolesModal } from "@/Presentation/components/DemoRolesModal";
 
 export function DemoRolesEntryButton() {
   const [isOpen, setIsOpen] = useState(false);

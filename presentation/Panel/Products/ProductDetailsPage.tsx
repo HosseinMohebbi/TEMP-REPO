@@ -7,7 +7,7 @@ import type { GetProductServiceOutputDTO } from "@/Application/Products/DTOs/Out
 import { GetProductService } from "@/Application/Products/Services/GetProductService";
 import { toPersianDigits } from "@/Application/utils/toPersianDigits";
 import { HttpClient } from "@/Infrastructure/Services/HttpClient";
-import ImageHandler from "@/presentation/components/ImageHandler";
+import ImageHandler from "@/Presentation/components/ImageHandler";
 import { BarcodePreviewModal } from "./BarcodePreviewModal";
 
 type ProductDetailsPageProps = {

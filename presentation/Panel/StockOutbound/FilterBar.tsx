@@ -7,7 +7,7 @@ import { GetAllPeopleGroupsService } from "@/Application/PeopleGroups/Services/G
 import { GetAllProductsService } from "@/Application/Products/Services/GetAllProductsService";
 import { GetAllProvidersService } from "@/Application/Providers/Services/GetAllProvidersService";
 import { HttpServer } from "@/Infrastructure/Services/HttpServer";
-import FilterSelect from "@/presentation/Panel/StockOutbound/FilterSelect";
+import FilterSelect from "@/Presentation/Panel/StockOutbound/FilterSelect";
 
 const PRICING_POLICY_OPTIONS: Array<{ value: string; label: string }> = [
   { value: PricingPolicy[PricingPolicy.FREE], label: "رایگان" },

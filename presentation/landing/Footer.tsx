@@ -1,5 +1,5 @@
 import { footerContent } from "@/Domain/Contents/FooterContent";
-import { Logo } from "@/presentation/landing/Logo";
+import { Logo } from "@/Presentation/landing/Logo";
 
 export function Footer() {
   return (

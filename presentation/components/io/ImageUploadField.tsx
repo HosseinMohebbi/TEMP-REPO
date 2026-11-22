@@ -4,7 +4,7 @@ import { useId, useRef, useState } from "react";
 import { ImagePlus, Trash2 } from "lucide-react";
 import { FileIOService } from "@/Application/IO/Services/FileIOService";
 import { toPersianDigits } from "@/Application/utils/toPersianDigits";
-import ImageHandler from "@/presentation/components/ImageHandler";
+import ImageHandler from "@/Presentation/components/ImageHandler";
 
 type ImageUploadFieldProps = {
   value: number | null;

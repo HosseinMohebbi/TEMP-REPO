@@ -21,7 +21,7 @@ import {
 } from "@/Domain/Contents/ProductContent";
 import { toPersianDigits } from "@/Application/utils/toPersianDigits";
 import { HttpClient } from "@/Infrastructure/Services/HttpClient";
-import ImageHandler from "@/presentation/components/ImageHandler";
+import ImageHandler from "@/Presentation/components/ImageHandler";
 
 const PAGE_SIZE_OPTIONS = [10, 20, 50] as const;
 

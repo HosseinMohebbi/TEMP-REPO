@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import BarcodeConfirm from "@/presentation/Panel/StockOutbound/BarcodeConfirm/BarcodeConfirm";
+import BarcodeConfirm from "@/Presentation/Panel/StockOutbound/BarcodeConfirm/BarcodeConfirm";
 
 type PageProps = {
   params: Promise<{ id: string }>;

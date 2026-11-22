@@ -1,4 +1,4 @@
-import OrdersListContainer from "@/presentation/Panel/StockOutbound/BarcodeConfirm/OrdersListContainer";
+import OrdersListContainer from "@/Presentation/Panel/StockOutbound/BarcodeConfirm/OrdersListContainer";
 
 type OrdersContainerProps = {
   orderId: number;

@@ -1,4 +1,4 @@
-import { StoragePositionsPage } from "@/presentation/Panel/Stocks/StoragePositionsPage";
+import { StoragePositionsPage } from "@/Presentation/Panel/Stocks/StoragePositionsPage";
 
 type StoragePositionsRouteProps = {
   params: Promise<{

@@ -1,11 +1,11 @@
 import { Suspense } from "react";
-import { CategoriesSection } from "@/presentation/landing/CategoriesSection";
-import { FeaturesSection } from "@/presentation/landing/FeaturesSection";
-import { Footer } from "@/presentation/landing/Footer";
-import { Header } from "@/presentation/landing/Header";
-import { HeroSection } from "@/presentation/landing/HeroSection";
-import { ProcessSection } from "@/presentation/landing/ProcessSection";
-import { RolesSection } from "@/presentation/landing/RolesSection";
+import { CategoriesSection } from "@/Presentation/landing/CategoriesSection";
+import { FeaturesSection } from "@/Presentation/landing/FeaturesSection";
+import { Footer } from "@/Presentation/landing/Footer";
+import { Header } from "@/Presentation/landing/Header";
+import { HeroSection } from "@/Presentation/landing/HeroSection";
+import { ProcessSection } from "@/Presentation/landing/ProcessSection";
+import { RolesSection } from "@/Presentation/landing/RolesSection";
 
 export function LandingPage() {
   return (

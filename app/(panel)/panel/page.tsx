@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { getJwtPayloadAction } from "@/app/Actions/GetJwtPayloadAction";
 import { JwtService } from "@/Application/Auth/Services/JwtService";
 import { RoleRoutesService } from "@/Application/Auth/Services/RoleRoutesService";
-import { PlaceholderPage } from "@/presentation/Panel/PlaceholderPage";
+import { PlaceholderPage } from "@/Presentation/Panel/PlaceholderPage";
 
 const DASHBOARD_TITLES: Record<string, string> = {
   admin: "داشبورد مدیریت",

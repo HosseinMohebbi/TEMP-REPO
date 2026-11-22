@@ -1,7 +1,7 @@
 import type { ComponentType } from "react";
 import type { PanelSidebarIconName } from "@/Domain/PanelSidebarList";
-import { BagIcon } from "@/presentation/Svgs/BagIcon";
-import { CartIcon } from "@/presentation/Svgs/CartIcon";
+import { BagIcon } from "@/Presentation/Svgs/BagIcon";
+import { CartIcon } from "@/Presentation/Svgs/CartIcon";
 
 type SidebarIconProps = {
   name: PanelSidebarIconName;

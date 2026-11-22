@@ -1,7 +1,7 @@
 import { GetOrderOutboundItemsService } from "@/Application/Stocks/Services/GetOrderOutboundItemsService";
 import { HttpServer } from "@/Infrastructure/Services/HttpServer";
-import ScannedProductsListItem from "@/presentation/Panel/StockOutbound/BarcodeConfirm/ScannedProductsListItem";
-import SubmitReceiptButton from "@/presentation/Panel/StockOutbound/SubmitReceiptButton";
+import ScannedProductsListItem from "@/Presentation/Panel/StockOutbound/BarcodeConfirm/ScannedProductsListItem";
+import SubmitReceiptButton from "@/Presentation/Panel/StockOutbound/SubmitReceiptButton";
 
 type ScannedProductsListProps = {
   orderId: number;

@@ -1,4 +1,4 @@
-import { LandingPage } from "@/presentation/landing/LandingPage";
+import { LandingPage } from "@/Presentation/landing/LandingPage";
 
 export default function Home() {
   return <LandingPage />;

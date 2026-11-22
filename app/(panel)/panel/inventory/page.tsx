@@ -2,8 +2,8 @@ import { redirect } from "next/navigation";
 import { getJwtPayloadAction } from "@/app/Actions/GetJwtPayloadAction";
 import { JwtService } from "@/Application/Auth/Services/JwtService";
 import { RoleRoutesService } from "@/Application/Auth/Services/RoleRoutesService";
-import { PlaceholderPage } from "@/presentation/Panel/PlaceholderPage";
-import { StocksManagementPage } from "@/presentation/Panel/Stocks/StocksManagementPage";
+import { PlaceholderPage } from "@/Presentation/Panel/PlaceholderPage";
+import { StocksManagementPage } from "@/Presentation/Panel/Stocks/StocksManagementPage";
 
 export default async function PanelInventoryPage() {
   const { Roles: roles } = new JwtService().GetRolesFromPayload({

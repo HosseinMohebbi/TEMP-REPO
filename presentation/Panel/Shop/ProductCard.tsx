@@ -5,7 +5,7 @@ import {
   getDiscountPercent,
 } from "@/Domain/Contents/ProductContent";
 import { toPersianDigits } from "@/Application/utils/toPersianDigits";
-import ImageHandler from "@/presentation/components/ImageHandler";
+import ImageHandler from "@/Presentation/components/ImageHandler";
 import PurchaseButton from "./PurchaseButton";
 
 export type ProductCardProps = {

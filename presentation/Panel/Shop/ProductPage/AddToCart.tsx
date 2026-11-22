@@ -1,5 +1,5 @@
 import type { ButtonHTMLAttributes } from "react";
-import { CartIcon } from "@/presentation/Svgs/CartIcon";
+import { CartIcon } from "@/Presentation/Svgs/CartIcon";
 
 export type AddToCartProps = {
   label?: string;

@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { navLinks } from "@/Domain/MenuList/HeaderNavLinks";
 import { AuthEntry } from "@/Presentation/components/AuthEntry";
 import { AuthEntryFallback } from "@/Presentation/components/AuthEntryFallback";
-import { Logo } from "@/presentation/landing/Logo";
+import { Logo } from "@/Presentation/landing/Logo";
 import { MobileNav } from "@/Presentation/landing/MobileNav";
 
 export function Header() {

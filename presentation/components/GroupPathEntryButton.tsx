@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { GroupRegistrationNoticeModal } from "@/presentation/components/GroupRegistrationNoticeModal";
+import { GroupRegistrationNoticeModal } from "@/Presentation/components/GroupRegistrationNoticeModal";
 
 type GroupPathEntryButtonProps = {
   label: string;

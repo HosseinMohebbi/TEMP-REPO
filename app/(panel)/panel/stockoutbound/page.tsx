@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import StockOutboundPage, {
   type StockOutboundPageSearchParams,
-} from "@/presentation/Panel/StockOutbound/StockOutboundPage";
+} from "@/Presentation/Panel/StockOutbound/StockOutboundPage";
 
 type PageProps = {
   searchParams: Promise<StockOutboundPageSearchParams>;

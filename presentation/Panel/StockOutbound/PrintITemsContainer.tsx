@@ -1,7 +1,7 @@
 import PrintITem, {
   type PrintITemProps,
-} from "@/presentation/Panel/StockOutbound/PrintITem";
-import PrintITemHeader from "@/presentation/Panel/StockOutbound/PrintITemHeader";
+} from "@/Presentation/Panel/StockOutbound/PrintITem";
+import PrintITemHeader from "@/Presentation/Panel/StockOutbound/PrintITemHeader";
 
 export type PrintITemsContainerProps = {
   items: Omit<PrintITemProps, "rowIndex">[];
