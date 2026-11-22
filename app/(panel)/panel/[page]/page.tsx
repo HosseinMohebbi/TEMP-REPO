@@ -5,7 +5,6 @@ const PAGE_TITLES: Record<string, string> = {
   donations: "پیشنهادهای اهدایی",
   barcode: "بارکد و لیبل",
   createnewproduct: "تعریف کالای جدید",
-  "lot-editor": "ثبت رسید انبار",
   stockoutbound: "ثبت حواله خروج انبار",
   "pick-queue": "ثبت خروج از انبار",
   dispatch: "رهگیری سفارش‌ها",

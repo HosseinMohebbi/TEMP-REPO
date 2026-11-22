@@ -71,7 +71,7 @@ export const adminNavItems: AdminNavItem[] = [
       },
       {
         label: "ثبت رسید انبار",
-        href: "/admin/inbound/receipt",
+        href: "/panel/lot-editor",
         roles: [...STAFF_ROLES],
       },
     ],

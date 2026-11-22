@@ -241,6 +241,13 @@ export class StockRepository implements IStockRepository {
     );
     const payload: ApiResponse<CreateStockReceiptResponse> =
       await response.json();
+
+    if (!response.ok || !payload.data) {
+      throw new Error(
+        payload.errors?.[0] ?? "ثبت رسید انبار ناموفق بود.",
+      );
+    }
+
     return payload.data;
   };
 
