@@ -1,16 +1,19 @@
+import type { ComponentType } from "react";
 import type { PanelSidebarIconName } from "@/Domain/PanelSidebarList";
+import { BagIcon } from "@/presentation/Svgs/BagIcon";
+import { CartIcon } from "@/presentation/Svgs/CartIcon";
 
 type SidebarIconProps = {
   name: PanelSidebarIconName;
   className?: string;
 };
 
-const iconPaths: Record<PanelSidebarIconName, string> = {
+type IconComponent = ComponentType<{ className?: string }>;
+
+const iconPaths: Partial<Record<PanelSidebarIconName, string>> = {
   grid: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
   people:
     "M16 20v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 20v-2a4 4 0 0 0-3-3.87M16 2.13a4 4 0 0 1 0 7.75",
-  bag: "M4 8h16l-1 13H5L4 8ZM9 9V6a3 3 0 0 1 6 0v3",
-  cart: "M9 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2ZM20 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2ZM1 2h2l3 14h14l3-11H5",
   file: "M5 3h10l5 5v13H5zM15 3v5h5M8 13h9M8 17h9",
   help: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20ZM9 9a3 3 0 0 1 6 0c0 2-3 2.5-3 5M12 18h.01",
   box: "m12 2 9 5-9 5-9-5 9-5ZM3 7v10l9 5 9-5V7M12 12v10",
@@ -30,7 +33,22 @@ const iconPaths: Record<PanelSidebarIconName, string> = {
   edit: "M5 18v3h3L20 9a2 2 0 0 0-3-3L5 18Z",
 };
 
+const iconComponents: Partial<Record<PanelSidebarIconName, IconComponent>> = {
+  bag: BagIcon,
+  cart: CartIcon,
+};
+
 export default function SidebarIcon({ name, className }: SidebarIconProps) {
+  const Icon = iconComponents[name];
+  if (Icon) {
+    return <Icon className={className} />;
+  }
+
+  const path = iconPaths[name];
+  if (!path) {
+    return null;
+  }
+
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -43,7 +61,7 @@ export default function SidebarIcon({ name, className }: SidebarIconProps) {
       className={className}
       aria-hidden
     >
-      <path d={iconPaths[name]} />
+      <path d={path} />
     </svg>
   );
 }

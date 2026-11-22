@@ -64,6 +64,7 @@ const FilterBar = async ({ searchParams = {} }: FilterBarProps) => {
         IsActive: true,
       }),
       new GetAllProductsService(http).GetAll({
+        AdminList: true,
         Page: 1,
         PageSize: 100,
       }),

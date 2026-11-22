@@ -2,15 +2,35 @@
 
 import { useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
+import { UserRole } from "@/Application/Domain/Enums/UserRole";
 import {
-  PanelSidebarList,
+  getSidebarItemsForRole,
+  getSidebarItemsForUserRoles,
   type PanelSidebarRole,
 } from "@/Domain/PanelSidebarList";
 import SidebarItem from "./SidebarItem";
 
 type ItemsProps = {
   role: PanelSidebarRole;
+  userRoles?: string[];
 };
+
+function sidebarRoleToUserRoles(role: PanelSidebarRole): UserRole[] {
+  switch (role) {
+    case "admin":
+      return [UserRole.ADMIN];
+    case "warehouse":
+      return [UserRole.STOCK_KEEPER];
+    case "group":
+      return [UserRole.GroupPeople];
+    case "donor":
+      return [UserRole.SUPPLIER];
+    case "sponsor":
+      return [UserRole.FUNDER];
+    default:
+      return [];
+  }
+}
 
 function isPathActive(pathname: string, path?: string) {
   if (!path) {
@@ -24,9 +44,23 @@ function isPathActive(pathname: string, path?: string) {
   return pathname === path || pathname.startsWith(`${path}/`);
 }
 
-export default function Items({ role }: ItemsProps) {
+export default function Items({ role, userRoles }: ItemsProps) {
   const pathname = usePathname();
-  const items = PanelSidebarList[role];
+  const items = useMemo(() => {
+    const mergedRoles = [
+      ...(userRoles ?? []),
+      ...sidebarRoleToUserRoles(role),
+    ];
+
+    if (mergedRoles.length > 0) {
+      const fromRoles = getSidebarItemsForUserRoles(mergedRoles);
+      if (fromRoles.length > 0) {
+        return fromRoles;
+      }
+    }
+
+    return getSidebarItemsForRole(role);
+  }, [role, userRoles]);
 
   const derivedOpenId = useMemo(
     () =>

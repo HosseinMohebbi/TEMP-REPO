@@ -105,11 +105,20 @@ export class JwtService implements IJwtService {
       return value;
     }
 
-    if (
-      Array.isArray(value) &&
-      value.every((item) => typeof item === "string")
-    ) {
-      return value;
+    if (Array.isArray(value)) {
+      const roles = value
+        .map((item) => {
+          if (typeof item === "string") {
+            return item;
+          }
+          if (typeof item === "number") {
+            return String(item);
+          }
+          return null;
+        })
+        .filter((item): item is string => item != null && item.trim() !== "");
+
+      return roles.length > 0 ? roles : undefined;
     }
 
     return undefined;
@@ -117,14 +126,28 @@ export class JwtService implements IJwtService {
 
   private collectRoles = (value: unknown, bucket: Set<string>) => {
     if (typeof value === "string" && value.trim()) {
-      bucket.add(value.trim());
+      const trimmed = value.trim();
+      if (trimmed.startsWith("[")) {
+        try {
+          const parsed: unknown = JSON.parse(trimmed);
+          if (Array.isArray(parsed)) {
+            this.collectRoles(parsed, bucket);
+            return;
+          }
+        } catch {
+          // treat as a plain role string
+        }
+      }
+      bucket.add(trimmed);
       return;
     }
 
     if (Array.isArray(value)) {
       for (const item of value) {
         if (typeof item === "string" && item.trim()) {
-          bucket.add(item.trim());
+          this.collectRoles(item, bucket);
+        } else if (typeof item === "number") {
+          bucket.add(String(item));
         }
       }
     }

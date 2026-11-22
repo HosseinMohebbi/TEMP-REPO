@@ -31,6 +31,9 @@ export type GetAllProductsItemServiceOutputDTO = {
   Type: string;
   Status: ProductStatus | null;
   MainImageFileId: number | null;
+  OurPrice: number | null;
+  RealPrice: number | null;
+  AvailableCount: number | null;
 };
 
 export type GetAllProductsServiceOutputDTO = {

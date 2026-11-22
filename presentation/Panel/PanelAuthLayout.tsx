@@ -33,8 +33,8 @@ const PanelAuthLayout = async ({ children }: PanelAuthLayoutProps) => {
 
   return (
     <div className="flex h-screen overflow-hidden">
-      <Suspense fallback={<Sidebar role={sidebarRole} />}>
-        <Sidebar role={sidebarRole} />
+      <Suspense fallback={<Sidebar role={sidebarRole} userRoles={roles} />}>
+        <Sidebar role={sidebarRole} userRoles={roles} />
       </Suspense>
       <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-surface">
         <TopBar />

@@ -9,4 +9,6 @@ export interface GetAllProductsServiceInputDTO {
   SearchQuery?: string;
   Page?: number;
   PageSize?: number;
+  /** Use Admin.GetAllProducts (status-aware). Shop uses Product.GetAll when false/omitted. */
+  AdminList?: boolean;
 }

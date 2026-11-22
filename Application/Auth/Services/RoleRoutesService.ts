@@ -13,14 +13,19 @@ import type { IsAdminOnlyPanelPathServiceOutputDTO } from "../DTOs/Output/IsAdmi
 import type { IsAdminRoleServiceOutputDTO } from "../DTOs/Output/IsAdminRoleServiceOutputDTO";
 import type { IsWarehouseRoleServiceOutputDTO } from "../DTOs/Output/IsWarehouseRoleServiceOutputDTO";
 import type { IRoleRoutesService } from "../Interfaces/IRoleRoutesService";
+import {
+  UserRole,
+  expandUserRoles,
+  hasAdminUserRole,
+  hasWarehouseUserRole,
+  isAdminUserRole,
+  isWarehouseUserRole,
+} from "@/Application/Domain/Enums/UserRole";
 
 export type { PanelBasePath };
 
 export const ACCESS_TOKEN_COOKIE = "token";
 export const PANEL_BASE_PATH = "/panel" as const satisfies PanelBasePath;
-
-const ADMIN_ROLES = new Set(["ADMIN", "SUPER_ADMIN"]);
-const WAREHOUSE_ROLES = new Set(["STOCK_KEEPER"]);
 
 const ADMIN_ONLY_SEGMENTS = new Set([
   "users",
@@ -35,22 +40,20 @@ export class RoleRoutesService implements IRoleRoutesService {
   static readonly PanelBasePath = PANEL_BASE_PATH;
 
   IsAdminRole = (input: RoleServiceInputDTO): IsAdminRoleServiceOutputDTO => {
-    return { IsAdmin: ADMIN_ROLES.has(input.Role) };
+    return { IsAdmin: isAdminUserRole(input.Role) };
   };
 
   IsWarehouseRole = (
     input: RoleServiceInputDTO,
   ): IsWarehouseRoleServiceOutputDTO => {
-    return { IsWarehouse: WAREHOUSE_ROLES.has(input.Role) };
+    return { IsWarehouse: isWarehouseUserRole(input.Role) };
   };
 
   CanAccessAdminPanel = (
     input: RolesServiceInputDTO,
   ): CanAccessServiceOutputDTO => {
     return {
-      CanAccess: input.Roles.some(
-        (role) => this.IsAdminRole({ Role: role }).IsAdmin,
-      ),
+      CanAccess: hasAdminUserRole(input.Roles),
     };
   };
 
@@ -58,9 +61,7 @@ export class RoleRoutesService implements IRoleRoutesService {
     input: RolesServiceInputDTO,
   ): CanAccessServiceOutputDTO => {
     return {
-      CanAccess: input.Roles.some(
-        (role) => this.IsWarehouseRole({ Role: role }).IsWarehouse,
-      ),
+      CanAccess: hasWarehouseUserRole(input.Roles),
     };
   };
 
@@ -75,17 +76,27 @@ export class RoleRoutesService implements IRoleRoutesService {
   GetSidebarRoleForRoles = (
     input: RolesServiceInputDTO,
   ): GetSidebarRoleServiceOutputDTO => {
-    if (this.CanAccessAdminPanel(input).CanAccess) {
+    const roles = expandUserRoles(input.Roles);
+
+    if (this.CanAccessAdminPanel({ Roles: roles }).CanAccess) {
       return { SidebarRole: "admin" };
     }
 
-    if (this.CanAccessWarehousePanel(input).CanAccess) {
+    if (this.CanAccessWarehousePanel({ Roles: roles }).CanAccess) {
       return { SidebarRole: "warehouse" };
     }
 
-    // توکن با roles خالی = گروه مردمی
-    if (input.Roles.length === 0) {
+    // توکن با roles خالی یا GroupPeople = گروه مردمی
+    if (roles.length === 0 || roles.includes(UserRole.GroupPeople)) {
       return { SidebarRole: "group" };
+    }
+
+    if (roles.includes(UserRole.SUPPLIER)) {
+      return { SidebarRole: "donor" };
+    }
+
+    if (roles.includes(UserRole.FUNDER)) {
+      return { SidebarRole: "sponsor" };
     }
 
     return { SidebarRole: null };

@@ -4,10 +4,97 @@ import {
   ACCESS_TOKEN_COOKIE,
   RoleRoutesService,
 } from "@/Application/Auth/Services/RoleRoutesService";
-import { buildRequestUrl } from "@/Infrastructure/Http/buildRequestUrl";
-import { executeHttpRequest } from "@/Infrastructure/Http/executeHttpRequest";
+import { backendUrl } from "@/Infrastructure/Config/backendUrl";
 
-const AUTH_REFRESH_PATH = "/Auth/authrefresh";
+const DEFAULT_TOKEN_MAX_AGE_SECONDS = 60 * 60 * 24;
+
+function tokenCookieOptions(maxAgeSeconds: number | null) {
+  return {
+    httpOnly: true,
+    sameSite: "lax" as const,
+    path: "/",
+    secure: process.env.NODE_ENV === "production",
+    maxAge:
+      maxAgeSeconds && maxAgeSeconds > 0
+        ? maxAgeSeconds
+        : DEFAULT_TOKEN_MAX_AGE_SECONDS,
+  };
+}
+
+function clearAccessTokenCookie(response: NextResponse) {
+  response.cookies.set(ACCESS_TOKEN_COOKIE, "", {
+    httpOnly: true,
+    sameSite: "lax",
+    path: "/",
+    secure: process.env.NODE_ENV === "production",
+    maxAge: 0,
+  });
+}
+
+function readAccessTokenFromRefreshPayload(payload: unknown): string | null {
+  if (!payload || typeof payload !== "object") {
+    return null;
+  }
+
+  const root = payload as Record<string, unknown>;
+  const nested =
+    root.data && typeof root.data === "object"
+      ? (root.data as Record<string, unknown>)
+      : null;
+
+  if (typeof nested?.accessToken === "string" && nested.accessToken.trim()) {
+    return nested.accessToken.trim();
+  }
+
+  if (typeof root.accessToken === "string" && root.accessToken.trim()) {
+    return root.accessToken.trim();
+  }
+
+  return null;
+}
+
+async function refreshAccessToken(rawToken: string): Promise<string | null> {
+  try {
+    const response = await fetch(backendUrl("/api/Auth/authrefresh"), {
+      method: "POST",
+      headers: {
+        Accept: "application/json",
+        Authorization: `Bearer ${rawToken}`,
+      },
+      cache: "no-store",
+    });
+
+    if (!response.ok) {
+      return null;
+    }
+
+    const payload: unknown = await response.json();
+    return readAccessTokenFromRefreshPayload(payload);
+  } catch {
+    return null;
+  }
+}
+
+function buildRequestHeadersWithAccessToken(
+  request: NextRequest,
+  accessToken: string,
+): Headers {
+  request.cookies.set(ACCESS_TOKEN_COOKIE, accessToken);
+
+  const cookieHeader = request.cookies
+    .getAll()
+    .map((cookie) => `${cookie.name}=${cookie.value}`)
+    .join("; ");
+
+  const headers = new Headers(request.headers);
+  if (cookieHeader) {
+    headers.set("cookie", cookieHeader);
+  } else {
+    headers.delete("cookie");
+  }
+
+  return headers;
+}
 
 export async function proxy(request: NextRequest) {
   const jwtService = new JwtService();
@@ -16,38 +103,18 @@ export async function proxy(request: NextRequest) {
   const rawToken = request.cookies.get(ACCESS_TOKEN_COOKIE)?.value;
   let { AccessToken } = jwtService.GetValidAccessToken({ Token: rawToken });
   let didRefresh = false;
+  let requestHeaders = new Headers(request.headers);
 
   if (!AccessToken && rawToken) {
-    const apiBaseUrl = process.env.API_BASE_URL?.trim();
-    if (apiBaseUrl) {
-      const refreshResult = await executeHttpRequest<unknown>({
-        targetUrl: buildRequestUrl(apiBaseUrl, { url: AUTH_REFRESH_PATH }),
-        input: {
-          url: AUTH_REFRESH_PATH,
-          method: "POST",
-          headers: {
-            Accept: "application/json",
-            Authorization: `Bearer ${rawToken}`,
-          },
-        },
-      });
+    const refreshedToken = await refreshAccessToken(rawToken);
 
-      if (refreshResult.ok && refreshResult.data && typeof refreshResult.data === "object") {
-        const root = refreshResult.data as Record<string, unknown>;
-        const nested =
-          root.data && typeof root.data === "object"
-            ? (root.data as Record<string, unknown>)
-            : null;
-        const refreshedToken =
-          (typeof nested?.accessToken === "string" && nested.accessToken.trim()) ||
-          (typeof root.accessToken === "string" && root.accessToken.trim()) ||
-          null;
-
-        if (refreshedToken) {
-          AccessToken = refreshedToken;
-          didRefresh = true;
-        }
-      }
+    if (refreshedToken) {
+      AccessToken = refreshedToken;
+      didRefresh = true;
+      requestHeaders = buildRequestHeadersWithAccessToken(
+        request,
+        refreshedToken,
+      );
     }
   }
 
@@ -59,18 +126,8 @@ export async function proxy(request: NextRequest) {
     );
 
     const response = NextResponse.redirect(loginUrl);
-    response.cookies.set(ACCESS_TOKEN_COOKIE, "", {
-      httpOnly: true,
-      sameSite: "lax",
-      path: "/",
-      secure: process.env.NODE_ENV === "production",
-      maxAge: 0,
-    });
+    clearAccessTokenCookie(response);
     return response;
-  }
-
-  if (didRefresh) {
-    request.cookies.set(ACCESS_TOKEN_COOKIE, AccessToken);
   }
 
   const { Roles } = jwtService.GetRolesFromAccessToken({ Token: AccessToken });
@@ -89,14 +146,11 @@ export async function proxy(request: NextRequest) {
     );
 
     if (didRefresh) {
-      response.cookies.set(ACCESS_TOKEN_COOKIE, AccessToken, {
-        httpOnly: true,
-        sameSite: "lax",
-        path: "/",
-        secure: process.env.NODE_ENV === "production",
-        maxAge:
-          MaxAgeSeconds && MaxAgeSeconds > 0 ? MaxAgeSeconds : 60 * 60 * 24,
-      });
+      response.cookies.set(
+        ACCESS_TOKEN_COOKIE,
+        AccessToken,
+        tokenCookieOptions(MaxAgeSeconds),
+      );
     }
 
     return response;
@@ -104,19 +158,16 @@ export async function proxy(request: NextRequest) {
 
   const response = NextResponse.next({
     request: {
-      headers: request.headers,
+      headers: requestHeaders,
     },
   });
 
   if (didRefresh) {
-    response.cookies.set(ACCESS_TOKEN_COOKIE, AccessToken, {
-      httpOnly: true,
-      sameSite: "lax",
-      path: "/",
-      secure: process.env.NODE_ENV === "production",
-      maxAge:
-        MaxAgeSeconds && MaxAgeSeconds > 0 ? MaxAgeSeconds : 60 * 60 * 24,
-    });
+    response.cookies.set(
+      ACCESS_TOKEN_COOKIE,
+      AccessToken,
+      tokenCookieOptions(MaxAgeSeconds),
+    );
   }
 
   return response;

@@ -1,8 +1,8 @@
 "use client";
 
-import { ShoppingBag } from "lucide-react";
 import { usePathname } from "next/navigation";
 import TitleBox from "@/Presentation/Panel/Header/TitleBox";
+import { BagIcon } from "@/presentation/Svgs/BagIcon";
 
 const PAGE_TITLES: Record<
   string,
@@ -12,8 +12,8 @@ const PAGE_TITLES: Record<
     showBagIcon?: boolean;
   }
 > = {
-  "/panel/catalog": {
-    title: "فروشگاه اقلام مجاز گروه",
+  "/panel/shop": {
+    title: "فروشگاه کالاها",
     description:
       "این اقلام برای گروه شما مجاز و قابل سفارش هستند. قیمت و تخفیف هر قلم مشخص است.",
     showBagIcon: true,
@@ -26,9 +26,22 @@ const DEFAULT_TITLE = {
   showBagIcon: false,
 };
 
+function resolveTitle(pathname: string) {
+  if (pathname.startsWith("/panel/shop/product/")) {
+    return {
+      title: "مشاهده محصول و انتخاب منبع",
+      description:
+        "جزئیات کالا را ببینید، منبع تأمین را انتخاب کنید و درخواست را ثبت کنید.",
+      showBagIcon: true,
+    };
+  }
+
+  return PAGE_TITLES[pathname] ?? DEFAULT_TITLE;
+}
+
 export default function PanelTitleBox() {
   const pathname = usePathname();
-  const content = PAGE_TITLES[pathname] ?? DEFAULT_TITLE;
+  const content = resolveTitle(pathname);
 
   return (
     <TitleBox
@@ -36,7 +49,7 @@ export default function PanelTitleBox() {
       description={content.description}
       icon={
         content.showBagIcon ? (
-          <ShoppingBag className="size-8 text-white" aria-hidden strokeWidth={1.8} />
+          <BagIcon className="size-8 text-white" />
         ) : undefined
       }
     />

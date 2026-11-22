@@ -10,6 +10,8 @@ import { GetProductStockCountResponse } from "@/Application/Repos/Product/Models
 import { GetProductStockStoragePositionsListResponse } from "@/Application/Repos/Product/Models/Responses/GetProductStockStoragePositionsListResponse";
 import { GetProductStocksListResponse } from "@/Application/Repos/Product/Models/Responses/GetProductStocksListResponse";
 import { GetProductStoragePositionResponse } from "@/Application/Repos/Product/Models/Responses/GetProductStoragePositionResponse";
+import { GetProductForShopResponse } from "@/Application/Repos/Product/Models/Responses/GetProductForShopResponse";
+import { GetProductProvidersResponse } from "@/Application/Repos/Product/Models/Responses/GetProductProvidersResponse";
 import { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
 import { backendUrl } from "@/Infrastructure/Config/backendUrl";
 
@@ -41,6 +43,42 @@ export class ProductRepository implements IProductRepository {
 
     if (!response.ok || !payload.data) {
       throw new Error(payload.errors?.[0] ?? "دریافت جزئیات محصول ناموفق بود.");
+    }
+
+    return payload.data;
+  };
+
+  GetForShop = async (
+    productId: number,
+  ): Promise<GetProductForShopResponse> => {
+    const response = await this._http.Fetch(
+      backendUrl(`/api/Product/getforshop/${productId}`),
+    );
+    const payload: ApiResponse<GetProductForShopResponse> =
+      await response.json();
+
+    if (!response.ok || !payload.data) {
+      throw new Error(
+        payload.errors?.[0] ?? "دریافت جزئیات محصول فروشگاه ناموفق بود.",
+      );
+    }
+
+    return payload.data;
+  };
+
+  GetProviders = async (
+    productId: number,
+  ): Promise<GetProductProvidersResponse> => {
+    const response = await this._http.Fetch(
+      backendUrl(`/api/Product/getproviders/${productId}`),
+    );
+    const payload: ApiResponse<GetProductProvidersResponse> =
+      await response.json();
+
+    if (!response.ok || !payload.data) {
+      throw new Error(
+        payload.errors?.[0] ?? "دریافت تأمین‌کنندگان محصول ناموفق بود.",
+      );
     }
 
     return payload.data;

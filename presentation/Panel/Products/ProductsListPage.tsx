@@ -174,6 +174,7 @@ export function ProductsListPage() {
       try {
         const result = await new GetAllProductsService(new HttpClient()).GetAll(
           {
+            AdminList: true,
             SearchQuery: debouncedSearch || undefined,
             MainCategoryId: mainCategoryId
               ? Number(mainCategoryId)
