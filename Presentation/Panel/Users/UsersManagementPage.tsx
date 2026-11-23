@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Pencil, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import type { GetAllUsersItemServiceOutputDTO } from "@/Application/Users/DTOs/Output/GetAllUsersServiceOutputDTO";
 import { ChangeUserStatusService } from "@/Application/Users/Services/ChangeUserStatusService";
 import { GetAllUsersService } from "@/Application/Users/Services/GetAllUsersService";
@@ -9,6 +9,8 @@ import { toPersianDigits } from "@/Application/utils/toPersianDigits";
 import { HttpClient } from "@/Infrastructure/Services/HttpClient";
 import { CreateUserModal } from "./CreateUserModal";
 import { EditUserModal } from "./EditUserModal";
+import UsersContainerHeader from "./UsersContainerHeader";
+import UsersContainerItem from "./UsersContainerItem";
 
 export function UsersManagementPage() {
   const [users, setUsers] = useState<GetAllUsersItemServiceOutputDTO[]>([]);
@@ -94,120 +96,40 @@ export function UsersManagementPage() {
         </p>
       ) : null}
 
-      <div className="overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
-        <div className="-mx-px overflow-x-auto">
-          <table className="min-w-[44rem] w-full text-sm">
-            <thead className="bg-surface text-foreground">
-              <tr className="border-b border-border">
-                <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
-                  نام
-                </th>
-                <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
-                  نام خانوادگی
-                </th>
-                <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
-                  کد ملی
-                </th>
-                <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
-                  شماره تماس
-                </th>
-                <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
-                  نام کاربری
-                </th>
-                <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
-                  وضعیت
-                </th>
-                <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
-                  عملیات
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {isLoading ? (
-                <tr>
-                  <td
-                    colSpan={7}
-                    className="px-4 py-10 text-center text-muted"
-                  >
-                    در حال بارگذاری...
-                  </td>
-                </tr>
-              ) : users.length === 0 ? (
-                <tr>
-                  <td
-                    colSpan={7}
-                    className="px-4 py-10 text-center text-muted"
-                  >
-                    کاربری یافت نشد.
-                  </td>
-                </tr>
-              ) : (
-                users.map((user) => (
-                  <tr
-                    key={user.Id}
-                    className="border-b border-border last:border-b-0"
-                  >
-                    <td className="whitespace-nowrap px-3 py-3 text-foreground sm:px-4">
-                      {toPersianDigits(user.FirstName ?? "")}
-                    </td>
-                    <td className="whitespace-nowrap px-3 py-3 text-foreground sm:px-4">
-                      {toPersianDigits(user.LastName ?? "")}
-                    </td>
-                    <td className="whitespace-nowrap px-3 py-3 text-foreground sm:px-4">
-                      {toPersianDigits(user.NationalId ?? "")}
-                    </td>
-                    <td className="whitespace-nowrap px-3 py-3 text-foreground sm:px-4">
-                      {toPersianDigits(user.PhoneNumber ?? "")}
-                    </td>
-                    <td className="whitespace-nowrap px-3 py-3 text-foreground sm:px-4">
-                      {toPersianDigits(user.UserName ?? "")}
-                    </td>
-                    <td className="whitespace-nowrap px-3 py-3 sm:px-4">
-                      <label className="inline-flex cursor-pointer items-center gap-2">
-                        <input
-                          type="checkbox"
-                          role="switch"
-                          checked={user.IsActive}
-                          disabled={togglingUserId === user.Id}
-                          onChange={() => {
-                            void handleToggleStatus(user);
-                          }}
-                          className="peer sr-only"
-                        />
-                        <span
-                          className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
-                            user.IsActive ? "bg-brand" : "bg-border"
-                          }`}
-                        >
-                          <span
-                            className={`absolute top-1 size-4 rounded-full bg-white transition-all ${
-                              user.IsActive ? "start-6" : "start-1"
-                            }`}
-                          />
-                        </span>
-                        <span className="text-xs text-muted">
-                          {user.IsActive ? "فعال" : "غیرفعال"}
-                        </span>
-                      </label>
-                    </td>
-                    <td className="whitespace-nowrap px-3 py-3 sm:px-4">
-                      <button
-                        type="button"
-                        onClick={() => setEditingUserId(user.Id)}
-                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-sky-50 px-3 py-1.5 text-xs font-medium text-sky-700 transition-colors hover:bg-sky-100"
-                      >
-                        <Pencil className="size-3.5" aria-hidden strokeWidth={1.8} />
-                        ویرایش
-                      </button>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
+      <div className="rounded-2xl border border-border bg-white p-4 shadow-sm sm:p-5">
+        <div className="overflow-x-auto rounded-xl border border-border">
+          <div className="w-full min-w-[56rem]">
+            <UsersContainerHeader />
+            {isLoading ? (
+              <p className="px-4 py-8 text-center text-sm text-muted">
+                در حال بارگذاری...
+              </p>
+            ) : users.length === 0 ? (
+              <p className="px-4 py-8 text-center text-sm text-muted">
+                کاربری یافت نشد.
+              </p>
+            ) : (
+              users.map((user) => (
+                <UsersContainerItem
+                  key={user.Id}
+                  firstName={user.FirstName ?? ""}
+                  lastName={user.LastName ?? ""}
+                  nationalId={user.NationalId ?? ""}
+                  phoneNumber={user.PhoneNumber ?? ""}
+                  userName={user.UserName ?? ""}
+                  isActive={user.IsActive}
+                  isToggling={togglingUserId === user.Id}
+                  onToggleStatus={() => {
+                    void handleToggleStatus(user);
+                  }}
+                  onEdit={() => setEditingUserId(user.Id)}
+                />
+              ))
+            )}
+          </div>
         </div>
 
-        <div className="flex flex-col gap-3 border-t border-border px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-4">
+        <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs text-muted">
             صفحه {toPersianDigits(page)} از {toPersianDigits(totalPages)}
           </p>
@@ -218,7 +140,7 @@ export function UsersManagementPage() {
               onClick={() => {
                 void loadUsers(page - 1);
               }}
-              className="flex-1 rounded-lg border border-border px-3 py-1.5 text-xs transition-colors hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
+              className="inline-flex h-10 flex-1 items-center justify-center rounded-xl border border-border bg-white px-4 text-sm font-bold text-brand transition-colors hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
             >
               قبلی
             </button>
@@ -228,7 +150,7 @@ export function UsersManagementPage() {
               onClick={() => {
                 void loadUsers(page + 1);
               }}
-              className="flex-1 rounded-lg border border-border px-3 py-1.5 text-xs transition-colors hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
+              className="inline-flex h-10 flex-1 items-center justify-center rounded-xl border border-border bg-white px-4 text-sm font-bold text-brand transition-colors hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
             >
               بعدی
             </button>
