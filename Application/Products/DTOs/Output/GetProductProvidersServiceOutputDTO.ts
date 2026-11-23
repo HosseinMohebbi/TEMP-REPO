@@ -6,6 +6,8 @@ export type GetProductProvidersPricingPolicyServiceOutputDTO = {
 };
 
 export type GetProductProvidersItemServiceOutputDTO = {
+  Id: number;
+  Name: string;
   InStock: number;
   MaxOrdersCount: number;
   PricingPolicy: GetProductProvidersPricingPolicyServiceOutputDTO;

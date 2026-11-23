@@ -18,6 +18,12 @@ const PAGE_TITLES: Record<
       "این اقلام برای گروه شما مجاز و قابل سفارش هستند. قیمت و تخفیف هر قلم مشخص است.",
     showBagIcon: true,
   },
+  "/panel/cart": {
+    title: "سبد خرید",
+    description:
+      "اقلام انتخاب‌شده برای ثبت سفارش. تعداد را تنظیم کنید یا از فروشگاه مورد جدید اضافه کنید.",
+    showBagIcon: true,
+  },
   "/panel/lot-editor": {
     title: "رسید انبار",
     description:

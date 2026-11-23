@@ -1,9 +1,11 @@
+/** Mirrors Beresan.API.Models.Order.Request.CreateOrderRequest */
 export interface CreateOrderRequestItem {
   productId: number;
+  providerId: number;
   count: number;
 }
 
 export interface CreateOrderRequest {
-  totalCost: number;
+  peopleGroupId: number;
   items: CreateOrderRequestItem[];
 }

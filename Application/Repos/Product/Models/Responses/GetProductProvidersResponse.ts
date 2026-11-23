@@ -6,6 +6,8 @@ export interface GetProductProvidersResponsePricingPolicyItem {
 }
 
 export interface GetProductProvidersResponseProviderItem {
+  id: number;
+  name: string;
   inStock: number;
   maxOrdersCount: number;
   pricingPolicy: GetProductProvidersResponsePricingPolicyItem;

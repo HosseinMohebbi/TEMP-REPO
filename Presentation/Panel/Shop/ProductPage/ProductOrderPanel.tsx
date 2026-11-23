@@ -27,6 +27,12 @@ const ProductOrderPanel = ({
   const [selected, setSelected] = useState<SelectedProvider | null>(null);
   const [quantity, setQuantity] = useState(1);
 
+  const canAddToCart =
+    selected != null &&
+    Number.isFinite(selected.Id) &&
+    selected.Id > 0 &&
+    quantity > 0;
+
   return (
     <div
       className={`grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(17.5rem,22rem)] ${className}`}
@@ -43,10 +49,15 @@ const ProductOrderPanel = ({
 
       <aside className="lg:sticky lg:top-4 lg:self-start">
         <PricingContainer
-          addToCartDisabled={!selected || quantity <= 0}
+          addToCartDisabled={!canAddToCart}
+          cartItem={{
+            productId,
+            providerId: selected?.Id ?? 0,
+            count: quantity,
+          }}
           pricing={{
             provider: {
-              id: 0,
+              id: selected?.Id ?? 0,
               name: selected?.Name ?? "—",
             },
             groupName,

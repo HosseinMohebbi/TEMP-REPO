@@ -42,6 +42,8 @@ export class GetProductProvidersService implements IGetProductProvidersService {
 
     return {
       Providers: (response.providers ?? []).map((item) => ({
+        Id: item.id,
+        Name: item.name ?? "",
         InStock: item.inStock ?? 0,
         MaxOrdersCount: item.maxOrdersCount ?? 0,
         PricingPolicy: {
