@@ -30,6 +30,7 @@ import { ConfirmStockOutboundResponse } from "@/Application/Repos/Stock/Models/R
 import { CreateStockReceiptResponse } from "@/Application/Repos/Stock/Models/Responses/CreateStockReceiptResponse";
 import { GetOrderItemsListForStockOutboundingResponse } from "@/Application/Repos/Stock/Models/Responses/GetOrderItemsListForStockOutboundingResponse";
 import { GetOrderOutboundItemsResponse } from "@/Application/Repos/Stock/Models/Responses/GetOrderOutboundItemsResponse";
+import { GetProductsListForReceiptResponse } from "@/Application/Repos/Stock/Models/Responses/GetProductsListForReceiptResponse";
 import { RevokeStockReceiptResponse } from "@/Application/Repos/Stock/Models/Responses/RevokeStockReceiptResponse";
 import { SoftDeleteStockOutboundItemResponse } from "@/Application/Repos/Stock/Models/Responses/SoftDeleteStockOutboundItemResponse";
 
@@ -69,6 +70,7 @@ export interface IStockRepository {
   CreateReceipt: (
     request: CreateStockReceiptRequest,
   ) => Promise<CreateStockReceiptResponse>;
+  GetProductsListForReceipt: () => Promise<GetProductsListForReceiptResponse>;
   RevokeReceipt: (receiptId: number) => Promise<RevokeStockReceiptResponse>;
   CheckProductWithBarcode: (
     request: CheckProductWithBarcodeRequest,

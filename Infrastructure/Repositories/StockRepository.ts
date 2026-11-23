@@ -32,6 +32,7 @@ import { ConfirmStockOutboundResponse } from "@/Application/Repos/Stock/Models/R
 import { CreateStockReceiptResponse } from "@/Application/Repos/Stock/Models/Responses/CreateStockReceiptResponse";
 import { GetOrderItemsListForStockOutboundingResponse } from "@/Application/Repos/Stock/Models/Responses/GetOrderItemsListForStockOutboundingResponse";
 import { GetOrderOutboundItemsResponse } from "@/Application/Repos/Stock/Models/Responses/GetOrderOutboundItemsResponse";
+import { GetProductsListForReceiptResponse } from "@/Application/Repos/Stock/Models/Responses/GetProductsListForReceiptResponse";
 import { RevokeStockReceiptResponse } from "@/Application/Repos/Stock/Models/Responses/RevokeStockReceiptResponse";
 import { SoftDeleteStockOutboundItemResponse } from "@/Application/Repos/Stock/Models/Responses/SoftDeleteStockOutboundItemResponse";
 import { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
@@ -246,12 +247,33 @@ export class StockRepository implements IStockRepository {
     const payload: ApiResponse<CreateStockReceiptResponse> =
       await response.json();
 
-    if (!response.ok || !payload.data) {
-      throw new Error(payload.errors?.[0] ?? "ثبت رسید انبار ناموفق بود.");
+    const apiError = payload.errors?.find(
+      (error) => typeof error === "string" && error.trim().length > 0,
+    );
+
+    if (!response.ok || payload.data == null) {
+      throw new Error(apiError ?? "ثبت رسید انبار ناموفق بود.");
     }
 
     return payload.data;
   };
+
+  GetProductsListForReceipt =
+    async (): Promise<GetProductsListForReceiptResponse> => {
+      const response = await this._http.Fetch(
+        `${backendUrl("/api/Stock/getproductslistforreceipt")}`,
+      );
+      const payload: ApiResponse<GetProductsListForReceiptResponse> =
+        await response.json();
+
+      if (!response.ok || !payload.data) {
+        throw new Error(
+          payload.errors?.[0] ?? "دریافت لیست کالاهای رسید ناموفق بود.",
+        );
+      }
+
+      return payload.data;
+    };
 
   RevokeReceipt = async (
     receiptId: number,

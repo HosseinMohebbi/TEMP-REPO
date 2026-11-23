@@ -1,3 +1,5 @@
+import type { ProductUnit } from "@/Application/Domain/Enums/ProductUnit";
+
 export type WarehouseReceiptItem = {
   Id: string;
   ProductId: number;
@@ -20,6 +22,8 @@ export type WarehouseReceiptProductOption = {
   id: number;
   name: string;
   code: string;
+  productUnit: ProductUnit;
+  productUnitCount: number;
 };
 
 export type WarehouseReceiptStockOption = {
@@ -30,12 +34,6 @@ export type WarehouseReceiptStockOption = {
 export type WarehouseReceiptStoragePositionOption = {
   id: number;
   name: string;
-};
-
-export type WarehouseReceiptUnitOption = {
-  id: number;
-  name: string;
-  count: number;
 };
 
 export function computeReceivedItemCount(

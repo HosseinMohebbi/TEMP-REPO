@@ -14,7 +14,6 @@ export interface CreateStockReceiptServiceInputDTO {
   ProviderId: number;
   DelivererName: string;
   SessionNumber: string;
-  RoleAssigmentId: number;
   Description?: string;
   Items: CreateStockReceiptServiceItemInputDTO[];
 }

@@ -8,9 +8,8 @@ import {
 } from "react";
 import { Plus } from "lucide-react";
 import type { CreateProductFormData } from "@/Application/Product/DTOs/Input/CreateProductServiceInputDTO";
-import { ProductUnitsService } from "@/Application/Attributes/Services/ProductUnitsService";
-import { GetAllProductsService } from "@/Application/Products/Services/GetAllProductsService";
 import { GetAllStocksService } from "@/Application/Stocks/Services/GetAllStocksService";
+import { GetProductsListForReceiptService } from "@/Application/Stocks/Services/GetProductsListForReceiptService";
 import { toPersianDigits } from "@/Application/utils/toPersianDigits";
 import { HttpClient } from "@/Infrastructure/Services/HttpClient";
 import DropDownField from "@/Presentation/Panel/ui/DropDownField";
@@ -20,7 +19,6 @@ import type {
   WarehouseReceiptProductOption,
   WarehouseReceiptStockOption,
   WarehouseReceiptStoragePositionOption,
-  WarehouseReceiptUnitOption,
 } from "./warehouseReceiptTypes";
 
 type WarehouseReceiptItemFormProps = {
@@ -28,12 +26,11 @@ type WarehouseReceiptItemFormProps = {
   setter: Dispatch<SetStateAction<CreateProductFormData>>;
   products: WarehouseReceiptProductOption[];
   stocks: WarehouseReceiptStockOption[];
-  units: WarehouseReceiptUnitOption[];
   storagePositions: WarehouseReceiptStoragePositionOption[];
   isLoadingStoragePositions: boolean;
+  formResetKey: number;
   onProductsChange: (products: WarehouseReceiptProductOption[]) => void;
   onStocksChange: (stocks: WarehouseReceiptStockOption[]) => void;
-  onUnitsChange: (units: WarehouseReceiptUnitOption[]) => void;
   onAddToTable: () => void;
   onStartNewItem: () => void;
 };
@@ -51,18 +48,16 @@ export function WarehouseReceiptItemForm({
   setter,
   products,
   stocks,
-  units,
   storagePositions,
   isLoadingStoragePositions,
+  formResetKey,
   onProductsChange,
   onStocksChange,
-  onUnitsChange,
   onAddToTable,
   onStartNewItem,
 }: WarehouseReceiptItemFormProps) {
   const [isLoadingProducts, setIsLoadingProducts] = useState(true);
   const [isLoadingStocks, setIsLoadingStocks] = useState(true);
-  const [isLoadingUnits, setIsLoadingUnits] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
   const selectedStockId = getScalar(state.StockId);
@@ -73,22 +68,17 @@ export function WarehouseReceiptItemForm({
     const loadLookups = async () => {
       setIsLoadingProducts(true);
       setIsLoadingStocks(true);
-      setIsLoadingUnits(true);
       setLoadError(null);
 
       const http = new HttpClient();
 
       try {
-        const [productsResult, stocksResult, unitsResult] = await Promise.all([
-          new GetAllProductsService(http).GetAll({
-            Page: 1,
-            PageSize: 100,
-          }),
+        const [productsResult, stocksResult] = await Promise.all([
+          new GetProductsListForReceiptService(http).GetAll(),
           new GetAllStocksService(http).GetAll({
             Page: 1,
             PageCount: 100,
           }),
-          new ProductUnitsService(http).GetAll(),
         ]);
 
         if (cancelled) {
@@ -98,21 +88,16 @@ export function WarehouseReceiptItemForm({
         onProductsChange(
           productsResult.Items.map((item) => ({
             id: item.Id,
-            name: item.ProductName,
-            code: item.ProductCode || "",
+            name: item.Name,
+            code: item.ProductCode || String(item.Id),
+            productUnit: item.ProductUnit,
+            productUnitCount: item.ProductUnitCount,
           })),
         );
         onStocksChange(
           stocksResult.Items.map((item) => ({
             id: item.Id,
             name: item.Name,
-          })),
-        );
-        onUnitsChange(
-          unitsResult.map((item) => ({
-            id: item.Id,
-            name: item.Name,
-            count: item.Count,
           })),
         );
       } catch (error) {
@@ -122,7 +107,6 @@ export function WarehouseReceiptItemForm({
 
         onProductsChange([]);
         onStocksChange([]);
-        onUnitsChange([]);
         setLoadError(
           error instanceof Error
             ? error.message
@@ -132,7 +116,6 @@ export function WarehouseReceiptItemForm({
         if (!cancelled) {
           setIsLoadingProducts(false);
           setIsLoadingStocks(false);
-          setIsLoadingUnits(false);
         }
       }
     };
@@ -142,7 +125,7 @@ export function WarehouseReceiptItemForm({
     return () => {
       cancelled = true;
     };
-  }, [onProductsChange, onStocksChange, onUnitsChange]);
+  }, [onProductsChange, onStocksChange]);
 
   return (
     <section className="rounded-2xl border border-border bg-white p-4 shadow-sm sm:p-5">
@@ -166,8 +149,8 @@ export function WarehouseReceiptItemForm({
         </p>
       ) : null}
 
-      <div className="space-y-3">
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
+      <div key={formResetKey} className="space-y-3">
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
           <DropDownField
             label="انتخاب کالا"
             name="ProductId"
@@ -183,7 +166,6 @@ export function WarehouseReceiptItemForm({
             required
             disabled={isLoadingProducts || products.length === 0}
             validationMessage="انتخاب کالا الزامی است."
-            className="2xl:col-span-1"
           />
           <InputField
             label="کد کالا"
@@ -247,22 +229,6 @@ export function WarehouseReceiptItemForm({
               const parsed = Number(value);
               return Number.isFinite(parsed) && parsed > 0;
             }}
-          />
-          <DropDownField
-            label="واحد"
-            name="UnitId"
-            placeholder={
-              isLoadingUnits ? "در حال بارگذاری..." : "انتخاب واحد"
-            }
-            options={units.map((unit) => ({
-              id: unit.id,
-              name: toPersianDigits(unit.name),
-            }))}
-            state={state}
-            setter={setter}
-            required
-            disabled={isLoadingUnits || units.length === 0}
-            validationMessage="انتخاب واحد الزامی است."
           />
         </div>
 
