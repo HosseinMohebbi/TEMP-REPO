@@ -17,6 +17,7 @@ export async function POST(request: Request) {
   const cookieStore = await cookies();
   const { AccessToken: token } = new JwtService().GetValidAccessToken({
     Token: cookieStore.get(ACCESS_TOKEN_COOKIE)?.value,
+    NowMs: Date.now(),
   });
 
   const headers = new Headers(init.headers);

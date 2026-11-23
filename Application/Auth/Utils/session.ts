@@ -9,6 +9,7 @@ export async function saveAccessTokenSession(
 ): Promise<void> {
   const { MaxAgeSeconds } = new JwtService().GetTokenMaxAgeSeconds({
     Token: accessToken,
+    NowMs: Date.now(),
   });
 
   await fetch("/api/auth/session", {

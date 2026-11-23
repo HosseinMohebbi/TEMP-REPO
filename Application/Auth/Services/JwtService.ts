@@ -1,4 +1,5 @@
 import type { GetRolesFromJwtPayloadServiceInputDTO } from "../DTOs/Input/GetRolesFromJwtPayloadServiceInputDTO";
+import type { GetTokenMaxAgeServiceInputDTO } from "../DTOs/Input/GetTokenMaxAgeServiceInputDTO";
 import type { GetValidAccessTokenServiceInputDTO } from "../DTOs/Input/GetValidAccessTokenServiceInputDTO";
 import type { JwtPayloadServiceInputDTO } from "../DTOs/Input/JwtPayloadServiceInputDTO";
 import type { JwtTokenServiceInputDTO } from "../DTOs/Input/JwtTokenServiceInputDTO";
@@ -68,14 +69,14 @@ export class JwtService implements IJwtService {
   };
 
   GetTokenMaxAgeSeconds = (
-    input: JwtTokenServiceInputDTO,
+    input: GetTokenMaxAgeServiceInputDTO,
   ): GetTokenMaxAgeServiceOutputDTO => {
     const { Payload } = this.DecodePayload(input);
     if (!Payload?.Exp) {
       return { MaxAgeSeconds: null };
     }
 
-    const seconds = Payload.Exp - Math.floor(Date.now() / 1000);
+    const seconds = Payload.Exp - Math.floor(input.NowMs / 1000);
     return { MaxAgeSeconds: seconds > 0 ? seconds : null };
   };
 
@@ -91,7 +92,10 @@ export class JwtService implements IJwtService {
       return { AccessToken: null };
     }
 
-    if (typeof Payload.Exp === "number" && Payload.Exp * 1000 <= Date.now()) {
+    if (
+      typeof Payload.Exp === "number" &&
+      Payload.Exp * 1000 <= input.NowMs
+    ) {
       return { AccessToken: null };
     }
 

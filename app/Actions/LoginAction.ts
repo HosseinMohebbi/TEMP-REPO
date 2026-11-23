@@ -16,6 +16,7 @@ export async function loginAction(
   if (result.Success && result.data?.accessToken) {
     const { MaxAgeSeconds } = new JwtService().GetTokenMaxAgeSeconds({
       Token: result.data.accessToken,
+      NowMs: Date.now(),
     });
     await setCookieAction(ACCESS_TOKEN_COOKIE, result.data.accessToken, {
       maxAge: MaxAgeSeconds ?? undefined,

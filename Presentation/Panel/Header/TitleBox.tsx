@@ -16,9 +16,11 @@ const TitleBox = ({ title, description, icon }: TitleBoxProps) => {
       ) : null}
       <div className="min-w-0 flex-1">
         <h1 className="text-xl font-bold sm:text-2xl">{title}</h1>
-        <p className="mt-1 text-sm leading-7 text-white/80 sm:text-base">
-          {description}
-        </p>
+        {description.trim() ? (
+          <p className="mt-1 text-sm leading-7 text-white/80 sm:text-base">
+            {description}
+          </p>
+        ) : null}
       </div>
     </section>
   );

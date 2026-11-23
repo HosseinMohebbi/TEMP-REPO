@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import { JwtService } from "@/Application/Auth/Services/JwtService";
 import { ACCESS_TOKEN_COOKIE } from "@/Application/Auth/Services/RoleRoutesService";
 import type { IHttp } from "@/Application/Http/Interfaces/IHttp";
@@ -25,6 +26,7 @@ export class HttpServer implements IHttp {
   fetch = async <TResponse>(
     input: HttpRequestInput,
   ): Promise<HttpResponseOutput<TResponse>> => {
+    await connection();
     const targetUrl = buildRequestUrl(getApiBaseUrl(), input);
     const response = await executeHttpRequest<TResponse>({ targetUrl, input });
 
@@ -40,10 +42,11 @@ export class HttpServer implements IHttp {
       return response;
     }
 
+    const cookieStore = await cookies();
     const { MaxAgeSeconds } = new JwtService().GetTokenMaxAgeSeconds({
       Token: accessToken,
+      NowMs: Date.now(),
     });
-    const cookieStore = await cookies();
 
     cookieStore.set(ACCESS_TOKEN_COOKIE, accessToken, {
       httpOnly: true,

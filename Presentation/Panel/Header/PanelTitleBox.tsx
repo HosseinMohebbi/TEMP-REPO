@@ -20,9 +20,8 @@ const PAGE_TITLES: Record<
   },
   "/panel/cart": {
     title: "سبد خرید",
-    description:
-      "اقلام انتخاب‌شده برای ثبت سفارش. تعداد را تنظیم کنید یا از فروشگاه مورد جدید اضافه کنید.",
-    showBagIcon: true,
+    description: "",
+    showBagIcon: false,
   },
   "/panel/lot-editor": {
     title: "رسید انبار",

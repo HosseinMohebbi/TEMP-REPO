@@ -1,6 +1,7 @@
 import { PricingPolicy } from "@/Application/Domain/Enums/PricingPolicy";
 import type { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
 import type { IRepository } from "@/Application/Repos/Interface/IRepositroy";
+import type { GetProductProvidersResponseProviderItem } from "@/Application/Repos/Product/Models/Responses/GetProductProvidersResponse";
 import { Repository } from "@/Infrastructure/Repositories/Repository";
 import type { GetProductProvidersServiceInputDTO } from "../DTOs/Input/GetProductProvidersServiceInputDTO";
 import type { GetProductProvidersServiceOutputDTO } from "../DTOs/Output/GetProductProvidersServiceOutputDTO";
@@ -41,20 +42,28 @@ export class GetProductProvidersService implements IGetProductProvidersService {
     const response = await this.repo.Product.GetProviders(input.ProductId);
 
     return {
-      Providers: (response.providers ?? []).map((item) => ({
-        Id: item.id,
-        Name: item.name ?? "",
-        InStock: item.inStock ?? 0,
-        MaxOrdersCount: item.maxOrdersCount ?? 0,
-        PricingPolicy: {
-          PricingPolicy: resolvePricingPolicy(
-            item.pricingPolicy?.pricingPolicy,
-          ),
-          Discount: item.pricingPolicy?.discount ?? 0,
-        },
-        AvailableBalance: item.availbleBalance ?? 0,
-        ApplicantPrice: item.applicantPrice ?? 0,
-      })),
+      Providers: (response.providers ?? []).map((item) => {
+        const raw = item as GetProductProvidersResponseProviderItem & {
+          Id?: number;
+          Name?: string;
+        };
+        const id = Number(raw.id ?? raw.Id);
+
+        return {
+          Id: Number.isFinite(id) ? id : 0,
+          Name: (raw.name ?? raw.Name ?? "").trim(),
+          InStock: item.inStock ?? 0,
+          MaxOrdersCount: item.maxOrdersCount ?? 0,
+          PricingPolicy: {
+            PricingPolicy: resolvePricingPolicy(
+              item.pricingPolicy?.pricingPolicy,
+            ),
+            Discount: item.pricingPolicy?.discount ?? 0,
+          },
+          AvailableBalance: item.availbleBalance ?? 0,
+          ApplicantPrice: item.applicantPrice ?? 0,
+        };
+      }),
     };
   };
 }

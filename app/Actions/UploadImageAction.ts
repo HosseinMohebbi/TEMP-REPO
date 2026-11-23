@@ -11,6 +11,7 @@ import { HttpServer } from "@/Infrastructure/Services/HttpServer";
 async function createHttpWithAuth(): Promise<IHttpMethod> {
   const { AccessToken: accessToken } = new JwtService().GetValidAccessToken({
     Token: (await cookies()).get(ACCESS_TOKEN_COOKIE)?.value,
+    NowMs: Date.now(),
   });
   const http = new HttpServer();
 

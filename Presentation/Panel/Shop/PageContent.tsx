@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { GetAllProductsService } from "@/Application/Products/Services/GetAllProductsService";
 import { ProductMainCategoriesService } from "@/Application/Products/Services/ProductMainCategoriesService";
 import { toPersianDigits } from "@/Application/utils/toPersianDigits";
@@ -31,6 +32,8 @@ function resolvePageCount(value: string | undefined): number {
 }
 
 const PageContent = async ({ searchParams = {} }: PageContentProps) => {
+  await connection();
+
   const search = searchParams.search?.trim() ?? "";
   const categoryRaw = searchParams.categoryId
     ? Number(searchParams.categoryId)
