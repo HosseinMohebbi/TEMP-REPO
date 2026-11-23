@@ -3,15 +3,14 @@
 import {
   createContext,
   useCallback,
-  useContext,
   useMemo,
   useState,
   type ReactNode,
 } from "react";
 import type {
   CartContextValue,
+  CartLineItem,
   CreateOrderCartData,
-  CreateOrderCartItem,
 } from "@/Domain/CartContext";
 
 const EMPTY_CART: CreateOrderCartData = {
@@ -19,12 +18,57 @@ const EMPTY_CART: CreateOrderCartData = {
   items: [],
 };
 
-const CartContext = createContext<CartContextValue | null>(null);
+export const CartReactContext = createContext<CartContextValue | null>(null);
 
 type CartProviderProps = {
   children: ReactNode;
   initialPeopleGroupId?: number | null;
 };
+
+function toPositiveInt(value: unknown, fallback = 0): number {
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed) || parsed <= 0) {
+    return fallback;
+  }
+  return Math.floor(parsed);
+}
+
+function toNonNegativeNumber(value: unknown, fallback = 0): number {
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed) || parsed < 0) {
+    return fallback;
+  }
+  return parsed;
+}
+
+function normalizeLine(item: CartLineItem): CartLineItem | null {
+  const productId = toPositiveInt(item.productId);
+  const providerId = toPositiveInt(item.providerId);
+  const count = toPositiveInt(item.count);
+
+  if (productId <= 0 || providerId <= 0 || count <= 0) {
+    return null;
+  }
+
+  return {
+    productId,
+    providerId,
+    count,
+    name: item.name?.trim() || "",
+    providerName: item.providerName?.trim() || "",
+    imageFileId: toPositiveInt(item.imageFileId, 0) || null,
+    unitCount: toPositiveInt(item.unitCount, 1),
+    size: item.size?.trim() || "—",
+    color: item.color?.trim() || "—",
+    brand: item.brand?.trim() || "—",
+    model: item.model?.trim() || "—",
+    material: item.material?.trim() || "—",
+    singlePrice: toNonNegativeNumber(item.singlePrice),
+    walletAvailable: toNonNegativeNumber(item.walletAvailable),
+    userBill: toNonNegativeNumber(item.userBill),
+    serviceGroupCost: toNonNegativeNumber(item.serviceGroupCost),
+  };
+}
 
 export function CartProvider({
   children,
@@ -38,33 +82,28 @@ export function CartProvider({
   const setPeopleGroupId = useCallback((peopleGroupId: number | null) => {
     setCart((previous) => ({
       ...previous,
-      peopleGroupId,
+      peopleGroupId:
+        peopleGroupId == null ? null : toPositiveInt(peopleGroupId, 0) || null,
     }));
   }, []);
 
-  const addToCart = useCallback((item: CreateOrderCartItem) => {
-    if (
-      !Number.isFinite(item.productId) ||
-      item.productId <= 0 ||
-      !Number.isFinite(item.providerId) ||
-      item.providerId <= 0 ||
-      !Number.isFinite(item.count) ||
-      item.count <= 0
-    ) {
+  const addToCart = useCallback((item: CartLineItem) => {
+    const nextItem = normalizeLine(item);
+    if (!nextItem) {
       return;
     }
 
     setCart((previous) => {
       const existingIndex = previous.items.findIndex(
         (entry) =>
-          entry.productId === item.productId &&
-          entry.providerId === item.providerId,
+          entry.productId === nextItem.productId &&
+          entry.providerId === nextItem.providerId,
       );
 
       if (existingIndex < 0) {
         return {
           ...previous,
-          items: [...previous.items, item],
+          items: [...previous.items, nextItem],
         };
       }
 
@@ -72,7 +111,8 @@ export function CartProvider({
         index === existingIndex
           ? {
               ...entry,
-              count: entry.count + item.count,
+              ...nextItem,
+              count: entry.count + nextItem.count,
             }
           : entry,
       );
@@ -86,11 +126,17 @@ export function CartProvider({
 
   const removeFromCart = useCallback(
     (productId: number, providerId: number) => {
+      const safeProductId = toPositiveInt(productId);
+      const safeProviderId = toPositiveInt(providerId);
+
       setCart((previous) => ({
         ...previous,
         items: previous.items.filter(
           (item) =>
-            !(item.productId === productId && item.providerId === providerId),
+            !(
+              item.productId === safeProductId &&
+              item.providerId === safeProviderId
+            ),
         ),
       }));
     },
@@ -99,16 +145,21 @@ export function CartProvider({
 
   const updateItemCount = useCallback(
     (productId: number, providerId: number, count: number) => {
-      if (!Number.isFinite(count) || count <= 0) {
+      const safeCount = toPositiveInt(count, 0);
+      if (safeCount <= 0) {
         removeFromCart(productId, providerId);
         return;
       }
 
+      const safeProductId = toPositiveInt(productId);
+      const safeProviderId = toPositiveInt(providerId);
+
       setCart((previous) => ({
         ...previous,
         items: previous.items.map((item) =>
-          item.productId === productId && item.providerId === providerId
-            ? { ...item, count }
+          item.productId === safeProductId &&
+          item.providerId === safeProviderId
+            ? { ...item, count: safeCount }
             : item,
         ),
       }));
@@ -163,14 +214,9 @@ export function CartProvider({
     ],
   );
 
-  return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
-}
-
-export function useCart(): CartContextValue {
-  const context = useContext(CartContext);
-  if (!context) {
-    throw new Error("useCart باید داخل CartProvider استفاده شود.");
-  }
-
-  return context;
+  return (
+    <CartReactContext.Provider value={value}>
+      {children}
+    </CartReactContext.Provider>
+  );
 }

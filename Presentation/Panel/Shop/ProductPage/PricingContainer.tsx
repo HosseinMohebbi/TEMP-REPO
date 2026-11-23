@@ -1,4 +1,4 @@
-import type { CreateOrderCartItem } from "@/Domain/CartContext";
+import type { CartLineItem } from "@/Domain/CartContext";
 import { CartIcon } from "@/Presentation/Svgs/CartIcon";
 import AddToCart from "./AddToCart";
 import OrderPricingDetail, {
@@ -7,7 +7,7 @@ import OrderPricingDetail, {
 
 export type PricingContainerProps = {
   pricing: OrderPricingDetailProps;
-  cartItem: CreateOrderCartItem;
+  cartItem: CartLineItem;
   addToCartDisabled?: boolean;
   className?: string;
 };

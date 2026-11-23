@@ -1,0 +1,52 @@
+"use client";
+
+import { Plus, Trash2 } from "lucide-react";
+import { toPersianDigits } from "@/Application/utils/toPersianDigits";
+
+export type QuantityBoxProps = {
+  quantity: number;
+  onIncrease: () => void;
+  onDecrease: () => void;
+  className?: string;
+};
+
+const QuantityBox = ({
+  quantity,
+  onIncrease,
+  onDecrease,
+  className = "",
+}: QuantityBoxProps) => {
+  const safeQuantity =
+    Number.isFinite(quantity) && quantity > 0 ? Math.floor(quantity) : 1;
+
+  return (
+    <div
+      dir="ltr"
+      className={`inline-flex h-11 items-stretch overflow-hidden rounded-2xl border border-border bg-white text-foreground ${className}`}
+    >
+      <button
+        type="button"
+        aria-label={safeQuantity <= 1 ? "حذف از سبد" : "کاهش تعداد"}
+        onClick={onDecrease}
+        className="flex w-11 items-center justify-center transition-colors hover:bg-surface"
+      >
+        <Trash2 className="size-4" strokeWidth={1.8} aria-hidden />
+      </button>
+
+      <span className="flex min-w-11 items-center justify-center border-x border-border px-3 text-sm font-bold">
+        {toPersianDigits(String(safeQuantity))}
+      </span>
+
+      <button
+        type="button"
+        aria-label="افزایش تعداد"
+        onClick={onIncrease}
+        className="flex w-11 items-center justify-center transition-colors hover:bg-surface"
+      >
+        <Plus className="size-4" strokeWidth={1.8} aria-hidden />
+      </button>
+    </div>
+  );
+};
+
+export default QuantityBox;

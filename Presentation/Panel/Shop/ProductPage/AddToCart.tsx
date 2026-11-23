@@ -1,11 +1,12 @@
 "use client";
 
-import type { CreateOrderCartItem } from "@/Domain/CartContext";
-import { useCart } from "@/Presentation/Panel/CartContext";
+import { useRouter } from "next/navigation";
+import type { CartLineItem } from "@/Domain/CartContext";
+import { useCart } from "@/Presentation/Panel/useCart";
 import { CartIcon } from "@/Presentation/Svgs/CartIcon";
 
 export type AddToCartProps = {
-  item: CreateOrderCartItem;
+  item: CartLineItem;
   label?: string;
   className?: string;
   disabled?: boolean;
@@ -17,15 +18,20 @@ const AddToCart = ({
   className = "",
   disabled = false,
 }: AddToCartProps) => {
+  const router = useRouter();
   const { addToCart } = useCart();
 
+  const productId = Number(item.productId);
+  const providerId = Number(item.providerId);
+  const count = Number(item.count);
+
   const canSubmit =
-    Number.isFinite(item.productId) &&
-    item.productId > 0 &&
-    Number.isFinite(item.providerId) &&
-    item.providerId > 0 &&
-    Number.isFinite(item.count) &&
-    item.count > 0;
+    Number.isFinite(productId) &&
+    productId > 0 &&
+    Number.isFinite(providerId) &&
+    providerId > 0 &&
+    Number.isFinite(count) &&
+    count > 0;
 
   return (
     <button
@@ -38,10 +44,12 @@ const AddToCart = ({
         }
 
         addToCart({
-          productId: item.productId,
-          providerId: item.providerId,
-          count: item.count,
+          ...item,
+          productId,
+          providerId,
+          count: Math.floor(count),
         });
+        router.push("/panel/cart");
       }}
     >
       <CartIcon className="size-5 text-white" />
