@@ -7,8 +7,6 @@ import {
   MainColorOptions,
   type BaseInformationFieldId,
 } from "@/Application/Attributes/Constants/BaseInformationFields";
-import type { GetCategoriesServiceOutputDTO } from "@/Application/Attributes/DTOs/Output/GetCategoriesServiceOutputDTO";
-import { GetCategoriesService } from "@/Application/Attributes/Services/GetCategoriesService";
 import {
   ProductBrandsService,
   type ProductBrandItemDTO,
@@ -25,6 +23,10 @@ import {
   ProductSubCategoriesService,
   type ProductSubCategoryItemDTO,
 } from "@/Application/Attributes/Services/ProductSubCategoriesService";
+import {
+  ProductMainCategoriesService,
+  type ProductMainCategoryItemDTO,
+} from "@/Application/Products/Services/ProductMainCategoriesService";
 import { toPersianDigits } from "@/Application/utils/toPersianDigits";
 import { HttpClient } from "@/Infrastructure/Services/HttpClient";
 import {
@@ -62,7 +64,7 @@ export function BaseInformationPage() {
   const [categoryId, setCategoryId] = useState("");
   const [subCategoryId, setSubCategoryId] = useState("");
 
-  const [categories, setCategories] = useState<GetCategoriesServiceOutputDTO[]>(
+  const [categories, setCategories] = useState<ProductMainCategoryItemDTO[]>(
     [],
   );
   const [subCategories, setSubCategories] = useState<
@@ -88,6 +90,8 @@ export function BaseInformationPage() {
   const needsSubCategoryFilter =
     fieldId === "product-brands" || fieldId === "product-materials";
 
+  const canEdit = fieldId !== "product-maincategories";
+
   const canLoadList = useMemo(() => {
     if (fieldId === "product-subcategories") {
       return Boolean(categoryId);
@@ -103,9 +107,9 @@ export function BaseInformationPage() {
 
     const loadCategories = async () => {
       try {
-        const result = await new GetCategoriesService(
+        const result = await new ProductMainCategoriesService(
           new HttpClient(),
-        ).GetCategories();
+        ).GetAll();
         if (!cancelled) {
           setCategories(result);
         }
@@ -192,6 +196,25 @@ export function BaseInformationPage() {
             },
           })),
         );
+      } else if (fieldId === "product-maincategories") {
+        const items = await new ProductMainCategoriesService(http).GetAll();
+        setCategories(items);
+        setRows(
+          items.map((item) => ({
+            Id: item.Id,
+            Title: item.Name,
+            Extra: item.Code || "—",
+            Raw: {
+              Id: item.Id,
+              Name: item.Name,
+              Code: item.Code ?? "",
+              MainColor: "",
+              ProductCategoryId: "",
+              SubCategoryId: "",
+              ImageFileId: String(item.ImageFileId ?? 0),
+            },
+          })),
+        );
       } else if (fieldId === "product-subcategories") {
         const items = await new ProductSubCategoriesService(http).GetAll(
           Number(categoryId),
@@ -201,7 +224,7 @@ export function BaseInformationPage() {
             Id: item.Id,
             Title: item.Name,
             ParentName: item.ParentName,
-            Extra: item.ImageFileId ? String(item.ImageFileId) : "—",
+            Extra: item.Code || "—",
             Raw: {
               Id: item.Id,
               Name: item.Name,
@@ -277,6 +300,12 @@ export function BaseInformationPage() {
         Name: values.Name,
         MainColor: Number(values.MainColor),
       });
+    } else if (fieldId === "product-maincategories") {
+      result = await new ProductMainCategoriesService(http).Create({
+        Name: values.Name,
+        Code: values.Code,
+        ImageFileId: Number(values.ImageFileId || 0),
+      });
     } else if (fieldId === "product-subcategories") {
       result = await new ProductSubCategoriesService(http).Create({
         Name: values.Name,
@@ -309,6 +338,10 @@ export function BaseInformationPage() {
   const handleUpdate = async (values: AttributeValueFormState) => {
     if (!editingRow) {
       return "مورد ویرایش یافت نشد.";
+    }
+
+    if (fieldId === "product-maincategories") {
+      return "ویرایش دسته اصلی در حال حاضر پشتیبانی نمی‌شود.";
     }
 
     const http = new HttpClient();
@@ -353,12 +386,14 @@ export function BaseInformationPage() {
   const extraColumnTitle =
     fieldId === "product-colors"
       ? "رنگ اصلی"
-      : fieldId === "product-subcategories"
-        ? "شناسه تصویر"
+      : fieldId === "product-maincategories" ||
+          fieldId === "product-subcategories"
+        ? "کد"
         : null;
 
   const showParentColumn = fieldId === "product-subcategories";
-  const columnCount = 3 + (extraColumnTitle ? 1 : 0) + (showParentColumn ? 1 : 0);
+  const columnCount =
+    3 + (extraColumnTitle ? 1 : 0) + (showParentColumn ? 1 : 0);
 
   return (
     <div className="space-y-4">
@@ -528,18 +563,22 @@ export function BaseInformationPage() {
                         </td>
                       ) : null}
                       <td className="whitespace-nowrap px-3 py-3 sm:px-4">
-                        <button
-                          type="button"
-                          onClick={() => setEditingRow(row)}
-                          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-sky-50 px-3 py-1.5 text-xs font-medium text-sky-700 transition-colors hover:bg-sky-100"
-                        >
-                          <Pencil
-                            className="size-3.5"
-                            aria-hidden
-                            strokeWidth={1.8}
-                          />
-                          ویرایش
-                        </button>
+                        {canEdit ? (
+                          <button
+                            type="button"
+                            onClick={() => setEditingRow(row)}
+                            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-sky-50 px-3 py-1.5 text-xs font-medium text-sky-700 transition-colors hover:bg-sky-100"
+                          >
+                            <Pencil
+                              className="size-3.5"
+                              aria-hidden
+                              strokeWidth={1.8}
+                            />
+                            ویرایش
+                          </button>
+                        ) : (
+                          <span className="text-xs text-muted">—</span>
+                        )}
                       </td>
                     </tr>
                   ))
@@ -573,7 +612,7 @@ export function BaseInformationPage() {
       />
 
       <AttributeValueModal
-        isOpen={editingRow !== null}
+        isOpen={editingRow !== null && canEdit}
         mode="edit"
         fieldId={fieldId}
         fieldLabel={fieldLabel}

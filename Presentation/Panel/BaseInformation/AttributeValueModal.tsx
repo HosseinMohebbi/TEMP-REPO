@@ -6,8 +6,8 @@ import {
   MainColorOptions,
   type BaseInformationFieldId,
 } from "@/Application/Attributes/Constants/BaseInformationFields";
-import type { GetCategoriesServiceOutputDTO } from "@/Application/Attributes/DTOs/Output/GetCategoriesServiceOutputDTO";
 import type { ProductSubCategoryItemDTO } from "@/Application/Attributes/Services/ProductSubCategoriesService";
+import type { ProductMainCategoryItemDTO } from "@/Application/Products/Services/ProductMainCategoriesService";
 import { toPersianDigits } from "@/Application/utils/toPersianDigits";
 import { ImageUploadField } from "@/Presentation/components/io";
 
@@ -26,7 +26,7 @@ type AttributeValueModalProps = {
   fieldId: BaseInformationFieldId;
   fieldLabel: string;
   initialValues: AttributeValueFormState;
-  categories: GetCategoriesServiceOutputDTO[];
+  categories: ProductMainCategoryItemDTO[];
   subCategories: ProductSubCategoryItemDTO[];
   lockedCategoryId?: string;
   lockedSubCategoryId?: string;
@@ -63,6 +63,14 @@ export function AttributeValueModal({
   const [values, setValues] = useState<AttributeValueFormState>(emptyForm);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const needsCodeField =
+    fieldId === "product-maincategories" ||
+    fieldId === "product-subcategories";
+
+  const needsImageField =
+    fieldId === "product-maincategories" ||
+    fieldId === "product-subcategories";
 
   useEffect(() => {
     if (!isOpen) {
@@ -126,19 +134,20 @@ export function AttributeValueModal({
       return;
     }
 
-    if (
-      fieldId === "product-subcategories" &&
-      !(lockedCategoryId || values.ProductCategoryId)
-    ) {
-      setFeedback("انتخاب دسته اصلی الزامی است.");
+    if (needsCodeField && values.Code.trim().length !== 2) {
+      setFeedback(
+        fieldId === "product-maincategories"
+          ? "کد دسته اصلی باید دقیقاً ۲ کاراکتر باشد."
+          : "کد زیردسته باید دقیقاً ۲ کاراکتر باشد.",
+      );
       return;
     }
 
     if (
       fieldId === "product-subcategories" &&
-      values.Code.trim().length !== 2
+      !(lockedCategoryId || values.ProductCategoryId)
     ) {
-      setFeedback("کد زیردسته باید دقیقاً ۲ کاراکتر باشد.");
+      setFeedback("انتخاب دسته اصلی الزامی است.");
       return;
     }
 
@@ -220,9 +229,12 @@ export function AttributeValueModal({
             />
           </label>
 
-          {fieldId === "product-subcategories" ? (
+          {needsCodeField ? (
             <label className="block text-sm font-bold text-foreground">
-              کد زیردسته <span className="text-red-500">*</span>
+              {fieldId === "product-maincategories"
+                ? "کد دسته اصلی"
+                : "کد زیردسته"}{" "}
+              <span className="text-red-500">*</span>
               <input
                 value={values.Code}
                 maxLength={2}
@@ -262,46 +274,50 @@ export function AttributeValueModal({
           ) : null}
 
           {fieldId === "product-subcategories" ? (
-            <>
-              <label className="block text-sm font-bold text-foreground">
-                دسته اصلی <span className="text-red-500">*</span>
-                <select
-                  value={lockedCategoryId || values.ProductCategoryId}
-                  disabled={Boolean(lockedCategoryId)}
-                  onChange={(event) =>
-                    setValues((current) => ({
-                      ...current,
-                      ProductCategoryId: event.target.value,
-                    }))
-                  }
-                  className={fieldClassName}
-                >
-                  <option value="">انتخاب دسته اصلی</option>
-                  {categories.map((category) => (
-                    <option key={category.Id} value={category.Id}>
-                      {toPersianDigits(category.Name)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <ImageUploadField
-                label="تصویر زیردسته"
-                value={
-                  Number(values.ImageFileId) > 0
-                    ? Number(values.ImageFileId)
-                    : null
-                }
-                onChange={(fileId) =>
+            <label className="block text-sm font-bold text-foreground">
+              دسته اصلی <span className="text-red-500">*</span>
+              <select
+                value={lockedCategoryId || values.ProductCategoryId}
+                disabled={Boolean(lockedCategoryId)}
+                onChange={(event) =>
                   setValues((current) => ({
                     ...current,
-                    ImageFileId: String(fileId ?? 0),
+                    ProductCategoryId: event.target.value,
                   }))
                 }
-                disabled={isSubmitting}
-                helperText="در صورت نیاز، تصویر مربوط به زیردسته را آپلود کنید."
-              />
-            </>
+                className={fieldClassName}
+              >
+                <option value="">انتخاب دسته اصلی</option>
+                {categories.map((category) => (
+                  <option key={category.Id} value={category.Id}>
+                    {toPersianDigits(category.Name)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
+
+          {needsImageField ? (
+            <ImageUploadField
+              label={
+                fieldId === "product-maincategories"
+                  ? "تصویر دسته اصلی"
+                  : "تصویر زیردسته"
+              }
+              value={
+                Number(values.ImageFileId) > 0
+                  ? Number(values.ImageFileId)
+                  : null
+              }
+              onChange={(fileId) =>
+                setValues((current) => ({
+                  ...current,
+                  ImageFileId: String(fileId ?? 0),
+                }))
+              }
+              disabled={isSubmitting}
+              helperText="در صورت نیاز، تصویر مربوط را آپلود کنید."
+            />
           ) : null}
 
           {(fieldId === "product-brands" ||
