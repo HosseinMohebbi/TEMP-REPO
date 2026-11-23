@@ -21,6 +21,7 @@ import { GetProductBrandsResponse } from "@/Application/Repos/Attributes/Models/
 import { GetProductColorsResponse } from "@/Application/Repos/Attributes/Models/Responses/GetProductColorsResponse";
 import { GetProductMainCategoriesResponse } from "@/Application/Repos/Attributes/Models/Responses/GetProductMainCategoriesResponse";
 import { GetProductMaterialsResponse } from "@/Application/Repos/Attributes/Models/Responses/GetProductMaterialsResponse";
+import { GetProductSizeUnitsResponse } from "@/Application/Repos/Attributes/Models/Responses/GetProductSizeUnitsResponse";
 import { GetProductSubCategoriesResponse } from "@/Application/Repos/Attributes/Models/Responses/GetProductSubCategoriesResponse";
 import { GetProductUnitsResponse } from "@/Application/Repos/Attributes/Models/Responses/GetProductUnitsResponse";
 import { GetProviderTypesResponse } from "@/Application/Repos/Attributes/Models/Responses/GetProviderTypesResponse";
@@ -50,6 +51,8 @@ export interface IAttributesRepository {
     id: number,
     request: UpdateProductColorRequest,
   ) => Promise<void>;
+
+  GetProductSizeUnits: () => Promise<GetProductSizeUnitsResponse[]>;
 
   GetProductSubCategories: (
     productCategoryId?: number,

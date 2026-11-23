@@ -22,6 +22,17 @@ export class GetAllUsersService implements IGetAllUsersService {
       pageSize: input.PageSize ?? 10,
     });
 
+    const pageSize = response.pageSize ?? input.PageSize ?? 10;
+    const totalCount = response.totalCount ?? 0;
+    const computedTotalPages = Math.max(
+      1,
+      Math.ceil(totalCount / Math.max(pageSize, 1)),
+    );
+    const totalPages = Math.max(
+      response.totalPages ?? response.pageCount ?? computedTotalPages,
+      1,
+    );
+
     return {
       Items: (response.data ?? []).map((item) => ({
         Id: item.id,
@@ -32,10 +43,10 @@ export class GetAllUsersService implements IGetAllUsersService {
         UserName: item.userName ?? "",
         IsActive: item.isActive,
       })),
-      Page: response.page,
-      TotalPages: Math.max(response.totalPages ?? response.pageCount ?? 1, 1),
-      TotalCount: response.totalCount,
-      PageSize: response.pageSize ?? input.PageSize ?? 10,
+      Page: response.page ?? input.Page ?? 1,
+      TotalPages: totalPages,
+      TotalCount: totalCount,
+      PageSize: pageSize,
     };
   };
 }

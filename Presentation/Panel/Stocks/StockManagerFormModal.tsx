@@ -1,7 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type Dispatch,
+  type SetStateAction,
+} from "react";
 import { X } from "lucide-react";
+import type { CreateProductFormData } from "@/Application/Product/DTOs/Input/CreateProductServiceInputDTO";
 import type { GetAllUsersItemServiceOutputDTO } from "@/Application/Users/DTOs/Output/GetAllUsersServiceOutputDTO";
 import { GetAllUsersService } from "@/Application/Users/Services/GetAllUsersService";
 import {
@@ -12,6 +19,7 @@ import {
 import { toPersianDigits } from "@/Application/utils/toPersianDigits";
 import { PersianDateInput } from "@/Presentation/components/PersianDateInput";
 import { HttpClient } from "@/Infrastructure/Services/HttpClient";
+import DropDownField from "@/Presentation/Panel/ui/DropDownField";
 
 type StockManagerFormModalProps = {
   isOpen: boolean;
@@ -28,8 +36,23 @@ type StockManagerFormModalProps = {
   }) => Promise<string | null>;
 };
 
-const fieldClassName =
-  "mt-1.5 w-full rounded-xl border border-border bg-surface px-3.5 py-2.5 text-sm text-foreground outline-none transition-colors placeholder:text-muted/70 focus:border-brand focus:bg-white";
+type FieldName = "UserId" | "StartAt" | "EndAt";
+type FieldErrors = Partial<Record<FieldName, string>>;
+
+const EMPTY_FORM: CreateProductFormData = {
+  UserId: "",
+};
+
+const dateFieldClassName =
+  "mt-0 w-full rounded-lg border border-border bg-white px-3.5 py-2.5 text-sm text-foreground outline-none transition-colors placeholder:text-muted/70 focus:border-brand disabled:cursor-not-allowed disabled:bg-surface disabled:opacity-70";
+
+function getScalar(value: CreateProductFormData[string] | undefined): string {
+  if (value == null || typeof value === "object") {
+    return "";
+  }
+
+  return String(value);
+}
 
 export function StockManagerFormModal({
   isOpen,
@@ -42,21 +65,44 @@ export function StockManagerFormModal({
   onSubmit,
 }: StockManagerFormModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
-  const [userId, setUserId] = useState("");
+  const [formState, setFormState] = useState<CreateProductFormData>(EMPTY_FORM);
   const [startAt, setStartAt] = useState("");
   const [endAt, setEndAt] = useState("");
   const [activeUsers, setActiveUsers] = useState<
     GetAllUsersItemServiceOutputDTO[]
   >([]);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [feedback, setFeedback] = useState<string | null>(null);
   const [isSuccess, setIsSuccess] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isLoadingUsers, setIsLoadingUsers] = useState(false);
+  const [formKey, setFormKey] = useState(0);
 
   const title =
     mode === "create"
       ? `ثبت ${roleLabel} جدید`
       : `ویرایش ${roleLabel}`;
+
+  const setFormStateWithErrorClear: Dispatch<
+    SetStateAction<CreateProductFormData>
+  > = (action) => {
+    setFormState((previous) => {
+      const next = typeof action === "function" ? action(previous) : action;
+
+      if (next.UserId !== previous.UserId) {
+        setFieldErrors((current) => {
+          if (!current.UserId) {
+            return current;
+          }
+          const updated = { ...current };
+          delete updated.UserId;
+          return updated;
+        });
+      }
+
+      return next;
+    });
+  };
 
   useEffect(() => {
     if (!isOpen) {
@@ -87,12 +133,16 @@ export function StockManagerFormModal({
       return;
     }
 
-    setUserId(initialUserId ? String(initialUserId) : "");
+    setFormState({
+      UserId: initialUserId ? String(initialUserId) : "",
+    });
     setStartAt(isoToDateInput(initialStartAt));
     setEndAt(isoToDateInput(initialEndAt));
+    setFieldErrors({});
     setFeedback(null);
     setIsSuccess(false);
     setIsSubmitting(false);
+    setFormKey((current) => current + 1);
 
     if (mode !== "create") {
       return;
@@ -135,26 +185,32 @@ export function StockManagerFormModal({
   }
 
   const handleSubmit = async () => {
+    const userId = getScalar(formState.UserId);
+    const errors: FieldErrors = {};
+
     if (mode === "create" && !userId) {
-      setIsSuccess(false);
-      setFeedback(`انتخاب ${roleLabel} الزامی است.`);
-      return;
+      errors.UserId = "این فیلد اجباری می‌باشد";
     }
 
     if (!startAt) {
-      setIsSuccess(false);
-      setFeedback("تاریخ شروع مسئولیت الزامی است.");
-      return;
+      errors.StartAt = "این فیلد اجباری می‌باشد";
     }
 
     if (isEndBeforeStart(startAt, endAt || null)) {
+      errors.EndAt = "تاریخ پایان نمی‌تواند قبل از تاریخ شروع باشد.";
+    }
+
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors);
+      setFormKey((current) => current + 1);
       setIsSuccess(false);
-      setFeedback("تاریخ پایان نمی‌تواند قبل از تاریخ شروع باشد.");
+      setFeedback(null);
       return;
     }
 
     setIsSubmitting(true);
     setFeedback(null);
+    setFieldErrors({});
     setIsSuccess(false);
 
     const errorMessage = await onSubmit({
@@ -213,54 +269,97 @@ export function StockManagerFormModal({
 
         <form
           className="space-y-4"
+          noValidate
           onSubmit={(event) => {
             event.preventDefault();
             void handleSubmit();
           }}
         >
-          {mode === "create" ? (
-            <label className="block text-sm font-bold text-foreground">
-              نام و نام خانوادگی {roleLabel}{" "}
-              <span className="text-red-500">*</span>
-              <select
-                value={userId}
-                onChange={(event) => setUserId(event.target.value)}
-                disabled={isLoadingUsers}
-                className={fieldClassName}
-              >
-                <option value="">
-                  {isLoadingUsers ? "در حال بارگذاری..." : "انتخاب کاربر فعال"}
-                </option>
-                {activeUsers.map((user) => (
-                  <option key={user.Id} value={user.Id}>
-                    {toPersianDigits(
+          <div key={formKey} className="space-y-4">
+            {mode === "create" ? (
+              <div className="flex w-full flex-col gap-1.5">
+                <DropDownField
+                  label={`نام و نام خانوادگی ${roleLabel}`}
+                  name="UserId"
+                  placeholder={
+                    isLoadingUsers ? "در حال بارگذاری..." : "انتخاب کاربر فعال"
+                  }
+                  options={activeUsers.map((user) => ({
+                    id: user.Id,
+                    name: toPersianDigits(
                       `${user.FirstName} ${user.LastName}`.trim(),
-                    )}
-                  </option>
-                ))}
-              </select>
-            </label>
-          ) : null}
+                    ),
+                  }))}
+                  state={formState}
+                  setter={setFormStateWithErrorClear}
+                  required
+                  disabled={isLoadingUsers}
+                  validationMessage="این فیلد اجباری می‌باشد"
+                />
+                {fieldErrors.UserId ? (
+                  <span className="text-xs text-red-500">
+                    {fieldErrors.UserId}
+                  </span>
+                ) : null}
+              </div>
+            ) : null}
 
-          <label className="block text-sm font-bold text-foreground">
-            تاریخ شروع مسئولیت <span className="text-red-500">*</span>
-            <PersianDateInput
-              value={startAt}
-              onChange={setStartAt}
-              className={fieldClassName}
-              placeholder="انتخاب تاریخ شروع"
-            />
-          </label>
+            <div className="flex w-full flex-col gap-1.5">
+              <label className="flex w-full flex-col gap-1.5">
+                <span className="text-sm font-medium text-foreground">
+                  تاریخ شروع مسئولیت <span className="text-red-500">*</span>
+                </span>
+                <PersianDateInput
+                  value={startAt}
+                  onChange={(value) => {
+                    setStartAt(value);
+                    setFieldErrors((current) => {
+                      if (!current.StartAt) {
+                        return current;
+                      }
+                      const updated = { ...current };
+                      delete updated.StartAt;
+                      return updated;
+                    });
+                  }}
+                  className={dateFieldClassName}
+                  placeholder="انتخاب تاریخ شروع"
+                />
+              </label>
+              {fieldErrors.StartAt ? (
+                <span className="text-xs text-red-500">
+                  {fieldErrors.StartAt}
+                </span>
+              ) : null}
+            </div>
 
-          <label className="block text-sm font-bold text-foreground">
-            تاریخ پایان مسئولیت
-            <PersianDateInput
-              value={endAt}
-              onChange={setEndAt}
-              className={fieldClassName}
-              placeholder="انتخاب تاریخ پایان (اختیاری)"
-            />
-          </label>
+            <div className="flex w-full flex-col gap-1.5">
+              <label className="flex w-full flex-col gap-1.5">
+                <span className="text-sm font-medium text-foreground">
+                  تاریخ پایان مسئولیت
+                </span>
+                <PersianDateInput
+                  value={endAt}
+                  onChange={(value) => {
+                    setEndAt(value);
+                    setFieldErrors((current) => {
+                      if (!current.EndAt) {
+                        return current;
+                      }
+                      const updated = { ...current };
+                      delete updated.EndAt;
+                      return updated;
+                    });
+                  }}
+                  className={dateFieldClassName}
+                  placeholder="انتخاب تاریخ پایان (اختیاری)"
+                />
+              </label>
+              {fieldErrors.EndAt ? (
+                <span className="text-xs text-red-500">{fieldErrors.EndAt}</span>
+              ) : null}
+            </div>
+          </div>
 
           {feedback ? (
             <p

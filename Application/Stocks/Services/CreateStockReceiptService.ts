@@ -44,6 +44,12 @@ export class CreateStockReceiptService implements ICreateStockReceiptService {
         if (!Number.isFinite(item.Count) || item.Count <= 0) {
           throw new Error("تعداد باید بیشتر از صفر باشد.");
         }
+        if (!Number.isFinite(item.ColorId) || item.ColorId <= 0) {
+          throw new Error("رنگ کالا نامعتبر است.");
+        }
+        if (!Number.isFinite(item.SizeUnitId) || item.SizeUnitId <= 0) {
+          throw new Error("سایز کالا نامعتبر است.");
+        }
       }
 
       const response = await this.repo.Stock.CreateReceipt({
@@ -58,6 +64,8 @@ export class CreateStockReceiptService implements ICreateStockReceiptService {
           storagePositionId: item.StoragePositionId,
           count: item.Count,
           productUnit: item.ProductUnit,
+          colorId: item.ColorId,
+          sizeUnitId: item.SizeUnitId,
           description: item.Description?.trim() || null,
         })),
       });

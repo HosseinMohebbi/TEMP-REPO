@@ -38,6 +38,8 @@ export class UserRepository implements IUserRepository {
   GetAll = async (
     request: GetAllUsersRequest = {},
   ): Promise<GetAllUsersResponse> => {
+    const page = request.page ?? 1;
+    const pageSize = request.pageSize ?? 10;
     const url = new URL(backendUrl("/api/User/getall"));
 
     if (request.searchQuery != null) {
@@ -46,25 +48,48 @@ export class UserRepository implements IUserRepository {
     if (request.isActive != null) {
       url.searchParams.set("IsActive", String(request.isActive));
     }
-    if (request.page != null) {
-      url.searchParams.set("Page", String(request.page));
-    }
-    if (request.pageSize != null) {
-      url.searchParams.set("PageSize", String(request.pageSize));
-    }
+    url.searchParams.set("Page", String(page));
+    url.searchParams.set("PageSize", String(pageSize));
 
     const response = await this._http.Fetch(url.toString());
-    const payload: ApiResponse<GetAllUsersResponse> = await response.json();
+    const payload = (await response.json()) as Record<string, unknown>;
 
-    return (
-      payload.data ?? {
-        data: [],
-        page: 1,
-        totalPages: 1,
-        totalCount: 0,
-        pageSize: request.pageSize ?? 10,
-      }
+    if (!response.ok) {
+      const errors = payload.errors as string[] | null | undefined;
+      throw new Error(errors?.[0] ?? "دریافت لیست کاربران ناموفق بود.");
+    }
+
+    const data = (payload.data ?? payload.Data ?? {}) as Record<string, unknown>;
+    const rawItems = (data.data ?? data.Data ?? []) as Array<
+      Record<string, unknown>
+    >;
+    const resolvedPageSize = Number(
+      data.pageSize ?? data.PageSize ?? pageSize,
     );
+    const totalCount = Number(data.totalCount ?? data.TotalCount ?? 0);
+    const totalPages = Number(
+      data.totalPages ??
+        data.TotalPages ??
+        data.pageCount ??
+        data.PageCount ??
+        Math.max(1, Math.ceil(totalCount / Math.max(resolvedPageSize, 1))),
+    );
+
+    return {
+      data: (Array.isArray(rawItems) ? rawItems : []).map((item) => ({
+        id: Number(item.id ?? item.Id ?? 0),
+        firstName: String(item.firstName ?? item.FirstName ?? item.name ?? item.Name ?? ""),
+        lastName: String(item.lastName ?? item.LastName ?? ""),
+        nationalId: String(item.nationalId ?? item.NationalId ?? ""),
+        phoneNumber: String(item.phoneNumber ?? item.PhoneNumber ?? ""),
+        userName: String(item.userName ?? item.UserName ?? ""),
+        isActive: Boolean(item.isActive ?? item.IsActive),
+      })),
+      page: Number(data.page ?? data.Page ?? page),
+      totalPages: Math.max(totalPages, 1),
+      totalCount,
+      pageSize: resolvedPageSize,
+    };
   };
 
   GetById = async (id: number): Promise<GetUserResponse> => {

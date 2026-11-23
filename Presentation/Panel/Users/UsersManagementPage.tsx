@@ -12,10 +12,16 @@ import { EditUserModal } from "./EditUserModal";
 import UsersContainerHeader from "./UsersContainerHeader";
 import UsersContainerItem from "./UsersContainerItem";
 
+const PAGE_SIZE_OPTIONS = [5, 10, 15, 20] as const;
+
 export function UsersManagementPage() {
   const [users, setUsers] = useState<GetAllUsersItemServiceOutputDTO[]>([]);
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState<(typeof PAGE_SIZE_OPTIONS)[number]>(
+    10,
+  );
   const [totalPages, setTotalPages] = useState(1);
+  const [totalCount, setTotalCount] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
@@ -23,19 +29,20 @@ export function UsersManagementPage() {
   const [editingUserId, setEditingUserId] = useState<number | null>(null);
   const [togglingUserId, setTogglingUserId] = useState<number | null>(null);
 
-  const loadUsers = async (targetPage = page) => {
+  const loadUsers = async (targetPage = page, targetPageSize = pageSize) => {
     setIsLoading(true);
     setError(null);
 
     try {
       const result = await new GetAllUsersService(new HttpClient()).GetAll({
         Page: targetPage,
-        PageSize: 10,
+        PageSize: targetPageSize,
       });
 
       setUsers(result.Items);
       setPage(result.Page);
       setTotalPages(Math.max(result.TotalPages, 1));
+      setTotalCount(result.TotalCount);
     } catch (loadError) {
       setError(
         loadError instanceof Error
@@ -48,8 +55,21 @@ export function UsersManagementPage() {
   };
 
   useEffect(() => {
-    void loadUsers(1);
-  }, []);
+    void loadUsers(page, pageSize);
+  }, [page, pageSize]);
+
+  const pageNumbers = Array.from(
+    { length: totalPages },
+    (_, index) => index + 1,
+  ).filter((pageNumber) => {
+    if (totalPages <= 7) {
+      return true;
+    }
+    if (pageNumber === 1 || pageNumber === totalPages) {
+      return true;
+    }
+    return Math.abs(pageNumber - page) <= 1;
+  });
 
   const handleToggleStatus = async (user: GetAllUsersItemServiceOutputDTO) => {
     setTogglingUserId(user.Id);
@@ -64,7 +84,7 @@ export function UsersManagementPage() {
     setStatusMessage(result.Message);
 
     if (result.Success) {
-      await loadUsers(page);
+      await loadUsers(page, pageSize);
     }
   };
 
@@ -82,6 +102,31 @@ export function UsersManagementPage() {
           <Plus className="size-4" aria-hidden strokeWidth={2} />
           افزودن کاربر
         </button>
+      </div>
+
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-sm text-muted">
+          مجموع {toPersianDigits(totalCount)} کاربر
+        </p>
+        <label className="inline-flex items-center gap-2 text-sm text-foreground">
+          تعداد نمایش در صفحه
+          <select
+            value={pageSize}
+            onChange={(event) => {
+              setPageSize(
+                Number(event.target.value) as (typeof PAGE_SIZE_OPTIONS)[number],
+              );
+              setPage(1);
+            }}
+            className="rounded-lg border border-border bg-white px-2.5 py-1.5 text-sm outline-none focus:border-brand"
+          >
+            {PAGE_SIZE_OPTIONS.map((size) => (
+              <option key={size} value={size}>
+                {toPersianDigits(size)}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
 
       {statusMessage ? (
@@ -130,27 +175,55 @@ export function UsersManagementPage() {
         </div>
 
         <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs text-muted">
+          <p className="text-sm text-muted">
             صفحه {toPersianDigits(page)} از {toPersianDigits(totalPages)}
           </p>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               disabled={page <= 1 || isLoading}
-              onClick={() => {
-                void loadUsers(page - 1);
-              }}
-              className="inline-flex h-10 flex-1 items-center justify-center rounded-xl border border-border bg-white px-4 text-sm font-bold text-brand transition-colors hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
+              onClick={() => setPage((current) => Math.max(1, current - 1))}
+              className="inline-flex cursor-pointer items-center justify-center rounded-xl border border-border bg-white px-3 py-2 text-sm text-foreground transition-colors hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50"
             >
               قبلی
             </button>
+
+            {pageNumbers.map((pageNumber, index) => {
+              const previous = pageNumbers[index - 1];
+              const showEllipsis =
+                previous != null && pageNumber - previous > 1;
+
+              return (
+                <span
+                  key={pageNumber}
+                  className="inline-flex items-center gap-2"
+                >
+                  {showEllipsis ? (
+                    <span className="px-1 text-sm text-muted">…</span>
+                  ) : null}
+                  <button
+                    type="button"
+                    disabled={isLoading}
+                    onClick={() => setPage(pageNumber)}
+                    className={`inline-flex min-w-9 cursor-pointer items-center justify-center rounded-xl px-2.5 py-2 text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+                      pageNumber === page
+                        ? "bg-brand text-white"
+                        : "border border-border bg-white text-foreground hover:bg-surface"
+                    }`}
+                  >
+                    {toPersianDigits(pageNumber)}
+                  </button>
+                </span>
+              );
+            })}
+
             <button
               type="button"
               disabled={page >= totalPages || isLoading}
-              onClick={() => {
-                void loadUsers(page + 1);
-              }}
-              className="inline-flex h-10 flex-1 items-center justify-center rounded-xl border border-border bg-white px-4 text-sm font-bold text-brand transition-colors hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
+              onClick={() =>
+                setPage((current) => Math.min(totalPages, current + 1))
+              }
+              className="inline-flex cursor-pointer items-center justify-center rounded-xl border border-border bg-white px-3 py-2 text-sm text-foreground transition-colors hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50"
             >
               بعدی
             </button>
@@ -162,7 +235,8 @@ export function UsersManagementPage() {
         isOpen={isCreateOpen}
         onClose={() => setIsCreateOpen(false)}
         onCreated={() => {
-          void loadUsers(1);
+          setPage(1);
+          void loadUsers(1, pageSize);
         }}
       />
 
@@ -171,7 +245,7 @@ export function UsersManagementPage() {
         userId={editingUserId}
         onClose={() => setEditingUserId(null)}
         onUpdated={() => {
-          void loadUsers(page);
+          void loadUsers(page, pageSize);
         }}
       />
     </div>

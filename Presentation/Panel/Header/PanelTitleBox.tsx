@@ -32,6 +32,10 @@ const PAGE_TITLES: Record<
     title: "مدیریت کاربران",
     description: "ایجاد، ویرایش و مدیریت وضعیت کاربران سیستم",
   },
+  "/panel/inventory": {
+    title: "مدیریت انبار",
+    description: "تعریف انبار، موقعیت‌های انبارش و مدیریت انبارداران",
+  },
 };
 
 const DEFAULT_TITLE = {

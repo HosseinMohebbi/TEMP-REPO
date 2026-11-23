@@ -6,6 +6,8 @@ export interface CreateStockReceiptRequestItem {
   storagePositionId: number;
   count: number;
   productUnit: ProductUnit;
+  colorId: number;
+  sizeUnitId: number;
   description?: string | null;
 }
 

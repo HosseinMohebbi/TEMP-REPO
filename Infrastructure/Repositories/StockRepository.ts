@@ -59,21 +59,26 @@ export class StockRepository implements IStockRepository {
   GetAll = async (
     request: GetAllStocksRequest = {},
   ): Promise<GetAllStocksResponse> => {
+    const page = request.page ?? 1;
+    const pageCount = request.pageCount ?? 10;
     const url = new URL(`${backendUrl("/api/Stock/getall")}`);
 
     if (request.searchQuery != null) {
       url.searchParams.set("SearchQuery", request.searchQuery);
     }
-    if (request.page != null) {
-      url.searchParams.set("Page", String(request.page));
-    }
-    if (request.pageCount != null) {
-      url.searchParams.set("PageCount", String(request.pageCount));
-    }
+    url.searchParams.set("Page", String(page));
+    url.searchParams.set("PageCount", String(pageCount));
 
     const response = await this._http.Fetch(url.toString());
     const payload: ApiResponse<GetAllStocksResponse> = await response.json();
-    return payload.data;
+    return (
+      payload.data ?? {
+        stocks: [],
+        page,
+        pageCount: 1,
+        totalCount: 0,
+      }
+    );
   };
 
   CreateKeeper = async (
