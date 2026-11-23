@@ -5,7 +5,10 @@ import type { GetStockManagersServiceInputDTO } from "../DTOs/Input/GetStockMana
 import type { GetStockManagersServiceOutputDTO } from "../DTOs/Output/GetStockManagersServiceOutputDTO";
 import type { IGetStockManagersService } from "../Interfaces/IGetStockManagersService";
 
-function isKeeperActive(endAt: string | null | undefined): boolean {
+function isKeeperActive(
+  endAt: string | null | undefined,
+  nowMs: number,
+): boolean {
   if (!endAt) {
     return true;
   }
@@ -15,7 +18,7 @@ function isKeeperActive(endAt: string | null | undefined): boolean {
     return true;
   }
 
-  return endDate.getTime() > Date.now();
+  return endDate.getTime() > nowMs;
 }
 
 export class GetStockManagersService implements IGetStockManagersService {
@@ -35,6 +38,7 @@ export class GetStockManagersService implements IGetStockManagersService {
       page: input.Page ?? 1,
       pageCount: pageSize,
     });
+    const nowMs = Date.now();
 
     return {
       Items: (response.keepers ?? []).map((item) => ({
@@ -46,7 +50,7 @@ export class GetStockManagersService implements IGetStockManagersService {
         StockName: item.stockName ?? "",
         StartAt: item.startAt,
         EndAt: item.endAt,
-        IsActive: isKeeperActive(item.endAt),
+        IsActive: isKeeperActive(item.endAt, nowMs),
       })),
       Page: response.page,
       TotalPages: Math.max(response.pageCount, 1),

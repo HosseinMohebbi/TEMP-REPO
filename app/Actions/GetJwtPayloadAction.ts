@@ -20,6 +20,7 @@ export const getJwtPayloadAction = cache(async (): Promise<JwtPayload | null> =>
   const jwtService = new JwtService();
   const { AccessToken } = jwtService.GetValidAccessToken({
     Token: (await cookies()).get(ACCESS_TOKEN_COOKIE)?.value,
+    NowMs: Date.now(),
   });
 
   if (!AccessToken) {

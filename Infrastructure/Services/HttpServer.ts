@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import { JwtService } from "@/Application/Auth/Services/JwtService";
 import { ACCESS_TOKEN_COOKIE } from "@/Application/Auth/Services/RoleRoutesService";
 import type { ApiResponse } from "@/Application/Repos/Models/ApiResponse";
@@ -10,6 +11,7 @@ const UNAUTHORIZED_MESSAGE = "وارد نشده‌اید. لطفاً دوبار�
 export class HttpServer implements IHttpMethod {
   Fetch = async (url: string, options?: RequestInit): Promise<Response> => {
     try {
+      await connection();
       const accessToken = (await cookies()).get(ACCESS_TOKEN_COOKIE)?.value;
       const response = await this.send(url, options, accessToken);
 
@@ -114,6 +116,7 @@ export class HttpServer implements IHttpMethod {
   private setAccessTokenCookie = async (accessToken: string) => {
     const { MaxAgeSeconds } = new JwtService().GetTokenMaxAgeSeconds({
       Token: accessToken,
+      NowMs: Date.now(),
     });
 
     (await cookies()).set(ACCESS_TOKEN_COOKIE, accessToken, {

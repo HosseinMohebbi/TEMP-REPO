@@ -1,4 +1,5 @@
 import type { GetRolesFromJwtPayloadServiceInputDTO } from "../DTOs/Input/GetRolesFromJwtPayloadServiceInputDTO";
+import type { GetTokenMaxAgeServiceInputDTO } from "../DTOs/Input/GetTokenMaxAgeServiceInputDTO";
 import type { GetValidAccessTokenServiceInputDTO } from "../DTOs/Input/GetValidAccessTokenServiceInputDTO";
 import type { JwtTokenServiceInputDTO } from "../DTOs/Input/JwtTokenServiceInputDTO";
 import type { DecodeJwtPayloadServiceOutputDTO } from "../DTOs/Output/DecodeJwtPayloadServiceOutputDTO";
@@ -17,7 +18,7 @@ export interface IJwtService {
     input: JwtTokenServiceInputDTO,
   ) => GetRolesFromJwtServiceOutputDTO;
   GetTokenMaxAgeSeconds: (
-    input: JwtTokenServiceInputDTO,
+    input: GetTokenMaxAgeServiceInputDTO,
   ) => GetTokenMaxAgeServiceOutputDTO;
   GetValidAccessToken: (
     input: GetValidAccessTokenServiceInputDTO,

@@ -101,7 +101,10 @@ export async function proxy(request: NextRequest) {
   const roleRoutesService = new RoleRoutesService();
 
   const rawToken = request.cookies.get(ACCESS_TOKEN_COOKIE)?.value;
-  let { AccessToken } = jwtService.GetValidAccessToken({ Token: rawToken });
+  let { AccessToken } = jwtService.GetValidAccessToken({
+    Token: rawToken,
+    NowMs: Date.now(),
+  });
   let didRefresh = false;
   let requestHeaders = new Headers(request.headers);
 
@@ -134,6 +137,7 @@ export async function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
   const { MaxAgeSeconds } = jwtService.GetTokenMaxAgeSeconds({
     Token: AccessToken,
+    NowMs: Date.now(),
   });
 
   if (
