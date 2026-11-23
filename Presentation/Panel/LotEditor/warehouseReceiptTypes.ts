@@ -13,9 +13,23 @@ export type WarehouseReceiptItem = {
   UnitId: number;
   UnitName: string;
   UnitCount: number;
+  ColorId: number;
+  ColorName: string;
+  SizeUnitId: number;
+  SizeUnitName: string;
   ReceivedItemCount: string;
   MaxPerOrder: string;
   Description: string;
+};
+
+export type WarehouseReceiptColorOption = {
+  id: number;
+  name: string;
+};
+
+export type WarehouseReceiptSizeUnitOption = {
+  id: number;
+  name: string;
 };
 
 export type WarehouseReceiptProductOption = {

@@ -1,10 +1,19 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type Dispatch,
+  type SetStateAction,
+} from "react";
 import { X } from "lucide-react";
+import type { CreateProductFormData } from "@/Application/Product/DTOs/Input/CreateProductServiceInputDTO";
 import { GetUserService } from "@/Application/Users/Services/GetUserService";
 import { UpdateUserService } from "@/Application/Users/Services/UpdateUserService";
+import { toEnglishDigits } from "@/Application/utils/toPersianDigits";
 import { HttpClient } from "@/Infrastructure/Services/HttpClient";
+import InputField from "@/Presentation/Panel/ui/InputField";
 
 type EditUserModalProps = {
   isOpen: boolean;
@@ -13,8 +22,68 @@ type EditUserModalProps = {
   onUpdated: () => void;
 };
 
-const fieldClassName =
-  "mt-1.5 w-full rounded-xl border border-border bg-surface px-3.5 py-2.5 text-sm text-foreground outline-none transition-colors placeholder:text-muted/70 focus:border-brand focus:bg-white";
+type FieldName =
+  | "FirstName"
+  | "LastName"
+  | "NationalId"
+  | "PhoneNumber"
+  | "UserName"
+  | "Email";
+
+type FieldErrors = Partial<Record<FieldName, string>>;
+
+const EMPTY_FORM: CreateProductFormData = {
+  FirstName: "",
+  LastName: "",
+  NationalId: "",
+  PhoneNumber: "",
+  UserName: "",
+  Email: "",
+};
+
+function getScalar(value: CreateProductFormData[string] | undefined): string {
+  if (value == null || typeof value === "object") {
+    return "";
+  }
+
+  return String(value);
+}
+
+function isValidIranMobile(value: string): boolean {
+  const normalized = toEnglishDigits(value).replace(/[\s-]/g, "");
+  return /^09\d{9}$/.test(normalized);
+}
+
+function mapServerErrorToFields(message: string): FieldErrors {
+  const normalized = message.toLowerCase();
+
+  if (
+    message.includes("کد ملی") ||
+    normalized.includes("nationalid") ||
+    normalized.includes("national id")
+  ) {
+    return { NationalId: message };
+  }
+
+  if (
+    message.includes("تلفن") ||
+    message.includes("تماس") ||
+    message.includes("موبایل") ||
+    normalized.includes("phone")
+  ) {
+    return { PhoneNumber: message };
+  }
+
+  if (
+    message.includes("نام کاربری") ||
+    normalized.includes("username") ||
+    normalized.includes("user name")
+  ) {
+    return { UserName: message };
+  }
+
+  return {};
+}
 
 export function EditUserModal({
   isOpen,
@@ -23,15 +92,37 @@ export function EditUserModal({
   onUpdated,
 }: EditUserModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
-  const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
-  const [nationalId, setNationalId] = useState("");
-  const [phoneNumber, setPhoneNumber] = useState("");
-  const [userName, setUserName] = useState("");
-  const [email, setEmail] = useState("");
+  const [formState, setFormState] = useState<CreateProductFormData>(EMPTY_FORM);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [feedback, setFeedback] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [formKey, setFormKey] = useState(0);
+
+  const setFormStateWithErrorClear: Dispatch<
+    SetStateAction<CreateProductFormData>
+  > = (action) => {
+    setFormState((previous) => {
+      const next = typeof action === "function" ? action(previous) : action;
+      const changedFields = (
+        Object.keys(next) as Array<keyof CreateProductFormData>
+      ).filter((key) => next[key] !== previous[key]);
+
+      if (changedFields.length > 0) {
+        setFieldErrors((current) => {
+          const updated = { ...current };
+          for (const field of changedFields) {
+            if (field in updated) {
+              delete updated[field as FieldName];
+            }
+          }
+          return updated;
+        });
+      }
+
+      return next;
+    });
+  };
 
   useEffect(() => {
     if (!isOpen) {
@@ -57,7 +148,17 @@ export function EditUserModal({
   }, [isOpen, onClose]);
 
   useEffect(() => {
-    if (!isOpen || userId === null) {
+    if (!isOpen) {
+      setFormState(EMPTY_FORM);
+      setFieldErrors({});
+      setFeedback(null);
+      setIsLoading(false);
+      setIsSubmitting(false);
+      setFormKey((current) => current + 1);
+      return;
+    }
+
+    if (userId === null) {
       return;
     }
 
@@ -66,6 +167,7 @@ export function EditUserModal({
     const loadUser = async () => {
       setIsLoading(true);
       setFeedback(null);
+      setFieldErrors({});
 
       try {
         const user = await new GetUserService(new HttpClient()).GetById(userId);
@@ -73,12 +175,15 @@ export function EditUserModal({
           return;
         }
 
-        setFirstName(user.FirstName);
-        setLastName(user.LastName);
-        setNationalId(user.NationalId);
-        setPhoneNumber(user.PhoneNumber);
-        setUserName(user.UserName);
-        setEmail("");
+        setFormState({
+          FirstName: user.FirstName ?? "",
+          LastName: user.LastName ?? "",
+          NationalId: user.NationalId ?? "",
+          PhoneNumber: user.PhoneNumber ?? "",
+          UserName: user.UserName ?? "",
+          Email: "",
+        });
+        setFormKey((current) => current + 1);
       } catch (error) {
         if (!cancelled) {
           setFeedback(
@@ -105,35 +210,77 @@ export function EditUserModal({
     return null;
   }
 
+  const validateForm = (): FieldErrors => {
+    const firstName = getScalar(formState.FirstName).trim();
+    const lastName = getScalar(formState.LastName).trim();
+    const nationalId = toEnglishDigits(
+      getScalar(formState.NationalId).trim(),
+    ).replace(/\s/g, "");
+    const phoneNumber = toEnglishDigits(
+      getScalar(formState.PhoneNumber).trim(),
+    ).replace(/[\s-]/g, "");
+    const userName = getScalar(formState.UserName).trim();
+    const errors: FieldErrors = {};
+
+    if (!firstName) {
+      errors.FirstName = "این فیلد اجباری می‌باشد";
+    }
+    if (!lastName) {
+      errors.LastName = "این فیلد اجباری می‌باشد";
+    }
+    if (!nationalId) {
+      errors.NationalId = "این فیلد اجباری می‌باشد";
+    }
+    if (!phoneNumber) {
+      errors.PhoneNumber = "این فیلد اجباری می‌باشد";
+    } else if (!isValidIranMobile(phoneNumber)) {
+      errors.PhoneNumber = "شماره تلفن وارد شده معتبر نیست.";
+    }
+    if (!userName) {
+      errors.UserName = "این فیلد اجباری می‌باشد";
+    }
+
+    return errors;
+  };
+
   const handleSubmit = async () => {
-    if (
-      !firstName.trim() ||
-      !lastName.trim() ||
-      !nationalId.trim() ||
-      !phoneNumber.trim() ||
-      !userName.trim()
-    ) {
-      setFeedback("لطفاً همه فیلدهای الزامی را تکمیل کنید.");
+    const clientErrors = validateForm();
+    if (Object.keys(clientErrors).length > 0) {
+      setFieldErrors(clientErrors);
+      setFormKey((current) => current + 1);
+      setFeedback(null);
       return;
     }
 
     setIsSubmitting(true);
     setFeedback(null);
+    setFieldErrors({});
 
     const result = await new UpdateUserService(new HttpClient()).Update({
       Id: userId,
-      Name: firstName.trim(),
-      LastName: lastName.trim(),
-      NationalId: nationalId.trim(),
-      PhoneNumber: phoneNumber.trim(),
-      UserName: userName.trim(),
-      Email: email.trim() || undefined,
+      Name: getScalar(formState.FirstName).trim(),
+      LastName: getScalar(formState.LastName).trim(),
+      NationalId: toEnglishDigits(getScalar(formState.NationalId).trim()).replace(
+        /\s/g,
+        "",
+      ),
+      PhoneNumber: toEnglishDigits(
+        getScalar(formState.PhoneNumber).trim(),
+      ).replace(/[\s-]/g, ""),
+      UserName: getScalar(formState.UserName).trim(),
+      Email: getScalar(formState.Email).trim() || undefined,
     });
 
     setIsSubmitting(false);
 
     if (!result.Success) {
-      setFeedback(result.Message);
+      const mapped = mapServerErrorToFields(result.Message);
+      if (Object.keys(mapped).length > 0) {
+        setFieldErrors(mapped);
+        setFeedback(null);
+      } else {
+        setFeedback(result.Message);
+      }
       return;
     }
 
@@ -177,66 +324,118 @@ export function EditUserModal({
         ) : (
           <form
             className="space-y-4"
+            noValidate
             onSubmit={(event) => {
               event.preventDefault();
               void handleSubmit();
             }}
           >
-            <div className="grid gap-4 sm:grid-cols-2">
-              <label className="block text-sm font-bold text-foreground">
-                نام <span className="text-red-500">*</span>
-                <input
-                  value={firstName}
-                  onChange={(event) => setFirstName(event.target.value)}
-                  className={fieldClassName}
+            <div key={formKey} className="grid gap-4 sm:grid-cols-2">
+              <div className="flex w-full flex-col gap-1.5">
+                <InputField
+                  label="نام"
+                  name="FirstName"
+                  placeholder="نام"
+                  state={formState}
+                  setter={setFormStateWithErrorClear}
+                  required
+                  validationMessage="این فیلد اجباری می‌باشد"
                 />
-              </label>
-              <label className="block text-sm font-bold text-foreground">
-                نام خانوادگی <span className="text-red-500">*</span>
-                <input
-                  value={lastName}
-                  onChange={(event) => setLastName(event.target.value)}
-                  className={fieldClassName}
+                {fieldErrors.FirstName ? (
+                  <span className="text-xs text-red-500">
+                    {fieldErrors.FirstName}
+                  </span>
+                ) : null}
+              </div>
+              <div className="flex w-full flex-col gap-1.5">
+                <InputField
+                  label="نام خانوادگی"
+                  name="LastName"
+                  placeholder="نام خانوادگی"
+                  state={formState}
+                  setter={setFormStateWithErrorClear}
+                  required
+                  validationMessage="این فیلد اجباری می‌باشد"
                 />
-              </label>
-              <label className="block text-sm font-bold text-foreground">
-                کد ملی <span className="text-red-500">*</span>
-                <input
-                  value={nationalId}
-                  onChange={(event) => setNationalId(event.target.value)}
-                  className={fieldClassName}
+                {fieldErrors.LastName ? (
+                  <span className="text-xs text-red-500">
+                    {fieldErrors.LastName}
+                  </span>
+                ) : null}
+              </div>
+              <div className="flex w-full flex-col gap-1.5">
+                <InputField
+                  label="کد ملی"
+                  name="NationalId"
+                  placeholder="کد ملی"
+                  state={formState}
+                  setter={setFormStateWithErrorClear}
+                  required
+                  validationMessage="این فیلد اجباری می‌باشد"
                 />
-              </label>
-              <label className="block text-sm font-bold text-foreground">
-                شماره تماس <span className="text-red-500">*</span>
-                <input
-                  value={phoneNumber}
-                  onChange={(event) => setPhoneNumber(event.target.value)}
-                  className={fieldClassName}
+                {fieldErrors.NationalId ? (
+                  <span className="text-xs text-red-500">
+                    {fieldErrors.NationalId}
+                  </span>
+                ) : null}
+              </div>
+              <div className="flex w-full flex-col gap-1.5">
+                <InputField
+                  label="شماره تماس"
+                  name="PhoneNumber"
+                  placeholder="09123456789"
+                  state={formState}
+                  setter={setFormStateWithErrorClear}
+                  required
+                  validationMessage={
+                    !getScalar(formState.PhoneNumber).trim()
+                      ? "این فیلد اجباری می‌باشد"
+                      : "شماره تلفن وارد شده معتبر نیست."
+                  }
+                  validationFunction={(value) =>
+                    isValidIranMobile(String(value))
+                  }
                 />
-              </label>
-              <label className="block text-sm font-bold text-foreground">
-                نام کاربری <span className="text-red-500">*</span>
-                <input
-                  value={userName}
-                  onChange={(event) => setUserName(event.target.value)}
-                  className={fieldClassName}
+                {fieldErrors.PhoneNumber ? (
+                  <span className="text-xs text-red-500">
+                    {fieldErrors.PhoneNumber}
+                  </span>
+                ) : null}
+              </div>
+              <div className="flex w-full flex-col gap-1.5">
+                <InputField
+                  label="نام کاربری"
+                  name="UserName"
+                  placeholder="نام کاربری"
+                  state={formState}
+                  setter={setFormStateWithErrorClear}
+                  required
+                  validationMessage="این فیلد اجباری می‌باشد"
                 />
-              </label>
-              <label className="block text-sm font-bold text-foreground">
-                ایمیل
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
+                {fieldErrors.UserName ? (
+                  <span className="text-xs text-red-500">
+                    {fieldErrors.UserName}
+                  </span>
+                ) : null}
+              </div>
+              <div className="flex w-full flex-col gap-1.5">
+                <InputField
+                  label="ایمیل"
+                  name="Email"
                   placeholder="در صورت عدم تغییر خالی بگذارید"
-                  className={fieldClassName}
+                  state={formState}
+                  setter={setFormStateWithErrorClear}
                 />
-              </label>
+                {fieldErrors.Email ? (
+                  <span className="text-xs text-red-500">
+                    {fieldErrors.Email}
+                  </span>
+                ) : null}
+              </div>
             </div>
 
             {feedback ? (
-              <p className="rounded-xl bg-brand-soft px-3 py-2 text-sm leading-6 text-brand">
+              <p className="rounded-xl bg-red-50 px-3 py-2 text-sm leading-6 text-red-700">
                 {feedback}
               </p>
             ) : null}

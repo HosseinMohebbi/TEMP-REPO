@@ -19,8 +19,10 @@ import { WarehouseReceiptItemForm } from "./WarehouseReceiptItemForm";
 import { WarehouseReceiptItemsTable } from "./WarehouseReceiptItemsTable";
 import {
   computeReceivedItemCount,
+  type WarehouseReceiptColorOption,
   type WarehouseReceiptItem,
   type WarehouseReceiptProductOption,
+  type WarehouseReceiptSizeUnitOption,
   type WarehouseReceiptStockOption,
   type WarehouseReceiptStoragePositionOption,
 } from "./warehouseReceiptTypes";
@@ -39,6 +41,8 @@ const INITIAL_ITEM_STATE: CreateProductFormData = {
   StockId: "",
   StoragePositionId: "",
   Quantity: "",
+  ColorId: "",
+  SizeUnitId: "",
   ReceivedItemCount: "",
   MaxPerOrder: "",
   ItemDescription: "",
@@ -86,6 +90,10 @@ export function WarehouseReceiptPage() {
   const [storagePositions, setStoragePositions] = useState<
     WarehouseReceiptStoragePositionOption[]
   >([]);
+  const [colors, setColors] = useState<WarehouseReceiptColorOption[]>([]);
+  const [sizeUnits, setSizeUnits] = useState<WarehouseReceiptSizeUnitOption[]>(
+    [],
+  );
   const [isLoadingStoragePositions, setIsLoadingStoragePositions] =
     useState(false);
   const [items, setItems] = useState<WarehouseReceiptItem[]>([]);
@@ -107,6 +115,20 @@ export function WarehouseReceiptPage() {
   const handleStocksChange = useCallback(
     (nextStocks: WarehouseReceiptStockOption[]) => {
       setStocks(nextStocks);
+    },
+    [],
+  );
+
+  const handleColorsChange = useCallback(
+    (nextColors: WarehouseReceiptColorOption[]) => {
+      setColors(nextColors);
+    },
+    [],
+  );
+
+  const handleSizeUnitsChange = useCallback(
+    (nextSizeUnits: WarehouseReceiptSizeUnitOption[]) => {
+      setSizeUnits(nextSizeUnits);
     },
     [],
   );
@@ -220,6 +242,10 @@ export function WarehouseReceiptPage() {
     const storagePosition = storagePositions.find(
       (entry) => entry.id === storagePositionId,
     );
+    const colorId = Number(getScalar(itemState.ColorId));
+    const color = colors.find((entry) => entry.id === colorId);
+    const sizeUnitId = Number(getScalar(itemState.SizeUnitId));
+    const sizeUnit = sizeUnits.find((entry) => entry.id === sizeUnitId);
     const quantity = getScalar(itemState.Quantity).trim();
     const receivedItemCount = computeReceivedItemCount(
       quantity,
@@ -230,6 +256,8 @@ export function WarehouseReceiptPage() {
       !product ||
       !stock ||
       !storagePosition ||
+      !color ||
+      !sizeUnit ||
       !quantity ||
       Number(quantity) <= 0 ||
       !receivedItemCount
@@ -254,6 +282,10 @@ export function WarehouseReceiptPage() {
         UnitId: product.productUnit,
         UnitName: getProductUnitLabel(product.productUnit),
         UnitCount: product.productUnitCount,
+        ColorId: color.id,
+        ColorName: color.name,
+        SizeUnitId: sizeUnit.id,
+        SizeUnitName: sizeUnit.name,
         ReceivedItemCount: receivedItemCount,
         MaxPerOrder: getScalar(itemState.MaxPerOrder).trim(),
         Description: getScalar(itemState.ItemDescription).trim(),
@@ -309,6 +341,8 @@ export function WarehouseReceiptPage() {
           StoragePositionId: item.StoragePositionId,
           Count: Number(item.Quantity),
           ProductUnit: item.UnitId,
+          ColorId: item.ColorId,
+          SizeUnitId: item.SizeUnitId,
           Description: item.Description || undefined,
         })),
       });
@@ -359,10 +393,14 @@ export function WarehouseReceiptPage() {
         products={products}
         stocks={stocks}
         storagePositions={storagePositions}
+        colors={colors}
+        sizeUnits={sizeUnits}
         isLoadingStoragePositions={isLoadingStoragePositions}
         formResetKey={itemFormKey}
         onProductsChange={handleProductsChange}
         onStocksChange={handleStocksChange}
+        onColorsChange={handleColorsChange}
+        onSizeUnitsChange={handleSizeUnitsChange}
         onAddToTable={handleAddToTable}
         onStartNewItem={resetItemForm}
       />

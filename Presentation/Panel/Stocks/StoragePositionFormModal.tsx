@@ -1,7 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type Dispatch,
+  type SetStateAction,
+} from "react";
 import { X } from "lucide-react";
+import type { CreateProductFormData } from "@/Application/Product/DTOs/Input/CreateProductServiceInputDTO";
+import InputField from "@/Presentation/Panel/ui/InputField";
 
 type StoragePositionFormModalProps = {
   isOpen: boolean;
@@ -11,8 +19,19 @@ type StoragePositionFormModalProps = {
   onSubmit: (name: string) => Promise<string | null>;
 };
 
-const fieldClassName =
-  "mt-1.5 w-full rounded-xl border border-border bg-surface px-3.5 py-2.5 text-sm text-foreground outline-none transition-colors placeholder:text-muted/70 focus:border-brand focus:bg-white";
+type FieldErrors = Partial<Record<"Name", string>>;
+
+const EMPTY_FORM: CreateProductFormData = {
+  Name: "",
+};
+
+function getScalar(value: CreateProductFormData[string] | undefined): string {
+  if (value == null || typeof value === "object") {
+    return "";
+  }
+
+  return String(value);
+}
 
 export function StoragePositionFormModal({
   isOpen,
@@ -22,13 +41,36 @@ export function StoragePositionFormModal({
   onSubmit,
 }: StoragePositionFormModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
-  const [name, setName] = useState("");
+  const [formState, setFormState] = useState<CreateProductFormData>(EMPTY_FORM);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [feedback, setFeedback] = useState<string | null>(null);
   const [isSuccess, setIsSuccess] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [formKey, setFormKey] = useState(0);
 
   const title =
     mode === "create" ? "افزودن موقعیت جدید" : "ویرایش موقعیت انبارش";
+
+  const setFormStateWithErrorClear: Dispatch<
+    SetStateAction<CreateProductFormData>
+  > = (action) => {
+    setFormState((previous) => {
+      const next = typeof action === "function" ? action(previous) : action;
+
+      if (next.Name !== previous.Name) {
+        setFieldErrors((current) => {
+          if (!current.Name) {
+            return current;
+          }
+          const updated = { ...current };
+          delete updated.Name;
+          return updated;
+        });
+      }
+
+      return next;
+    });
+  };
 
   useEffect(() => {
     if (!isOpen) {
@@ -59,10 +101,12 @@ export function StoragePositionFormModal({
       return;
     }
 
-    setName(initialName);
+    setFormState({ Name: initialName });
+    setFieldErrors({});
     setFeedback(null);
     setIsSuccess(false);
     setIsSubmitting(false);
+    setFormKey((current) => current + 1);
   }, [isOpen, initialName]);
 
   if (!isOpen) {
@@ -70,17 +114,22 @@ export function StoragePositionFormModal({
   }
 
   const handleSubmit = async () => {
-    if (!name.trim()) {
+    const name = getScalar(formState.Name).trim();
+
+    if (!name) {
+      setFieldErrors({ Name: "این فیلد اجباری می‌باشد" });
+      setFormKey((current) => current + 1);
       setIsSuccess(false);
-      setFeedback("نام موقعیت انبارش الزامی است.");
+      setFeedback(null);
       return;
     }
 
     setIsSubmitting(true);
     setFeedback(null);
+    setFieldErrors({});
     setIsSuccess(false);
 
-    const errorMessage = await onSubmit(name.trim());
+    const errorMessage = await onSubmit(name);
     setIsSubmitting(false);
 
     if (errorMessage) {
@@ -131,19 +180,26 @@ export function StoragePositionFormModal({
 
         <form
           className="space-y-4"
+          noValidate
           onSubmit={(event) => {
             event.preventDefault();
             void handleSubmit();
           }}
         >
-          <label className="block text-sm font-bold text-foreground">
-            نام موقعیت انبارش <span className="text-red-500">*</span>
-            <input
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              className={fieldClassName}
+          <div key={formKey} className="flex w-full flex-col gap-1.5">
+            <InputField
+              label="نام موقعیت انبارش"
+              name="Name"
+              placeholder="نام موقعیت انبارش"
+              state={formState}
+              setter={setFormStateWithErrorClear}
+              required
+              validationMessage="این فیلد اجباری می‌باشد"
             />
-          </label>
+            {fieldErrors.Name ? (
+              <span className="text-xs text-red-500">{fieldErrors.Name}</span>
+            ) : null}
+          </div>
 
           {feedback ? (
             <p

@@ -6,6 +6,8 @@ export interface CreateStockReceiptServiceItemInputDTO {
   StoragePositionId: number;
   Count: number;
   ProductUnit: ProductUnit;
+  ColorId: number;
+  SizeUnitId: number;
   Description?: string;
 }
 

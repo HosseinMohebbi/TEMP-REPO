@@ -38,6 +38,12 @@ export function WarehouseReceiptItemsTable({
                 واحد
               </th>
               <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
+                رنگ
+              </th>
+              <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
+                سایز
+              </th>
+              <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
                 تعداد قلم دریافتی
               </th>
               <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
@@ -55,7 +61,7 @@ export function WarehouseReceiptItemsTable({
             {items.length === 0 ? (
               <tr>
                 <td
-                  colSpan={10}
+                  colSpan={12}
                   className="px-4 py-12 text-center text-muted"
                 >
                   هنوز کالایی به این رسید اضافه نشده است.
@@ -84,6 +90,12 @@ export function WarehouseReceiptItemsTable({
                   </td>
                   <td className="whitespace-nowrap px-3 py-3 text-foreground sm:px-4">
                     {item.UnitName}
+                  </td>
+                  <td className="whitespace-nowrap px-3 py-3 text-foreground sm:px-4">
+                    {toPersianDigits(item.ColorName)}
+                  </td>
+                  <td className="whitespace-nowrap px-3 py-3 text-foreground sm:px-4">
+                    {toPersianDigits(item.SizeUnitName)}
                   </td>
                   <td className="whitespace-nowrap px-3 py-3 text-foreground sm:px-4">
                     {toPersianDigits(item.ReceivedItemCount)}

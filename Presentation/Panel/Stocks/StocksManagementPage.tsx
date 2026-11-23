@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Plus } from "lucide-react";
 import type { GetAllStocksItemServiceOutputDTO } from "@/Application/Stocks/DTOs/Output/GetAllStocksServiceOutputDTO";
 import { DeleteStockService } from "@/Application/Stocks/Services/DeleteStockService";
 import { GetAllStocksService } from "@/Application/Stocks/Services/GetAllStocksService";
@@ -12,9 +12,11 @@ import { CreateStockModal } from "./CreateStockModal";
 import { EditStockModal } from "./EditStockModal";
 import { StockManagersModal } from "./StockManagersModal";
 import type { StockManagerRole } from "./StockManagersPage";
+import StocksContainerHeader from "./StocksContainerHeader";
+import StocksContainerItem from "./StocksContainerItem";
 import { StoragePositionsModal } from "./StoragePositionsModal";
 
-const PAGE_SIZE = 10;
+const PAGE_SIZE_OPTIONS = [5, 10, 15, 20] as const;
 
 type StockActionTarget = {
   stockId: number;
@@ -25,46 +27,12 @@ type ManagersActionTarget = StockActionTarget & {
   role: StockManagerRole;
 };
 
-function TagList({ items }: { items: string[] }) {
-  if (items.length === 0) {
-    return null;
-  }
-
-  return (
-    <div className="flex flex-wrap gap-1.5">
-      {items.map((item) => (
-        <span
-          key={item}
-          className="inline-flex max-w-full truncate rounded-md bg-slate-100 px-2 py-1 text-xs text-slate-700"
-        >
-          {toPersianDigits(item)}
-        </span>
-      ))}
-    </div>
-  );
-}
-
-function ColumnActionButton({
-  onClick,
-  children,
-}: {
-  onClick: () => void;
-  children: ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="mt-2 inline-block cursor-pointer text-xs font-medium text-sky-600 underline underline-offset-2 transition-colors hover:text-sky-800"
-    >
-      {children}
-    </button>
-  );
-}
-
 export function StocksManagementPage() {
   const [stocks, setStocks] = useState<GetAllStocksItemServiceOutputDTO[]>([]);
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState<(typeof PAGE_SIZE_OPTIONS)[number]>(
+    10,
+  );
   const [totalPages, setTotalPages] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
@@ -82,14 +50,14 @@ export function StocksManagementPage() {
   const [managersTarget, setManagersTarget] =
     useState<ManagersActionTarget | null>(null);
 
-  const loadStocks = async (targetPage = page) => {
+  const loadStocks = async (targetPage = page, targetPageSize = pageSize) => {
     setIsLoading(true);
     setError(null);
 
     try {
       const result = await new GetAllStocksService(new HttpClient()).GetAll({
         Page: targetPage,
-        PageCount: PAGE_SIZE,
+        PageCount: targetPageSize,
       });
 
       setStocks(result.Items);
@@ -108,8 +76,21 @@ export function StocksManagementPage() {
   };
 
   useEffect(() => {
-    void loadStocks(1);
-  }, []);
+    void loadStocks(page, pageSize);
+  }, [page, pageSize]);
+
+  const pageNumbers = Array.from(
+    { length: totalPages },
+    (_, index) => index + 1,
+  ).filter((pageNumber) => {
+    if (totalPages <= 7) {
+      return true;
+    }
+    if (pageNumber === 1 || pageNumber === totalPages) {
+      return true;
+    }
+    return Math.abs(pageNumber - page) <= 1;
+  });
 
   const handleDelete = async () => {
     if (!deletingStock) {
@@ -132,20 +113,15 @@ export function StocksManagementPage() {
 
     setStatusMessage(result.Message);
     setDeletingStock(null);
-    await loadStocks(page);
+    await loadStocks(page, pageSize);
   };
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
-        <div>
-          <h1 className="text-lg font-bold text-brand sm:text-xl">
-            مدیریت انبار
-          </h1>
-          <p className="mt-1 text-sm text-muted">
-            {toPersianDigits(totalCount)} انبار
-          </p>
-        </div>
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+        <h1 className="text-lg font-bold text-foreground sm:text-xl">
+          لیست انبارها
+        </h1>
         <button
           type="button"
           onClick={() => setIsCreateOpen(true)}
@@ -154,6 +130,31 @@ export function StocksManagementPage() {
           <Plus className="size-4" aria-hidden strokeWidth={2} />
           تعریف انبار
         </button>
+      </div>
+
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-sm text-muted">
+          مجموع {toPersianDigits(totalCount)} انبار
+        </p>
+        <label className="inline-flex items-center gap-2 text-sm text-foreground">
+          تعداد نمایش در صفحه
+          <select
+            value={pageSize}
+            onChange={(event) => {
+              setPageSize(
+                Number(event.target.value) as (typeof PAGE_SIZE_OPTIONS)[number],
+              );
+              setPage(1);
+            }}
+            className="rounded-lg border border-border bg-white px-2.5 py-1.5 text-sm outline-none focus:border-brand"
+          >
+            {PAGE_SIZE_OPTIONS.map((size) => (
+              <option key={size} value={size}>
+                {toPersianDigits(size)}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
 
       {statusMessage ? (
@@ -168,185 +169,120 @@ export function StocksManagementPage() {
         </p>
       ) : null}
 
-      <div className="overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
-        <div className="-mx-px overflow-x-auto">
-          <table className="min-w-[64rem] w-full text-sm">
-            <thead>
-              <tr className="border-b border-border bg-white">
-                <th className="whitespace-nowrap px-3 py-3.5 text-start text-sm font-bold text-brand sm:px-4">
-                  ردیف
-                </th>
-                <th className="whitespace-nowrap px-3 py-3.5 text-start text-sm font-bold text-brand sm:px-4">
-                  نام انبار
-                </th>
-                <th className="whitespace-nowrap px-3 py-3.5 text-start text-sm font-bold text-brand sm:px-4">
-                  آدرس
-                </th>
-                <th className="whitespace-nowrap px-3 py-3.5 text-start text-sm font-bold text-brand sm:px-4">
-                  موقعیت‌های انبارش
-                </th>
-                <th className="whitespace-nowrap px-3 py-3.5 text-start text-sm font-bold text-brand sm:px-4">
-                  انباردار
-                </th>
-                <th className="whitespace-nowrap px-3 py-3.5 text-start text-sm font-bold text-brand sm:px-4">
-                  مدیر انبار
-                </th>
-                <th className="whitespace-nowrap px-3 py-3.5 text-start text-sm font-bold text-brand sm:px-4">
-                  عملیات
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {isLoading ? (
-                <tr>
-                  <td
-                    colSpan={7}
-                    className="px-4 py-10 text-center text-muted"
-                  >
-                    در حال بارگذاری...
-                  </td>
-                </tr>
-              ) : stocks.length === 0 ? (
-                <tr>
-                  <td
-                    colSpan={7}
-                    className="px-4 py-10 text-center text-muted"
-                  >
-                    انباری ثبت نشده است. برای شروع، انبار جدید تعریف کنید.
-                  </td>
-                </tr>
-              ) : (
-                stocks.map((stock, index) => {
-                  const hasActiveManager = stock.Managers.length > 0;
-                  const hasPositions = stock.StoragePositions.length > 0;
-                  const managerNames = stock.Managers.map((item) => item.Name);
+      <div className="rounded-2xl border border-border bg-white p-4 shadow-sm sm:p-5">
+        <div className="overflow-x-auto rounded-xl border border-border">
+          <div className="w-full min-w-[72rem]">
+            <StocksContainerHeader />
+            {isLoading ? (
+              <p className="px-4 py-8 text-center text-sm text-muted">
+                در حال بارگذاری...
+              </p>
+            ) : stocks.length === 0 ? (
+              <p className="px-4 py-8 text-center text-sm text-muted">
+                انباری ثبت نشده است. برای شروع، انبار جدید تعریف کنید.
+              </p>
+            ) : (
+              stocks.map((stock, index) => {
+                const hasActiveManager = stock.Managers.length > 0;
+                const hasPositions = stock.StoragePositions.length > 0;
+                const managerNames = stock.Managers.map((item) => item.Name);
 
-                  return (
-                    <tr
-                      key={stock.Id}
-                      className="border-b border-border last:border-b-0"
-                    >
-                      <td className="whitespace-nowrap px-3 py-4 align-top text-foreground sm:px-4">
-                        {toPersianDigits((page - 1) * PAGE_SIZE + index + 1)}
-                      </td>
-                      <td className="whitespace-nowrap px-3 py-4 align-top font-medium text-foreground sm:px-4">
-                        {toPersianDigits(stock.Name)}
-                      </td>
-                      <td className="max-w-[16rem] px-3 py-4 align-top text-foreground sm:px-4">
-                        <span className="line-clamp-3 leading-6">
-                          {toPersianDigits(stock.Address)}
-                        </span>
-                      </td>
-                      <td className="min-w-[11rem] px-3 py-4 align-top sm:px-4">
-                        <TagList
-                          items={stock.StoragePositions.map((item) => item.Name)}
-                        />
-                        <ColumnActionButton
-                          onClick={() =>
-                            setPositionsTarget({
-                              stockId: stock.Id,
-                              stockName: stock.Name,
-                            })
-                          }
-                        >
-                          {hasPositions
-                            ? "ویرایش موقعیت‌های انبارش"
-                            : "ثبت موقعیت‌های انبارش"}
-                        </ColumnActionButton>
-                      </td>
-                      <td className="min-w-[9rem] px-3 py-4 align-top sm:px-4">
-                        <TagList items={managerNames} />
-                        <ColumnActionButton
-                          onClick={() =>
-                            setManagersTarget({
-                              stockId: stock.Id,
-                              stockName: stock.Name,
-                              role: "storekeeper",
-                            })
-                          }
-                        >
-                          {hasActiveManager
-                            ? "ویرایش انباردار"
-                            : "تعریف انباردار"}
-                        </ColumnActionButton>
-                      </td>
-                      <td className="min-w-[9rem] px-3 py-4 align-top sm:px-4">
-                        <TagList items={managerNames} />
-                        <ColumnActionButton
-                          onClick={() =>
-                            setManagersTarget({
-                              stockId: stock.Id,
-                              stockName: stock.Name,
-                              role: "manager",
-                            })
-                          }
-                        >
-                          {hasActiveManager
-                            ? "ویرایش مدیر انبار"
-                            : "تعریف مدیر انبار"}
-                        </ColumnActionButton>
-                      </td>
-                      <td className="whitespace-nowrap px-3 py-4 align-top sm:px-4">
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setDeleteFeedback(null);
-                              setDeletingStock(stock);
-                            }}
-                            className="inline-flex size-8 cursor-pointer items-center justify-center rounded-full bg-red-50 text-red-600 transition-colors hover:bg-red-100"
-                            aria-label="حذف انبار"
-                          >
-                            <Trash2
-                              className="size-3.5"
-                              aria-hidden
-                              strokeWidth={1.8}
-                            />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setEditingStock(stock)}
-                            className="inline-flex size-8 cursor-pointer items-center justify-center rounded-full bg-sky-50 text-sky-600 transition-colors hover:bg-sky-100"
-                            aria-label="ویرایش انبار"
-                          >
-                            <Pencil
-                              className="size-3.5"
-                              aria-hidden
-                              strokeWidth={1.8}
-                            />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
+                return (
+                  <StocksContainerItem
+                    key={stock.Id}
+                    rowNumber={(page - 1) * pageSize + index + 1}
+                    name={stock.Name}
+                    address={stock.Address}
+                    storagePositionNames={stock.StoragePositions.map(
+                      (item) => item.Name,
+                    )}
+                    storekeeperNames={managerNames}
+                    managerNames={managerNames}
+                    hasPositions={hasPositions}
+                    hasStorekeeper={hasActiveManager}
+                    hasManager={hasActiveManager}
+                    onEditPositions={() =>
+                      setPositionsTarget({
+                        stockId: stock.Id,
+                        stockName: stock.Name,
+                      })
+                    }
+                    onEditStorekeeper={() =>
+                      setManagersTarget({
+                        stockId: stock.Id,
+                        stockName: stock.Name,
+                        role: "storekeeper",
+                      })
+                    }
+                    onEditManager={() =>
+                      setManagersTarget({
+                        stockId: stock.Id,
+                        stockName: stock.Name,
+                        role: "manager",
+                      })
+                    }
+                    onEdit={() => setEditingStock(stock)}
+                    onDelete={() => {
+                      setDeleteFeedback(null);
+                      setDeletingStock(stock);
+                    }}
+                  />
+                );
+              })
+            )}
+          </div>
         </div>
 
-        <div className="flex flex-col gap-3 border-t border-border px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-4">
-          <p className="text-xs text-muted">
+        <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm text-muted">
             صفحه {toPersianDigits(page)} از {toPersianDigits(totalPages)}
           </p>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               disabled={page <= 1 || isLoading}
-              onClick={() => {
-                void loadStocks(page - 1);
-              }}
-              className="flex-1 rounded-lg border border-border px-3 py-1.5 text-xs transition-colors hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
+              onClick={() => setPage((current) => Math.max(1, current - 1))}
+              className="inline-flex cursor-pointer items-center justify-center rounded-xl border border-border bg-white px-3 py-2 text-sm text-foreground transition-colors hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50"
             >
               قبلی
             </button>
+
+            {pageNumbers.map((pageNumber, index) => {
+              const previous = pageNumbers[index - 1];
+              const showEllipsis =
+                previous != null && pageNumber - previous > 1;
+
+              return (
+                <span
+                  key={pageNumber}
+                  className="inline-flex items-center gap-2"
+                >
+                  {showEllipsis ? (
+                    <span className="px-1 text-sm text-muted">…</span>
+                  ) : null}
+                  <button
+                    type="button"
+                    disabled={isLoading}
+                    onClick={() => setPage(pageNumber)}
+                    className={`inline-flex min-w-9 cursor-pointer items-center justify-center rounded-xl px-2.5 py-2 text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+                      pageNumber === page
+                        ? "bg-brand text-white"
+                        : "border border-border bg-white text-foreground hover:bg-surface"
+                    }`}
+                  >
+                    {toPersianDigits(pageNumber)}
+                  </button>
+                </span>
+              );
+            })}
+
             <button
               type="button"
               disabled={page >= totalPages || isLoading}
-              onClick={() => {
-                void loadStocks(page + 1);
-              }}
-              className="flex-1 rounded-lg border border-border px-3 py-1.5 text-xs transition-colors hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
+              onClick={() =>
+                setPage((current) => Math.min(totalPages, current + 1))
+              }
+              className="inline-flex cursor-pointer items-center justify-center rounded-xl border border-border bg-white px-3 py-2 text-sm text-foreground transition-colors hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50"
             >
               بعدی
             </button>
@@ -359,7 +295,8 @@ export function StocksManagementPage() {
         onClose={() => setIsCreateOpen(false)}
         onCreated={() => {
           setStatusMessage("انبار با موفقیت ثبت شد.");
-          void loadStocks(1);
+          setPage(1);
+          void loadStocks(1, pageSize);
         }}
       />
 
@@ -371,7 +308,7 @@ export function StocksManagementPage() {
         onClose={() => setEditingStock(null)}
         onUpdated={() => {
           setStatusMessage("اطلاعات انبار با موفقیت به‌روزرسانی شد.");
-          void loadStocks(page);
+          void loadStocks(page, pageSize);
         }}
       />
 
@@ -381,7 +318,7 @@ export function StocksManagementPage() {
         stockName={positionsTarget?.stockName ?? ""}
         onClose={() => setPositionsTarget(null)}
         onChanged={() => {
-          void loadStocks(page);
+          void loadStocks(page, pageSize);
         }}
       />
 
@@ -392,7 +329,7 @@ export function StocksManagementPage() {
         role={managersTarget?.role ?? "manager"}
         onClose={() => setManagersTarget(null)}
         onChanged={() => {
-          void loadStocks(page);
+          void loadStocks(page, pageSize);
         }}
       />
 

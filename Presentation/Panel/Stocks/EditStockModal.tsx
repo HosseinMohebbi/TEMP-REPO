@@ -1,9 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type Dispatch,
+  type SetStateAction,
+} from "react";
 import { X } from "lucide-react";
+import type { CreateProductFormData } from "@/Application/Product/DTOs/Input/CreateProductServiceInputDTO";
 import { UpdateStockService } from "@/Application/Stocks/Services/UpdateStockService";
 import { HttpClient } from "@/Infrastructure/Services/HttpClient";
+import InputField from "@/Presentation/Panel/ui/InputField";
+import TextAreaField from "@/Presentation/Panel/ui/TextAreaField";
 
 type EditStockModalProps = {
   isOpen: boolean;
@@ -14,8 +23,21 @@ type EditStockModalProps = {
   onUpdated: () => void;
 };
 
-const fieldClassName =
-  "mt-1.5 w-full rounded-xl border border-border bg-surface px-3.5 py-2.5 text-sm text-foreground outline-none transition-colors placeholder:text-muted/70 focus:border-brand focus:bg-white";
+type FieldName = "Name" | "Address";
+type FieldErrors = Partial<Record<FieldName, string>>;
+
+const EMPTY_FORM: CreateProductFormData = {
+  Name: "",
+  Address: "",
+};
+
+function getScalar(value: CreateProductFormData[string] | undefined): string {
+  if (value == null || typeof value === "object") {
+    return "";
+  }
+
+  return String(value);
+}
 
 export function EditStockModal({
   isOpen,
@@ -26,10 +48,36 @@ export function EditStockModal({
   onUpdated,
 }: EditStockModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
-  const [name, setName] = useState("");
-  const [address, setAddress] = useState("");
+  const [formState, setFormState] = useState<CreateProductFormData>(EMPTY_FORM);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [feedback, setFeedback] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [formKey, setFormKey] = useState(0);
+
+  const setFormStateWithErrorClear: Dispatch<
+    SetStateAction<CreateProductFormData>
+  > = (action) => {
+    setFormState((previous) => {
+      const next = typeof action === "function" ? action(previous) : action;
+      const changedFields = (
+        Object.keys(next) as Array<keyof CreateProductFormData>
+      ).filter((key) => next[key] !== previous[key]);
+
+      if (changedFields.length > 0) {
+        setFieldErrors((current) => {
+          const updated = { ...current };
+          for (const field of changedFields) {
+            if (field in updated) {
+              delete updated[field as FieldName];
+            }
+          }
+          return updated;
+        });
+      }
+
+      return next;
+    });
+  };
 
   useEffect(() => {
     if (!isOpen) {
@@ -56,32 +104,58 @@ export function EditStockModal({
 
   useEffect(() => {
     if (!isOpen) {
+      setFormState(EMPTY_FORM);
+      setFieldErrors({});
+      setFeedback(null);
+      setIsSubmitting(false);
+      setFormKey((current) => current + 1);
       return;
     }
 
-    setName(initialName);
-    setAddress(initialAddress);
+    setFormState({
+      Name: initialName,
+      Address: initialAddress,
+    });
+    setFieldErrors({});
     setFeedback(null);
     setIsSubmitting(false);
+    setFormKey((current) => current + 1);
   }, [isOpen, initialName, initialAddress]);
 
   if (!isOpen || stockId === null) {
     return null;
   }
 
+  const validateForm = (): FieldErrors => {
+    const errors: FieldErrors = {};
+
+    if (!getScalar(formState.Name).trim()) {
+      errors.Name = "این فیلد اجباری می‌باشد";
+    }
+    if (!getScalar(formState.Address).trim()) {
+      errors.Address = "این فیلد اجباری می‌باشد";
+    }
+
+    return errors;
+  };
+
   const handleSubmit = async () => {
-    if (!name.trim() || !address.trim()) {
-      setFeedback("لطفاً همه فیلدهای الزامی را تکمیل کنید.");
+    const clientErrors = validateForm();
+    if (Object.keys(clientErrors).length > 0) {
+      setFieldErrors(clientErrors);
+      setFormKey((current) => current + 1);
+      setFeedback(null);
       return;
     }
 
     setIsSubmitting(true);
     setFeedback(null);
+    setFieldErrors({});
 
     const result = await new UpdateStockService(new HttpClient()).Update({
       Id: stockId,
-      Name: name.trim(),
-      Address: address.trim(),
+      Name: getScalar(formState.Name).trim(),
+      Address: getScalar(formState.Address).trim(),
     });
 
     setIsSubmitting(false);
@@ -126,29 +200,45 @@ export function EditStockModal({
 
         <form
           className="space-y-4"
+          noValidate
           onSubmit={(event) => {
             event.preventDefault();
             void handleSubmit();
           }}
         >
-          <label className="block text-sm font-bold text-foreground">
-            نام انبار <span className="text-red-500">*</span>
-            <input
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              className={fieldClassName}
-            />
-          </label>
+          <div key={formKey} className="space-y-4">
+            <div className="flex w-full flex-col gap-1.5">
+              <InputField
+                label="نام انبار"
+                name="Name"
+                placeholder="نام انبار"
+                state={formState}
+                setter={setFormStateWithErrorClear}
+                required
+                validationMessage="این فیلد اجباری می‌باشد"
+              />
+              {fieldErrors.Name ? (
+                <span className="text-xs text-red-500">{fieldErrors.Name}</span>
+              ) : null}
+            </div>
 
-          <label className="block text-sm font-bold text-foreground">
-            آدرس <span className="text-red-500">*</span>
-            <textarea
-              value={address}
-              onChange={(event) => setAddress(event.target.value)}
-              rows={3}
-              className={fieldClassName}
-            />
-          </label>
+            <div className="flex w-full flex-col gap-1.5">
+              <TextAreaField
+                label="آدرس"
+                name="Address"
+                placeholder="آدرس"
+                state={formState}
+                setter={setFormStateWithErrorClear}
+                required
+                validationMessage="این فیلد اجباری می‌باشد"
+              />
+              {fieldErrors.Address ? (
+                <span className="text-xs text-red-500">
+                  {fieldErrors.Address}
+                </span>
+              ) : null}
+            </div>
+          </div>
 
           {feedback ? (
             <p className="rounded-xl bg-red-50 px-3 py-2 text-sm leading-6 text-red-700">
