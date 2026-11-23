@@ -231,6 +231,13 @@ const staffSidebarItems: PanelSidebarItem[] = [
     roles: [...ADMIN_ROLES],
   },
   {
+    id: "cart",
+    title: "سبد خرید",
+    icon: "cart",
+    path: "/panel/cart",
+    roles: [...ADMIN_ROLES],
+  },
+  {
     id: "admin-stock",
     title: "موجودی و قفسه‌بندی",
     icon: "box",
@@ -339,6 +346,13 @@ const donorSidebarItems: PanelSidebarItem[] = [
     title: "فروشگاه / حمایت از کالا",
     icon: "bag",
     path: "/panel/shop",
+    roles: [UserRole.SUPPLIER],
+  },
+  {
+    id: "cart",
+    title: "سبد خرید",
+    icon: "cart",
+    path: "/panel/cart",
     roles: [UserRole.SUPPLIER],
   },
   {

@@ -49,7 +49,7 @@ const ProvidersContainer = ({
 
         const mapped = result.Providers.map((item, index) => ({
           ...item,
-          Name: `تأمین‌کننده ${index + 1}`,
+          Name: item.Name?.trim() || `تأمین‌کننده ${index + 1}`,
         }));
 
         setProviders(mapped);
@@ -129,7 +129,7 @@ const ProvidersContainer = ({
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           {providers.map((provider, index) => (
             <ProviderCard
-              key={`${provider.Name}-${index}`}
+              key={provider.Id || `${provider.Name}-${index}`}
               name={provider.Name}
               inStock={provider.InStock}
               maxOrderCount={provider.MaxOrdersCount}

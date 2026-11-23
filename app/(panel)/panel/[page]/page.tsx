@@ -14,7 +14,6 @@ const PAGE_TITLES: Record<string, string> = {
   "admin-stock": "موجودی و قفسه‌بندی",
   analytics: "گزارش‌های مدیریتی",
   "group-entry": "پروفایل گروه",
-  cart: "سبد خرید",
   "v3-orders": "پیگیری سفارش‌ها",
   distribution: "گزارش توزیع",
   support: "پشتیبانی",
