@@ -6,6 +6,7 @@ import type { AttributeMutationServiceOutputDTO } from "../DTOs/Output/Attribute
 export type ProductSubCategoryItemDTO = {
   Id: number;
   Name: string;
+  Code: string;
   ImageFileId: number;
   ParentId: number;
   ParentName: string;
@@ -27,6 +28,7 @@ export class ProductSubCategoriesService {
     return items.map((item) => ({
       Id: item.id,
       Name: item.name ?? "",
+      Code: item.code ?? "",
       ImageFileId: item.imageFileId ?? 0,
       ParentId: item.parentId,
       ParentName: item.parentName ?? "",
@@ -35,12 +37,14 @@ export class ProductSubCategoriesService {
 
   Create = async (input: {
     Name: string;
+    Code: string;
     ImageFileId: number;
     ProductCategoryId: number;
   }): Promise<AttributeMutationServiceOutputDTO> => {
     try {
       await this.repo.Attributes.CreateProductSubCategory({
         productSubCategoryName: input.Name,
+        code: input.Code,
         imageFileId: input.ImageFileId,
         productCategoryId: input.ProductCategoryId,
       });
@@ -57,12 +61,14 @@ export class ProductSubCategoriesService {
   Update = async (input: {
     Id: number;
     Name: string;
+    Code: string;
     ImageFileId: number;
     ProductCategoryId: number;
   }): Promise<AttributeMutationServiceOutputDTO> => {
     try {
       await this.repo.Attributes.UpdateProductSubCategory(input.Id, {
         productSubCategoryName: input.Name,
+        code: input.Code,
         imageFileId: input.ImageFileId,
         productCategoryId: input.ProductCategoryId,
       });

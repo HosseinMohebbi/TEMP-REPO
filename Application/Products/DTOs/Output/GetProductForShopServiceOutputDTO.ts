@@ -3,6 +3,12 @@ export type GetProductForShopNamedItemServiceOutputDTO = {
   Name: string;
 };
 
+export type GetProductForShopCategoryItemServiceOutputDTO = {
+  Id: number;
+  Name: string;
+  Code: string;
+};
+
 export type GetProductForShopImageItemServiceOutputDTO = {
   Id: number;
   FileId: number;
@@ -19,8 +25,9 @@ export type GetProductForShopServiceOutputDTO = {
   Name: string;
   Description: string;
   Type: string;
-  Category: GetProductForShopNamedItemServiceOutputDTO | null;
-  SubCategory: GetProductForShopNamedItemServiceOutputDTO | null;
+  ProductCode: string | null;
+  Category: GetProductForShopCategoryItemServiceOutputDTO | null;
+  SubCategory: GetProductForShopCategoryItemServiceOutputDTO | null;
   Brands: GetProductForShopNamedItemServiceOutputDTO[];
   Sizes: GetProductForShopNamedItemServiceOutputDTO[];
   Colors: GetProductForShopNamedItemServiceOutputDTO[];

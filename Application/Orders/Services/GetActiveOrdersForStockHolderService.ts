@@ -34,6 +34,7 @@ export class GetActiveOrdersForStockHolderService
           Id: item.id,
           ProductId: item.productId,
           ProductName: item.productName,
+          ProductCode: item.productCode ?? null,
           ProviderId: item.providerId,
           ProviderName: item.providerName,
           Count: item.count,

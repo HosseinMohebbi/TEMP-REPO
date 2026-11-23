@@ -1,9 +1,11 @@
 export type GetProductCategoryServiceOutputDTO = {
   Id: number;
   Name: string;
+  Code: string;
   SubCategory: {
     Id: number;
     Name: string;
+    Code: string;
   } | null;
 };
 
@@ -32,6 +34,7 @@ export type GetProductServiceCostCategoryServiceOutputDTO = {
 
 export type GetProductServiceOutputDTO = {
   ProductName: string;
+  ProductCode: string | null;
   ProductDescription: string;
   BarcodeFileId: number | null;
   Categories: GetProductCategoryServiceOutputDTO[];

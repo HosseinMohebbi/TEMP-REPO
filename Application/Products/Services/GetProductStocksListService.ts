@@ -25,6 +25,7 @@ export class GetProductStocksListService implements IGetProductStocksListService
     return {
       ProductId: response.productId,
       ProductName: response.productName,
+      ProductCode: response.productCode ?? null,
       Stocks: (response.stocks ?? []).map((item) => ({
         StockId: item.stockId,
         StockName: item.stockName,

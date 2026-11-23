@@ -30,7 +30,7 @@ const OrdersListContainer = async ({ orderId }: OrdersListContainerProps) => {
     items = result.Items.map((item) => ({
       id: item.Id,
       productName: item.Name || "—",
-      productCode: String(item.ProductId),
+      productCode: item.ProductCode || String(item.ProductId),
       providerName: item.Provider || "—",
       requiredCount: item.Count,
       scannedCount: item.StockOutboundCount,

@@ -5,6 +5,7 @@ import { Repository } from "@/Infrastructure/Repositories/Repository";
 export type ProductMainCategoryItemDTO = {
   Id: number;
   Name: string;
+  Code: string;
   ImageFileId: number | null;
 };
 
@@ -20,6 +21,7 @@ export class ProductMainCategoriesService {
     return items.map((item) => ({
       Id: item.id,
       Name: item.name ?? "",
+      Code: item.code ?? "",
       ImageFileId: item.imageFileId ?? null,
     }));
   };

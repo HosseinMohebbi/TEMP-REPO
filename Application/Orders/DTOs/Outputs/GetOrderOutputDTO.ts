@@ -4,6 +4,7 @@ export type GetOrderItemOutputDTO = {
   Id: number;
   ProductId: number;
   ProductName: string;
+  ProductCode: string | null;
   ProviderId: number;
   ProviderName: string;
   Count: number;

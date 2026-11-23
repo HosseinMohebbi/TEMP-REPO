@@ -42,6 +42,7 @@ type TableRow = {
 
 const emptyForm: AttributeValueFormState = {
   Name: "",
+  Code: "",
   MainColor: "",
   ProductCategoryId: "",
   SubCategoryId: "",
@@ -183,6 +184,7 @@ export function BaseInformationPage() {
             Raw: {
               Id: item.Id,
               Name: item.Name,
+              Code: "",
               MainColor: String(item.MainColor),
               ProductCategoryId: "",
               SubCategoryId: "",
@@ -203,6 +205,7 @@ export function BaseInformationPage() {
             Raw: {
               Id: item.Id,
               Name: item.Name,
+              Code: item.Code ?? "",
               MainColor: "",
               ProductCategoryId: String(item.ParentId || categoryId),
               SubCategoryId: "",
@@ -221,6 +224,7 @@ export function BaseInformationPage() {
             Raw: {
               Id: item.Id,
               Name: item.Name,
+              Code: "",
               MainColor: "",
               ProductCategoryId: categoryId,
               SubCategoryId: String(item.SubCategoryId || subCategoryId),
@@ -239,6 +243,7 @@ export function BaseInformationPage() {
             Raw: {
               Id: item.Id,
               Name: item.Name,
+              Code: "",
               MainColor: "",
               ProductCategoryId: categoryId,
               SubCategoryId: String(item.SubCategoryId || subCategoryId),
@@ -275,6 +280,7 @@ export function BaseInformationPage() {
     } else if (fieldId === "product-subcategories") {
       result = await new ProductSubCategoriesService(http).Create({
         Name: values.Name,
+        Code: values.Code,
         ImageFileId: Number(values.ImageFileId || 0),
         ProductCategoryId: Number(values.ProductCategoryId),
       });
@@ -318,6 +324,7 @@ export function BaseInformationPage() {
       result = await new ProductSubCategoriesService(http).Update({
         Id: editingRow.Id,
         Name: values.Name,
+        Code: values.Code,
         ImageFileId: Number(values.ImageFileId || 0),
         ProductCategoryId: Number(values.ProductCategoryId),
       });
@@ -574,6 +581,7 @@ export function BaseInformationPage() {
           editingRow
             ? {
                 Name: editingRow.Raw.Name,
+                Code: editingRow.Raw.Code,
                 MainColor: editingRow.Raw.MainColor,
                 ProductCategoryId: editingRow.Raw.ProductCategoryId,
                 SubCategoryId: editingRow.Raw.SubCategoryId,

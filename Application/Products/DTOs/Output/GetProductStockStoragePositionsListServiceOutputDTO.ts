@@ -7,6 +7,7 @@ export interface GetProductStockStoragePositionItemServiceOutputDTO {
 export interface GetProductStockStoragePositionsListServiceOutputDTO {
   ProductId: number;
   ProductName: string;
+  ProductCode: string | null;
   StockId: number;
   StockName: string;
   StoragePositions: GetProductStockStoragePositionItemServiceOutputDTO[];

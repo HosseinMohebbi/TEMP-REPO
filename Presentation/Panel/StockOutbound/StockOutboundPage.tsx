@@ -91,7 +91,7 @@ const StockOutboundPage = async ({
       status: ORDER_STATUS_LABELS[order.Status] ?? String(order.Status),
       items: order.Items.map((item) => ({
         productName: item.ProductName || "—",
-        productCode: String(item.ProductId),
+        productCode: item.ProductCode || String(item.ProductId),
         providerName: item.ProviderName || "—",
         requestCount: item.Count,
         unit: "عدد",

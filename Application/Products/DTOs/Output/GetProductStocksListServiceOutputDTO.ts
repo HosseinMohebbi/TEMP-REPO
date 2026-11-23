@@ -8,5 +8,6 @@ export interface GetProductStocksListItemServiceOutputDTO {
 export interface GetProductStocksListServiceOutputDTO {
   ProductId: number;
   ProductName: string;
+  ProductCode: string | null;
   Stocks: GetProductStocksListItemServiceOutputDTO[];
 }

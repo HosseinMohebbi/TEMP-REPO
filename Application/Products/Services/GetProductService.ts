@@ -19,6 +19,7 @@ export class GetProductService {
 
     return {
       ProductName: response.productName ?? "",
+      ProductCode: response.productCode ?? null,
       ProductDescription: response.productDescription ?? "",
       BarcodeFileId:
         response.barcodeFileId && response.barcodeFileId > 0
@@ -27,10 +28,12 @@ export class GetProductService {
       Categories: (response.categories ?? []).map((category) => ({
         Id: category.id,
         Name: category.name ?? "",
+        Code: category.code ?? "",
         SubCategory: category.subCategory
           ? {
               Id: category.subCategory.id,
               Name: category.subCategory.name ?? "",
+              Code: category.subCategory.code ?? "",
             }
           : null,
       })),

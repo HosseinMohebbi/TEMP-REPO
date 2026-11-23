@@ -1,11 +1,13 @@
 export interface GetProductResponseCategorySubItem {
   id: number;
   name: string;
+  code: string;
 }
 
 export interface GetProductResponseCategoryItem {
   id: number;
   name: string;
+  code: string;
   subCategory: GetProductResponseCategorySubItem | null;
 }
 
@@ -34,6 +36,7 @@ export interface GetProductResponseImageItem {
 
 export interface GetProductResponse {
   productName: string;
+  productCode: string | null;
   productDescription: string;
   barcodeFileId: number | null;
   categories: GetProductResponseCategoryItem[];

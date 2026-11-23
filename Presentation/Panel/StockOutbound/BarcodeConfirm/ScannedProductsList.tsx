@@ -46,7 +46,7 @@ const ScannedProductsList = async ({ orderId }: ScannedProductsListProps) => {
     items = result.Items.map((item) => ({
       id: item.Id,
       productName: item.Name || "—",
-      productCode: String(item.ProductId),
+      productCode: item.ProductCode || String(item.ProductId),
       providerName: item.Provider || "—",
       storageLocation:
         item.Stock && item.StoragePosition

@@ -3,13 +3,15 @@ export type WarehouseReceiptItem = {
   ProductId: number;
   ProductName: string;
   ProductCode: string;
+  StockId: number;
   StockName: string;
+  StoragePositionId: number;
   StoragePosition: string;
   Quantity: string;
   UnitId: number;
   UnitName: string;
+  UnitCount: number;
   ReceivedItemCount: string;
-  ReceivedItemCountSecondary: string;
   MaxPerOrder: string;
   Description: string;
 };
@@ -20,10 +22,35 @@ export type WarehouseReceiptProductOption = {
   code: string;
 };
 
-export const UNIT_OPTIONS = [
-  { id: 1, name: "عدد" },
-  { id: 2, name: "بسته" },
-  { id: 3, name: "جفت" },
-  { id: 4, name: "کارتن" },
-  { id: 5, name: "نیم‌دوجین" },
-] as const;
+export type WarehouseReceiptStockOption = {
+  id: number;
+  name: string;
+};
+
+export type WarehouseReceiptStoragePositionOption = {
+  id: number;
+  name: string;
+};
+
+export type WarehouseReceiptUnitOption = {
+  id: number;
+  name: string;
+  count: number;
+};
+
+export function computeReceivedItemCount(
+  quantity: string,
+  unitCount: number,
+): string {
+  const parsedQuantity = Number(quantity);
+  if (
+    !Number.isFinite(parsedQuantity) ||
+    parsedQuantity <= 0 ||
+    !Number.isFinite(unitCount) ||
+    unitCount <= 0
+  ) {
+    return "";
+  }
+
+  return String(parsedQuantity * unitCount);
+}

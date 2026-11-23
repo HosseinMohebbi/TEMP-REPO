@@ -8,5 +8,6 @@ export interface GetProductStocksListResponseStockItem {
 export interface GetProductStocksListResponse {
   productId: number;
   productName: string;
+  productCode: string | null;
   stocks: GetProductStocksListResponseStockItem[];
 }

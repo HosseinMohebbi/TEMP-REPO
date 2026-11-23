@@ -5,6 +5,7 @@ export interface CheckProductWithBarcodeResponse {
   receiptId: number;
   productId: number;
   productName: string;
+  productCode: string | null;
   barcodeCode: string;
   storagePositionId: number;
   count: number;

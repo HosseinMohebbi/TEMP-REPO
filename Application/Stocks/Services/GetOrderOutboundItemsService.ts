@@ -31,6 +31,7 @@ export class GetOrderOutboundItemsService
         Id: item.id,
         ProductId: item.productId,
         Name: item.name,
+        ProductCode: item.productCode ?? null,
         Provider: item.provider,
         StoragePosition: item.storagePosition,
         Stock: item.stock,

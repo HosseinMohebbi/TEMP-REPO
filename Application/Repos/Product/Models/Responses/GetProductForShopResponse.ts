@@ -3,6 +3,12 @@ export interface GetProductForShopResponseNamedItem {
   name: string;
 }
 
+export interface GetProductForShopResponseCategoryItem {
+  id: number;
+  name: string;
+  code: string;
+}
+
 export interface GetProductForShopResponseImageItem {
   id: number;
   fileId: number;
@@ -19,8 +25,9 @@ export interface GetProductForShopResponse {
   name: string;
   description: string;
   type: string;
-  category: GetProductForShopResponseNamedItem;
-  subCategory: GetProductForShopResponseNamedItem;
+  productCode: string | null;
+  category: GetProductForShopResponseCategoryItem;
+  subCategory: GetProductForShopResponseCategoryItem;
   brands: GetProductForShopResponseNamedItem[];
   sizes: GetProductForShopResponseNamedItem[];
   colors: GetProductForShopResponseNamedItem[];

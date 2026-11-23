@@ -8,6 +8,7 @@ export interface GetAllPeopleGroupsProviderServiceOutputDTO {
 export interface GetAllPeopleGroupsItemServiceOutputDTO {
   Id: number;
   Name: string;
+  Code: string | null;
   ManagerName: string;
   ManagerPhoneNumber: string;
   ManagerNationalId: string;

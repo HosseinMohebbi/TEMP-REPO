@@ -27,6 +27,7 @@ export class GetAllOrdersForOutboundingService
         Id: item.id,
         ProductId: item.productId,
         Name: item.name,
+        ProductCode: item.productCode ?? null,
         Provider: item.provider,
         Count: item.count,
         StockOutboundCount: item.stockOutboundCount,

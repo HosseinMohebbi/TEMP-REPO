@@ -17,6 +17,7 @@ export class GetCategoriesService implements IGetCategoriesService {
       Id: response.id,
       Name: response.name,
       Description: response.description,
+      Code: response.code ?? "",
       ImageFileId:
         response.imageFileId == null || response.imageFileId === ""
           ? null

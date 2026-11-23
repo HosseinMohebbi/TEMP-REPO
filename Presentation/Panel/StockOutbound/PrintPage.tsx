@@ -79,7 +79,7 @@ const PrintPage = async ({
         productImageUrl: mainImage
           ? `/api/io/image/${mainImage.FileId}`
           : undefined,
-        productCode: String(item.ProductId),
+        productCode: item.ProductCode || String(item.ProductId),
         subGroup: subGroup || "—",
         brand: "—",
         model: "—",

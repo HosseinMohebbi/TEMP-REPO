@@ -15,6 +15,7 @@ export interface GetAllPeopleGroupsResponseProviderItem {
 export interface GetAllPeopleGroupsResponsePeopleGroupItem {
   id: number;
   name: string;
+  code: string | null;
   managerName: string;
   managerPhoneNumber: string;
   managerNationalId: string;

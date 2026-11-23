@@ -86,9 +86,7 @@ export function WarehouseReceiptItemsTable({
                     {item.UnitName}
                   </td>
                   <td className="whitespace-nowrap px-3 py-3 text-foreground sm:px-4">
-                    {toPersianDigits(
-                      `${item.ReceivedItemCount} / ${item.ReceivedItemCountSecondary}`,
-                    )}
+                    {toPersianDigits(item.ReceivedItemCount)}
                   </td>
                   <td className="whitespace-nowrap px-3 py-3 text-foreground sm:px-4">
                     {item.MaxPerOrder

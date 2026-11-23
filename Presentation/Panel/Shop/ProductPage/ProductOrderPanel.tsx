@@ -12,7 +12,6 @@ type SelectedProvider = GetProductProvidersItemServiceOutputDTO & {
 export type ProductOrderPanelProps = {
   productId: number;
   serviceGroupCost?: number;
-  orderCount?: number;
   groupName?: string;
   children: ReactNode;
   className?: string;
@@ -21,12 +20,12 @@ export type ProductOrderPanelProps = {
 const ProductOrderPanel = ({
   productId,
   serviceGroupCost = 0,
-  orderCount = 1,
   groupName,
   children,
   className = "",
 }: ProductOrderPanelProps) => {
   const [selected, setSelected] = useState<SelectedProvider | null>(null);
+  const [quantity, setQuantity] = useState(1);
 
   return (
     <div
@@ -44,15 +43,15 @@ const ProductOrderPanel = ({
 
       <aside className="lg:sticky lg:top-4 lg:self-start">
         <PricingContainer
-          addToCartDisabled={!selected}
+          addToCartDisabled={!selected || quantity <= 0}
           pricing={{
             provider: {
               id: 0,
               name: selected?.Name ?? "—",
             },
             groupName,
-            orderCount,
-            selectedItemsCount: orderCount,
+            quantity,
+            onQuantityChange: setQuantity,
             productPrice: selected
               ? selected.AvailableBalance + selected.ApplicantPrice
               : 0,

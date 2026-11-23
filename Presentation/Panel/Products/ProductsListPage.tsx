@@ -443,7 +443,7 @@ export function ProductsListPage() {
                       </Link>
                     </td>
                     <td className="whitespace-nowrap px-3 py-3 text-foreground sm:px-4">
-                      {toPersianDigits(product.Id)}
+                      {toPersianDigits(product.ProductCode || "—")}
                     </td>
                     <td className="whitespace-nowrap px-3 py-3 text-foreground sm:px-4">
                       {toPersianDigits(product.MainCategory?.Name || "—")}

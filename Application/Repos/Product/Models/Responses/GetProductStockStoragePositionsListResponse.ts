@@ -7,6 +7,7 @@ export interface GetProductStockStoragePositionsListResponseStoragePositionItem 
 export interface GetProductStockStoragePositionsListResponse {
   productId: number;
   productName: string;
+  productCode: string | null;
   stockId: number;
   stockName: string;
   storagePositions: GetProductStockStoragePositionsListResponseStoragePositionItem[];

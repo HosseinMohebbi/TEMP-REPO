@@ -25,16 +25,19 @@ export class GetProductForShopService implements IGetProductForShopService {
       Name: response.name ?? "",
       Description: response.description ?? "",
       Type: response.type ?? "",
+      ProductCode: response.productCode ?? null,
       Category: response.category
         ? {
             Id: response.category.id,
             Name: response.category.name ?? "",
+            Code: response.category.code ?? "",
           }
         : null,
       SubCategory: response.subCategory
         ? {
             Id: response.subCategory.id,
             Name: response.subCategory.name ?? "",
+            Code: response.subCategory.code ?? "",
           }
         : null,
       Brands: (response.brands ?? []).map((item) => ({

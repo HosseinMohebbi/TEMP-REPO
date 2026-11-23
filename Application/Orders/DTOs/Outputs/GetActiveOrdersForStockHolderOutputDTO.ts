@@ -5,6 +5,7 @@ export type GetActiveOrdersForStockHolderItemOutputDTO = {
   Id: number;
   ProductId: number;
   ProductName: string;
+  ProductCode: string | null;
   ProviderId: number;
   ProviderName: string;
   Count: number;

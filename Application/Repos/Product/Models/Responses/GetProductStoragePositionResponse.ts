@@ -12,5 +12,6 @@ export interface GetProductStoragePositionResponseStoragePositionItem {
 export interface GetProductStoragePositionResponse {
   productId: number;
   productName: string;
+  productCode: string | null;
   storagePositions: GetProductStoragePositionResponseStoragePositionItem[];
 }

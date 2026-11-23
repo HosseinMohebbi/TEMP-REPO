@@ -27,6 +27,7 @@ export class GetAllPeopleGroupsService implements IGetAllPeopleGroupsService {
       Items: (response.groupes ?? []).map((item) => ({
         Id: item.id,
         Name: item.name ?? "",
+        Code: item.code ?? null,
         ManagerName: item.managerName ?? "",
         ManagerPhoneNumber: item.managerPhoneNumber ?? "",
         ManagerNationalId: item.managerNationalId ?? "",

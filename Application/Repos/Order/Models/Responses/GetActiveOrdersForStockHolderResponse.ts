@@ -5,6 +5,7 @@ export interface GetActiveOrdersForStockHolderResponseOrderItem {
   id: number;
   productId: number;
   productName: string;
+  productCode: string | null;
   providerId: number;
   providerName: string;
   count: number;

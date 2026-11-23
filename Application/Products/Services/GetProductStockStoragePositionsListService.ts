@@ -33,6 +33,7 @@ export class GetProductStockStoragePositionsListService
     return {
       ProductId: response.productId,
       ProductName: response.productName,
+      ProductCode: response.productCode ?? null,
       StockId: response.stockId,
       StockName: response.stockName,
       StoragePositions: (response.storagePositions ?? []).map((item) => ({

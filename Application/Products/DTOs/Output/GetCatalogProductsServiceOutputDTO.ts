@@ -5,13 +5,16 @@ import type { ProductUnit } from "@/Application/Domain/Enums/ProductUnit";
 export type GetCatalogProductsItemServiceOutputDTO = {
   Id: number;
   ProductName: string;
+  ProductCode: string | null;
   MainCategory: {
     Id: number;
     Name: string;
+    Code: string;
   } | null;
   SubCategory: {
     Id: number;
     Name: string;
+    Code: string;
   } | null;
   AudienceGroup: ProductAudienceGroup | null;
   ProductUnit: ProductUnit | null;

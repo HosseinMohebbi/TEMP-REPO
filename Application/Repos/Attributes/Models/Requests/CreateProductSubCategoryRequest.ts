@@ -1,5 +1,6 @@
 export interface CreateProductSubCategoryRequest {
   productSubCategoryName: string;
-  imageFileId: number;
+  code: string;
+  imageFileId?: number | null;
   productCategoryId: number;
 }

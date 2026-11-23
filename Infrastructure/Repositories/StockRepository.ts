@@ -40,7 +40,9 @@ import { backendUrl } from "@/Infrastructure/Config/backendUrl";
 export class StockRepository implements IStockRepository {
   constructor(private readonly _http: IHttpMethod) {}
 
-  Create = async (request: CreateStockRequest): Promise<CreateStockResponse> => {
+  Create = async (
+    request: CreateStockRequest,
+  ): Promise<CreateStockResponse> => {
     const response = await this._http.Fetch(
       `${backendUrl("/api/Stock/create")}`,
       {
@@ -85,7 +87,8 @@ export class StockRepository implements IStockRepository {
         body: JSON.stringify(request),
       },
     );
-    const payload: ApiResponse<CreateStockKeeperResponse> = await response.json();
+    const payload: ApiResponse<CreateStockKeeperResponse> =
+      await response.json();
     return payload.data;
   };
 
@@ -101,7 +104,8 @@ export class StockRepository implements IStockRepository {
         body: JSON.stringify(request),
       },
     );
-    const payload: ApiResponse<UpdateStockKeeperResponse> = await response.json();
+    const payload: ApiResponse<UpdateStockKeeperResponse> =
+      await response.json();
     return payload.data;
   };
 
@@ -243,9 +247,7 @@ export class StockRepository implements IStockRepository {
       await response.json();
 
     if (!response.ok || !payload.data) {
-      throw new Error(
-        payload.errors?.[0] ?? "ثبت رسید انبار ناموفق بود.",
-      );
+      throw new Error(payload.errors?.[0] ?? "ثبت رسید انبار ناموفق بود.");
     }
 
     return payload.data;
@@ -383,9 +385,7 @@ export class StockRepository implements IStockRepository {
       await response.json();
 
     if (!response.ok || !payload.data) {
-      throw new Error(
-        payload.errors?.[0] ?? "تأیید خروج انبار ناموفق بود.",
-      );
+      throw new Error(payload.errors?.[0] ?? "تأیید خروج انبار ناموفق بود.");
     }
 
     return payload.data;
@@ -435,6 +435,7 @@ function readOrderItemsForStockOutboundingData(
       id: item.id,
       productId: item.productId,
       name: item.name,
+      productCode: isString(item.productCode) ? item.productCode : null,
       provider: item.provider,
       count: item.count,
       stockOutboundCount: item.stockOutboundCount,
@@ -508,6 +509,7 @@ function readOrderOutboundItemsData(
       id: item.id,
       productId: item.productId,
       name: item.name,
+      productCode: isString(item.productCode) ? item.productCode : null,
       provider: item.provider,
       storagePosition: item.storagePosition,
       stock: item.stock,
@@ -549,4 +551,3 @@ function isFiniteNumber(value: unknown): value is number {
 function isBoolean(value: unknown): value is boolean {
   return typeof value === "boolean";
 }
-

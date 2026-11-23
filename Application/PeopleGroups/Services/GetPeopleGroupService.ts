@@ -17,6 +17,7 @@ export class GetPeopleGroupService implements IGetPeopleGroupService {
     return {
       Id: response.id,
       Name: response.name ?? "",
+      Code: response.code ?? null,
       ProviderReferrerId: response.providerReferrerId,
       ManagerUserId: response.managerUserId,
       ProvinceId: response.provinceId,

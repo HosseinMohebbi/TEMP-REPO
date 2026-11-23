@@ -42,16 +42,19 @@ export class GetCatalogProductsService {
         return {
           Id: item.id,
           ProductName: item.productName ?? "",
+          ProductCode: item.productCode ?? null,
           MainCategory: item.mainCategory
             ? {
                 Id: item.mainCategory.id,
                 Name: item.mainCategory.name ?? "",
+                Code: item.mainCategory.code ?? "",
               }
             : null,
           SubCategory: item.subCategory
             ? {
                 Id: item.subCategory.id,
                 Name: item.subCategory.name ?? "",
+                Code: item.subCategory.code ?? "",
               }
             : null,
           AudienceGroup: item.audienceGroup ?? null,

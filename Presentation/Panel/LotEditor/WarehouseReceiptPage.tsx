@@ -1,15 +1,25 @@
 "use client";
 
-import { useCallback, useEffect, useState, type SetStateAction } from "react";
+import {
+  useCallback,
+  useEffect,
+  useState,
+  type SetStateAction,
+} from "react";
 import { Check } from "lucide-react";
 import type { CreateProductFormData } from "@/Application/Product/DTOs/Input/CreateProductServiceInputDTO";
+import { GetStockStoragePositionsService } from "@/Application/Stocks/Services/GetStockStoragePositionsService";
+import { HttpClient } from "@/Infrastructure/Services/HttpClient";
 import { WarehouseReceiptInfoSection } from "./WarehouseReceiptInfoSection";
 import { WarehouseReceiptItemForm } from "./WarehouseReceiptItemForm";
 import { WarehouseReceiptItemsTable } from "./WarehouseReceiptItemsTable";
 import {
-  UNIT_OPTIONS,
+  computeReceivedItemCount,
   type WarehouseReceiptItem,
   type WarehouseReceiptProductOption,
+  type WarehouseReceiptStockOption,
+  type WarehouseReceiptStoragePositionOption,
+  type WarehouseReceiptUnitOption,
 } from "./warehouseReceiptTypes";
 
 const INITIAL_RECEIPT_STATE: CreateProductFormData = {
@@ -24,12 +34,11 @@ const INITIAL_RECEIPT_STATE: CreateProductFormData = {
 const INITIAL_ITEM_STATE: CreateProductFormData = {
   ProductId: "",
   ProductCode: "",
-  StockName: "انبار مرکزی",
-  StoragePosition: "",
+  StockId: "",
+  StoragePositionId: "",
   Quantity: "",
-  UnitId: 1,
+  UnitId: "",
   ReceivedItemCount: "",
-  ReceivedItemCountSecondary: "",
   MaxPerOrder: "",
   ItemDescription: "",
 };
@@ -46,12 +55,42 @@ function createItemId() {
   return `item-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
+function withDerivedItemFields(
+  next: CreateProductFormData,
+  products: WarehouseReceiptProductOption[],
+  units: WarehouseReceiptUnitOption[],
+): CreateProductFormData {
+  const productId = getScalar(next.ProductId);
+  const selectedProduct = products.find(
+    (product) => String(product.id) === productId,
+  );
+  const unitId = Number(getScalar(next.UnitId));
+  const selectedUnit = units.find((unit) => unit.id === unitId);
+  const quantity = getScalar(next.Quantity);
+
+  return {
+    ...next,
+    ProductCode: selectedProduct?.code ?? getScalar(next.ProductCode),
+    ReceivedItemCount: computeReceivedItemCount(
+      quantity,
+      selectedUnit?.count ?? 0,
+    ),
+  };
+}
+
 export function WarehouseReceiptPage() {
   const [receiptState, setReceiptState] =
     useState<CreateProductFormData>(INITIAL_RECEIPT_STATE);
   const [itemState, setItemState] =
     useState<CreateProductFormData>(INITIAL_ITEM_STATE);
   const [products, setProducts] = useState<WarehouseReceiptProductOption[]>([]);
+  const [stocks, setStocks] = useState<WarehouseReceiptStockOption[]>([]);
+  const [units, setUnits] = useState<WarehouseReceiptUnitOption[]>([]);
+  const [storagePositions, setStoragePositions] = useState<
+    WarehouseReceiptStoragePositionOption[]
+  >([]);
+  const [isLoadingStoragePositions, setIsLoadingStoragePositions] =
+    useState(false);
   const [items, setItems] = useState<WarehouseReceiptItem[]>([]);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [feedbackTone, setFeedbackTone] = useState<"error" | "success">(
@@ -65,29 +104,94 @@ export function WarehouseReceiptPage() {
     [],
   );
 
+  const handleStocksChange = useCallback(
+    (nextStocks: WarehouseReceiptStockOption[]) => {
+      setStocks(nextStocks);
+    },
+    [],
+  );
+
+  const handleUnitsChange = useCallback(
+    (nextUnits: WarehouseReceiptUnitOption[]) => {
+      setUnits(nextUnits);
+    },
+    [],
+  );
+
   const setItemStateWithCascade = (
     action: SetStateAction<CreateProductFormData>,
   ) => {
     setItemState((previous) => {
       const next = typeof action === "function" ? action(previous) : action;
+      const previousStockId = getScalar(previous.StockId);
+      const nextStockId = getScalar(next.StockId);
 
-      const previousProductId = getScalar(previous.ProductId);
-      const nextProductId = getScalar(next.ProductId);
+      const withClearedStorage =
+        previousStockId !== nextStockId
+          ? {
+              ...next,
+              StoragePositionId: "",
+            }
+          : next;
 
-      if (previousProductId === nextProductId) {
-        return next;
-      }
-
-      const selectedProduct = products.find(
-        (product) => String(product.id) === nextProductId,
-      );
-
-      return {
-        ...next,
-        ProductCode: selectedProduct?.code ?? "",
-      };
+      return withDerivedItemFields(withClearedStorage, products, units);
     });
   };
+
+  useEffect(() => {
+    const stockId = Number(getScalar(itemState.StockId));
+
+    if (!Number.isFinite(stockId) || stockId <= 0) {
+      setStoragePositions([]);
+      setIsLoadingStoragePositions(false);
+      return;
+    }
+
+    let cancelled = false;
+
+    const loadPositions = async () => {
+      setIsLoadingStoragePositions(true);
+
+      try {
+        const result = await new GetStockStoragePositionsService(
+          new HttpClient(),
+        ).GetByStockId(stockId);
+
+        if (cancelled) {
+          return;
+        }
+
+        setStoragePositions(
+          result.Items.map((item) => ({
+            id: item.Id,
+            name: item.Name,
+          })),
+        );
+      } catch {
+        if (cancelled) {
+          return;
+        }
+
+        setStoragePositions([]);
+      } finally {
+        if (!cancelled) {
+          setIsLoadingStoragePositions(false);
+        }
+      }
+    };
+
+    void loadPositions();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [itemState.StockId]);
+
+  useEffect(() => {
+    setItemState((previous) =>
+      withDerivedItemFields(previous, products, units),
+    );
+  }, [products, units]);
 
   useEffect(() => {
     if (!feedback) {
@@ -103,30 +207,34 @@ export function WarehouseReceiptPage() {
 
   const resetItemForm = () => {
     setItemState(INITIAL_ITEM_STATE);
+    setStoragePositions([]);
   };
 
   const handleAddToTable = () => {
     const productId = Number(getScalar(itemState.ProductId));
     const product = products.find((entry) => entry.id === productId);
+    const stockId = Number(getScalar(itemState.StockId));
+    const stock = stocks.find((entry) => entry.id === stockId);
+    const storagePositionId = Number(getScalar(itemState.StoragePositionId));
+    const storagePosition = storagePositions.find(
+      (entry) => entry.id === storagePositionId,
+    );
     const unitId = Number(getScalar(itemState.UnitId));
-    const unit = UNIT_OPTIONS.find((entry) => entry.id === unitId);
+    const unit = units.find((entry) => entry.id === unitId);
     const quantity = getScalar(itemState.Quantity).trim();
-    const stockName = getScalar(itemState.StockName).trim();
-    const storagePosition = getScalar(itemState.StoragePosition).trim();
-    const receivedItemCount = getScalar(itemState.ReceivedItemCount).trim();
-    const receivedItemCountSecondary = getScalar(
-      itemState.ReceivedItemCountSecondary,
-    ).trim();
+    const receivedItemCount = computeReceivedItemCount(
+      quantity,
+      unit?.count ?? 0,
+    );
 
     if (
       !product ||
-      !unit ||
-      !stockName ||
+      !stock ||
       !storagePosition ||
+      !unit ||
       !quantity ||
       Number(quantity) <= 0 ||
-      !receivedItemCount ||
-      !receivedItemCountSecondary
+      !receivedItemCount
     ) {
       setFeedbackTone("error");
       setFeedback("لطفاً فیلدهای الزامی قلم کالا را تکمیل کنید.");
@@ -140,13 +248,15 @@ export function WarehouseReceiptPage() {
         ProductId: product.id,
         ProductName: product.name,
         ProductCode: getScalar(itemState.ProductCode) || product.code,
-        StockName: stockName,
-        StoragePosition: storagePosition,
+        StockId: stock.id,
+        StockName: stock.name,
+        StoragePositionId: storagePosition.id,
+        StoragePosition: storagePosition.name,
         Quantity: quantity,
         UnitId: unit.id,
         UnitName: unit.name,
+        UnitCount: unit.count,
         ReceivedItemCount: receivedItemCount,
-        ReceivedItemCountSecondary: receivedItemCountSecondary,
         MaxPerOrder: getScalar(itemState.MaxPerOrder).trim(),
         Description: getScalar(itemState.ItemDescription).trim(),
       },
@@ -203,7 +313,13 @@ export function WarehouseReceiptPage() {
         state={itemState}
         setter={setItemStateWithCascade}
         products={products}
+        stocks={stocks}
+        units={units}
+        storagePositions={storagePositions}
+        isLoadingStoragePositions={isLoadingStoragePositions}
         onProductsChange={handleProductsChange}
+        onStocksChange={handleStocksChange}
+        onUnitsChange={handleUnitsChange}
         onAddToTable={handleAddToTable}
         onStartNewItem={resetItemForm}
       />

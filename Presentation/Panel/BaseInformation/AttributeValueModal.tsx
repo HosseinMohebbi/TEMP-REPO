@@ -13,6 +13,7 @@ import { ImageUploadField } from "@/Presentation/components/io";
 
 export type AttributeValueFormState = {
   Name: string;
+  Code: string;
   MainColor: string;
   ProductCategoryId: string;
   SubCategoryId: string;
@@ -38,6 +39,7 @@ const fieldClassName =
 
 const emptyForm: AttributeValueFormState = {
   Name: "",
+  Code: "",
   MainColor: "",
   ProductCategoryId: "",
   SubCategoryId: "",
@@ -133,6 +135,14 @@ export function AttributeValueModal({
     }
 
     if (
+      fieldId === "product-subcategories" &&
+      values.Code.trim().length !== 2
+    ) {
+      setFeedback("کد زیردسته باید دقیقاً ۲ کاراکتر باشد.");
+      return;
+    }
+
+    if (
       (fieldId === "product-brands" || fieldId === "product-materials") &&
       !(lockedSubCategoryId || values.SubCategoryId)
     ) {
@@ -146,6 +156,7 @@ export function AttributeValueModal({
     const errorMessage = await onSubmit({
       ...values,
       Name: values.Name.trim(),
+      Code: values.Code.trim(),
       ProductCategoryId: lockedCategoryId || values.ProductCategoryId,
       SubCategoryId: lockedSubCategoryId || values.SubCategoryId,
       ImageFileId: values.ImageFileId.trim() || "0",
@@ -208,6 +219,24 @@ export function AttributeValueModal({
               placeholder="عنوان مقدار را وارد کنید"
             />
           </label>
+
+          {fieldId === "product-subcategories" ? (
+            <label className="block text-sm font-bold text-foreground">
+              کد زیردسته <span className="text-red-500">*</span>
+              <input
+                value={values.Code}
+                maxLength={2}
+                onChange={(event) =>
+                  setValues((current) => ({
+                    ...current,
+                    Code: event.target.value,
+                  }))
+                }
+                className={fieldClassName}
+                placeholder="مثلاً 01"
+              />
+            </label>
+          ) : null}
 
           {fieldId === "product-colors" ? (
             <label className="block text-sm font-bold text-foreground">

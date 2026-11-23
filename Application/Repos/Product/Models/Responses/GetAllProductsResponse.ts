@@ -5,11 +5,13 @@ import { ProductUnit } from "@/Application/Domain/Enums/ProductUnit";
 interface GetAllProductsResponseMainCategoryItem {
   id: number;
   name: string;
+  code: string;
 }
 
 interface GetAllProductsResponseSubCategoryItem {
   id: number;
   name: string;
+  code: string;
 }
 
 interface GetAllProductsResponseProductBrandItem {
@@ -26,6 +28,7 @@ interface GetAllProductsResponseProductColorItem {
 interface GetAllProductsResponseProductItem {
   id: number;
   productName: string;
+  productCode: string | null;
   mainCategory: GetAllProductsResponseMainCategoryItem;
   subCategory: GetAllProductsResponseSubCategoryItem;
   audienceGroup: ProductAudienceGroup;
