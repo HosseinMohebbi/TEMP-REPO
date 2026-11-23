@@ -246,7 +246,7 @@ export function ProductsListPage() {
           </button>
 
           <Link
-            href="/panel/product-editor"
+            href="/panel/createnewproduct"
             className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-brand-dark sm:w-auto"
           >
             <Plus className="size-4" aria-hidden strokeWidth={2} />

@@ -14,7 +14,6 @@ export interface CreateStockReceiptRequest {
   providerId: number;
   delivererName: string;
   sessionNumber: string;
-  roleAssigmentId: number;
   description?: string | null;
   items: CreateStockReceiptRequestItem[];
 }

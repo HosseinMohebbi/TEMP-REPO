@@ -24,10 +24,6 @@ export class CreateStockReceiptService implements ICreateStockReceiptService {
         throw new Error("تأمین‌کننده نامعتبر است.");
       }
 
-      if (!Number.isFinite(input.RoleAssigmentId) || input.RoleAssigmentId <= 0) {
-        throw new Error("شناسه نقش ثبت‌کننده نامعتبر است.");
-      }
-
       if (!input.Items?.length) {
         throw new Error("حداقل یک قلم کالا باید ثبت شود.");
       }
@@ -55,7 +51,6 @@ export class CreateStockReceiptService implements ICreateStockReceiptService {
         providerId: input.ProviderId,
         delivererName: input.DelivererName?.trim() ?? "",
         sessionNumber: input.SessionNumber?.trim() ?? "",
-        roleAssigmentId: input.RoleAssigmentId,
         description: input.Description?.trim() || null,
         items: input.Items.map((item) => ({
           productId: item.ProductId,
