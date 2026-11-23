@@ -24,6 +24,8 @@ const AddToCart = ({
   const productId = Number(item.productId);
   const providerId = Number(item.providerId);
   const count = Number(item.count);
+  const colorId = Number(item.colorId);
+  const sizeUnitId = Number(item.sizeUnitId);
 
   const canSubmit =
     Number.isFinite(productId) &&
@@ -31,7 +33,11 @@ const AddToCart = ({
     Number.isFinite(providerId) &&
     providerId > 0 &&
     Number.isFinite(count) &&
-    count > 0;
+    count > 0 &&
+    Number.isFinite(colorId) &&
+    colorId > 0 &&
+    Number.isFinite(sizeUnitId) &&
+    sizeUnitId >= 0;
 
   return (
     <button
@@ -48,6 +54,8 @@ const AddToCart = ({
           productId,
           providerId,
           count: Math.floor(count),
+          colorId: Math.floor(colorId),
+          sizeUnitId: Math.floor(sizeUnitId),
         });
         router.push("/panel/cart");
       }}

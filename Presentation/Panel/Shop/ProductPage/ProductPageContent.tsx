@@ -21,11 +21,11 @@ const ProductPageContent = async ({ productId }: ProductPageContentProps) => {
     name: "",
     imageFileId: null as number | null,
     unitCount: 1,
-    size: "—",
-    color: "—",
     brand: "—",
     model: "—",
     material: "—",
+    colors: [] as Array<{ id: number; name: string }>,
+    sizes: [] as Array<{ id: number; name: string }>,
   };
 
   try {
@@ -39,11 +39,21 @@ const ProductPageContent = async ({ productId }: ProductPageContentProps) => {
       name: product.Name ?? "",
       imageFileId: mainImage?.FileId ?? null,
       unitCount: 1,
-      size: joinNames(product.Sizes),
-      color: joinNames(product.Colors),
       brand: joinNames(product.Brands),
       model: product.Type?.trim() || "—",
       material: "—",
+      colors: (product.Colors ?? [])
+        .filter((item) => Number.isFinite(item.Id) && item.Id > 0)
+        .map((item) => ({
+          id: item.Id,
+          name: item.Name?.trim() || `رنگ ${item.Id}`,
+        })),
+      sizes: (product.Sizes ?? [])
+        .filter((item) => Number.isFinite(item.Id) && item.Id > 0)
+        .map((item) => ({
+          id: item.Id,
+          name: item.Name?.trim() || `سایز ${item.Id}`,
+        })),
     };
   } catch {
     serviceGroupCost = 0;
@@ -53,6 +63,7 @@ const ProductPageContent = async ({ productId }: ProductPageContentProps) => {
     <div className="space-y-5">
       <ProductPageHeader />
       <ProductOrderPanel
+        key={productId}
         productId={productId}
         serviceGroupCost={serviceGroupCost}
         productInfo={productInfo}
