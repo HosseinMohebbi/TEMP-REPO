@@ -1,9 +1,11 @@
-/** Order payload mirrors Application/Repos/Order/Models/Requests/CreateOrderRequest */
+/** Mirrors Application/Repos/Order/Models/Requests/CreateOrderRequest */
 
 export type CreateOrderCartItem = {
   productId: number;
   providerId: number;
   count: number;
+  colorId: number;
+  sizeUnitId: number;
 };
 
 /** Cart line keeps CreateOrder fields plus UI display data */
@@ -33,16 +35,19 @@ export type CreateOrderPayload = {
   items: CreateOrderCartItem[];
 };
 
+export type CartLineKey = {
+  productId: number;
+  providerId: number;
+  colorId: number;
+  sizeUnitId: number;
+};
+
 export type CartContextValue = {
   cart: CreateOrderCartData;
   setPeopleGroupId: (peopleGroupId: number | null) => void;
   addToCart: (item: CartLineItem) => void;
-  removeFromCart: (productId: number, providerId: number) => void;
-  updateItemCount: (
-    productId: number,
-    providerId: number,
-    count: number,
-  ) => void;
+  removeFromCart: (key: CartLineKey) => void;
+  updateItemCount: (key: CartLineKey, count: number) => void;
   clearCart: () => void;
   getCreateOrderPayload: () => CreateOrderPayload | null;
 };

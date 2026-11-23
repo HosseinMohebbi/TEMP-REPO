@@ -10,6 +10,7 @@ import {
 import type {
   CartContextValue,
   CartLineItem,
+  CartLineKey,
   CreateOrderCartData,
 } from "@/Domain/CartContext";
 
@@ -33,6 +34,14 @@ function toPositiveInt(value: unknown, fallback = 0): number {
   return Math.floor(parsed);
 }
 
+function toNonNegativeInt(value: unknown, fallback = 0): number {
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed) || parsed < 0) {
+    return fallback;
+  }
+  return Math.floor(parsed);
+}
+
 function toNonNegativeNumber(value: unknown, fallback = 0): number {
   const parsed = Number(value);
   if (!Number.isFinite(parsed) || parsed < 0) {
@@ -41,12 +50,23 @@ function toNonNegativeNumber(value: unknown, fallback = 0): number {
   return parsed;
 }
 
+function sameLine(a: CartLineKey, b: CartLineKey): boolean {
+  return (
+    a.productId === b.productId &&
+    a.providerId === b.providerId &&
+    a.colorId === b.colorId &&
+    a.sizeUnitId === b.sizeUnitId
+  );
+}
+
 function normalizeLine(item: CartLineItem): CartLineItem | null {
   const productId = toPositiveInt(item.productId);
   const providerId = toPositiveInt(item.providerId);
   const count = toPositiveInt(item.count);
+  const colorId = toPositiveInt(item.colorId);
+  const sizeUnitId = toNonNegativeInt(item.sizeUnitId);
 
-  if (productId <= 0 || providerId <= 0 || count <= 0) {
+  if (productId <= 0 || providerId <= 0 || count <= 0 || colorId <= 0) {
     return null;
   }
 
@@ -54,6 +74,8 @@ function normalizeLine(item: CartLineItem): CartLineItem | null {
     productId,
     providerId,
     count,
+    colorId,
+    sizeUnitId,
     name: item.name?.trim() || "",
     providerName: item.providerName?.trim() || "",
     imageFileId: toPositiveInt(item.imageFileId, 0) || null,
@@ -94,10 +116,8 @@ export function CartProvider({
     }
 
     setCart((previous) => {
-      const existingIndex = previous.items.findIndex(
-        (entry) =>
-          entry.productId === nextItem.productId &&
-          entry.providerId === nextItem.providerId,
+      const existingIndex = previous.items.findIndex((entry) =>
+        sameLine(entry, nextItem),
       );
 
       if (existingIndex < 0) {
@@ -124,43 +144,39 @@ export function CartProvider({
     });
   }, []);
 
-  const removeFromCart = useCallback(
-    (productId: number, providerId: number) => {
-      const safeProductId = toPositiveInt(productId);
-      const safeProviderId = toPositiveInt(providerId);
+  const removeFromCart = useCallback((key: CartLineKey) => {
+    const safeKey: CartLineKey = {
+      productId: toPositiveInt(key.productId),
+      providerId: toPositiveInt(key.providerId),
+      colorId: toPositiveInt(key.colorId),
+      sizeUnitId: toNonNegativeInt(key.sizeUnitId),
+    };
 
-      setCart((previous) => ({
-        ...previous,
-        items: previous.items.filter(
-          (item) =>
-            !(
-              item.productId === safeProductId &&
-              item.providerId === safeProviderId
-            ),
-        ),
-      }));
-    },
-    [],
-  );
+    setCart((previous) => ({
+      ...previous,
+      items: previous.items.filter((item) => !sameLine(item, safeKey)),
+    }));
+  }, []);
 
   const updateItemCount = useCallback(
-    (productId: number, providerId: number, count: number) => {
+    (key: CartLineKey, count: number) => {
       const safeCount = toPositiveInt(count, 0);
       if (safeCount <= 0) {
-        removeFromCart(productId, providerId);
+        removeFromCart(key);
         return;
       }
 
-      const safeProductId = toPositiveInt(productId);
-      const safeProviderId = toPositiveInt(providerId);
+      const safeKey: CartLineKey = {
+        productId: toPositiveInt(key.productId),
+        providerId: toPositiveInt(key.providerId),
+        colorId: toPositiveInt(key.colorId),
+        sizeUnitId: toNonNegativeInt(key.sizeUnitId),
+      };
 
       setCart((previous) => ({
         ...previous,
         items: previous.items.map((item) =>
-          item.productId === safeProductId &&
-          item.providerId === safeProviderId
-            ? { ...item, count: safeCount }
-            : item,
+          sameLine(item, safeKey) ? { ...item, count: safeCount } : item,
         ),
       }));
     },
@@ -189,6 +205,8 @@ export function CartProvider({
         productId: item.productId,
         providerId: item.providerId,
         count: item.count,
+        colorId: item.colorId,
+        sizeUnitId: item.sizeUnitId,
       })),
     };
   }, [cart]);
