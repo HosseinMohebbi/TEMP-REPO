@@ -4,18 +4,20 @@ import {
   createContext,
   useCallback,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
 import type {
+  AddToCartInput,
+  CartContextPayload,
   CartContextValue,
-  CartLineItem,
   CartLineKey,
-  CreateOrderCartData,
+  CreateOrderCartItem,
 } from "@/Domain/CartContext";
 
-const EMPTY_CART: CreateOrderCartData = {
-  peopleGroupId: null,
+const EMPTY_CART: CartContextPayload = {
+  providers: [],
   items: [],
 };
 
@@ -23,7 +25,11 @@ export const CartReactContext = createContext<CartContextValue | null>(null);
 
 type CartProviderProps = {
   children: ReactNode;
-  initialPeopleGroupId?: number | null;
+};
+
+type ProviderMeta = {
+  provider: string;
+  maxCount: number;
 };
 
 function toPositiveInt(value: unknown, fallback = 0): number {
@@ -42,14 +48,6 @@ function toNonNegativeInt(value: unknown, fallback = 0): number {
   return Math.floor(parsed);
 }
 
-function toNonNegativeNumber(value: unknown, fallback = 0): number {
-  const parsed = Number(value);
-  if (!Number.isFinite(parsed) || parsed < 0) {
-    return fallback;
-  }
-  return parsed;
-}
-
 function sameLine(a: CartLineKey, b: CartLineKey): boolean {
   return (
     a.productId === b.productId &&
@@ -59,7 +57,7 @@ function sameLine(a: CartLineKey, b: CartLineKey): boolean {
   );
 }
 
-function normalizeLine(item: CartLineItem): CartLineItem | null {
+function normalizeItem(item: CreateOrderCartItem): CreateOrderCartItem | null {
   const productId = toPositiveInt(item.productId);
   const providerId = toPositiveInt(item.providerId);
   const count = toPositiveInt(item.count);
@@ -76,70 +74,106 @@ function normalizeLine(item: CartLineItem): CartLineItem | null {
     count,
     colorId,
     sizeUnitId,
-    name: item.name?.trim() || "",
-    providerName: item.providerName?.trim() || "",
-    imageFileId: toPositiveInt(item.imageFileId, 0) || null,
-    unitCount: toPositiveInt(item.unitCount, 1),
-    size: item.size?.trim() || "—",
-    color: item.color?.trim() || "—",
-    brand: item.brand?.trim() || "—",
-    model: item.model?.trim() || "—",
-    material: item.material?.trim() || "—",
-    singlePrice: toNonNegativeNumber(item.singlePrice),
-    walletAvailable: toNonNegativeNumber(item.walletAvailable),
-    userBill: toNonNegativeNumber(item.userBill),
-    serviceGroupCost: toNonNegativeNumber(item.serviceGroupCost),
   };
 }
 
-export function CartProvider({
-  children,
-  initialPeopleGroupId = null,
-}: CartProviderProps) {
-  const [cart, setCart] = useState<CreateOrderCartData>({
-    ...EMPTY_CART,
-    peopleGroupId: initialPeopleGroupId,
-  });
+function totalCountForProvider(
+  items: CreateOrderCartItem[],
+  providerId: number,
+): number {
+  return items.reduce(
+    (sum, item) => (item.providerId === providerId ? sum + item.count : sum),
+    0,
+  );
+}
 
-  const setPeopleGroupId = useCallback((peopleGroupId: number | null) => {
-    setCart((previous) => ({
-      ...previous,
-      peopleGroupId:
-        peopleGroupId == null ? null : toPositiveInt(peopleGroupId, 0) || null,
-    }));
-  }, []);
+function buildProvidersPayload(
+  metaByProviderId: Map<number, ProviderMeta>,
+  items: CreateOrderCartItem[],
+): CartContextPayload["providers"] {
+  const usedIds = new Set(items.map((item) => item.providerId));
+  const providers: CartContextPayload["providers"] = [];
 
-  const addToCart = useCallback((item: CartLineItem) => {
-    const nextItem = normalizeLine(item);
+  for (const providerId of usedIds) {
+    const meta = metaByProviderId.get(providerId);
+    if (!meta) {
+      continue;
+    }
+    providers.push({
+      provider: meta.provider,
+      maxCount: meta.maxCount,
+    });
+  }
+
+  return providers;
+}
+
+export function CartProvider({ children }: CartProviderProps) {
+  const [cart, setCart] = useState<CartContextPayload>(EMPTY_CART);
+  const providerMetaByIdRef = useRef<Map<number, ProviderMeta>>(new Map());
+
+  const addToCart = useCallback((input: AddToCartInput) => {
+    const nextItem = normalizeItem(input.item);
     if (!nextItem) {
       return;
     }
+
+    const providerLabel =
+      input.provider?.trim() || String(nextItem.providerId);
+    const maxCount = toPositiveInt(input.maxCount, 0);
 
     setCart((previous) => {
       const existingIndex = previous.items.findIndex((entry) =>
         sameLine(entry, nextItem),
       );
 
-      if (existingIndex < 0) {
-        return {
-          ...previous,
-          items: [...previous.items, nextItem],
-        };
-      }
+      const itemsWithoutCurrent =
+        existingIndex < 0
+          ? previous.items
+          : previous.items.filter((_, index) => index !== existingIndex);
 
-      const items = previous.items.map((entry, index) =>
-        index === existingIndex
-          ? {
-              ...entry,
-              ...nextItem,
-              count: entry.count + nextItem.count,
-            }
-          : entry,
+      const currentCount =
+        existingIndex < 0 ? 0 : previous.items[existingIndex]?.count ?? 0;
+      const desiredCount = currentCount + nextItem.count;
+      const othersCount = totalCountForProvider(
+        itemsWithoutCurrent,
+        nextItem.providerId,
       );
 
+      const allowedForProvider =
+        maxCount > 0 ? Math.max(maxCount - othersCount, 0) : desiredCount;
+      const nextCount = Math.min(desiredCount, allowedForProvider);
+
+      if (nextCount <= 0) {
+        return previous;
+      }
+
+      const nextItems =
+        existingIndex < 0
+          ? [...previous.items, { ...nextItem, count: nextCount }]
+          : previous.items.map((entry, index) =>
+              index === existingIndex ? { ...entry, count: nextCount } : entry,
+            );
+
+      const previousMeta = providerMetaByIdRef.current.get(
+        nextItem.providerId,
+      );
+      const nextMaxCount =
+        maxCount > 0
+          ? maxCount
+          : Math.max(previousMeta?.maxCount ?? 0, nextCount);
+
+      providerMetaByIdRef.current.set(nextItem.providerId, {
+        provider: providerLabel,
+        maxCount: nextMaxCount,
+      });
+
       return {
-        ...previous,
-        items,
+        providers: buildProvidersPayload(
+          providerMetaByIdRef.current,
+          nextItems,
+        ),
+        items: nextItems,
       };
     });
   }, []);
@@ -152,10 +186,23 @@ export function CartProvider({
       sizeUnitId: toNonNegativeInt(key.sizeUnitId),
     };
 
-    setCart((previous) => ({
-      ...previous,
-      items: previous.items.filter((item) => !sameLine(item, safeKey)),
-    }));
+    setCart((previous) => {
+      const items = previous.items.filter((item) => !sameLine(item, safeKey));
+      const usedProviderIds = new Set(items.map((item) => item.providerId));
+
+      for (const providerId of [
+        ...providerMetaByIdRef.current.keys(),
+      ]) {
+        if (!usedProviderIds.has(providerId)) {
+          providerMetaByIdRef.current.delete(providerId);
+        }
+      }
+
+      return {
+        providers: buildProvidersPayload(providerMetaByIdRef.current, items),
+        items,
+      };
+    });
   }, []);
 
   const updateItemCount = useCallback(
@@ -173,34 +220,70 @@ export function CartProvider({
         sizeUnitId: toNonNegativeInt(key.sizeUnitId),
       };
 
-      setCart((previous) => ({
-        ...previous,
-        items: previous.items.map((item) =>
-          sameLine(item, safeKey) ? { ...item, count: safeCount } : item,
-        ),
-      }));
+      setCart((previous) => {
+        const maxCount =
+          providerMetaByIdRef.current.get(safeKey.providerId)?.maxCount ?? 0;
+
+        const othersCount = previous.items.reduce((sum, item) => {
+          if (sameLine(item, safeKey)) {
+            return sum;
+          }
+          if (item.providerId !== safeKey.providerId) {
+            return sum;
+          }
+          return sum + item.count;
+        }, 0);
+
+        const allowed =
+          maxCount > 0 ? Math.max(maxCount - othersCount, 0) : safeCount;
+        const nextCount = Math.min(safeCount, allowed);
+        if (nextCount <= 0) {
+          return previous;
+        }
+
+        const items = previous.items.map((item) =>
+          sameLine(item, safeKey) ? { ...item, count: nextCount } : item,
+        );
+
+        return {
+          providers: buildProvidersPayload(
+            providerMetaByIdRef.current,
+            items,
+          ),
+          items,
+        };
+      });
     },
     [removeFromCart],
   );
 
   const clearCart = useCallback(() => {
-    setCart((previous) => ({
-      ...previous,
-      items: [],
-    }));
+    providerMetaByIdRef.current.clear();
+    setCart(EMPTY_CART);
   }, []);
 
   const getCreateOrderPayload = useCallback(() => {
-    if (
-      cart.peopleGroupId == null ||
-      cart.peopleGroupId <= 0 ||
-      cart.items.length === 0
-    ) {
+    if (cart.items.length === 0) {
       return null;
     }
 
     return {
-      peopleGroupId: cart.peopleGroupId,
+      items: cart.items.map((item) => ({
+        productId: item.productId,
+        providerId: item.providerId,
+        count: item.count,
+        colorId: item.colorId,
+        sizeUnitId: item.sizeUnitId,
+      })),
+    };
+  }, [cart.items]);
+
+  const getContextPayload = useCallback((): CartContextPayload => {
+    return {
+      providers: cart.providers.map((entry) => ({
+        provider: entry.provider,
+        maxCount: entry.maxCount,
+      })),
       items: cart.items.map((item) => ({
         productId: item.productId,
         providerId: item.providerId,
@@ -214,21 +297,21 @@ export function CartProvider({
   const value = useMemo<CartContextValue>(
     () => ({
       cart,
-      setPeopleGroupId,
       addToCart,
       removeFromCart,
       updateItemCount,
       clearCart,
       getCreateOrderPayload,
+      getContextPayload,
     }),
     [
       cart,
-      setPeopleGroupId,
       addToCart,
       removeFromCart,
       updateItemCount,
       clearCart,
       getCreateOrderPayload,
+      getContextPayload,
     ],
   );
 

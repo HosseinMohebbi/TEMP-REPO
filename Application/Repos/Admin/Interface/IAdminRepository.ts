@@ -1,6 +1,8 @@
 import { ApproveProductRequest } from "@/Application/Repos/Admin/Models/Requests/ApproveProductRequest";
+import { ChangePasswordRequest } from "@/Application/Repos/Admin/Models/Requests/ChangePasswordRequest";
 import { GetAllProductsRequest } from "@/Application/Repos/Admin/Models/Requests/GetAllProductsRequest";
 import { ApproveProductResponse } from "@/Application/Repos/Admin/Models/Responses/ApproveProductResponse";
+import { ChangePasswordResponse } from "@/Application/Repos/Admin/Models/Responses/ChangePasswordResponse";
 import { GetAllProductsResponse } from "@/Application/Repos/Admin/Models/Responses/GetAllProductsResponse";
 import { RejectProductResponse } from "@/Application/Repos/Admin/Models/Responses/RejectProductResponse";
 import { SendForReviewProductResponse } from "@/Application/Repos/Admin/Models/Responses/SendForReviewProductResponse";
@@ -18,4 +20,8 @@ export interface IAdminRepository {
   SendForReviewProduct: (id: number) => Promise<SendForReviewProductResponse>;
   ApproveOrder: (orderId: number) => Promise<ChangeOrderStatusResponse>;
   RejectOrder: (orderId: number) => Promise<ChangeOrderStatusResponse>;
+  ChangePassword: (
+    userId: number,
+    request: ChangePasswordRequest,
+  ) => Promise<ChangePasswordResponse>;
 }

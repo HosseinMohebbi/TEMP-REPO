@@ -35,14 +35,12 @@ export class GetAllPeopleGroupsService implements IGetAllPeopleGroupsService {
         City: item.city ?? "",
         Province: item.province ?? "",
         IsActive: item.isActive,
-        Provider: item.provider
-          ? {
-              Id: item.provider.id,
-              Name: item.provider.name ?? "",
-              Type: item.provider.type,
-              IsActive: item.provider.isActive,
-            }
-          : null,
+        Providers: (item.providers ?? []).map((provider) => ({
+          Id: provider.id,
+          Name: provider.name ?? "",
+          Type: provider.type,
+          IsActive: provider.isActive,
+        })),
       })),
       Page: response.page,
       TotalPages: Math.max(response.pageCount, 1),

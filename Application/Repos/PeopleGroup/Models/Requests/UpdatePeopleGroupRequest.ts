@@ -1,6 +1,6 @@
 export interface UpdatePeopleGroupRequest {
   name: string;
-  providerReferrerId: number;
+  providerIds: number[];
   managerUserId: number;
   provinceId: number;
   cityId: number;

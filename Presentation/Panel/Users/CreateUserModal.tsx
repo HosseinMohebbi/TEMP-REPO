@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -25,7 +26,6 @@ type FieldName =
   | "LastName"
   | "NationalId"
   | "PhoneNumber"
-  | "UserName"
   | "Email";
 
 type FieldErrors = Partial<Record<FieldName, string>>;
@@ -35,7 +35,6 @@ const EMPTY_FORM: CreateProductFormData = {
   LastName: "",
   NationalId: "",
   PhoneNumber: "",
-  UserName: "",
   Email: "",
 };
 
@@ -72,14 +71,6 @@ function mapServerErrorToFields(message: string): FieldErrors {
     return { PhoneNumber: message };
   }
 
-  if (
-    message.includes("نام کاربری") ||
-    normalized.includes("username") ||
-    normalized.includes("user name")
-  ) {
-    return { UserName: message };
-  }
-
   return {};
 }
 
@@ -99,6 +90,18 @@ export function CreateUserModal({
   const [formKey, setFormKey] = useState(0);
 
   const isPasswordVisible = Boolean(createdPassword);
+
+  const handleClose = useCallback(() => {
+    setFormState(EMPTY_FORM);
+    setFieldErrors({});
+    setFeedback(null);
+    setIsSubmitting(false);
+    setCreatedPassword(null);
+    setCreatedMessage(null);
+    setCopied(false);
+    setFormKey((current) => current + 1);
+    onClose();
+  }, [onClose]);
 
   const setFormStateWithErrorClear: Dispatch<
     SetStateAction<CreateProductFormData>
@@ -135,7 +138,7 @@ export function CreateUserModal({
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape" && !isPasswordVisible) {
-        onClose();
+        handleClose();
       }
     };
 
@@ -146,20 +149,7 @@ export function CreateUserModal({
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [isOpen, onClose, isPasswordVisible]);
-
-  useEffect(() => {
-    if (!isOpen) {
-      setFormState(EMPTY_FORM);
-      setFieldErrors({});
-      setFeedback(null);
-      setIsSubmitting(false);
-      setCreatedPassword(null);
-      setCreatedMessage(null);
-      setCopied(false);
-      setFormKey((current) => current + 1);
-    }
-  }, [isOpen]);
+  }, [handleClose, isOpen, isPasswordVisible]);
 
   if (!isOpen) {
     return null;
@@ -174,7 +164,6 @@ export function CreateUserModal({
     const phoneNumber = toEnglishDigits(
       getScalar(formState.PhoneNumber).trim(),
     ).replace(/[\s-]/g, "");
-    const userName = getScalar(formState.UserName).trim();
     const errors: FieldErrors = {};
 
     if (!firstName) {
@@ -190,9 +179,6 @@ export function CreateUserModal({
       errors.PhoneNumber = "این فیلد اجباری می‌باشد";
     } else if (!isValidIranMobile(phoneNumber)) {
       errors.PhoneNumber = "شماره تلفن وارد شده معتبر نیست.";
-    }
-    if (!userName) {
-      errors.UserName = "این فیلد اجباری می‌باشد";
     }
 
     return errors;
@@ -221,7 +207,6 @@ export function CreateUserModal({
       PhoneNumber: toEnglishDigits(
         getScalar(formState.PhoneNumber).trim(),
       ).replace(/[\s-]/g, ""),
-      UserName: getScalar(formState.UserName).trim(),
       Email: getScalar(formState.Email).trim() || undefined,
     });
 
@@ -270,7 +255,7 @@ export function CreateUserModal({
           type="button"
           className="absolute inset-0 bg-brand-dark/55 backdrop-blur-[2px]"
           aria-label="بستن"
-          onClick={onClose}
+          onClick={handleClose}
         />
       )}
 
@@ -290,7 +275,7 @@ export function CreateUserModal({
           </h2>
           <button
             type="button"
-            onClick={onClose}
+            onClick={handleClose}
             className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface hover:text-foreground"
             aria-label="بستن"
           >
@@ -436,22 +421,6 @@ export function CreateUserModal({
               </div>
               <div className="flex w-full flex-col gap-1.5">
                 <InputField
-                  label="نام کاربری"
-                  name="UserName"
-                  placeholder="نام کاربری"
-                  state={formState}
-                  setter={setFormStateWithErrorClear}
-                  required
-                  validationMessage="این فیلد اجباری می‌باشد"
-                />
-                {fieldErrors.UserName ? (
-                  <span className="text-xs text-red-500">
-                    {fieldErrors.UserName}
-                  </span>
-                ) : null}
-              </div>
-              <div className="flex w-full flex-col gap-1.5">
-                <InputField
                   label="ایمیل"
                   name="Email"
                   placeholder="ایمیل"
@@ -482,7 +451,7 @@ export function CreateUserModal({
               </button>
               <button
                 type="button"
-                onClick={onClose}
+                onClick={handleClose}
                 className="inline-flex w-full cursor-pointer items-center justify-center rounded-xl border border-brand bg-white px-5 py-2.5 text-sm font-medium text-brand transition-colors hover:bg-brand-soft sm:w-auto"
               >
                 انصراف

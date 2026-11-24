@@ -1,23 +1,55 @@
 "use client";
 
-import type { CartLineItem, CartLineKey } from "@/Domain/CartContext";
+import type {
+  CartLineKey,
+  CartProviderEntry,
+  CreateOrderCartItem,
+} from "@/Domain/CartContext";
 import SingleProduct from "@/Presentation/Panel/Cart/SingleProduct";
 
 export type SelectedItemsListProps = {
-  items: CartLineItem[];
+  items: CreateOrderCartItem[];
+  providers: CartProviderEntry[];
   onIncrease: (key: CartLineKey, count: number) => void;
   onDecrease: (key: CartLineKey, count: number) => void;
   onRemove: (key: CartLineKey) => void;
   className?: string;
 };
 
+/** providers[] order matches first-seen providerId order in items. */
+function buildProviderLookup(
+  items: CreateOrderCartItem[],
+  providers: CartProviderEntry[],
+): Map<number, CartProviderEntry> {
+  const lookup = new Map<number, CartProviderEntry>();
+  const seen = new Set<number>();
+  let index = 0;
+
+  for (const item of items) {
+    if (seen.has(item.providerId)) {
+      continue;
+    }
+    seen.add(item.providerId);
+    const entry = providers[index];
+    if (entry) {
+      lookup.set(item.providerId, entry);
+    }
+    index += 1;
+  }
+
+  return lookup;
+}
+
 const SelectedItemsList = ({
   items,
+  providers,
   onIncrease,
   onDecrease,
   onRemove,
   className = "",
 }: SelectedItemsListProps) => {
+  const providerLookup = buildProviderLookup(items, providers);
+
   return (
     <section className={`min-w-0 space-y-4 ${className}`}>
       <h2 className="text-base font-bold text-foreground sm:text-lg">
@@ -32,28 +64,22 @@ const SelectedItemsList = ({
             colorId: item.colorId,
             sizeUnitId: item.sizeUnitId,
           };
+          const providerMeta = providerLookup.get(item.providerId);
 
           return (
             <li
               key={`${item.productId}-${item.providerId}-${item.colorId}-${item.sizeUnitId}`}
             >
               <SingleProduct
-                name={item.name || `کالا #${item.productId}`}
+                productId={item.productId}
+                providerId={item.providerId}
                 provider={
-                  item.providerName || `تأمین‌کننده #${item.providerId}`
+                  providerMeta?.provider || `تأمین‌کننده #${item.providerId}`
                 }
-                imageFileId={item.imageFileId}
+                maxCount={providerMeta?.maxCount}
                 count={item.count}
-                unitCount={item.unitCount}
-                size={item.size}
-                color={item.color}
-                brand={item.brand}
-                model={item.model}
-                material={item.material}
-                singlePrice={item.singlePrice}
-                walletAvailable={item.walletAvailable}
-                userBill={item.userBill}
-                serviceGroupCost={item.serviceGroupCost}
+                colorId={item.colorId}
+                sizeUnitId={item.sizeUnitId}
                 onIncrease={() => onIncrease(key, item.count + 1)}
                 onDecrease={() => {
                   if (item.count <= 1) {

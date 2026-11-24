@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import type { GetProductProvidersItemServiceOutputDTO } from "@/Application/Products/DTOs/Output/GetProductProvidersServiceOutputDTO";
-import type { CartLineItem } from "@/Domain/CartContext";
+import type { AddToCartInput } from "@/Domain/CartContext";
 import PricingContainer from "./PricingContainer";
 import ProductOptions, { type ProductOptionItem } from "./ProductOptions";
 import ProvidersContainer from "./ProvidersContainer";
@@ -44,49 +44,41 @@ const ProductOrderPanel = ({
 
   const [selected, setSelected] = useState<SelectedProvider | null>(null);
   const [quantity, setQuantity] = useState(1);
-  const [selectedColorId, setSelectedColorId] = useState(
-    colors[0]?.id ?? 0,
-  );
+  const [selectedColorId, setSelectedColorId] = useState(colors[0]?.id ?? 0);
   const [selectedSizeUnitId, setSelectedSizeUnitId] = useState(
     sizes[0]?.id ?? 0,
   );
 
   const selectedProviderId = Number(selected?.Id);
-  const selectedColor =
-    colors.find((color) => color.id === selectedColorId) ?? null;
-  const selectedSize =
-    sizes.find((size) => size.id === selectedSizeUnitId) ?? null;
+  const maxCount = Number(selected?.MaxOrdersCount);
 
   const canAddToCart =
     selected != null &&
     Number.isFinite(selectedProviderId) &&
     selectedProviderId > 0 &&
     selectedColorId > 0 &&
-    quantity > 0;
+    quantity > 0 &&
+    Number.isFinite(maxCount) &&
+    maxCount > 0;
 
   const singlePrice = selected
     ? selected.AvailableBalance + selected.ApplicantPrice
     : 0;
 
-  const cartItem: CartLineItem = {
-    productId: Number(productId),
-    providerId: Number.isFinite(selectedProviderId) ? selectedProviderId : 0,
-    count: quantity,
-    colorId: selectedColorId,
-    sizeUnitId: selectedSizeUnitId,
-    name: productInfo?.name ?? "",
-    providerName: selected?.Name ?? "",
-    imageFileId: productInfo?.imageFileId ?? null,
-    unitCount: productInfo?.unitCount ?? 1,
-    size: selectedSize?.name ?? "—",
-    color: selectedColor?.name ?? "—",
-    brand: productInfo?.brand ?? "—",
-    model: productInfo?.model ?? "—",
-    material: productInfo?.material ?? "—",
-    singlePrice,
-    walletAvailable: selected?.AvailableBalance ?? 0,
-    userBill: selected?.ApplicantPrice ?? 0,
-    serviceGroupCost,
+  const addToCartInput: AddToCartInput = {
+    provider:
+      selected?.Name?.trim() ||
+      (Number.isFinite(selectedProviderId) && selectedProviderId > 0
+        ? String(selectedProviderId)
+        : ""),
+    maxCount: Number.isFinite(maxCount) && maxCount > 0 ? maxCount : 0,
+    item: {
+      productId: Number(productId),
+      providerId: Number.isFinite(selectedProviderId) ? selectedProviderId : 0,
+      count: quantity,
+      colorId: selectedColorId,
+      sizeUnitId: selectedSizeUnitId,
+    },
   };
 
   return (
@@ -114,7 +106,7 @@ const ProductOrderPanel = ({
       <aside className="lg:sticky lg:top-4 lg:self-start">
         <PricingContainer
           addToCartDisabled={!canAddToCart}
-          cartItem={cartItem}
+          addToCartInput={addToCartInput}
           pricing={{
             provider: {
               id: Number.isFinite(selectedProviderId) ? selectedProviderId : 0,

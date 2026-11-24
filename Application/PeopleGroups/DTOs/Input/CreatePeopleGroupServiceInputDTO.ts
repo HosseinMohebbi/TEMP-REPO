@@ -1,6 +1,6 @@
 export interface CreatePeopleGroupServiceInputDTO {
   Name: string;
-  ProviderReferrerId: number;
+  ProviderIds: number[];
   ManagerUserId: number;
   ProvinceId: number;
   CityId: number;

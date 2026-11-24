@@ -1,7 +1,9 @@
 import { IAdminRepository } from "@/Application/Repos/Admin/Interface/IAdminRepository";
 import { ApproveProductRequest } from "@/Application/Repos/Admin/Models/Requests/ApproveProductRequest";
+import { ChangePasswordRequest } from "@/Application/Repos/Admin/Models/Requests/ChangePasswordRequest";
 import { GetAllProductsRequest } from "@/Application/Repos/Admin/Models/Requests/GetAllProductsRequest";
 import { ApproveProductResponse } from "@/Application/Repos/Admin/Models/Responses/ApproveProductResponse";
+import { ChangePasswordResponse } from "@/Application/Repos/Admin/Models/Responses/ChangePasswordResponse";
 import { GetAllProductsResponse } from "@/Application/Repos/Admin/Models/Responses/GetAllProductsResponse";
 import { RejectProductResponse } from "@/Application/Repos/Admin/Models/Responses/RejectProductResponse";
 import { SendForReviewProductResponse } from "@/Application/Repos/Admin/Models/Responses/SendForReviewProductResponse";
@@ -146,5 +148,33 @@ export class AdminRepository implements IAdminRepository {
     }
 
     return payload.data;
+  };
+
+  ChangePassword = async (
+    userId: number,
+    request: ChangePasswordRequest,
+  ): Promise<ChangePasswordResponse> => {
+    const response = await this._http.Fetch(
+      backendUrl(`/api/admin/changepassword/${userId}`),
+      {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          password: request.password,
+        }),
+      },
+    );
+    const payload: ApiResponse<ChangePasswordResponse | null> =
+      await response.json();
+
+    if (!response.ok || (payload.errors && payload.errors.length > 0)) {
+      throw new Error(
+        payload.errors?.[0] ?? "تغییر رمز عبور کاربر ناموفق بود.",
+      );
+    }
+
+    return {
+      userId: payload.data?.userId ?? userId,
+    };
   };
 }

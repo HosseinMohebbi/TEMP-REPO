@@ -1,19 +1,19 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import type { CartLineItem } from "@/Domain/CartContext";
+import type { AddToCartInput } from "@/Domain/CartContext";
 import { useCart } from "@/Presentation/Panel/useCart";
 import { CartIcon } from "@/Presentation/Svgs/CartIcon";
 
 export type AddToCartProps = {
-  item: CartLineItem;
+  input: AddToCartInput;
   label?: string;
   className?: string;
   disabled?: boolean;
 };
 
 const AddToCart = ({
-  item,
+  input,
   label = "افزودن به سبد خرید",
   className = "",
   disabled = false,
@@ -21,11 +21,12 @@ const AddToCart = ({
   const router = useRouter();
   const { addToCart } = useCart();
 
-  const productId = Number(item.productId);
-  const providerId = Number(item.providerId);
-  const count = Number(item.count);
-  const colorId = Number(item.colorId);
-  const sizeUnitId = Number(item.sizeUnitId);
+  const productId = Number(input.item.productId);
+  const providerId = Number(input.item.providerId);
+  const count = Number(input.item.count);
+  const colorId = Number(input.item.colorId);
+  const sizeUnitId = Number(input.item.sizeUnitId);
+  const maxCount = Number(input.maxCount);
 
   const canSubmit =
     Number.isFinite(productId) &&
@@ -37,7 +38,9 @@ const AddToCart = ({
     Number.isFinite(colorId) &&
     colorId > 0 &&
     Number.isFinite(sizeUnitId) &&
-    sizeUnitId >= 0;
+    sizeUnitId >= 0 &&
+    Number.isFinite(maxCount) &&
+    maxCount > 0;
 
   return (
     <button
@@ -50,12 +53,15 @@ const AddToCart = ({
         }
 
         addToCart({
-          ...item,
-          productId,
-          providerId,
-          count: Math.floor(count),
-          colorId: Math.floor(colorId),
-          sizeUnitId: Math.floor(sizeUnitId),
+          provider: input.provider.trim() || String(providerId),
+          maxCount: Math.floor(maxCount),
+          item: {
+            productId,
+            providerId,
+            count: Math.floor(count),
+            colorId: Math.floor(colorId),
+            sizeUnitId: Math.floor(sizeUnitId),
+          },
         });
         router.push("/panel/cart");
       }}

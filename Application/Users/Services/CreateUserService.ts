@@ -17,7 +17,6 @@ export class CreateUserService implements ICreateUserService {
   ): Promise<CreateUserServiceOutputDTO> => {
     try {
       const response = await this.repo.User.CreateUser({
-        userName: input.UserName,
         firstName: input.FirstName,
         lastName: input.LastName,
         nationalId: input.NationalId,

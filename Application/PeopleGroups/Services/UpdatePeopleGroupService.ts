@@ -18,7 +18,7 @@ export class UpdatePeopleGroupService implements IUpdatePeopleGroupService {
     try {
       await this.repo.PeopleGroup.Update(input.Id, {
         name: input.Name,
-        providerReferrerId: input.ProviderReferrerId,
+        providerIds: input.ProviderIds,
         managerUserId: input.ManagerUserId,
         provinceId: input.ProvinceId,
         cityId: input.CityId,

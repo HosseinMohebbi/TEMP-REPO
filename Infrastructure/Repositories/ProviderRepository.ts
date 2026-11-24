@@ -8,6 +8,7 @@ import { ChangeProviderStatusResponse } from "@/Application/Repos/Provider/Model
 import { CreateProviderResponse } from "@/Application/Repos/Provider/Models/Responses/CreateProviderResponse";
 import { CreateProviderUsersResponse } from "@/Application/Repos/Provider/Models/Responses/CreateProviderUsersResponse";
 import { GetAllProvidersResponse } from "@/Application/Repos/Provider/Models/Responses/GetAllProvidersResponse";
+import { GetAvailableProvidersResponse } from "@/Application/Repos/Provider/Models/Responses/GetAvailableProvidersResponse";
 import { GetProviderResponse } from "@/Application/Repos/Provider/Models/Responses/GetProviderResponse";
 import { GetProviderUsersResponse } from "@/Application/Repos/Provider/Models/Responses/GetProviderUsersResponse";
 import { UpdateProviderResponse } from "@/Application/Repos/Provider/Models/Responses/UpdateProviderResponse";
@@ -86,6 +87,32 @@ export class ProviderRepository implements IProviderRepository {
     const payload: ApiResponse<GetAllProvidersResponse> = await response.json();
     return payload.data;
   };
+
+  GetAvailableProviders =
+    async (): Promise<GetAvailableProvidersResponse> => {
+      const response = await this._http.Fetch(
+        `${backendUrl("/api/Provider/getavailableproviders")}`,
+      );
+      const payload: ApiResponse<
+        GetAvailableProvidersResponse | GetAvailableProvidersResponse["providers"]
+      > = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          payload.errors?.[0] ??
+            "دریافت تأمین‌کننده‌های قابل‌دسترس ناموفق بود.",
+        );
+      }
+
+      const data = payload.data;
+      if (Array.isArray(data)) {
+        return { providers: data };
+      }
+
+      return {
+        providers: data?.providers ?? [],
+      };
+    };
 
   Get = async (id: number): Promise<GetProviderResponse> => {
     const response = await this._http.Fetch(

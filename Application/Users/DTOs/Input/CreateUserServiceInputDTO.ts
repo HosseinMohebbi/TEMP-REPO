@@ -1,5 +1,4 @@
 export interface CreateUserServiceInputDTO {
-  UserName: string;
   FirstName: string;
   LastName: string;
   NationalId: string;

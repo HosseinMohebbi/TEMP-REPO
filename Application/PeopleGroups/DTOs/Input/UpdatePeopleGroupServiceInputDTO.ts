@@ -1,7 +1,7 @@
 export interface UpdatePeopleGroupServiceInputDTO {
   Id: number;
   Name: string;
-  ProviderReferrerId: number;
+  ProviderIds: number[];
   ManagerUserId: number;
   ProvinceId: number;
   CityId: number;

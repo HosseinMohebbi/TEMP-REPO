@@ -1,4 +1,9 @@
-/** Mirrors Application/Repos/Order/Models/Requests/CreateOrderRequest */
+/** Cart Context API payload */
+
+export type CartProviderEntry = {
+  provider: string;
+  maxCount: number;
+};
 
 export type CreateOrderCartItem = {
   productId: number;
@@ -8,30 +13,12 @@ export type CreateOrderCartItem = {
   sizeUnitId: number;
 };
 
-/** Cart line keeps CreateOrder fields plus UI display data */
-export type CartLineItem = CreateOrderCartItem & {
-  name: string;
-  providerName: string;
-  imageFileId: number | null;
-  unitCount: number;
-  size: string;
-  color: string;
-  brand: string;
-  model: string;
-  material: string;
-  singlePrice: number;
-  walletAvailable: number;
-  userBill: number;
-  serviceGroupCost: number;
-};
-
-export type CreateOrderCartData = {
-  peopleGroupId: number | null;
-  items: CartLineItem[];
+export type CartContextPayload = {
+  providers: CartProviderEntry[];
+  items: CreateOrderCartItem[];
 };
 
 export type CreateOrderPayload = {
-  peopleGroupId: number;
   items: CreateOrderCartItem[];
 };
 
@@ -42,12 +29,18 @@ export type CartLineKey = {
   sizeUnitId: number;
 };
 
+export type AddToCartInput = {
+  item: CreateOrderCartItem;
+  provider: string;
+  maxCount: number;
+};
+
 export type CartContextValue = {
-  cart: CreateOrderCartData;
-  setPeopleGroupId: (peopleGroupId: number | null) => void;
-  addToCart: (item: CartLineItem) => void;
+  cart: CartContextPayload;
+  addToCart: (input: AddToCartInput) => void;
   removeFromCart: (key: CartLineKey) => void;
   updateItemCount: (key: CartLineKey, count: number) => void;
   clearCart: () => void;
   getCreateOrderPayload: () => CreateOrderPayload | null;
+  getContextPayload: () => CartContextPayload;
 };

@@ -18,7 +18,7 @@ export class CreatePeopleGroupService implements ICreatePeopleGroupService {
     try {
       const response = await this.repo.PeopleGroup.Create({
         name: input.Name,
-        providerReferrerId: input.ProviderReferrerId,
+        providerIds: input.ProviderIds,
         managerUserId: input.ManagerUserId,
         provinceId: input.ProvinceId,
         cityId: input.CityId,

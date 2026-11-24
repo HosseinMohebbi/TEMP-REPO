@@ -7,8 +7,8 @@ import { GetProvincesService } from "@/Application/Attributes/Services/GetProvin
 import type { GetCitiesServiceOutputDTO } from "@/Application/Attributes/DTOs/Output/GetCitiesServiceOutputDTO";
 import type { GetProvincesServiceOutputDTO } from "@/Application/Attributes/DTOs/Output/GetProvincesServiceOutputDTO";
 import { CreatePeopleGroupService } from "@/Application/PeopleGroups/Services/CreatePeopleGroupService";
-import type { GetAllProvidersItemServiceOutputDTO } from "@/Application/Providers/DTOs/Output/GetAllProvidersServiceOutputDTO";
-import { GetAllProvidersService } from "@/Application/Providers/Services/GetAllProvidersService";
+import type { GetAvailableProvidersItemServiceOutputDTO } from "@/Application/Providers/DTOs/Output/GetAvailableProvidersServiceOutputDTO";
+import { GetAvailableProvidersService } from "@/Application/Providers/Services/GetAvailableProvidersService";
 import { toPersianDigits } from "@/Application/utils/toPersianDigits";
 import type { GetAllUsersItemServiceOutputDTO } from "@/Application/Users/DTOs/Output/GetAllUsersServiceOutputDTO";
 import { GetAllUsersService } from "@/Application/Users/Services/GetAllUsersService";
@@ -38,14 +38,14 @@ export function CreateGroupModal({
 }: CreateGroupModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const [name, setName] = useState("");
-  const [providerReferrerId, setProviderReferrerId] = useState("");
+  const [providerIds, setProviderIds] = useState<number[]>([]);
   const [managerUserId, setManagerUserId] = useState("");
   const [provinceId, setProvinceId] = useState("");
   const [cityId, setCityId] = useState("");
   const [address, setAddress] = useState("");
 
   const [providers, setProviders] = useState<
-    GetAllProvidersItemServiceOutputDTO[]
+    GetAvailableProvidersItemServiceOutputDTO[]
   >([]);
   const [users, setUsers] = useState<GetAllUsersItemServiceOutputDTO[]>([]);
   const [provinces, setProvinces] = useState<GetProvincesServiceOutputDTO[]>(
@@ -84,7 +84,7 @@ export function CreateGroupModal({
   useEffect(() => {
     if (!isOpen) {
       setName("");
-      setProviderReferrerId("");
+      setProviderIds([]);
       setManagerUserId("");
       setProvinceId("");
       setCityId("");
@@ -103,11 +103,7 @@ export function CreateGroupModal({
         const http = new HttpClient();
         const [providersResult, usersResult, provincesResult] =
           await Promise.all([
-            new GetAllProvidersService(http).GetAll({
-              IsActive: true,
-              Page: 1,
-              PageSize: 100,
-            }),
+            new GetAvailableProvidersService(http).GetAvailable(),
             new GetAllUsersService(http).GetAll({
               IsActive: true,
               Page: 1,
@@ -123,9 +119,13 @@ export function CreateGroupModal({
         setProviders(providersResult.Items);
         setUsers(usersResult.Items);
         setProvinces(provincesResult);
-      } catch {
+      } catch (loadError) {
         if (!cancelled) {
-          setFeedback("بارگذاری اطلاعات فرم ناموفق بود.");
+          setFeedback(
+            loadError instanceof Error
+              ? loadError.message
+              : "بارگذاری اطلاعات فرم ناموفق بود.",
+          );
         }
       } finally {
         if (!cancelled) {
@@ -144,7 +144,6 @@ export function CreateGroupModal({
   useEffect(() => {
     if (!isOpen || !provinceId) {
       setCities([]);
-      setCityId("");
       return;
     }
 
@@ -158,6 +157,7 @@ export function CreateGroupModal({
         );
         if (!cancelled) {
           setCities(result);
+          setCityId("");
         }
       } catch {
         if (!cancelled) {
@@ -182,10 +182,18 @@ export function CreateGroupModal({
     return null;
   }
 
+  const toggleProvider = (providerId: number) => {
+    setProviderIds((previous) =>
+      previous.includes(providerId)
+        ? previous.filter((id) => id !== providerId)
+        : [...previous, providerId],
+    );
+  };
+
   const handleSubmit = async () => {
     if (
       !name.trim() ||
-      !providerReferrerId ||
+      providerIds.length === 0 ||
       !managerUserId ||
       !provinceId ||
       !cityId ||
@@ -200,7 +208,7 @@ export function CreateGroupModal({
 
     const result = await new CreatePeopleGroupService(new HttpClient()).Create({
       Name: name.trim(),
-      ProviderReferrerId: Number(providerReferrerId),
+      ProviderIds: providerIds,
       ManagerUserId: Number(managerUserId),
       ProvinceId: Number(provinceId),
       CityId: Number(cityId),
@@ -265,22 +273,40 @@ export function CreateGroupModal({
               />
             </label>
 
-            <label className="block text-sm font-bold text-foreground">
-              معرفی کننده <span className="text-red-500">*</span>
-              <select
-                value={providerReferrerId}
-                onChange={(event) => setProviderReferrerId(event.target.value)}
-                disabled={isLoadingOptions}
-                className={fieldClassName}
-              >
-                <option value="">انتخاب تأمین‌کننده / خیر</option>
-                {providers.map((provider) => (
-                  <option key={provider.Id} value={provider.Id}>
-                    {toPersianDigits(provider.Name)}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <fieldset className="block text-sm font-bold text-foreground sm:col-span-2">
+              <legend>
+                تأمین‌کننده‌ها / معرف‌ها <span className="text-red-500">*</span>
+              </legend>
+              <div className="mt-1.5 max-h-40 space-y-2 overflow-y-auto rounded-xl border border-border bg-surface p-3">
+                {isLoadingOptions ? (
+                  <p className="text-sm font-normal text-muted">
+                    در حال بارگذاری...
+                  </p>
+                ) : providers.length === 0 ? (
+                  <p className="text-sm font-normal text-muted">
+                    تأمین‌کننده‌ای یافت نشد.
+                  </p>
+                ) : (
+                  providers.map((provider) => {
+                    const checked = providerIds.includes(provider.Id);
+                    return (
+                      <label
+                        key={provider.Id}
+                        className="flex cursor-pointer items-center gap-2 text-sm font-normal text-foreground"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => toggleProvider(provider.Id)}
+                          className="size-4 accent-brand"
+                        />
+                        <span>{toPersianDigits(provider.Name)}</span>
+                      </label>
+                    );
+                  })
+                )}
+              </div>
+            </fieldset>
 
             <label className="block text-sm font-bold text-foreground">
               مسئول گروه <span className="text-red-500">*</span>

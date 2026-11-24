@@ -23,5 +23,5 @@ export interface GetAllPeopleGroupsResponsePeopleGroupItem {
   city: string;
   province: string;
   isActive: boolean;
-  provider?: GetAllPeopleGroupsResponseProviderItem | null;
+  providers?: GetAllPeopleGroupsResponseProviderItem[] | null;
 }

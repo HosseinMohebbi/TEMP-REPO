@@ -8,6 +8,5 @@ export interface CreateOrderRequestItem {
 }
 
 export interface CreateOrderRequest {
-  peopleGroupId: number;
   items: CreateOrderRequestItem[];
 }

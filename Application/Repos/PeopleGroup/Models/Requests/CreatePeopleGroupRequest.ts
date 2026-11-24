@@ -1,6 +1,6 @@
 export interface CreatePeopleGroupRequest {
   name: string;
-  providerReferrerId: number;
+  providerIds: number[];
   managerUserId: number;
   provinceId: number;
   cityId: number;

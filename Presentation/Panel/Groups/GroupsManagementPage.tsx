@@ -138,7 +138,7 @@ export function GroupsManagementPage() {
                   شناسه گروه
                 </th>
                 <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
-                  معرفی کننده
+                  تأمین‌کننده‌ها
                 </th>
                 <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
                   نام مسئول
@@ -198,7 +198,13 @@ export function GroupsManagementPage() {
                       {toPersianDigits(group.Id)}
                     </td>
                     <td className="whitespace-nowrap px-3 py-3 text-foreground sm:px-4">
-                      {toPersianDigits(group.Provider?.Name || "—")}
+                      {toPersianDigits(
+                        group.Providers.length > 0
+                          ? group.Providers.map((provider) => provider.Name)
+                              .filter(Boolean)
+                              .join("، ")
+                          : "—",
+                      )}
                     </td>
                     <td className="whitespace-nowrap px-3 py-3 text-foreground sm:px-4">
                       {toPersianDigits(group.ManagerName || "—")}
