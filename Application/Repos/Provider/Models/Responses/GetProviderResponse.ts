@@ -8,5 +8,6 @@ export interface GetProviderResponse {
   isActive: boolean;
   description: string;
   pricingPolicy: PricingPolicy;
+  discount: number;
   maxOrdersCount: number;
 }

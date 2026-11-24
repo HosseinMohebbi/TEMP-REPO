@@ -1,18 +1,28 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { Trash2, X } from "lucide-react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type Dispatch,
+  type SetStateAction,
+} from "react";
+import { X } from "lucide-react";
 import { GetActivityTypesService } from "@/Application/Attributes/Services/GetActivityTypesService";
+import type { CreateProductFormData } from "@/Application/Product/DTOs/Input/CreateProductServiceInputDTO";
 import {
   PricingPolicy,
   ProviderTypeApiNameLabels,
   UnlimitedMaxOrdersCount,
 } from "@/Application/Providers/Constants/ProviderConstants";
 import { CreateProviderService } from "@/Application/Providers/Services/CreateProviderService";
-import { toPersianDigits } from "@/Application/utils/toPersianDigits";
 import type { GetAllUsersItemServiceOutputDTO } from "@/Application/Users/DTOs/Output/GetAllUsersServiceOutputDTO";
 import { GetAllUsersService } from "@/Application/Users/Services/GetAllUsersService";
 import { HttpClient } from "@/Infrastructure/Services/HttpClient";
+import DropDownField from "@/Presentation/Panel/ui/DropDownField";
+import InputField from "@/Presentation/Panel/ui/InputField";
+import MultiSelectDropDown from "@/Presentation/Panel/ui/MultiSelectDropDown";
+import TextAreaField from "@/Presentation/Panel/ui/TextAreaField";
 
 type CreateProviderModalProps = {
   isOpen: boolean;
@@ -26,48 +36,125 @@ type ProviderTypeOption = {
   Label: string;
 };
 
-const fieldClassName =
-  "mt-1.5 w-full rounded-xl border border-border bg-surface px-3.5 py-2.5 text-sm text-foreground outline-none transition-colors placeholder:text-muted/70 focus:border-brand focus:bg-white";
+type FieldName =
+  | "Name"
+  | "ProviderType"
+  | "IsActive"
+  | "PricingPolicy"
+  | "DiscountPercent"
+  | "HasOrderLimit"
+  | "MaxOrdersCount"
+  | "UserIds";
+
+type FieldErrors = Partial<Record<FieldName, string>>;
+
+const STATUS_OPTIONS = [
+  { id: 1, name: "فعال" },
+  { id: 0, name: "غیرفعال" },
+];
+
+const PRICING_OPTIONS = [
+  { id: PricingPolicy.Free, name: "رایگان" },
+  {
+    id: PricingPolicy.Discount,
+    name: "اعمال درصد تخفیف از ارزش مرجع کالا",
+  },
+];
+
+const ORDER_LIMIT_OPTIONS = [
+  { id: 0, name: "بدون محدودیت" },
+  { id: 1, name: "تعیین سقف" },
+];
+
+const EMPTY_FORM: CreateProductFormData = {
+  Name: "",
+  ProviderType: "",
+  IsActive: 1,
+  Description: "",
+  PricingPolicy: PricingPolicy.Free,
+  DiscountPercent: "",
+  HasOrderLimit: 0,
+  MaxOrdersCount: "",
+  UserIds: [],
+};
+
+function getScalar(value: CreateProductFormData[string] | undefined): string {
+  if (value == null || typeof value === "object") {
+    return "";
+  }
+
+  return String(value);
+}
+
+function getNumber(value: CreateProductFormData[string] | undefined): number {
+  if (typeof value === "number") {
+    return value;
+  }
+
+  const parsed = Number(getScalar(value));
+  return Number.isFinite(parsed) ? parsed : NaN;
+}
+
+function getSelectedIds(
+  value: CreateProductFormData[string] | undefined,
+): number[] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+
+  return value.filter((item): item is number => typeof item === "number");
+}
 
 export function CreateProviderModal({
   isOpen,
   onClose,
   onCreated,
 }: CreateProviderModalProps) {
-  if (!isOpen) {
-    return null;
-  }
-
-  return (
-    <CreateProviderModalContent onClose={onClose} onCreated={onCreated} />
-  );
-}
-
-function CreateProviderModalContent({
-  onClose,
-  onCreated,
-}: Omit<CreateProviderModalProps, "isOpen">) {
   const dialogRef = useRef<HTMLDivElement>(null);
 
-  const [name, setName] = useState("");
-  const [providerType, setProviderType] = useState("");
-  const [isActive, setIsActive] = useState("true");
-  const [description, setDescription] = useState("");
-  const [pricingPolicy, setPricingPolicy] = useState(String(PricingPolicy.Free));
-  const [discountPercent, setDiscountPercent] = useState("");
-  const [hasOrderLimit, setHasOrderLimit] = useState("false");
-  const [maxOrdersCount, setMaxOrdersCount] = useState("");
-  const [selectedUserNames, setSelectedUserNames] = useState<string[]>([]);
+  const [formState, setFormState] = useState<CreateProductFormData>(EMPTY_FORM);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const [formKey, setFormKey] = useState(0);
 
   const [providerTypes, setProviderTypes] = useState<ProviderTypeOption[]>([]);
   const [activeUsers, setActiveUsers] = useState<
     GetAllUsersItemServiceOutputDTO[]
   >([]);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [isSuccess, setIsSuccess] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isLoadingOptions, setIsLoadingOptions] = useState(true);
 
+  const setFormStateWithErrorClear: Dispatch<
+    SetStateAction<CreateProductFormData>
+  > = (action) => {
+    setFormState((previous) => {
+      const next = typeof action === "function" ? action(previous) : action;
+      const changedFields = (
+        Object.keys(next) as Array<keyof CreateProductFormData>
+      ).filter((key) => next[key] !== previous[key]);
+
+      if (changedFields.length > 0) {
+        setFieldErrors((current) => {
+          const updated = { ...current };
+          for (const field of changedFields) {
+            if (field in updated) {
+              delete updated[field as FieldName];
+            }
+          }
+          return updated;
+        });
+      }
+
+      return next;
+    });
+  };
+
   useEffect(() => {
+    if (!isOpen) {
+      return;
+    }
+
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
@@ -84,9 +171,20 @@ function CreateProviderModalContent({
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [onClose]);
+  }, [isOpen, onClose]);
 
   useEffect(() => {
+    if (!isOpen) {
+      setFormState(EMPTY_FORM);
+      setFieldErrors({});
+      setFeedback(null);
+      setIsSuccess(false);
+      setIsSubmitting(false);
+      setIsLoadingOptions(true);
+      setFormKey((current) => current + 1);
+      return;
+    }
+
     let cancelled = false;
 
     const loadOptions = async () => {
@@ -105,17 +203,18 @@ function CreateProviderModalContent({
           return;
         }
 
-        setProviderTypes(
-          types.map((item) => ({
-            Id: item.Id,
-            Name: item.Name,
-            Label: ProviderTypeApiNameLabels[item.Name] ?? item.Name,
-          })),
-        );
+        const mappedTypes = types.map((item) => ({
+          Id: item.Id,
+          Name: item.Name,
+          Label: ProviderTypeApiNameLabels[item.Name] ?? item.Name,
+        }));
+
+        setProviderTypes(mappedTypes);
         setActiveUsers(usersResult.Items);
-        if (types[0]) {
-          setProviderType(String(types[0].Id));
-        }
+        setFormState((current) => ({
+          ...current,
+          ProviderType: mappedTypes[0]?.Id ?? "",
+        }));
       } catch {
         if (!cancelled) {
           setFeedback("بارگذاری اطلاعات فرم ناموفق بود.");
@@ -132,85 +231,106 @@ function CreateProviderModalContent({
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [isOpen]);
 
-  const availableUsers = activeUsers.filter(
-    (user) => user.UserName && !selectedUserNames.includes(user.UserName),
-  );
+  if (!isOpen) {
+    return null;
+  }
 
-  const handleSelectUser = (userName: string) => {
-    const normalized = userName.trim();
-    if (!normalized) {
-      return;
+  const pricingPolicy = getNumber(formState.PricingPolicy);
+  const hasOrderLimit = getNumber(formState.HasOrderLimit) === 1;
+  const selectedUserIds = getSelectedIds(formState.UserIds);
+
+  const validateForm = (): FieldErrors => {
+    const errors: FieldErrors = {};
+    const name = getScalar(formState.Name).trim();
+    const providerType = getNumber(formState.ProviderType);
+    const isActive = getNumber(formState.IsActive);
+
+    if (!name) {
+      errors.Name = "این فیلد اجباری می‌باشد";
+    }
+    if (!Number.isFinite(providerType) || providerType <= 0) {
+      errors.ProviderType = "این فیلد اجباری می‌باشد";
+    }
+    if (!Number.isFinite(isActive)) {
+      errors.IsActive = "این فیلد اجباری می‌باشد";
+    }
+    if (!Number.isFinite(pricingPolicy)) {
+      errors.PricingPolicy = "این فیلد اجباری می‌باشد";
     }
 
-    setSelectedUserNames((current) =>
-      current.includes(normalized) ? current : [...current, normalized],
-    );
-  };
-
-  const handleRemoveUser = (userName: string) => {
-    setSelectedUserNames((current) =>
-      current.filter((item) => item !== userName),
-    );
-  };
-
-  const validateForm = (): string | null => {
-    if (!name.trim() || !providerType || !isActive) {
-      return "لطفاً فیلدهای الزامی اطلاعات تأمین‌کننده را تکمیل کنید.";
-    }
-
-    if (Number(pricingPolicy) === PricingPolicy.Discount) {
-      const discount = Number(discountPercent);
+    if (pricingPolicy === PricingPolicy.Discount) {
+      const discount = Number(getScalar(formState.DiscountPercent).trim());
       if (
-        !discountPercent.trim() ||
+        !getScalar(formState.DiscountPercent).trim() ||
         Number.isNaN(discount) ||
         discount <= 0 ||
         discount > 100
       ) {
-        return "درصد تخفیف باید عددی بین ۱ تا ۱۰۰ باشد.";
+        errors.DiscountPercent = "درصد تخفیف باید عددی بین ۱ تا ۱۰۰ باشد.";
       }
     }
 
-    if (hasOrderLimit === "true") {
-      const maxOrders = Number(maxOrdersCount);
+    if (hasOrderLimit) {
+      const maxOrders = Number(getScalar(formState.MaxOrdersCount).trim());
       if (
-        !maxOrdersCount.trim() ||
+        !getScalar(formState.MaxOrdersCount).trim() ||
         Number.isNaN(maxOrders) ||
         !Number.isInteger(maxOrders) ||
         maxOrders <= 0
       ) {
-        return "سقف مجاز سفارش باید عدد صحیح بزرگ‌تر از صفر باشد.";
+        errors.MaxOrdersCount =
+          "سقف مجاز سفارش باید عدد صحیح بزرگ‌تر از صفر باشد.";
       }
     }
 
-    if (selectedUserNames.length === 0) {
-      return "حداقل یک کاربر برای تأمین‌کننده انتخاب کنید.";
+    if (selectedUserIds.length === 0) {
+      errors.UserIds = "حداقل یک کاربر برای تأمین‌کننده انتخاب کنید.";
     }
 
-    return null;
+    return errors;
   };
 
   const handleSubmit = async () => {
-    const validationError = validateForm();
-    if (validationError) {
-      setFeedback(validationError);
+    const clientErrors = validateForm();
+    if (Object.keys(clientErrors).length > 0) {
+      setFieldErrors(clientErrors);
+      setFormKey((current) => current + 1);
+      setFeedback(null);
+      setIsSuccess(false);
+      return;
+    }
+
+    const selectedUserNames = selectedUserIds
+      .map(
+        (userId) =>
+          activeUsers.find((user) => user.Id === userId)?.UserName?.trim() ??
+          "",
+      )
+      .filter(Boolean);
+
+    if (selectedUserNames.length === 0) {
+      setFieldErrors({
+        UserIds: "حداقل یک کاربر برای تأمین‌کننده انتخاب کنید.",
+      });
       return;
     }
 
     setIsSubmitting(true);
     setFeedback(null);
+    setIsSuccess(false);
+    setFieldErrors({});
 
     const result = await new CreateProviderService(new HttpClient()).Create({
-      Name: name.trim(),
-      ProviderType: Number(providerType),
-      IsActive: isActive === "true",
-      Description: description.trim(),
-      PricingPolicy: Number(pricingPolicy),
-      MaxOrdersCount:
-        hasOrderLimit === "true"
-          ? Number(maxOrdersCount)
-          : UnlimitedMaxOrdersCount,
+      Name: getScalar(formState.Name).trim(),
+      ProviderType: getNumber(formState.ProviderType),
+      IsActive: getNumber(formState.IsActive) === 1,
+      Description: getScalar(formState.Description).trim(),
+      PricingPolicy: pricingPolicy,
+      MaxOrdersCount: hasOrderLimit
+        ? Number(getScalar(formState.MaxOrdersCount).trim())
+        : UnlimitedMaxOrdersCount,
       Users: selectedUserNames,
     });
 
@@ -218,10 +338,12 @@ function CreateProviderModalContent({
 
     if (!result.Success) {
       setFeedback(result.Message);
+      setIsSuccess(false);
       return;
     }
 
     setFeedback(result.Message);
+    setIsSuccess(true);
     onCreated();
     window.setTimeout(() => {
       onClose();
@@ -243,9 +365,9 @@ function CreateProviderModalContent({
         aria-modal="true"
         aria-label="ثبت تأمین‌کننده / خیر جدید"
         tabIndex={-1}
-        className="relative z-10 h-dvh w-full max-w-full overflow-x-hidden overflow-y-auto overscroll-contain bg-white p-4 shadow-xl outline-none sm:h-auto sm:max-h-[90vh] sm:max-w-xl sm:rounded-2xl sm:p-6"
+        className="relative z-10 flex h-dvh w-full max-w-full flex-col overflow-y-auto overscroll-contain bg-white p-4 shadow-xl outline-none sm:h-auto sm:max-h-none sm:max-w-5xl sm:overflow-hidden sm:rounded-2xl sm:p-6"
       >
-        <div className="mb-5 flex items-start justify-between gap-3">
+        <div className="mb-4 flex shrink-0 items-start justify-between gap-3">
           <h2 className="text-lg font-bold text-foreground">
             ثبت تأمین‌کننده / خیر جدید
           </h2>
@@ -265,212 +387,207 @@ function CreateProviderModalContent({
           </p>
         ) : (
           <form
-            className="space-y-6"
+            className="flex min-h-0 flex-1 flex-col gap-4"
+            noValidate
             onSubmit={(event) => {
               event.preventDefault();
               void handleSubmit();
             }}
           >
-            <section className="space-y-4">
-              <h3 className="text-sm font-bold text-brand">
-                اطلاعات تأمین‌کننده
-              </h3>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <label className="block text-sm font-bold text-foreground sm:col-span-2">
-                  نام حقیقی / حقوقی تأمین‌کننده / خیر{" "}
-                  <span className="text-red-500">*</span>
-                  <input
-                    value={name}
-                    onChange={(event) => setName(event.target.value)}
-                    className={fieldClassName}
-                  />
-                </label>
-
-                <label className="block text-sm font-bold text-foreground">
-                  نوع تأمین‌کننده / خیر <span className="text-red-500">*</span>
-                  <select
-                    value={providerType}
-                    onChange={(event) => setProviderType(event.target.value)}
-                    className={fieldClassName}
-                  >
-                    {providerTypes.map((item) => (
-                      <option key={item.Id} value={item.Id}>
-                        {item.Label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-
-                <label className="block text-sm font-bold text-foreground">
-                  وضعیت <span className="text-red-500">*</span>
-                  <select
-                    value={isActive}
-                    onChange={(event) => setIsActive(event.target.value)}
-                    className={fieldClassName}
-                  >
-                    <option value="true">فعال</option>
-                    <option value="false">غیرفعال</option>
-                  </select>
-                </label>
-
-                <label className="block text-sm font-bold text-foreground sm:col-span-2">
-                  توضیح کوتاه
-                  <textarea
-                    value={description}
-                    onChange={(event) => setDescription(event.target.value)}
-                    rows={3}
-                    className={fieldClassName}
-                  />
-                </label>
+            <div
+              key={formKey}
+              className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
+            >
+              <div className="flex w-full flex-col gap-1.5 sm:col-span-2 lg:col-span-3">
+                <InputField
+                  label="نام حقیقی / حقوقی تأمین‌کننده / خیر"
+                  name="Name"
+                  placeholder="نام تأمین‌کننده / خیر"
+                  state={formState}
+                  setter={setFormStateWithErrorClear}
+                  required
+                  validationMessage="این فیلد اجباری می‌باشد"
+                />
+                {fieldErrors.Name ? (
+                  <span className="text-xs text-red-500">{fieldErrors.Name}</span>
+                ) : null}
               </div>
-            </section>
 
-            <section className="space-y-4">
-              <h3 className="text-sm font-bold text-brand">
-                مبنای بهای کالا برای گروه
-              </h3>
-              <label className="block text-sm font-bold text-foreground">
-                مبنای بهای کالا <span className="text-red-500">*</span>
-                <select
-                  value={pricingPolicy}
-                  onChange={(event) => {
-                    setPricingPolicy(event.target.value);
-                    if (Number(event.target.value) === PricingPolicy.Free) {
-                      setDiscountPercent("");
-                    }
-                  }}
-                  className={fieldClassName}
-                >
-                  <option value={PricingPolicy.Free}>رایگان</option>
-                  <option value={PricingPolicy.Discount}>
-                    اعمال درصد تخفیف از ارزش مرجع کالا
-                  </option>
-                </select>
-              </label>
+              <div className="flex w-full flex-col gap-1.5">
+                <DropDownField
+                  label="نوع تأمین‌کننده / خیر"
+                  name="ProviderType"
+                  placeholder="انتخاب نوع"
+                  options={providerTypes.map((item) => ({
+                    id: item.Id,
+                    name: item.Label,
+                  }))}
+                  state={formState}
+                  setter={setFormStateWithErrorClear}
+                  required
+                  validationMessage="این فیلد اجباری می‌باشد"
+                />
+                {fieldErrors.ProviderType ? (
+                  <span className="text-xs text-red-500">
+                    {fieldErrors.ProviderType}
+                  </span>
+                ) : null}
+              </div>
 
-              {Number(pricingPolicy) === PricingPolicy.Discount ? (
-                <label className="block text-sm font-bold text-foreground">
-                  درصد تخفیف از ارزش مرجع کالا{" "}
-                  <span className="text-red-500">*</span>
-                  <input
-                    type="number"
-                    min={1}
-                    max={100}
-                    value={discountPercent}
-                    onChange={(event) => setDiscountPercent(event.target.value)}
-                    placeholder={toPersianDigits("1")}
-                    className={fieldClassName}
+              <div className="flex w-full flex-col gap-1.5">
+                <DropDownField
+                  label="وضعیت"
+                  name="IsActive"
+                  placeholder="انتخاب وضعیت"
+                  options={STATUS_OPTIONS}
+                  state={formState}
+                  setter={setFormStateWithErrorClear}
+                  required
+                  validationMessage="این فیلد اجباری می‌باشد"
+                />
+                {fieldErrors.IsActive ? (
+                  <span className="text-xs text-red-500">
+                    {fieldErrors.IsActive}
+                  </span>
+                ) : null}
+              </div>
+
+              <div className="flex w-full flex-col gap-1.5">
+                <DropDownField
+                  label="مبنای بهای کالا"
+                  name="PricingPolicy"
+                  placeholder="انتخاب مبنا"
+                  options={PRICING_OPTIONS}
+                  state={formState}
+                  setter={setFormStateWithErrorClear}
+                  required
+                  validationMessage="این فیلد اجباری می‌باشد"
+                />
+                {fieldErrors.PricingPolicy ? (
+                  <span className="text-xs text-red-500">
+                    {fieldErrors.PricingPolicy}
+                  </span>
+                ) : null}
+              </div>
+
+              {pricingPolicy === PricingPolicy.Discount ? (
+                <div className="flex w-full flex-col gap-1.5">
+                  <InputField
+                    label="درصد تخفیف از ارزش مرجع کالا"
+                    name="DiscountPercent"
+                    placeholder="مثلاً ۱۰"
+                    state={formState}
+                    setter={setFormStateWithErrorClear}
+                    required
+                    validationMessage="درصد تخفیف باید عددی بین ۱ تا ۱۰۰ باشد."
+                    validationFunction={(value) => {
+                      const discount = Number(String(value).trim());
+                      return (
+                        !Number.isNaN(discount) &&
+                        discount > 0 &&
+                        discount <= 100
+                      );
+                    }}
                   />
-                </label>
+                  {fieldErrors.DiscountPercent ? (
+                    <span className="text-xs text-red-500">
+                      {fieldErrors.DiscountPercent}
+                    </span>
+                  ) : null}
+                </div>
               ) : null}
-            </section>
 
-            <section className="space-y-4">
-              <h3 className="text-sm font-bold text-brand">
-                محدودیت تعداد برای هر گروه
-              </h3>
-              <label className="block text-sm font-bold text-foreground">
-                سقف پیش‌فرض کالا <span className="text-red-500">*</span>
-                <select
-                  value={hasOrderLimit}
-                  onChange={(event) => {
-                    setHasOrderLimit(event.target.value);
-                    if (event.target.value === "false") {
-                      setMaxOrdersCount("");
-                    }
-                  }}
-                  className={fieldClassName}
-                >
-                  <option value="false">بدون محدودیت</option>
-                  <option value="true">تعیین سقف</option>
-                </select>
-              </label>
+              <div className="flex w-full flex-col gap-1.5">
+                <DropDownField
+                  label="سقف پیش‌فرض کالا"
+                  name="HasOrderLimit"
+                  placeholder="انتخاب محدودیت"
+                  options={ORDER_LIMIT_OPTIONS}
+                  state={formState}
+                  setter={setFormStateWithErrorClear}
+                  required
+                  validationMessage="این فیلد اجباری می‌باشد"
+                />
+                {fieldErrors.HasOrderLimit ? (
+                  <span className="text-xs text-red-500">
+                    {fieldErrors.HasOrderLimit}
+                  </span>
+                ) : null}
+              </div>
 
-              {hasOrderLimit === "true" ? (
-                <label className="block text-sm font-bold text-foreground">
-                  سقف مجاز سفارش از کالاهای این تأمین‌کننده{" "}
-                  <span className="text-red-500">*</span>
-                  <input
-                    type="number"
-                    min={1}
-                    step={1}
-                    value={maxOrdersCount}
-                    onChange={(event) => setMaxOrdersCount(event.target.value)}
-                    placeholder={toPersianDigits("10")}
-                    className={fieldClassName}
+              {hasOrderLimit ? (
+                <div className="flex w-full flex-col gap-1.5">
+                  <InputField
+                    label="سقف مجاز سفارش"
+                    name="MaxOrdersCount"
+                    placeholder="مثلاً ۱۰"
+                    state={formState}
+                    setter={setFormStateWithErrorClear}
+                    required
+                    validationMessage="سقف مجاز سفارش باید عدد صحیح بزرگ‌تر از صفر باشد."
+                    validationFunction={(value) => {
+                      const maxOrders = Number(String(value).trim());
+                      return (
+                        Number.isInteger(maxOrders) &&
+                        !Number.isNaN(maxOrders) &&
+                        maxOrders > 0
+                      );
+                    }}
                   />
-                </label>
+                  {fieldErrors.MaxOrdersCount ? (
+                    <span className="text-xs text-red-500">
+                      {fieldErrors.MaxOrdersCount}
+                    </span>
+                  ) : null}
+                </div>
               ) : null}
-            </section>
 
-            <section className="space-y-4">
-              <h3 className="text-sm font-bold text-brand">
-                کاربران تأمین‌کننده
-              </h3>
-              <label className="block text-sm font-bold text-foreground">
-                انتخاب کاربر <span className="text-red-500">*</span>
-                <select
-                  value=""
-                  onChange={(event) => handleSelectUser(event.target.value)}
-                  className={fieldClassName}
-                >
-                  <option value="">یک کاربر فعال انتخاب کنید</option>
-                  {availableUsers.map((user) => (
-                    <option key={user.Id} value={user.UserName}>
-                      {`${user.FirstName} ${user.LastName} (${user.UserName})`}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <div className="flex w-full flex-col gap-1.5 sm:col-span-2 lg:col-span-3">
+                <TextAreaField
+                  label="توضیح کوتاه"
+                  name="Description"
+                  placeholder="توضیح کوتاه درباره تأمین‌کننده / خیر"
+                  state={formState}
+                  setter={setFormStateWithErrorClear}
+                  className="[&_textarea]:min-h-16 [&_textarea]:resize-none"
+                />
+              </div>
 
-              {selectedUserNames.length > 0 ? (
-                <ul className="space-y-2 rounded-xl border border-border bg-surface p-3">
-                  {selectedUserNames.map((userName, index) => {
-                    const user = activeUsers.find(
-                      (item) => item.UserName === userName,
-                    );
-
-                    return (
-                      <li
-                        key={userName}
-                        className="flex items-center justify-between gap-3 rounded-lg bg-white px-3 py-2 text-sm"
-                      >
-                        <span>
-                          {toPersianDigits(index + 1)}.{" "}
-                          {user
-                            ? `${user.FirstName} ${user.LastName} (${user.UserName})`
-                            : userName}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveUser(userName)}
-                          className="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-red-50 px-2.5 py-1 text-xs font-medium text-red-700 transition-colors hover:bg-red-100"
-                        >
-                          <Trash2
-                            className="size-3.5"
-                            aria-hidden
-                            strokeWidth={1.8}
-                          />
-                          حذف
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              ) : (
-                <p className="text-xs text-muted">
-                  هنوز کاربری به این تأمین‌کننده اضافه نشده است.
-                </p>
-              )}
-            </section>
+              <div className="flex w-full flex-col gap-1.5 sm:col-span-2 lg:col-span-3">
+                <MultiSelectDropDown
+                  label="کاربران تأمین‌کننده"
+                  name="UserIds"
+                  placeholder="یک یا چند کاربر فعال انتخاب کنید"
+                  options={activeUsers.map((user) => ({
+                    id: user.Id,
+                    name: `${user.FirstName} ${user.LastName} (${user.UserName})`,
+                  }))}
+                  state={formState}
+                  setter={setFormStateWithErrorClear}
+                  required
+                  validationMessage="حداقل یک کاربر برای تأمین‌کننده انتخاب کنید."
+                />
+                {fieldErrors.UserIds ? (
+                  <span className="text-xs text-red-500">
+                    {fieldErrors.UserIds}
+                  </span>
+                ) : null}
+              </div>
+            </div>
 
             {feedback ? (
-              <p className="rounded-xl bg-brand-soft px-3 py-2 text-sm leading-6 text-brand">
+              <p
+                className={`shrink-0 rounded-xl px-3 py-2 text-sm leading-6 ${
+                  isSuccess
+                    ? "bg-brand-soft text-brand"
+                    : "bg-red-50 text-red-700"
+                }`}
+              >
                 {feedback}
               </p>
             ) : null}
 
-            <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:items-center sm:justify-start">
+            <div className="mt-auto flex shrink-0 flex-col-reverse gap-2 pt-1 sm:flex-row sm:items-center sm:justify-start">
               <button
                 type="submit"
                 disabled={isSubmitting}

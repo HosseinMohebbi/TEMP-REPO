@@ -3,9 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { LogIn, X } from "lucide-react";
+import type { CreateProductFormData } from "@/Application/Product/DTOs/Input/CreateProductServiceInputDTO";
 import { resolvePostLoginPath } from "@/Application/Auth/Utils/session";
 import { loginAction } from "@/app/Actions/LoginAction";
 import { DonorRegisterModal } from "@/Presentation/components/DonorRegisterModal";
+import InputField from "@/Presentation/Panel/ui/InputField";
+import PasswordInputField from "@/Presentation/Panel/ui/PasswordInputField";
 
 type LoginModalProps = {
   isOpen: boolean;
@@ -17,12 +20,23 @@ type LoginFormProps = {
   onOpenRegister: () => void;
 };
 
+function getScalar(value: CreateProductFormData[string] | undefined): string {
+  if (value == null || typeof value === "object") {
+    return "";
+  }
+
+  return String(value);
+}
+
 function LoginForm({ onClose, onOpenRegister }: LoginFormProps) {
   const router = useRouter();
   const dialogRef = useRef<HTMLDivElement>(null);
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
+  const [formState, setFormState] = useState<CreateProductFormData>({
+    Username: "",
+    Password: "",
+  });
+  const [usernameError, setUsernameError] = useState<string | null>(null);
+  const [passwordError, setPasswordError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -46,8 +60,16 @@ function LoginForm({ onClose, onOpenRegister }: LoginFormProps) {
   }, [onClose]);
 
   const handleLogin = async () => {
-    if (!username.trim() || !password) {
-      setFeedback("نام کاربری و رمز عبور الزامی است.");
+    const username = getScalar(formState.Username).trim();
+    const password = getScalar(formState.Password);
+    const nextUsernameError = !username ? "این فیلد اجباری می‌باشد" : null;
+    const nextPasswordError = !password ? "این فیلد اجباری می‌باشد" : null;
+
+    setUsernameError(nextUsernameError);
+    setPasswordError(nextPasswordError);
+    setFeedback(null);
+
+    if (nextUsernameError || nextPasswordError) {
       return;
     }
 
@@ -55,27 +77,28 @@ function LoginForm({ onClose, onOpenRegister }: LoginFormProps) {
 
     try {
       const result = await loginAction({
-        Username: username.trim(),
+        Username: username,
         Password: password,
       });
-      setFeedback(result.Message);
 
-      if (result.Success) {
-        const redirectTo = result.data?.accessToken
-          ? resolvePostLoginPath(result.data.accessToken)
-          : null;
-
-        if (!redirectTo) {
-          setFeedback("نقش شما به پنلی در سامانه متصل نیست.");
-          return;
-        }
-
-        onClose();
-        router.replace(redirectTo);
-        router.refresh();
+      if (!result.Success) {
+        setFeedback(result.Message);
+        return;
       }
+
+      const redirectTo = result.data?.accessToken
+        ? resolvePostLoginPath(result.data.accessToken)
+        : null;
+
+      if (!redirectTo) {
+        setFeedback("نقش شما به پنلی در سامانه متصل نیست.");
+        return;
+      }
+
+      onClose();
+      router.replace(redirectTo);
+      router.refresh();
     } catch (error) {
-      console.error("Login failed:", error);
       setFeedback(
         error instanceof Error ? error.message : "ورود با خطا مواجه شد.",
       );
@@ -121,58 +144,52 @@ function LoginForm({ onClose, onOpenRegister }: LoginFormProps) {
 
         <form
           className="space-y-4"
+          noValidate
           onSubmit={(event) => {
             event.preventDefault();
-            handleLogin();
+            void handleLogin();
           }}
         >
-          <div className="space-y-1.5">
-            <label className="block text-sm font-bold text-foreground">
-              نام کاربری{" "}
-              <span className="text-red-500" aria-hidden>
-                *
-              </span>
-              <input
-                name="username"
-                type="text"
-                autoComplete="username"
-                value={username}
-                onChange={(event) => setUsername(event.target.value)}
-                placeholder="نام کاربری خود را وارد کنید"
-                className="mt-1.5 w-full rounded-xl border border-border bg-white px-3.5 py-2.5 text-sm font-normal text-foreground outline-none transition-colors placeholder:text-muted/70 focus:border-brand"
-              />
-            </label>
+          <div className="flex w-full flex-col gap-1.5">
+            <InputField
+              label="نام کاربری"
+              name="Username"
+              placeholder="نام کاربری خود را وارد کنید"
+              state={formState}
+              setter={(action) => {
+                setFormState(action);
+                setUsernameError(null);
+                setFeedback(null);
+              }}
+              required
+              validationMessage="این فیلد اجباری می‌باشد"
+            />
+            {usernameError ? (
+              <span className="text-xs text-red-500">{usernameError}</span>
+            ) : null}
           </div>
 
-          <div className="space-y-1.5">
-            <label className="block text-sm font-bold text-foreground">
-              رمز عبور{" "}
-              <span className="text-red-500" aria-hidden>
-                *
-              </span>
-              <div className="relative mt-1.5">
-                <input
-                  name="password"
-                  type={showPassword ? "text" : "password"}
-                  autoComplete="current-password"
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                  placeholder="رمز عبور خود را وارد کنید"
-                  className="w-full rounded-xl border border-border bg-white px-3.5 py-2.5 pe-16 text-sm font-normal text-foreground outline-none transition-colors placeholder:text-muted/70 focus:border-brand"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((current) => !current)}
-                  className="absolute inset-y-0 end-0 cursor-pointer px-3 text-sm font-normal text-muted transition-colors hover:text-brand"
-                >
-                  {showPassword ? "مخفی" : "نمایش"}
-                </button>
-              </div>
-            </label>
+          <div className="flex w-full flex-col gap-1.5">
+            <PasswordInputField
+              label="رمز عبور"
+              name="Password"
+              placeholder="رمز عبور خود را وارد کنید"
+              state={formState}
+              setter={(action) => {
+                setFormState(action);
+                setPasswordError(null);
+                setFeedback(null);
+              }}
+              required
+              validationMessage="این فیلد اجباری می‌باشد"
+            />
+            {passwordError ? (
+              <span className="text-xs text-red-500">{passwordError}</span>
+            ) : null}
           </div>
 
           {feedback ? (
-            <p className="rounded-xl bg-brand-soft px-3 py-2 text-sm leading-6 text-brand">
+            <p className="rounded-xl bg-red-50 px-3 py-2 text-sm leading-6 text-red-700">
               {feedback}
             </p>
           ) : null}
@@ -184,7 +201,7 @@ function LoginForm({ onClose, onOpenRegister }: LoginFormProps) {
               className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand px-4 py-3 text-sm font-medium text-white transition-colors hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-70"
             >
               <LogIn className="size-4" aria-hidden strokeWidth={1.8} />
-              ورود به حساب کاربری
+              {isSubmitting ? "در حال ورود..." : "ورود به حساب کاربری"}
             </button>
 
             <button
@@ -197,10 +214,6 @@ function LoginForm({ onClose, onOpenRegister }: LoginFormProps) {
             </button>
           </div>
         </form>
-
-        <p className="mt-5 text-center text-xs leading-6 text-muted">
-          اتصال به سامانه احراز هویت در نسخه عملیاتی انجام می‌شود.
-        </p>
       </div>
     </div>
   );

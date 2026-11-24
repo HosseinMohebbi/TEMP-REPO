@@ -36,6 +36,10 @@ const PAGE_TITLES: Record<
     title: "مدیریت انبار",
     description: "تعریف انبار، موقعیت‌های انبارش و مدیریت انبارداران",
   },
+  "/panel/providers": {
+    title: "تعریف تأمین‌کننده / خیر",
+    description: "ایجاد، فعال‌سازی و مدیریت تأمین‌کنندگان و خیرین سامانه",
+  },
 };
 
 const DEFAULT_TITLE = {

@@ -19,6 +19,11 @@ export class HttpServer implements IHttpMethod {
         return response;
       }
 
+      // Login 401 carries credential errors from the backend — do not rewrite them.
+      if (this.isAuthLoginUrl(url)) {
+        return response;
+      }
+
       if (this.isAuthRefreshUrl(url) || !accessToken) {
         return this.unauthorizedResponse();
       }
@@ -94,6 +99,9 @@ export class HttpServer implements IHttpMethod {
       });
     },
   });
+
+  private isAuthLoginUrl = (url: string): boolean =>
+    /\/api\/Auth\/login\/?$/i.test(url.split("?")[0] ?? url);
 
   private isAuthRefreshUrl = (url: string): boolean =>
     /\/api\/Auth\/authrefresh\/?$/i.test(url.split("?")[0] ?? url);

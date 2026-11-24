@@ -38,12 +38,6 @@ export function WarehouseReceiptItemsTable({
                 واحد
               </th>
               <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
-                رنگ
-              </th>
-              <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
-                سایز
-              </th>
-              <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
                 تعداد قلم دریافتی
               </th>
               <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
@@ -60,10 +54,7 @@ export function WarehouseReceiptItemsTable({
           <tbody>
             {items.length === 0 ? (
               <tr>
-                <td
-                  colSpan={12}
-                  className="px-4 py-12 text-center text-muted"
-                >
+                <td colSpan={10} className="px-4 py-12 text-center text-muted">
                   هنوز کالایی به این رسید اضافه نشده است.
                 </td>
               </tr>
@@ -92,18 +83,12 @@ export function WarehouseReceiptItemsTable({
                     {item.UnitName}
                   </td>
                   <td className="whitespace-nowrap px-3 py-3 text-foreground sm:px-4">
-                    {toPersianDigits(item.ColorName)}
+                    {toPersianDigits(
+                      `${item.ReceivedItemCount} / ${item.ReceivedItemCountSecondary}`,
+                    )}
                   </td>
                   <td className="whitespace-nowrap px-3 py-3 text-foreground sm:px-4">
-                    {toPersianDigits(item.SizeUnitName)}
-                  </td>
-                  <td className="whitespace-nowrap px-3 py-3 text-foreground sm:px-4">
-                    {toPersianDigits(item.ReceivedItemCount)}
-                  </td>
-                  <td className="whitespace-nowrap px-3 py-3 text-foreground sm:px-4">
-                    {item.MaxPerOrder
-                      ? toPersianDigits(item.MaxPerOrder)
-                      : "—"}
+                    {item.MaxPerOrder ? toPersianDigits(item.MaxPerOrder) : "—"}
                   </td>
                   <td className="max-w-48 px-3 py-3 text-foreground sm:px-4">
                     <span className="line-clamp-2">

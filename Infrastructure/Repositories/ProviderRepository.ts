@@ -34,13 +34,26 @@ export class ProviderRepository implements IProviderRepository {
     id: number,
     request: UpdateProviderRequest,
   ): Promise<UpdateProviderResponse> => {
-    const response = await this._http.Fetch(`${backendUrl(`/api/Provider/update/${id}`)}`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(request),
-    });
-    const payload: ApiResponse<UpdateProviderResponse> = await response.json();
-    return payload.data;
+    const response = await this._http.Fetch(
+      `${backendUrl(`/api/Provider/update/${id}`)}`,
+      {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(request),
+      },
+    );
+    const payload: ApiResponse<UpdateProviderResponse | null> =
+      await response.json();
+
+    if (!response.ok || (payload.errors && payload.errors.length > 0)) {
+      throw new Error(
+        payload.errors?.[0] ?? "ویرایش تأمین‌کننده ناموفق بود.",
+      );
+    }
+
+    return {
+      providerId: payload.data?.providerId ?? id,
+    };
   };
 
   GetAll = async (
@@ -79,6 +92,13 @@ export class ProviderRepository implements IProviderRepository {
       `${backendUrl(`/api/Provider/get/${id}`)}`,
     );
     const payload: ApiResponse<GetProviderResponse> = await response.json();
+
+    if (!response.ok || !payload.data) {
+      throw new Error(
+        payload.errors?.[0] ?? "دریافت اطلاعات تأمین‌کننده ناموفق بود.",
+      );
+    }
+
     return payload.data;
   };
 
@@ -99,9 +119,20 @@ export class ProviderRepository implements IProviderRepository {
   };
 
   GetUsers = async (id: number): Promise<GetProviderUsersResponse> => {
-    const response = await this._http.Fetch(`${backendUrl(`/api/Provider/getusers/${id}`)}`);
+    const response = await this._http.Fetch(
+      `${backendUrl(`/api/Provider/getusers/${id}`)}`,
+    );
     const payload: ApiResponse<GetProviderUsersResponse> = await response.json();
-    return payload.data;
+
+    if (!response.ok || !payload.data) {
+      throw new Error(
+        payload.errors?.[0] ?? "دریافت کاربران تأمین‌کننده ناموفق بود.",
+      );
+    }
+
+    return {
+      users: payload.data.users ?? [],
+    };
   };
 
   Active = async (id: number): Promise<ChangeProviderStatusResponse> => {

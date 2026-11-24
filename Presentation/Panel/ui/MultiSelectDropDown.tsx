@@ -3,11 +3,14 @@
 import {
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
+  type CSSProperties,
   type Dispatch,
   type SetStateAction,
 } from "react";
+import { createPortal } from "react-dom";
 import type {
   CreateProductFormData,
   CreateProductFormDataValue,
@@ -31,6 +34,8 @@ type MultiSelectDropDownProps = {
   disabled?: boolean;
   validationMessage?: string;
 };
+
+const MENU_MAX_HEIGHT = 224;
 
 const isNestedRecord = (
   value: CreateProductFormDataValue | undefined,
@@ -104,8 +109,12 @@ const MultiSelectDropDown = ({
 }: MultiSelectDropDownProps) => {
   const listboxId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [touched, setTouched] = useState(false);
+  const [menuStyle, setMenuStyle] = useState<CSSProperties>({});
+  const [mounted, setMounted] = useState(false);
 
   const selectedIds = getSelectedIds(state, name, secondName);
   const isEmpty = selectedIds.length === 0;
@@ -120,6 +129,62 @@ const MultiSelectDropDown = ({
     selectedLabels.length > 0 ? selectedLabels.join("، ") : placeholder;
 
   useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!isOpen) {
+      return;
+    }
+
+    const updatePosition = () => {
+      const button = buttonRef.current;
+      if (!button) {
+        return;
+      }
+
+      const rect = button.getBoundingClientRect();
+      const spaceBelow = window.innerHeight - rect.bottom;
+      const spaceAbove = rect.top;
+      const openUpward =
+        spaceBelow < MENU_MAX_HEIGHT + 12 && spaceAbove > spaceBelow;
+      const availableHeight = Math.max(
+        120,
+        Math.min(
+          MENU_MAX_HEIGHT,
+          openUpward ? spaceAbove - 12 : spaceBelow - 12,
+        ),
+      );
+
+      setMenuStyle({
+        position: "fixed",
+        left: rect.left,
+        width: rect.width,
+        maxHeight: availableHeight,
+        zIndex: 300,
+        ...(openUpward
+          ? {
+              top: "auto",
+              bottom: window.innerHeight - rect.top + 6,
+            }
+          : {
+              top: rect.bottom + 6,
+              bottom: "auto",
+            }),
+      });
+    };
+
+    updatePosition();
+    window.addEventListener("resize", updatePosition);
+    window.addEventListener("scroll", updatePosition, true);
+
+    return () => {
+      window.removeEventListener("resize", updatePosition);
+      window.removeEventListener("scroll", updatePosition, true);
+    };
+  }, [isOpen, options.length, selectedIds.length]);
+
+  useEffect(() => {
     if (!isOpen) {
       return;
     }
@@ -130,9 +195,15 @@ const MultiSelectDropDown = ({
     };
 
     const onPointerDown = (event: MouseEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) {
-        close();
+      const target = event.target as Node;
+      if (
+        rootRef.current?.contains(target) ||
+        menuRef.current?.contains(target)
+      ) {
+        return;
       }
+
+      close();
     };
 
     const onKeyDown = (event: KeyboardEvent) => {
@@ -162,6 +233,47 @@ const MultiSelectDropDown = ({
     setSelectedIds(setter, name, secondName, nextIds);
   };
 
+  const menu =
+    isOpen && mounted
+      ? createPortal(
+          <div
+            ref={menuRef}
+            id={listboxId}
+            role="listbox"
+            aria-multiselectable="true"
+            style={menuStyle}
+            className="overflow-y-auto rounded-lg border border-border bg-white p-1.5 shadow-lg"
+          >
+            {options.length === 0 ? (
+              <p className="px-2.5 py-2 text-sm text-muted">موردی یافت نشد.</p>
+            ) : (
+              options.map((option) => {
+                const checked = selectedIds.includes(option.id);
+
+                return (
+                  <label
+                    key={option.id}
+                    className="flex cursor-pointer items-start gap-2.5 rounded-md px-2.5 py-2 text-sm text-foreground transition-colors hover:bg-brand-soft"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      disabled={disabled}
+                      onChange={() => toggleOption(option.id)}
+                      className="mt-0.5 size-4 shrink-0 accent-brand"
+                    />
+                    <span className="min-w-0 flex-1 whitespace-normal break-words leading-5">
+                      {option.name}
+                    </span>
+                  </label>
+                );
+              })
+            )}
+          </div>,
+          document.body,
+        )
+      : null;
+
   return (
     <div
       ref={rootRef}
@@ -173,6 +285,7 @@ const MultiSelectDropDown = ({
       </span>
 
       <button
+        ref={buttonRef}
         type="button"
         disabled={disabled}
         aria-invalid={showValidation}
@@ -218,38 +331,7 @@ const MultiSelectDropDown = ({
         </svg>
       </button>
 
-      {isOpen ? (
-        <div
-          id={listboxId}
-          role="listbox"
-          aria-multiselectable="true"
-          className="absolute top-[calc(100%+0.35rem)] z-20 max-h-56 w-full overflow-y-auto rounded-lg border border-border bg-white p-1.5 shadow-sm"
-        >
-          {options.length === 0 ? (
-            <p className="px-2.5 py-2 text-sm text-muted">موردی یافت نشد.</p>
-          ) : (
-            options.map((option) => {
-              const checked = selectedIds.includes(option.id);
-
-              return (
-                <label
-                  key={option.id}
-                  className="flex cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-foreground transition-colors hover:bg-brand-soft"
-                >
-                  <input
-                    type="checkbox"
-                    checked={checked}
-                    disabled={disabled}
-                    onChange={() => toggleOption(option.id)}
-                    className="size-4 accent-brand"
-                  />
-                  <span className="min-w-0 flex-1">{option.name}</span>
-                </label>
-              );
-            })
-          )}
-        </div>
-      ) : null}
+      {menu}
 
       <input
         type="hidden"

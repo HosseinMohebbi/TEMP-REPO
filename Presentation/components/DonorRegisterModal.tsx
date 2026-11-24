@@ -9,9 +9,15 @@ import { GetCitiesService } from "@/Application/Attributes/Services/GetCitiesSer
 import { GetProviderTypesService } from "@/Application/Attributes/Services/GetProviderTypesService";
 import { GetProvincesService } from "@/Application/Attributes/Services/GetProvincesService";
 import { RegisterService } from "@/Application/Auth/Services/RegisterService";
+import { ProviderTypeApiNameLabels } from "@/Application/Providers/Constants/ProviderConstants";
 import { toPersianDigits } from "@/Application/utils/toPersianDigits";
 import { HttpClient } from "@/Infrastructure/Services/HttpClient";
 import { PublicRegistrationUnavailableModal } from "@/Presentation/components/PublicRegistrationUnavailableModal";
+
+function getProviderTypeLabel(name: string) {
+  const normalized = name.trim().toUpperCase();
+  return ProviderTypeApiNameLabels[normalized] ?? ProviderTypeApiNameLabels[name] ?? name;
+}
 
 type DonorRegisterModalProps = {
   isOpen: boolean;
@@ -248,19 +254,25 @@ function DonorRegisterForm({ onClose, onSuccess }: DonorRegisterFormProps) {
             </label>
 
             <label className="block text-sm font-bold text-foreground">
-              نوع تأمین‌کننده
+              نوع تأمین‌کننده{" "}
+              <span className="text-red-500" aria-hidden>
+                *
+              </span>
               <select
                 name="providerType"
                 value={providerTypeId}
                 onChange={(event) => setProviderTypeId(event.target.value)}
                 className={fieldClassName}
               >
+                {providerTypes.length === 0 ? (
+                  <option value="">در حال بارگذاری...</option>
+                ) : null}
                 {providerTypes.map((providerType) => (
                   <option
                     key={providerType.Id}
                     value={String(providerType.Id)}
                   >
-                    {providerType.Name}
+                    {getProviderTypeLabel(providerType.Name)}
                   </option>
                 ))}
               </select>
@@ -269,7 +281,10 @@ function DonorRegisterForm({ onClose, onSuccess }: DonorRegisterFormProps) {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="block text-sm font-bold text-foreground">
-              استان فعالیت
+              استان فعالیت{" "}
+              <span className="text-red-500" aria-hidden>
+                *
+              </span>
               <select
                 name="province"
                 value={provinceId}
@@ -280,29 +295,41 @@ function DonorRegisterForm({ onClose, onSuccess }: DonorRegisterFormProps) {
                 }}
                 className={fieldClassName}
               >
+                {provinces.length === 0 ? (
+                  <option value="">در حال بارگذاری...</option>
+                ) : null}
                 {provinces.map((province) => (
                   <option key={province.Id} value={String(province.Id)}>
-                    {province.Name}
+                    {toPersianDigits(province.Name)}
                   </option>
                 ))}
               </select>
             </label>
 
-            <label className="block text-sm font-bold text-foreground">
-              شهر
+            {/* <label className="block text-sm font-bold text-foreground">
+              شهر{" "}
+              <span className="text-red-500" aria-hidden>
+                *
+              </span>
               <select
                 name="city"
                 value={cityId}
                 onChange={(event) => setCityId(event.target.value)}
+                disabled={!provinceId || cities.length === 0}
                 className={fieldClassName}
               >
+                {!provinceId ? (
+                  <option value="">ابتدا استان را انتخاب کنید</option>
+                ) : cities.length === 0 ? (
+                  <option value="">در حال بارگذاری...</option>
+                ) : null}
                 {cities.map((city) => (
                   <option key={city.Id} value={String(city.Id)}>
-                    {city.Name}
+                    {toPersianDigits(city.Name)}
                   </option>
                 ))}
               </select>
-            </label>
+            </label> */}
           </div>
 
           {feedback ? (

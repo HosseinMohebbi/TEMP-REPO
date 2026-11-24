@@ -1,4 +1,5 @@
 import { rolesContent } from "@/Domain/Contents/RolesContent";
+import { DonorPathEntryButton } from "@/Presentation/components/DonorPathEntryButton";
 import { GroupPathEntryButton } from "@/Presentation/components/GroupPathEntryButton";
 import { FeatureIcon } from "@/Presentation/landing/FeatureIcon";
 
@@ -52,6 +53,11 @@ export function RolesSection() {
 
                 {item.id === "group" ? (
                   <GroupPathEntryButton
+                    label={item.cta}
+                    className={ctaClassName}
+                  />
+                ) : item.id === "donor" ? (
+                  <DonorPathEntryButton
                     label={item.cta}
                     className={ctaClassName}
                   />
