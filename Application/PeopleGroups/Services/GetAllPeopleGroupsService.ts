@@ -35,6 +35,7 @@ export class GetAllPeopleGroupsService implements IGetAllPeopleGroupsService {
         City: item.city ?? "",
         Province: item.province ?? "",
         IsActive: item.isActive,
+        IsPublic: item.isPublic ?? false,
         Providers: (item.providers ?? []).map((provider) => ({
           Id: provider.id,
           Name: provider.name ?? "",

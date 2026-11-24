@@ -4,4 +4,8 @@ export interface CreateUserRequest {
   nationalId: string;
   phoneNumber: string;
   email?: string | null;
+  provinceId: number;
+  cityId: number;
+  address: string;
+  peopleGroupId: number;
 }

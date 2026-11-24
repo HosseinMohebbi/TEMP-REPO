@@ -22,6 +22,10 @@ export class CreateUserService implements ICreateUserService {
         nationalId: input.NationalId,
         phoneNumber: input.PhoneNumber,
         email: input.Email,
+        provinceId: input.ProvinceId,
+        cityId: input.CityId,
+        address: input.Address,
+        peopleGroupId: input.PeopleGroupId,
       });
 
       return {

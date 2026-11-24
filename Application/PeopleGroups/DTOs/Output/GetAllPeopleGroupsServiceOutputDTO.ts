@@ -16,6 +16,7 @@ export interface GetAllPeopleGroupsItemServiceOutputDTO {
   City: string;
   Province: string;
   IsActive: boolean;
+  IsPublic: boolean;
   Providers: GetAllPeopleGroupsProviderServiceOutputDTO[];
 }
 
