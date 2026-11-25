@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -91,6 +92,16 @@ export function EditGroupModal({
   const [isLoading, setIsLoading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  const handleClose = useCallback(() => {
+    setFormState(EMPTY_FORM);
+    setFieldErrors({});
+    setFormKey((current) => current + 1);
+    setFeedback(null);
+    setIsSubmitting(false);
+    setIsLoading(false);
+    onClose();
+  }, [onClose]);
+
   const setFormStateWithErrorClear: Dispatch<
     SetStateAction<CreateProductFormData>
   > = (action) => {
@@ -126,7 +137,7 @@ export function EditGroupModal({
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        onClose();
+        handleClose();
       }
     };
 
@@ -137,21 +148,21 @@ export function EditGroupModal({
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [isOpen, onClose]);
+  }, [handleClose, isOpen]);
 
   useEffect(() => {
     if (!isOpen || groupId === null) {
-      setFormState(EMPTY_FORM);
-      setFieldErrors({});
-      setFormKey((current) => current + 1);
-      setFeedback(null);
-      setIsSubmitting(false);
       return;
     }
 
     let cancelled = false;
 
     const loadData = async () => {
+      await Promise.resolve();
+      if (cancelled) {
+        return;
+      }
+
       setIsLoading(true);
       setFeedback(null);
 
@@ -268,7 +279,7 @@ export function EditGroupModal({
     }
 
     onUpdated();
-    onClose();
+    handleClose();
   };
 
   return (
@@ -277,7 +288,7 @@ export function EditGroupModal({
         type="button"
         className="absolute inset-0 bg-brand-dark/55 backdrop-blur-[2px]"
         aria-label="بستن"
-        onClick={onClose}
+        onClick={handleClose}
       />
 
       <div
@@ -292,7 +303,7 @@ export function EditGroupModal({
           <h2 className="text-lg font-bold text-foreground">ویرایش گروه</h2>
           <button
             type="button"
-            onClick={onClose}
+            onClick={handleClose}
             className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface hover:text-foreground"
             aria-label="بستن"
           >

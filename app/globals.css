@@ -39,6 +39,35 @@ body {
   font-family: var(--font-vazirmatn), Tahoma, sans-serif;
 }
 
+/* Shared panel table + entity typography utilities */
+@utility panel-table-col {
+  @apply shrink-0 px-2 text-center whitespace-nowrap;
+}
+
+@utility panel-table-col-flex {
+  @apply min-w-40 flex-1 px-2 text-center whitespace-nowrap;
+}
+
+@utility panel-table-col-flex-sm {
+  @apply min-w-36 flex-1 px-2 text-center whitespace-nowrap;
+}
+
+@utility panel-table-header {
+  @apply flex items-center bg-[#f2f7f4] py-3 text-sm font-bold text-brand;
+}
+
+@utility panel-table-row {
+  @apply flex items-center border-b border-border bg-white py-3 text-sm text-foreground;
+}
+
+@utility panel-entity-title {
+  @apply text-sm font-bold text-foreground sm:text-base;
+}
+
+@utility panel-entity-subtitle {
+  @apply mt-1 text-sm text-muted;
+}
+
 .sidebar-scroll {
   scrollbar-width: thin;
   scrollbar-color: #ffffff transparent;
@@ -100,13 +129,13 @@ body {
     2.2rem
     minmax(0, 2.4fr)
     minmax(0, 1fr)
-    minmax(0, 0.8fr)
-    minmax(0, 0.7fr)
-    minmax(0, 0.7fr)
-    minmax(0, 1fr)
-    minmax(0, 0.8fr)
+    minmax(0, 0.75fr)
+    minmax(0, 0.75fr)
+    minmax(0, 0.75fr)
     minmax(0, 0.55fr)
-    minmax(0, 1fr)
+    minmax(0, 0.75fr)
+    minmax(0, 0.65fr)
+    minmax(0, 1.2fr)
     minmax(0, 0.9fr)
     minmax(0, 0.9fr);
 }
@@ -138,12 +167,12 @@ body {
       minmax(0, 2.2fr)
       minmax(0, 0.95fr)
       minmax(0, 0.7fr)
-      minmax(0, 0.6fr)
-      minmax(0, 0.6fr)
-      minmax(0, 0.9fr)
+      minmax(0, 0.7fr)
       minmax(0, 0.7fr)
       minmax(0, 0.45fr)
-      minmax(0, 0.9fr)
+      minmax(0, 0.7fr)
+      minmax(0, 0.55fr)
+      minmax(0, 1.1fr)
       minmax(0, 0.8fr)
       minmax(0, 0.8fr) !important;
     break-inside: avoid;

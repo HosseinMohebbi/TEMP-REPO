@@ -11,8 +11,6 @@ export type OrdersContainerItemProps = {
   productValue: number;
 };
 
-const COL = "shrink-0 px-2 text-center whitespace-nowrap";
-
 const OrdersContainerItem = ({
   productName,
   productCode,
@@ -24,15 +22,15 @@ const OrdersContainerItem = ({
   productValue,
 }: OrdersContainerItemProps) => {
   return (
-    <div className="flex items-center border-b border-border bg-white py-3 text-sm text-foreground">
-      <div className={`${COL} w-44 font-medium`}>{productName}</div>
-      <div className={`${COL} w-28`}>{productCode}</div>
-      <div className={`${COL} w-32`}>{providerName}</div>
-      <div className={`${COL} w-28`}>{toPersianDigits(requestCount)}</div>
-      <div className={`${COL} w-24`}>{unit}</div>
-      <div className={`${COL} w-36`}>{toPersianDigits(itemCount)}</div>
-      <div className={`${COL} w-36`}>{pricingPolicyLabel}</div>
-      <div className={`${COL} w-36`}>
+    <div className="panel-table-row">
+      <div className="panel-table-col w-44 font-medium">{productName}</div>
+      <div className="panel-table-col w-28">{productCode}</div>
+      <div className="panel-table-col w-32">{providerName}</div>
+      <div className="panel-table-col w-28">{toPersianDigits(requestCount)}</div>
+      <div className="panel-table-col w-24">{unit}</div>
+      <div className="panel-table-col w-36">{toPersianDigits(itemCount)}</div>
+      <div className="panel-table-col w-36">{pricingPolicyLabel}</div>
+      <div className="panel-table-col w-36">
         {toPersianDigits(productValue.toLocaleString("en-US"))} تومان
       </div>
     </div>

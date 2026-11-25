@@ -25,6 +25,8 @@ import {
 export type { PanelBasePath };
 
 export const ACCESS_TOKEN_COOKIE = "token";
+/** Keep cookie alive for authrefresh after access JWT expires (backend refresh window). */
+export const ACCESS_TOKEN_COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 7;
 export const PANEL_BASE_PATH = "/panel" as const satisfies PanelBasePath;
 
 const ADMIN_ONLY_SEGMENTS = new Set([

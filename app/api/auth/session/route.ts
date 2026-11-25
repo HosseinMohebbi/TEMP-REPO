@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { ACCESS_TOKEN_COOKIE } from "@/Application/Auth/Services/RoleRoutesService";
+import { TokenService } from "@/Application/Auth/Services/TokenService";
 
 type SessionBody = {
   accessToken?: string;
@@ -18,14 +19,15 @@ export async function POST(request: Request) {
       );
     }
 
+    const tokenService = new TokenService();
     const response = NextResponse.json({ ok: true });
-    response.cookies.set(ACCESS_TOKEN_COOKIE, accessToken, {
-      httpOnly: true,
-      sameSite: "lax",
-      path: "/",
-      secure: process.env.NODE_ENV === "production",
-      maxAge: body.maxAge && body.maxAge > 0 ? body.maxAge : 60 * 60 * 24,
-    });
+    response.cookies.set(
+      ACCESS_TOKEN_COOKIE,
+      accessToken,
+      tokenService.GetAccessTokenCookieOptions({
+        MaxAgeSeconds: body.maxAge,
+      }),
+    );
 
     return response;
   } catch {
@@ -35,12 +37,10 @@ export async function POST(request: Request) {
 
 export async function DELETE() {
   const response = NextResponse.json({ ok: true });
-  response.cookies.set(ACCESS_TOKEN_COOKIE, "", {
-    httpOnly: true,
-    sameSite: "lax",
-    path: "/",
-    secure: process.env.NODE_ENV === "production",
-    maxAge: 0,
-  });
+  response.cookies.set(
+    ACCESS_TOKEN_COOKIE,
+    "",
+    new TokenService().GetClearAccessTokenCookieOptions(),
+  );
   return response;
 }

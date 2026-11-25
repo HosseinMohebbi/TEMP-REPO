@@ -1,15 +1,11 @@
-const COL = "px-2 text-center whitespace-nowrap";
-const FLEX_COL = `${COL} min-w-40 flex-1`;
-const FIXED_COL = `${COL} shrink-0`;
-
 const ServiceTariffsContainerHeader = () => {
   return (
-    <div className="flex w-full items-center bg-[#f2f7f4] py-3 text-sm font-bold text-brand">
-      <div className={`${FIXED_COL} w-16`}>ردیف</div>
-      <div className={FLEX_COL}>نام تعرفه</div>
-      <div className={`${FLEX_COL} min-w-48`}>هزینه خدمات به ازای هر قلم</div>
-      <div className={`${FIXED_COL} w-40`}>سوابق</div>
-      <div className={`${FLEX_COL} min-w-40`}>عملیات</div>
+    <div className="panel-table-header w-full">
+      <div className="panel-table-col w-16">ردیف</div>
+      <div className="panel-table-col-flex">نام تعرفه</div>
+      <div className="panel-table-col-flex min-w-48">هزینه خدمات به ازای هر قلم</div>
+      <div className="panel-table-col w-40">سوابق</div>
+      <div className="panel-table-col-flex min-w-40">عملیات</div>
     </div>
   );
 };

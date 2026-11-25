@@ -236,7 +236,7 @@ export function ChangeUserPasswordModal({
                 : "تغییر رمز عبور کاربر"}
             </h2>
             {userLabel ? (
-              <p className="mt-1 text-sm text-muted">{userLabel}</p>
+              <p className="panel-entity-subtitle">{userLabel}</p>
             ) : null}
           </div>
           <button

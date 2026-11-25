@@ -1,7 +1,8 @@
 import { GetOrderService } from "@/Application/Orders/Services/GetOrderService";
-import { GetProductService } from "@/Application/Products/Services/GetProductService";
-import type { GetProductServiceOutputDTO } from "@/Application/Products/DTOs/Output/GetProductServiceOutputDTO";
-import { GetOrderOutboundItemsService } from "@/Application/Stocks/Services/GetOrderOutboundItemsService";
+import { GetOrderFullDetailService } from "@/Application/Orders/Services/GetOrderFullDetailService";
+import type { GetOrderItemOutputDTO } from "@/Application/Orders/DTOs/Outputs/GetOrderOutputDTO";
+import { GetProductAllStocksAndPositionsService } from "@/Application/Stocks/Services/GetProductAllStocksAndPositionsService";
+import type { GetProductAllStocksAndPositionsProductItemServiceOutputDTO } from "@/Application/Stocks/DTOs/Output/GetProductAllStocksAndPositionsServiceOutputDTO";
 import { formatIsoDateFa } from "@/Application/utils/date";
 import { HttpServer } from "@/Infrastructure/Services/HttpServer";
 import type { PrintITemProps } from "@/Presentation/Panel/StockOutbound/PrintITem";
@@ -14,6 +15,108 @@ export type PrintPageProps = {
   backHref?: string;
   title?: string;
 };
+
+const normalize = (value: string | null | undefined) =>
+  (value ?? "").trim().toLowerCase();
+
+const detailKey = (
+  productCode: string | null | undefined,
+  colorName: string | null | undefined,
+  sizeName: string | null | undefined,
+) =>
+  `${normalize(productCode)}|${normalize(colorName)}|${normalize(sizeName)}`;
+
+function matchVariants(
+  orderItem: GetOrderItemOutputDTO,
+  variants: GetProductAllStocksAndPositionsProductItemServiceOutputDTO[],
+): GetProductAllStocksAndPositionsProductItemServiceOutputDTO[] {
+  const color = normalize(orderItem.ColorName);
+  const size = normalize(orderItem.SizeName);
+
+  const exact = variants.filter((variant) => {
+    const variantColor = normalize(variant.ColorName);
+    const variantSize = normalize(variant.SizeName);
+    const colorMatch = !color || !variantColor || variantColor === color;
+    const sizeMatch = !size || !variantSize || variantSize === size;
+    return colorMatch && sizeMatch;
+  });
+
+  return exact.length > 0 ? exact : variants;
+}
+
+function expandOrderItemRows(
+  orderItem: GetOrderItemOutputDTO,
+  variants: GetProductAllStocksAndPositionsProductItemServiceOutputDTO[],
+  technicalDetails: string,
+): Omit<PrintITemProps, "rowIndex">[] {
+  const matched = matchVariants(orderItem, variants);
+  const rows: Omit<PrintITemProps, "rowIndex">[] = [];
+
+  if (matched.length === 0) {
+    rows.push({
+      productName: orderItem.ProductName || "—",
+      productCode: orderItem.ProductCode || "—",
+      brand: "—",
+      model: "—",
+      requestCount: orderItem.Count,
+      unit: "—",
+      colorName: orderItem.ColorName || "—",
+      sizeName: orderItem.SizeName || "—",
+      technicalDetails: technicalDetails || "—",
+      warehouseName: "—",
+      storagePosition: "—",
+    });
+    return rows;
+  }
+
+  for (const variant of matched) {
+    const base = {
+      productName: variant.Name || orderItem.ProductName || "—",
+      productImageUrl:
+        variant.PictureFileId > 0
+          ? `/api/io/image/${variant.PictureFileId}`
+          : undefined,
+      productCode: variant.ProductCode || orderItem.ProductCode || "—",
+      brand: variant.BrandName || "—",
+      model: variant.Type || "—",
+      requestCount: orderItem.Count,
+      unit: variant.UnitName || "—",
+      colorName: variant.ColorName || orderItem.ColorName || "—",
+      sizeName: variant.SizeName || orderItem.SizeName || "—",
+      technicalDetails: technicalDetails || "—",
+    };
+
+    if (variant.Stocks.length === 0) {
+      rows.push({
+        ...base,
+        warehouseName: "—",
+        storagePosition: "—",
+      });
+      continue;
+    }
+
+    for (const stock of variant.Stocks) {
+      if (stock.Positions.length === 0) {
+        rows.push({
+          ...base,
+          warehouseName: stock.Name || "—",
+          storagePosition: "—",
+        });
+        continue;
+      }
+
+      for (const position of stock.Positions) {
+        rows.push({
+          ...base,
+          warehouseName: stock.Name || "—",
+          storagePosition: position.Name || "—",
+        });
+      }
+    }
+  }
+
+  return rows;
+}
 
 const PrintPage = async ({
   orderId,
@@ -36,60 +139,64 @@ const PrintPage = async ({
   let items: Omit<PrintITemProps, "rowIndex">[] = [];
 
   try {
-    const [order, outbound] = await Promise.all([
+    const [order, fullDetail] = await Promise.all([
       new GetOrderService(http).GetById({ OrderId: orderId }),
-      new GetOrderOutboundItemsService(http).GetByOrderId({ OrderId: orderId }),
+      new GetOrderFullDetailService(http).GetById({ OrderId: orderId }),
     ]);
 
-    requesterName = order.PeopleGroupName || order.UserName || "—";
+    requesterName =
+      fullDetail.UserDetail.PeopleGroupName ||
+      fullDetail.UserDetail.FullName ||
+      order.PeopleGroupName ||
+      order.UserName ||
+      "—";
     requestDate = formatIsoDateFa(order.CreatedAt);
 
-    const productService = new GetProductService(http);
+    const technicalByKey = new Map<string, string>();
+    for (const detailItem of fullDetail.Items) {
+      technicalByKey.set(
+        detailKey(detailItem.ProductCode, detailItem.ColorName, detailItem.Size),
+        detailItem.TechnicalDetails?.trim() || "",
+      );
+    }
+
     const uniqueProductIds = [
-      ...new Set(outbound.Items.map((item) => item.ProductId).filter((id) => id > 0)),
+      ...new Set(
+        order.Items.map((item) => item.ProductId).filter((id) => id > 0),
+      ),
     ];
 
-    const productEntries = await Promise.all(
+    const stocksService = new GetProductAllStocksAndPositionsService(http);
+    const variantsByProductId = new Map<
+      number,
+      GetProductAllStocksAndPositionsProductItemServiceOutputDTO[]
+    >();
+
+    await Promise.all(
       uniqueProductIds.map(async (productId) => {
         try {
-          const product = await productService.GetById(productId);
-          return [productId, product] as const;
+          const result = await stocksService.GetByProductId({
+            ProductId: productId,
+          });
+          variantsByProductId.set(productId, result.Items);
         } catch {
-          return [productId, null] as const;
+          variantsByProductId.set(productId, []);
         }
       }),
     );
 
-    const productsById = new Map<number, GetProductServiceOutputDTO | null>(
-      productEntries,
-    );
+    items = order.Items.flatMap((orderItem) => {
+      const variants = variantsByProductId.get(orderItem.ProductId) ?? [];
+      const technicalDetails =
+        technicalByKey.get(
+          detailKey(
+            orderItem.ProductCode,
+            orderItem.ColorName,
+            orderItem.SizeName,
+          ),
+        ) || "";
 
-    items = outbound.Items.map((item) => {
-      const product = productsById.get(item.ProductId) ?? null;
-      const mainImage =
-        product?.Images.find((image) => image.IsMain) ?? product?.Images[0];
-      const subGroup =
-        product?.Categories.find((category) => category.SubCategory)?.SubCategory
-          ?.Name ??
-        product?.Categories[0]?.Name ??
-        "";
-
-      return {
-        productName: item.Name || product?.ProductName || "—",
-        productImageUrl: mainImage
-          ? `/api/io/image/${mainImage.FileId}`
-          : undefined,
-        productCode: item.ProductCode || String(item.ProductId),
-        subGroup: subGroup || "—",
-        brand: "—",
-        model: "—",
-        serviceCostCategory: product?.ServiceCostCategory?.Name || "—",
-        requestCount: item.Count,
-        unit: "عدد",
-        requestedItemCount: item.Count,
-        warehouseName: item.Stock || "—",
-        storagePosition: item.StoragePosition || "—",
-      };
+      return expandOrderItemRows(orderItem, variants, technicalDetails);
     });
   } catch (error) {
     errorMessage =
@@ -127,7 +234,7 @@ const PrintPage = async ({
         ) : (
           <PrintITemsContainer
             items={items}
-            emptyMessage="هنوز قلم اسکن‌شده‌ای برای این سفارش ثبت نشده است."
+            emptyMessage="انبار و موقعیتی برای اقلام این سفارش یافت نشد."
           />
         )}
       </div>

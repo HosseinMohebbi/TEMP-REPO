@@ -17,16 +17,10 @@ const PrintITemHeader = () => {
         کد کالا
       </div>
       <div className={`${PRINT_TABLE_CELL} flex items-center justify-center font-bold`}>
-        زیرگروه
-      </div>
-      <div className={`${PRINT_TABLE_CELL} flex items-center justify-center font-bold`}>
         برند
       </div>
       <div className={`${PRINT_TABLE_CELL} flex items-center justify-center font-bold`}>
         مدل
-      </div>
-      <div className={`${PRINT_TABLE_CELL} flex items-center justify-center font-bold`}>
-        رده هزینه خدمات
       </div>
       <div className={`${PRINT_TABLE_CELL} flex items-center justify-center font-bold`}>
         تعداد درخواست
@@ -35,7 +29,13 @@ const PrintITemHeader = () => {
         واحد
       </div>
       <div className={`${PRINT_TABLE_CELL} flex items-center justify-center font-bold`}>
-        تعداد قلم درخواستی
+        رنگ
+      </div>
+      <div className={`${PRINT_TABLE_CELL} flex items-center justify-center font-bold`}>
+        سایز
+      </div>
+      <div className={`${PRINT_TABLE_CELL} flex items-center justify-center font-bold`}>
+        مشخصات فنی
       </div>
       <div className={`${PRINT_TABLE_CELL} flex items-center justify-center font-bold`}>
         نام انبار

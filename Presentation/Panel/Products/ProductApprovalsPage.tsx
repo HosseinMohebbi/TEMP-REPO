@@ -325,7 +325,7 @@ export function ProductApprovalsPage() {
         <h1 className="text-lg font-bold text-foreground sm:text-xl">
           تأیید و انتشار کالا
         </h1>
-        <p className="mt-1 text-sm text-muted">
+        <p className="panel-entity-subtitle">
           لیست کالاهای در انتظار تأیید و انتشار
         </p>
       </div>

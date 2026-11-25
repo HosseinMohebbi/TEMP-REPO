@@ -11,13 +11,13 @@ export type PrintITemProps = {
   productImageUrl?: string;
   productImageAlt?: string;
   productCode: string;
-  subGroup: string;
   brand: string;
   model: string;
-  serviceCostCategory: string;
   requestCount: number;
   unit: string;
-  requestedItemCount: number;
+  colorName: string;
+  sizeName: string;
+  technicalDetails: string;
   warehouseName: string;
   storagePosition: string;
 };
@@ -33,13 +33,13 @@ const PrintITem = ({
   productImageUrl,
   productImageAlt = "تصویر کالای ثبت‌ شده",
   productCode,
-  subGroup,
   brand,
   model,
-  serviceCostCategory,
   requestCount,
   unit,
-  requestedItemCount,
+  colorName,
+  sizeName,
+  technicalDetails,
   warehouseName,
   storagePosition,
 }: PrintITemProps) => {
@@ -79,16 +79,10 @@ const PrintITem = ({
         {displayValue(productCode)}
       </div>
       <div className={`${PRINT_TABLE_CELL} flex items-center justify-center break-words`}>
-        {displayValue(subGroup)}
-      </div>
-      <div className={`${PRINT_TABLE_CELL} flex items-center justify-center break-words`}>
         {displayValue(brand)}
       </div>
       <div className={`${PRINT_TABLE_CELL} flex items-center justify-center break-words`}>
         {displayValue(model)}
-      </div>
-      <div className={`${PRINT_TABLE_CELL} flex items-center justify-center break-words`}>
-        {displayValue(serviceCostCategory)}
       </div>
       <div className={`${PRINT_TABLE_CELL} flex items-center justify-center`}>
         {toPersianDigits(requestCount)}
@@ -96,8 +90,14 @@ const PrintITem = ({
       <div className={`${PRINT_TABLE_CELL} flex items-center justify-center`}>
         {displayValue(unit)}
       </div>
-      <div className={`${PRINT_TABLE_CELL} flex items-center justify-center`}>
-        {toPersianDigits(requestedItemCount)}
+      <div className={`${PRINT_TABLE_CELL} flex items-center justify-center break-all`}>
+        {displayValue(colorName)}
+      </div>
+      <div className={`${PRINT_TABLE_CELL} flex items-center justify-center break-words`}>
+        {displayValue(sizeName)}
+      </div>
+      <div className={`${PRINT_TABLE_CELL} flex items-center justify-center break-words`}>
+        {displayValue(technicalDetails)}
       </div>
       <div className={`${PRINT_TABLE_CELL} flex items-center justify-center break-words`}>
         {displayValue(warehouseName)}

@@ -11,8 +11,6 @@ export type ScannedProductsListItemProps = {
   scannedCount: number;
 };
 
-const COL = "shrink-0 px-2 text-center whitespace-nowrap";
-
 const ScannedProductsListItem = ({
   stockOutboundItemId,
   rowIndex,
@@ -23,18 +21,18 @@ const ScannedProductsListItem = ({
   scannedCount,
 }: ScannedProductsListItemProps) => {
   return (
-    <div className="flex items-center border-b border-border bg-white py-3 text-sm text-foreground">
-      <div className={`${COL} w-16`}>{toPersianDigits(rowIndex)}</div>
-      <div className={`${COL} w-44 font-medium`}>{productName}</div>
-      <div className={`${COL} w-28`}>
+    <div className="panel-table-row">
+      <div className="panel-table-col w-16">{toPersianDigits(rowIndex)}</div>
+      <div className="panel-table-col w-44 font-medium">{productName}</div>
+      <div className="panel-table-col w-28">
         <span className="inline-flex rounded-md bg-surface px-2 py-0.5 text-xs">
           {productCode}
         </span>
       </div>
-      <div className={`${COL} w-32`}>{providerName}</div>
-      <div className={`${COL} w-40`}>{storageLocation}</div>
-      <div className={`${COL} w-28`}>{toPersianDigits(scannedCount)}</div>
-      <div className={`${COL} w-24`}>
+      <div className="panel-table-col w-32">{providerName}</div>
+      <div className="panel-table-col w-40">{storageLocation}</div>
+      <div className="panel-table-col w-28">{toPersianDigits(scannedCount)}</div>
+      <div className="panel-table-col w-24">
         <DeleteScannedProductButton
           stockOutboundItemId={stockOutboundItemId}
         />

@@ -25,10 +25,6 @@ export type ProductApprovalsContainerItemProps = {
   onSetPrice: () => void;
 };
 
-const COL = "px-2 text-center whitespace-nowrap";
-const FLEX_COL = `${COL} min-w-36 flex-1`;
-const FIXED_COL = `${COL} shrink-0`;
-
 function ProductThumbnail({
   imageFileId,
   name,
@@ -71,8 +67,8 @@ const ProductApprovalsContainerItem = ({
   onSetPrice,
 }: ProductApprovalsContainerItemProps) => {
   return (
-    <div className="flex w-full items-center border-b border-border bg-white py-3 text-sm text-foreground">
-      <div className={`${FLEX_COL} min-w-52 !text-start`}>
+    <div className="panel-table-row w-full">
+      <div className="panel-table-col-flex-sm min-w-52 !text-start">
         <div className="flex w-full items-center justify-start gap-2.5">
           <ProductThumbnail imageFileId={mainImageFileId} name={productName} />
           <span className="min-w-0 flex-1 line-clamp-2 text-start">
@@ -80,29 +76,29 @@ const ProductApprovalsContainerItem = ({
           </span>
         </div>
       </div>
-      <div className={`${FIXED_COL} w-32`}>
+      <div className="panel-table-col w-32">
         {toPersianDigits(productCode || "—")}
       </div>
-      <div className={FLEX_COL}>
+      <div className="panel-table-col-flex-sm">
         {toPersianDigits(mainCategoryName || "—")}
       </div>
-      <div className={FLEX_COL}>
+      <div className="panel-table-col-flex-sm">
         {toPersianDigits(subCategoryName || "—")}
       </div>
-      <div className={`${FLEX_COL} min-w-40`}>
+      <div className="panel-table-col-flex-sm min-w-40">
         {getAudienceGroupLabel(audienceGroup)}
       </div>
-      <div className={`${FIXED_COL} w-28`}>
+      <div className="panel-table-col w-28">
         {getProductUnitLabel(productUnit)}
       </div>
-      <div className={FLEX_COL}>{toPersianDigits(brandName || "—")}</div>
-      <div className={FLEX_COL}>{toPersianDigits(type || "—")}</div>
-      <div className={`${FIXED_COL} w-36`}>
+      <div className="panel-table-col-flex-sm">{toPersianDigits(brandName || "—")}</div>
+      <div className="panel-table-col-flex-sm">{toPersianDigits(type || "—")}</div>
+      <div className="panel-table-col w-36">
         <span className="inline-flex rounded-lg bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-800">
           {getProductStatusLabel(status)}
         </span>
       </div>
-      <div className={`${FLEX_COL} min-w-48`}>
+      <div className="panel-table-col-flex-sm min-w-48">
         <div className="inline-flex flex-col items-center justify-center gap-1.5">
           <button
             type="button"

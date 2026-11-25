@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { LogIn, X } from "lucide-react";
 import type { CreateProductFormData } from "@/Application/Product/DTOs/Input/CreateProductServiceInputDTO";
-import { resolvePostLoginPath } from "@/Application/Auth/Utils/session";
+import { TokenService } from "@/Application/Auth/Services/TokenService";
 import { loginAction } from "@/app/Actions/LoginAction";
 import { DonorRegisterModal } from "@/Presentation/components/DonorRegisterModal";
 import InputField from "@/Presentation/Panel/ui/InputField";
@@ -87,7 +87,9 @@ function LoginForm({ onClose, onOpenRegister }: LoginFormProps) {
       }
 
       const redirectTo = result.data?.accessToken
-        ? resolvePostLoginPath(result.data.accessToken)
+        ? new TokenService().ResolvePostLoginPath({
+            Token: result.data.accessToken,
+          }).PanelPath
         : null;
 
       if (!redirectTo) {

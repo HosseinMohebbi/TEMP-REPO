@@ -3,7 +3,7 @@ import type {
   HttpRequestInput,
   HttpResponseOutput,
 } from "@/Application/Http/Interfaces/IHttp";
-import { saveAccessTokenSession } from "@/Application/Auth/Utils/session";
+import { TokenService } from "@/Application/Auth/Services/TokenService";
 import { executeHttpRequest } from "./executeHttpRequest";
 
 const API_PREFIX = "/api";
@@ -97,7 +97,7 @@ export class HttpClient implements IHttp {
       return response;
     }
 
-    await saveAccessTokenSession(accessToken);
+    await new TokenService().SaveAccessTokenSession({ Token: accessToken });
 
     return executeHttpRequest<TResponse>({
       targetUrl,

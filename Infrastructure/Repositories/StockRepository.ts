@@ -35,6 +35,7 @@ import { GetOrderOutboundItemsResponse } from "@/Application/Repos/Stock/Models/
 import { GetProductsListForReceiptResponse } from "@/Application/Repos/Stock/Models/Responses/GetProductsListForReceiptResponse";
 import { RevokeStockReceiptResponse } from "@/Application/Repos/Stock/Models/Responses/RevokeStockReceiptResponse";
 import { SoftDeleteStockOutboundItemResponse } from "@/Application/Repos/Stock/Models/Responses/SoftDeleteStockOutboundItemResponse";
+import { GetProductAllStocksAndPositionsResponse } from "@/Application/Repos/Stock/Models/Responses/GetProductAllStocksAndPositionsResponse";
 import { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
 import { backendUrl } from "@/Infrastructure/Config/backendUrl";
 
@@ -421,6 +422,25 @@ export class StockRepository implements IStockRepository {
 
     if (!response.ok || !payload.data) {
       throw new Error(payload.errors?.[0] ?? "تأیید خروج انبار ناموفق بود.");
+    }
+
+    return payload.data;
+  };
+
+  GetProductAllStocksAndPositions = async (
+    productId: number,
+  ): Promise<GetProductAllStocksAndPositionsResponse> => {
+    const response = await this._http.Fetch(
+      backendUrl(`/api/Stock/getproductallstocksandpositions/${productId}`),
+    );
+    const payload: ApiResponse<GetProductAllStocksAndPositionsResponse> =
+      await response.json();
+
+    if (!response.ok || !payload.data) {
+      throw new Error(
+        payload.errors?.[0] ??
+          "دریافت انبارها و موقعیت‌های محصول ناموفق بود.",
+      );
     }
 
     return payload.data;

@@ -10,10 +10,10 @@ const OrderItem = ({ requesterName, orderDate, status }: OrderItemProps) => {
   return (
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div className="min-w-0 text-right">
-        <p className="text-sm font-bold text-foreground sm:text-base">
+        <p className="panel-entity-title">
           نام درخواست‌کننده: {requesterName}
         </p>
-        <p className="mt-1 text-sm text-muted">
+        <p className="panel-entity-subtitle">
           تاریخ سفارش: {toPersianDigits(orderDate)}
         </p>
       </div>

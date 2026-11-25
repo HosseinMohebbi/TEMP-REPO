@@ -11,10 +11,6 @@ export type ProvidersContainerItemProps = {
   onEdit: () => void;
 };
 
-const COL = "px-2 text-center whitespace-nowrap";
-const FLEX_COL = `${COL} min-w-40 flex-1`;
-const FIXED_COL = `${COL} shrink-0`;
-
 const ProvidersContainerItem = ({
   rowNumber,
   name,
@@ -25,11 +21,11 @@ const ProvidersContainerItem = ({
   onEdit,
 }: ProvidersContainerItemProps) => {
   return (
-    <div className="flex w-full items-center border-b border-border bg-white py-3 text-sm text-foreground">
-      <div className={`${FIXED_COL} w-16`}>{toPersianDigits(rowNumber)}</div>
-      <div className={`${FLEX_COL} font-medium`}>{toPersianDigits(name)}</div>
-      <div className={FLEX_COL}>{toPersianDigits(providerTypeLabel)}</div>
-      <div className={`${FIXED_COL} w-40`}>
+    <div className="panel-table-row w-full">
+      <div className="panel-table-col w-16">{toPersianDigits(rowNumber)}</div>
+      <div className="panel-table-col-flex font-medium">{toPersianDigits(name)}</div>
+      <div className="panel-table-col-flex">{toPersianDigits(providerTypeLabel)}</div>
+      <div className="panel-table-col w-40">
         <label className="inline-flex cursor-pointer items-center justify-center gap-2">
           <input
             type="checkbox"
@@ -40,14 +36,14 @@ const ProvidersContainerItem = ({
             className="peer sr-only"
           />
           <span
-            className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
+            className="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
               isActive ? "bg-brand" : "bg-border"
-            }`}
+            }"
           >
             <span
-              className={`absolute top-1 size-4 rounded-full bg-white transition-all ${
+              className="absolute top-1 size-4 rounded-full bg-white transition-all ${
                 isActive ? "start-6" : "start-1"
-              }`}
+              }"
             />
           </span>
           <span className="text-xs text-muted">
@@ -55,7 +51,7 @@ const ProvidersContainerItem = ({
           </span>
         </label>
       </div>
-      <div className={`${FLEX_COL} min-w-52`}>
+      <div className="panel-table-col-flex min-w-52">
         <div className="inline-flex items-center justify-center gap-2">
           <button
             type="button"

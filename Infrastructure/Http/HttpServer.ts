@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { connection } from "next/server";
-import { JwtService } from "@/Application/Auth/Services/JwtService";
 import { ACCESS_TOKEN_COOKIE } from "@/Application/Auth/Services/RoleRoutesService";
+import { TokenService } from "@/Application/Auth/Services/TokenService";
 import type { IHttp } from "@/Application/Http/Interfaces/IHttp";
 import type {
   HttpRequestInput,
@@ -43,19 +43,11 @@ export class HttpServer implements IHttp {
     }
 
     const cookieStore = await cookies();
-    const { MaxAgeSeconds } = new JwtService().GetTokenMaxAgeSeconds({
-      Token: accessToken,
-      NowMs: Date.now(),
-    });
-
-    cookieStore.set(ACCESS_TOKEN_COOKIE, accessToken, {
-      httpOnly: true,
-      sameSite: "lax",
-      path: "/",
-      secure: process.env.NODE_ENV === "production",
-      maxAge:
-        MaxAgeSeconds && MaxAgeSeconds > 0 ? MaxAgeSeconds : 60 * 60 * 24,
-    });
+    cookieStore.set(
+      ACCESS_TOKEN_COOKIE,
+      accessToken,
+      new TokenService().GetAccessTokenCookieOptions(),
+    );
 
     return executeHttpRequest<TResponse>({
       targetUrl,

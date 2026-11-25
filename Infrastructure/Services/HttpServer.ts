@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { connection } from "next/server";
-import { JwtService } from "@/Application/Auth/Services/JwtService";
 import { ACCESS_TOKEN_COOKIE } from "@/Application/Auth/Services/RoleRoutesService";
+import { TokenService } from "@/Application/Auth/Services/TokenService";
 import type { ApiResponse } from "@/Application/Repos/Models/ApiResponse";
 import { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
 import { AuthRepository } from "@/Infrastructure/Repositories/AuthRepository";
@@ -122,18 +122,10 @@ export class HttpServer implements IHttpMethod {
   };
 
   private setAccessTokenCookie = async (accessToken: string) => {
-    const { MaxAgeSeconds } = new JwtService().GetTokenMaxAgeSeconds({
-      Token: accessToken,
-      NowMs: Date.now(),
-    });
-
-    (await cookies()).set(ACCESS_TOKEN_COOKIE, accessToken, {
-      httpOnly: true,
-      sameSite: "lax",
-      path: "/",
-      secure: process.env.NODE_ENV === "production",
-      maxAge:
-        MaxAgeSeconds && MaxAgeSeconds > 0 ? MaxAgeSeconds : 60 * 60 * 24,
-    });
+    (await cookies()).set(
+      ACCESS_TOKEN_COOKIE,
+      accessToken,
+      new TokenService().GetAccessTokenCookieOptions(),
+    );
   };
 }

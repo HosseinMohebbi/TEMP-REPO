@@ -14,10 +14,6 @@ export type GroupsContainerItemProps = {
   onEdit: () => void;
 };
 
-const COL = "px-2 text-center whitespace-nowrap";
-const FLEX_COL = `${COL} min-w-36 flex-1`;
-const FIXED_COL = `${COL} shrink-0`;
-
 const GroupsContainerItem = ({
   name,
   code,
@@ -31,28 +27,28 @@ const GroupsContainerItem = ({
   onEdit,
 }: GroupsContainerItemProps) => {
   return (
-    <div className="flex w-full items-center border-b border-border bg-white py-3 text-sm text-foreground">
-      <div className={`${FLEX_COL} font-medium`}>
+    <div className="panel-table-row w-full">
+      <div className="panel-table-col-flex-sm font-medium">
         {toPersianDigits(name || "—")}
       </div>
-      <div className={`${FIXED_COL} w-32`}>
+      <div className="panel-table-col w-32">
         {toPersianDigits(code || "—")}
       </div>
-      <div className={FLEX_COL}>{toPersianDigits(managerName || "—")}</div>
-      <div className={`${FIXED_COL} w-36`}>
+      <div className="panel-table-col-flex-sm">{toPersianDigits(managerName || "—")}</div>
+      <div className="panel-table-col w-36">
         {toPersianDigits(managerPhoneNumber || "—")}
       </div>
-      <div className={`${FIXED_COL} w-36`}>
+      <div className="panel-table-col w-36">
         {toPersianDigits(managerNationalId || "—")}
       </div>
-      <div className={`${FLEX_COL} min-w-44`}>
+      <div className="panel-table-col-flex-sm min-w-44">
         <span className="line-clamp-2 whitespace-normal leading-6">
           {toPersianDigits(
             providerNames.length > 0 ? providerNames.join("، ") : "—",
           )}
         </span>
       </div>
-      <div className={`${FIXED_COL} w-36`}>
+      <div className="panel-table-col w-36">
         <label className="inline-flex cursor-pointer items-center justify-center gap-2">
           <input
             type="checkbox"
@@ -63,14 +59,14 @@ const GroupsContainerItem = ({
             className="peer sr-only"
           />
           <span
-            className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
+            className="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
               isActive ? "bg-brand" : "bg-border"
-            }`}
+            }"
           >
             <span
-              className={`absolute top-1 size-4 rounded-full bg-white transition-all ${
+              className="absolute top-1 size-4 rounded-full bg-white transition-all ${
                 isActive ? "start-6" : "start-1"
-              }`}
+              }"
             />
           </span>
           <span className="text-xs text-muted">
@@ -78,7 +74,7 @@ const GroupsContainerItem = ({
           </span>
         </label>
       </div>
-      <div className={`${FLEX_COL} min-w-52`}>
+      <div className="panel-table-col-flex-sm min-w-52">
         <div className="inline-flex items-center justify-center gap-2">
           <button
             type="button"

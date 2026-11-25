@@ -48,12 +48,18 @@ const OrdersContainer = ({
 
       <div className="mt-4 flex flex-wrap justify-end gap-2">
         <Link
+          href={`/panel/stockoutbound/order/${orderId}`}
+          className="inline-flex h-10 items-center justify-center rounded-xl border border-border bg-white px-4 text-sm font-bold text-brand transition-colors hover:bg-surface"
+        >
+          مشاهده جزئیات
+        </Link>
+        <Link
           href={`/print/stockoutbound/${orderId}`}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex h-10 items-center justify-center rounded-xl border border-border bg-white px-4 text-sm font-bold text-brand transition-colors hover:bg-surface"
         >
-          مشاهده جزئیات
+          چاپ رسید برداشت کالا
         </Link>
         <Link
           href={`/panel/stockoutbound/scan/${orderId}`}

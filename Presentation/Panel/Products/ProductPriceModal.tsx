@@ -175,7 +175,7 @@ export function ProductPriceModal({
             <h2 className="text-lg font-bold text-foreground">
               تعیین / اصلاح ارزش مرجع کالا
             </h2>
-            <p className="mt-1 text-sm text-muted">
+            <p className="panel-entity-subtitle">
               {toPersianDigits(productName)}
               {productId ? ` — ${toPersianDigits(productId)}` : ""}
             </p>

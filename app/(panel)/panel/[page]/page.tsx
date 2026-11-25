@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { PlaceholderPage } from "@/Presentation/Panel/PlaceholderPage";
 
 const PAGE_TITLES: Record<string, string> = {
@@ -32,9 +33,19 @@ type PanelPlaceholderPageProps = {
   }>;
 };
 
-export default async function PanelPlaceholderPage({
+async function PanelPlaceholderContent({
   params,
 }: PanelPlaceholderPageProps) {
   const { page } = await params;
   return <PlaceholderPage title={PAGE_TITLES[page] ?? "صفحه یافت نشد"} />;
+}
+
+export default function PanelPlaceholderPage({
+  params,
+}: PanelPlaceholderPageProps) {
+  return (
+    <Suspense fallback={<PlaceholderPage title="در حال بارگذاری..." />}>
+      <PanelPlaceholderContent params={params} />
+    </Suspense>
+  );
 }

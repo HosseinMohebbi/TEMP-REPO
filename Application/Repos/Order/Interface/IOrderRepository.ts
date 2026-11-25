@@ -9,6 +9,7 @@ import { CreateOrderResponse } from "@/Application/Repos/Order/Models/Responses/
 import { GetActiveOrdersForStockHolderResponse } from "@/Application/Repos/Order/Models/Responses/GetActiveOrdersForStockHolderResponse";
 import { GetAllOrdersCountResponse } from "@/Application/Repos/Order/Models/Responses/GetAllOrdersCountResponse";
 import { GetAllOrdersResponse } from "@/Application/Repos/Order/Models/Responses/GetAllOrdersResponse";
+import { GetOrderFullDetailResponse } from "@/Application/Repos/Order/Models/Responses/GetOrderFullDetailResponse";
 import { GetOrderResponse } from "@/Application/Repos/Order/Models/Responses/GetOrderResponse";
 import { SetOrderPaidResponse } from "@/Application/Repos/Order/Models/Responses/SetOrderPaidResponse";
 import { UpdateOrderResponse } from "@/Application/Repos/Order/Models/Responses/UpdateOrderResponse";
@@ -29,4 +30,5 @@ export interface IOrderRepository {
     request?: GetActiveOrdersForStockHolderRequest,
   ) => Promise<GetActiveOrdersForStockHolderResponse>;
   Get: (orderId: number) => Promise<GetOrderResponse>;
+  GetFullDetail: (orderId: number) => Promise<GetOrderFullDetailResponse>;
 }

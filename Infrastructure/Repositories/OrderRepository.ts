@@ -11,6 +11,7 @@ import { CreateOrderResponse } from "@/Application/Repos/Order/Models/Responses/
 import { GetActiveOrdersForStockHolderResponse } from "@/Application/Repos/Order/Models/Responses/GetActiveOrdersForStockHolderResponse";
 import { GetAllOrdersCountResponse } from "@/Application/Repos/Order/Models/Responses/GetAllOrdersCountResponse";
 import { GetAllOrdersResponse } from "@/Application/Repos/Order/Models/Responses/GetAllOrdersResponse";
+import { GetOrderFullDetailResponse } from "@/Application/Repos/Order/Models/Responses/GetOrderFullDetailResponse";
 import { GetOrderResponse } from "@/Application/Repos/Order/Models/Responses/GetOrderResponse";
 import { SetOrderPaidResponse } from "@/Application/Repos/Order/Models/Responses/SetOrderPaidResponse";
 import { UpdateOrderResponse } from "@/Application/Repos/Order/Models/Responses/UpdateOrderResponse";
@@ -217,6 +218,24 @@ export class OrderRepository implements IOrderRepository {
 
     if (!response.ok || !payload.data) {
       throw new Error(payload.errors?.[0] ?? "دریافت جزئیات سفارش ناموفق بود.");
+    }
+
+    return payload.data;
+  };
+
+  GetFullDetail = async (
+    orderId: number,
+  ): Promise<GetOrderFullDetailResponse> => {
+    const response = await this._http.Fetch(
+      backendUrl(`/api/Order/getfulldetail/${orderId}`),
+    );
+    const payload: ApiResponse<GetOrderFullDetailResponse> =
+      await response.json();
+
+    if (!response.ok || !payload.data) {
+      throw new Error(
+        payload.errors?.[0] ?? "دریافت جزئیات کامل سفارش ناموفق بود.",
+      );
     }
 
     return payload.data;

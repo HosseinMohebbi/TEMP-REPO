@@ -163,7 +163,7 @@ export function BarcodePreviewModal({
             <h2 className="text-lg font-bold text-foreground">
               پیش‌نمایش بارکد
             </h2>
-            <p className="mt-1 text-sm text-muted">
+            <p className="panel-entity-subtitle">
               {toPersianDigits(productName)}
             </p>
           </div>

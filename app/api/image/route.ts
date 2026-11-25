@@ -3,6 +3,7 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { JwtService } from "@/Application/Auth/Services/JwtService";
 import { ACCESS_TOKEN_COOKIE } from "@/Application/Auth/Services/RoleRoutesService";
+import { TokenService } from "@/Application/Auth/Services/TokenService";
 import { backendUrl } from "@/Infrastructure/Config/backendUrl";
 
 export async function GET(request: NextRequest) {
@@ -15,10 +16,26 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  const { AccessToken: token } = new JwtService().GetValidAccessToken({
-    Token: (await cookies()).get(ACCESS_TOKEN_COOKIE)?.value,
+  const cookieStore = await cookies();
+  const tokenService = new TokenService();
+  const rawToken = cookieStore.get(ACCESS_TOKEN_COOKIE)?.value;
+  let token = new JwtService().GetValidAccessToken({
+    Token: rawToken,
     NowMs: Date.now(),
-  });
+  }).AccessToken;
+
+  if (!token && rawToken) {
+    const { AccessToken: refreshedToken } =
+      await tokenService.RefreshAccessToken({ Token: rawToken });
+    if (refreshedToken) {
+      token = refreshedToken;
+      cookieStore.set(
+        ACCESS_TOKEN_COOKIE,
+        refreshedToken,
+        tokenService.GetAccessTokenCookieOptions(),
+      );
+    }
+  }
 
   const headers = new Headers();
   if (token) {

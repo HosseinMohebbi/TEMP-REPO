@@ -19,10 +19,6 @@ export type StocksContainerItemProps = {
   onDelete: () => void;
 };
 
-const COL = "px-2 text-center";
-const FLEX_COL = `${COL} min-w-36 flex-1`;
-const FIXED_COL = `${COL} shrink-0`;
-
 function TagList({ items }: { items: string[] }) {
   if (items.length === 0) {
     return null;
@@ -77,19 +73,19 @@ const StocksContainerItem = ({
   onDelete,
 }: StocksContainerItemProps) => {
   return (
-    <div className="flex w-full items-start border-b border-border bg-white py-3 text-sm text-foreground">
-      <div className={`${FIXED_COL} w-16 whitespace-nowrap pt-1`}>
+    <div className="panel-table-row w-full items-start">
+      <div className="panel-table-col w-16 whitespace-nowrap pt-1">
         {toPersianDigits(rowNumber)}
       </div>
-      <div className={`${FLEX_COL} pt-1 font-medium whitespace-nowrap`}>
+      <div className="panel-table-col-flex-sm pt-1 font-medium whitespace-nowrap">
         {toPersianDigits(name)}
       </div>
-      <div className={`${FLEX_COL} min-w-44 pt-1`}>
+      <div className="panel-table-col-flex-sm min-w-44 pt-1">
         <span className="line-clamp-3 leading-6 whitespace-normal">
           {toPersianDigits(address)}
         </span>
       </div>
-      <div className={`${FLEX_COL} min-w-48`}>
+      <div className="panel-table-col-flex-sm min-w-48">
         <TagList items={storagePositionNames} />
         <ColumnActionButton onClick={onEditPositions}>
           {hasPositions
@@ -97,19 +93,19 @@ const StocksContainerItem = ({
             : "ثبت موقعیت‌های انبارش"}
         </ColumnActionButton>
       </div>
-      <div className={FLEX_COL}>
+      <div className="panel-table-col-flex-sm">
         <TagList items={storekeeperNames} />
         <ColumnActionButton onClick={onEditStorekeeper}>
           {hasStorekeeper ? "ویرایش انباردار" : "تعریف انباردار"}
         </ColumnActionButton>
       </div>
-      <div className={FLEX_COL}>
+      <div className="panel-table-col-flex-sm">
         <TagList items={managerNames} />
         <ColumnActionButton onClick={onEditManager}>
           {hasManager ? "ویرایش مدیر انبار" : "تعریف مدیر انبار"}
         </ColumnActionButton>
       </div>
-      <div className={`${FLEX_COL} min-w-52`}>
+      <div className="panel-table-col-flex-sm min-w-52">
         <div className="inline-flex items-center justify-center gap-2">
           <button
             type="button"
