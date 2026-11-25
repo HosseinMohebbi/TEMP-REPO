@@ -1,46 +1,59 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import type { AddToCartInput } from "@/Domain/CartContext";
+import type { CreateOrderCartItem } from "@/Domain/CartContext";
 import { useCart } from "@/Presentation/Panel/useCart";
 import { CartIcon } from "@/Presentation/Svgs/CartIcon";
 
 export type AddToCartProps = {
-  input: AddToCartInput;
+  item: CreateOrderCartItem;
+  max: number;
   label?: string;
   className?: string;
   disabled?: boolean;
 };
 
 const AddToCart = ({
-  input,
+  item,
+  max,
   label = "افزودن به سبد خرید",
   className = "",
   disabled = false,
 }: AddToCartProps) => {
   const router = useRouter();
-  const { addToCart } = useCart();
+  const { cart, addToCart } = useCart();
 
-  const productId = Number(input.item.productId);
-  const providerId = Number(input.item.providerId);
-  const count = Number(input.item.count);
-  const colorId = Number(input.item.colorId);
-  const sizeUnitId = Number(input.item.sizeUnitId);
-  const maxCount = Number(input.maxCount);
+  const productId = Number(item.productId);
+  const providerId = Number(item.providerId);
+  const count = Number(item.count);
+  const colorId = Number(item.colorId);
+  const sizeUnitId = Number(item.sizeUnitId);
+  const maxCount = Math.floor(Number(max));
+
+  const existingCount =
+    cart.items.find(
+      (entry) =>
+        entry.productId === productId &&
+        entry.providerId === providerId &&
+        entry.colorId === colorId &&
+        entry.sizeUnitId === sizeUnitId,
+    )?.count ?? 0;
+
+  const remaining = Math.max(0, maxCount - existingCount);
+  const addCount = Math.min(Math.floor(count), remaining);
 
   const canSubmit =
     Number.isFinite(productId) &&
     productId > 0 &&
     Number.isFinite(providerId) &&
     providerId > 0 &&
-    Number.isFinite(count) &&
-    count > 0 &&
     Number.isFinite(colorId) &&
     colorId > 0 &&
     Number.isFinite(sizeUnitId) &&
-    sizeUnitId >= 0 &&
+    sizeUnitId > 0 &&
     Number.isFinite(maxCount) &&
-    maxCount > 0;
+    maxCount > 0 &&
+    addCount > 0;
 
   return (
     <button
@@ -53,15 +66,15 @@ const AddToCart = ({
         }
 
         addToCart({
-          provider: input.provider.trim() || String(providerId),
-          maxCount: Math.floor(maxCount),
-          item: {
-            productId,
-            providerId,
-            count: Math.floor(count),
-            colorId: Math.floor(colorId),
-            sizeUnitId: Math.floor(sizeUnitId),
-          },
+          items: [
+            {
+              productId,
+              providerId,
+              count: addCount,
+              colorId: Math.floor(colorId),
+              sizeUnitId: Math.floor(sizeUnitId),
+            },
+          ],
         });
         router.push("/panel/cart");
       }}

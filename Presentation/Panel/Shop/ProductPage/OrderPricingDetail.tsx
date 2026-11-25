@@ -1,11 +1,15 @@
 import { formatMoneyFa } from "@/Domain/Contents/ProductContent";
 import { toPersianDigits } from "@/Application/utils/toPersianDigits";
+import OrderPricingDetailRow from "./OrderPricingDetailRow";
 
 export type OrderPricingDetailProps = {
   provider: { id: number; name: string };
   groupName?: string;
+  colorName?: string;
+  sizeName?: string;
   quantity: number;
   onQuantityChange: (quantity: number) => void;
+  maxAvailable?: number | null;
   productPrice: number;
   groupWalletBalance: number;
   applicantPayable?: number;
@@ -13,40 +17,22 @@ export type OrderPricingDetailProps = {
   className?: string;
 };
 
-function Row({
-  label,
-  value,
-  highlight = false,
-}: {
-  label: string;
-  value: string;
-  highlight?: boolean;
-}) {
-  return (
-    <div className="flex items-start justify-between gap-3 border-b border-dashed border-border py-2.5 text-sm last:border-b-0">
-      <span className="shrink-0 text-muted">{label}</span>
-      <span
-        className={`min-w-0 text-end font-bold ${
-          highlight ? "text-brand" : "text-foreground"
-        }`}
-      >
-        {value}
-      </span>
-    </div>
-  );
-}
-
 const OrderPricingDetail = ({
   provider,
   groupName,
+  colorName,
+  sizeName,
   quantity,
   onQuantityChange,
+  maxAvailable = null,
   productPrice,
   groupWalletBalance,
   applicantPayable = 0,
   serviceGroupCost,
   className = "",
 }: OrderPricingDetailProps) => {
+  const hasMax =
+    maxAvailable != null && Number.isFinite(maxAvailable) && maxAvailable >= 0;
   const safeQuantity = Number.isFinite(quantity) && quantity > 0 ? quantity : 1;
   const orderTotal = productPrice * safeQuantity;
   const walletTotal = groupWalletBalance * safeQuantity;
@@ -67,44 +53,74 @@ const OrderPricingDetail = ({
         ) : null}
       </div>
 
+      <div className="px-1">
+        <OrderPricingDetailRow
+          label="رنگ"
+          value={colorName?.trim() ? toPersianDigits(colorName) : "—"}
+        />
+        <OrderPricingDetailRow
+          label="سایز"
+          value={sizeName?.trim() ? toPersianDigits(sizeName) : "—"}
+        />
+        {hasMax ? (
+          <OrderPricingDetailRow
+            label="موجودی قابل سفارش"
+            value={toPersianDigits(String(maxAvailable))}
+          />
+        ) : null}
+      </div>
+
       <label className="flex flex-col gap-1.5 px-1">
         <span className="text-sm font-medium text-foreground">تعداد</span>
         <input
           type="number"
           min={1}
+          max={hasMax ? Math.max(1, maxAvailable) : undefined}
           step={1}
           inputMode="numeric"
           placeholder="تعداد"
           value={Number.isFinite(quantity) && quantity > 0 ? quantity : ""}
           onChange={(event) => {
             const next = Number(event.target.value);
+            if (!Number.isFinite(next) || next <= 0) {
+              onQuantityChange(0);
+              return;
+            }
+
+            const floored = Math.floor(next);
             onQuantityChange(
-              Number.isFinite(next) && next > 0 ? Math.floor(next) : 0,
+              hasMax ? Math.min(floored, Math.max(0, maxAvailable)) : floored,
             );
           }}
           className="w-full rounded-xl border border-border bg-white px-3.5 py-2.5 text-sm text-foreground outline-none transition-colors placeholder:text-muted/70 focus:border-brand"
         />
+        {hasMax && quantity > maxAvailable ? (
+          <span className="text-xs text-red-600">
+            حداکثر تعداد قابل سفارش{" "}
+            {toPersianDigits(String(maxAvailable))} است.
+          </span>
+        ) : null}
       </label>
 
       <div className="px-1">
-        <Row
+        <OrderPricingDetailRow
           label="مجموع مبلغ سفارش"
           value={`${formatMoneyFa(orderTotal)} تومان`}
         />
-        <Row
+        <OrderPricingDetailRow
           label="قابل پرداخت از کیف اعتبار گروه:"
           value={`${formatMoneyFa(walletTotal)} تومان`}
         />
-        <Row
+        <OrderPricingDetailRow
           label="قابل پرداخت توسط درخواست کننده:"
           value={`${formatMoneyFa(applicantTotal)} تومان`}
         />
-        <Row
+        <OrderPricingDetailRow
           label="هزینه خدمات"
           value={`${formatMoneyFa(serviceTotal)} تومان`}
           highlight
         />
-        <Row
+        <OrderPricingDetailRow
           label="مبلغ نهایی"
           value={`${formatMoneyFa(finalTotal)} تومان`}
           highlight

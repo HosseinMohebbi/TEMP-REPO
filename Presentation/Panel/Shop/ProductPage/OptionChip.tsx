@@ -4,6 +4,7 @@ import { toPersianDigits } from "@/Application/utils/toPersianDigits";
 
 export type OptionChipProps = {
   label: string;
+  count?: number;
   selected?: boolean;
   onClick?: () => void;
   className?: string;
@@ -11,10 +12,13 @@ export type OptionChipProps = {
 
 const OptionChip = ({
   label,
+  count,
   selected = false,
   onClick,
   className = "",
 }: OptionChipProps) => {
+  const hasCount = Number.isFinite(count) && (count as number) >= 0;
+
   return (
     <button
       type="button"
@@ -25,7 +29,14 @@ const OptionChip = ({
           : "border-border bg-white text-foreground hover:border-brand hover:text-brand"
       } ${className}`}
     >
-      {toPersianDigits(label)}
+      <span>{toPersianDigits(label)}</span>
+      {hasCount ? (
+        <span
+          className={`ms-2 text-xs ${selected ? "text-white/85" : "text-muted"}`}
+        >
+          ({toPersianDigits(`موجودی: ${count}`)})
+        </span>
+      ) : null}
     </button>
   );
 };

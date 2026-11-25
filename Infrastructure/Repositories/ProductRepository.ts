@@ -2,16 +2,21 @@ import { ApiResponse } from "@/Application/Repos/Models/ApiResponse";
 import { IProductRepository } from "@/Application/Repos/Product/Interface/IProductRepository";
 import { CreateProductRequest } from "@/Application/Repos/Product/Models/Requests/CreateProductRequest";
 import { GetAllProductsRequest } from "@/Application/Repos/Product/Models/Requests/GetAllProductsRequest";
+import { GetProductAvailableCountBySizeColorProviderRequest } from "@/Application/Repos/Product/Models/Requests/GetProductAvailableCountBySizeColorProviderRequest";
+import { GetProductsPricesRequest } from "@/Application/Repos/Product/Models/Requests/GetProductsPricesRequest";
 import { CreateProductResponse } from "@/Application/Repos/Product/Models/Responses/CreateProductResponse";
 import { GetAllProductsResponse } from "@/Application/Repos/Product/Models/Responses/GetAllProductsResponse";
 import { GetProductResponse } from "@/Application/Repos/Product/Models/Responses/GetProductResponse";
+import { GetProductAvailableCountBySizeColorProviderResponse } from "@/Application/Repos/Product/Models/Responses/GetProductAvailableCountBySizeColorProviderResponse";
 import { GetProductAvailableCountResponse } from "@/Application/Repos/Product/Models/Responses/GetProductAvailableCountResponse";
 import { GetProductStockCountResponse } from "@/Application/Repos/Product/Models/Responses/GetProductStockCountResponse";
 import { GetProductStockStoragePositionsListResponse } from "@/Application/Repos/Product/Models/Responses/GetProductStockStoragePositionsListResponse";
 import { GetProductStocksListResponse } from "@/Application/Repos/Product/Models/Responses/GetProductStocksListResponse";
 import { GetProductStoragePositionResponse } from "@/Application/Repos/Product/Models/Responses/GetProductStoragePositionResponse";
+import { GetProductAllColorsAndSizesResponse } from "@/Application/Repos/Product/Models/Responses/GetProductAllColorsAndSizesResponse";
 import { GetProductForShopResponse } from "@/Application/Repos/Product/Models/Responses/GetProductForShopResponse";
 import { GetProductProvidersResponse } from "@/Application/Repos/Product/Models/Responses/GetProductProvidersResponse";
+import { GetProductsPricesResponse } from "@/Application/Repos/Product/Models/Responses/GetProductsPricesResponse";
 import { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
 import { backendUrl } from "@/Infrastructure/Config/backendUrl";
 
@@ -84,6 +89,84 @@ export class ProductRepository implements IProductRepository {
     return payload.data;
   };
 
+  async GetAllColorsAndSizes(
+    productId: number,
+    providerId: number,
+  ): Promise<GetProductAllColorsAndSizesResponse> {
+    const response = await this._http.Fetch(
+      backendUrl(
+        `/api/Product/getallcolorsandsizes/${productId}/${providerId}`,
+      ),
+    );
+    const payload: ApiResponse<GetProductAllColorsAndSizesResponse> =
+      await response.json();
+
+    if (!response.ok || !payload.data) {
+      throw new Error(
+        payload.errors?.[0] ?? "دریافت رنگ و سایز محصول ناموفق بود.",
+      );
+    }
+
+    return {
+      productId: payload.data.productId,
+      colors: payload.data.colors ?? [],
+    };
+  }
+
+  GetPrices = async (
+    request: GetProductsPricesRequest,
+  ): Promise<GetProductsPricesResponse> => {
+    const response = await this._http.Fetch(
+      backendUrl("/api/Product/getprices"),
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          productIds: request.productIds,
+        }),
+      },
+    );
+    const payload: ApiResponse<GetProductsPricesResponse> =
+      await response.json();
+
+    if (!response.ok || !payload.data) {
+      throw new Error(
+        payload.errors?.[0] ?? "دریافت قیمت محصولات ناموفق بود.",
+      );
+    }
+
+    return {
+      items: payload.data.items ?? [],
+    };
+  };
+
+  GetAvailableCountBySizeColorProvider = async (
+    request: GetProductAvailableCountBySizeColorProviderRequest,
+  ): Promise<GetProductAvailableCountBySizeColorProviderResponse> => {
+    const url = new URL(
+      backendUrl("/api/Product/getavailablecountbysizecolorprovider"),
+    );
+    url.searchParams.set("ProductId", String(request.productId));
+    url.searchParams.set("ColorId", String(request.colorId));
+    url.searchParams.set("SizeUnitId", String(request.sizeUnitId));
+    url.searchParams.set("ProviderId", String(request.providerId));
+
+    const response = await this._http.Fetch(url.toString());
+    const payload: ApiResponse<GetProductAvailableCountBySizeColorProviderResponse> =
+      await response.json();
+
+    if (!response.ok || !payload.data) {
+      throw new Error(
+        payload.errors?.[0] ??
+          "دریافت موجودی بر اساس رنگ، سایز و تأمین‌کننده ناموفق بود.",
+      );
+    }
+
+    return {
+      maxAvailable: payload.data.maxAvailable ?? 0,
+    };
+  };
+
   GetAll = async (
     request: GetAllProductsRequest = {},
   ): Promise<GetAllProductsResponse> => {
@@ -133,9 +216,13 @@ export class ProductRepository implements IProductRepository {
 
   GetStoragePositions = async (
     productId: number,
+    colorId: number,
+    sizeUnitId: number,
   ): Promise<GetProductStoragePositionResponse> => {
     const response = await this._http.Fetch(
-      backendUrl(`/api/Product/getstoragepositions/${productId}`),
+      backendUrl(
+        `/api/Product/getstoragepositions/${productId}/${colorId}/${sizeUnitId}`,
+      ),
     );
     const payload: ApiResponse<GetProductStoragePositionResponse> =
       await response.json();

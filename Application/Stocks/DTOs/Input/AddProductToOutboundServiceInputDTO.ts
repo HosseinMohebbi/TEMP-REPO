@@ -4,4 +4,6 @@ export interface AddProductToOutboundServiceInputDTO {
   Count: number;
   StockId: number;
   StoragePositionId: number;
+  ColorId: number;
+  SizeUnitId: number;
 }

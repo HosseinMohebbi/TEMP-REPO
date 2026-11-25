@@ -7,6 +7,10 @@ export type GetOrderItemOutputDTO = {
   ProductCode: string | null;
   ProviderId: number;
   ProviderName: string;
+  ColorId: number;
+  ColorName: string;
+  SizeUnitId: number;
+  SizeName: string;
   Count: number;
   OurPrice: number | null;
   RealPrice: number | null;

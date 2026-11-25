@@ -1,5 +1,6 @@
 "use client";
 
+import type { CreateOrderOutputDTO } from "@/Application/Orders/DTOs/Outputs/CreateOrderOutputDTO";
 import BackToShopButton from "@/Presentation/Panel/Cart/BackToShopButton";
 import CreateOrderButton from "@/Presentation/Panel/Cart/CreateOrderButton";
 import FinancialDetails from "@/Presentation/Panel/Cart/FinancialDetails";
@@ -11,7 +12,7 @@ export type FinancialSectionProps = {
   serviceTotal: number;
   payableTotal: number;
   confirmDisabled?: boolean;
-  onConfirm?: () => void;
+  onOrderSuccess?: (result: CreateOrderOutputDTO) => void;
   className?: string;
 };
 
@@ -22,7 +23,7 @@ const FinancialSection = ({
   serviceTotal,
   payableTotal,
   confirmDisabled = false,
-  onConfirm,
+  onOrderSuccess,
   className = "",
 }: FinancialSectionProps) => {
   return (
@@ -38,7 +39,7 @@ const FinancialSection = ({
       <div className="flex flex-col gap-2 sm:flex-row">
         <CreateOrderButton
           disabled={confirmDisabled}
-          onClick={onConfirm}
+          onSuccess={onOrderSuccess}
         />
         <BackToShopButton />
       </div>

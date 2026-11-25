@@ -24,17 +24,19 @@ const ProductPageContent = async ({ productId }: ProductPageContentProps) => {
     brand: "—",
     model: "—",
     material: "—",
-    colors: [] as Array<{ id: number; name: string }>,
-    sizes: [] as Array<{ id: number; name: string }>,
   };
 
+  const http = new HttpServer();
+
   try {
-    const product = await new GetProductForShopService(
-      new HttpServer(),
-    ).GetForShop({ ProductId: productId });
+    const product = await new GetProductForShopService(http).GetForShop({
+      ProductId: productId,
+    });
+
     serviceGroupCost = product.ServiceCostGroup?.Price ?? 0;
     const mainImage =
       product.Images.find((image) => image.IsMain) ?? product.Images[0];
+
     productInfo = {
       name: product.Name ?? "",
       imageFileId: mainImage?.FileId ?? null,
@@ -42,18 +44,6 @@ const ProductPageContent = async ({ productId }: ProductPageContentProps) => {
       brand: joinNames(product.Brands),
       model: product.Type?.trim() || "—",
       material: "—",
-      colors: (product.Colors ?? [])
-        .filter((item) => Number.isFinite(item.Id) && item.Id > 0)
-        .map((item) => ({
-          id: item.Id,
-          name: item.Name?.trim() || `رنگ ${item.Id}`,
-        })),
-      sizes: (product.Sizes ?? [])
-        .filter((item) => Number.isFinite(item.Id) && item.Id > 0)
-        .map((item) => ({
-          id: item.Id,
-          name: item.Name?.trim() || `سایز ${item.Id}`,
-        })),
     };
   } catch {
     serviceGroupCost = 0;

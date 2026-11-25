@@ -38,12 +38,22 @@ export class AddProductToOutboundService implements IAddProductToOutboundService
       throw new Error("تعداد باید بیشتر از صفر باشد.");
     }
 
+    if (!Number.isFinite(input.ColorId) || input.ColorId <= 0) {
+      throw new Error("شناسه رنگ نامعتبر است.");
+    }
+
+    if (!Number.isFinite(input.SizeUnitId) || input.SizeUnitId < 0) {
+      throw new Error("شناسه سایز نامعتبر است.");
+    }
+
     const response = await this.repo.Stock.AddProductToOutbound({
       orderId: input.OrderId,
       productId: input.ProductId,
       count: input.Count,
       stockId: input.StockId,
       storagePositionId: input.StoragePositionId,
+      colorId: input.ColorId,
+      sizeUnitId: input.SizeUnitId,
     });
 
     if (!response) {

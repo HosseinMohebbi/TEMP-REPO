@@ -7,6 +7,8 @@ const OrdersListHeader = () => {
       <div className={`${COL} w-44`}>نام کالا</div>
       <div className={`${COL} w-28`}>کد کالا</div>
       <div className={`${COL} w-32`}>تأمین‌کننده</div>
+      <div className={`${COL} w-24`}>رنگ</div>
+      <div className={`${COL} w-24`}>سایز</div>
       <div className={`${COL} w-28`}>تعداد موردنیاز</div>
       <div className={`${COL} w-28`}>تعداد اسکن‌شده</div>
       <div className={`${COL} w-24`}>باقی‌مانده</div>

@@ -316,7 +316,15 @@ export class StockRepository implements IStockRepository {
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(request),
+        body: JSON.stringify({
+          orderId: request.orderId,
+          productId: request.productId,
+          count: request.count,
+          stockId: request.stockId,
+          storagePositionId: request.storagePositionId,
+          colorId: request.colorId,
+          sizeUnitId: request.sizeUnitId,
+        }),
       },
     );
     const payload: ApiResponse<AddProductToStockOutboundResponse> =
@@ -464,6 +472,10 @@ function readOrderItemsForStockOutboundingData(
       name: item.name,
       productCode: isString(item.productCode) ? item.productCode : null,
       provider: item.provider,
+      colorId: isFiniteNumber(item.colorId) ? item.colorId : 0,
+      colorName: isString(item.colorName) ? item.colorName : "",
+      sizeUnitId: isFiniteNumber(item.sizeUnitId) ? item.sizeUnitId : 0,
+      sizeName: isString(item.sizeName) ? item.sizeName : "",
       count: item.count,
       stockOutboundCount: item.stockOutboundCount,
       remainingCount: item.remainingCount,

@@ -34,15 +34,37 @@ export class OrderRepository implements IOrderRepository {
     const response = await this._http.Fetch(backendUrl("/api/Order/create"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(request),
+      body: JSON.stringify({
+        items: (request.items ?? []).map((item) => ({
+          productId: item.productId,
+          providerId: item.providerId,
+          count: item.count,
+          colorId: item.colorId,
+          sizeUnitId: item.sizeUnitId,
+        })),
+      }),
     });
-    const payload: ApiResponse<CreateOrderResponse> = await response.json();
+    const payload = (await response.json()) as Record<string, unknown>;
 
-    if (!response.ok || !payload.data) {
-      throw new Error(payload.errors?.[0] ?? "ایجاد سفارش ناموفق بود.");
+    if (!response.ok) {
+      const errors = payload.errors as string[] | null | undefined;
+      throw new Error(errors?.[0] ?? "ایجاد سفارش ناموفق بود.");
     }
 
-    return payload.data;
+    const data = (payload.data ?? payload.Data ?? {}) as Record<string, unknown>;
+    const orderId = Number(data.orderId ?? data.OrderId);
+    const status = Number(data.status ?? data.Status);
+    const totalCost = Number(data.totalCost ?? data.TotalCost);
+
+    if (!Number.isFinite(orderId) || orderId <= 0) {
+      throw new Error("ایجاد سفارش ناموفق بود.");
+    }
+
+    return {
+      orderId,
+      status: (Number.isFinite(status) ? status : OrderStatus.PENDING) as OrderStatus,
+      totalCost: Number.isFinite(totalCost) ? totalCost : 0,
+    };
   };
 
   Update = async (

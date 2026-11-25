@@ -14,6 +14,8 @@ const OrdersListContainer = async ({ orderId }: OrdersListContainerProps) => {
     productName: string;
     productCode: string;
     providerName: string;
+    colorName: string;
+    sizeName: string;
     requiredCount: number;
     scannedCount: number;
     remainingCount: number;
@@ -32,6 +34,8 @@ const OrdersListContainer = async ({ orderId }: OrdersListContainerProps) => {
       productName: item.Name || "—",
       productCode: item.ProductCode || String(item.ProductId),
       providerName: item.Provider || "—",
+      colorName: item.ColorName || "—",
+      sizeName: item.SizeName || "—",
       requiredCount: item.Count,
       scannedCount: item.StockOutboundCount,
       remainingCount: item.RemainingCount,
@@ -61,6 +65,8 @@ const OrdersListContainer = async ({ orderId }: OrdersListContainerProps) => {
               productName={item.productName}
               productCode={item.productCode}
               providerName={item.providerName}
+              colorName={item.colorName}
+              sizeName={item.sizeName}
               requiredCount={item.requiredCount}
               scannedCount={item.scannedCount}
               remainingCount={item.remainingCount}

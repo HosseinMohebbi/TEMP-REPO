@@ -25,7 +25,7 @@ const ProvidersContainer = ({
   const [providers, setProviders] = useState<
     Array<GetProductProvidersItemServiceOutputDTO & { Name: string }>
   >([]);
-  const [internalSelected, setInternalSelected] = useState(0);
+  const [internalSelected, setInternalSelected] = useState(-1);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -53,11 +53,7 @@ const ProvidersContainer = ({
         }));
 
         setProviders(mapped);
-        setInternalSelected(0);
-
-        if (mapped[0]) {
-          onSelect?.(0, mapped[0]);
-        }
+        setInternalSelected(-1);
       } catch (loadError) {
         if (cancelled) {
           return;

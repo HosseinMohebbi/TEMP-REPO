@@ -2,13 +2,16 @@
 
 import {
   useEffect,
+  useMemo,
   useState,
   type Dispatch,
   type SetStateAction,
 } from "react";
 import { useRouter } from "next/navigation";
 import type { CreateProductFormData } from "@/Application/Product/DTOs/Input/CreateProductServiceInputDTO";
-import { GetProductStockStoragePositionsListService } from "@/Application/Products/Services/GetProductStockStoragePositionsListService";
+import { GetOrderService } from "@/Application/Orders/Services/GetOrderService";
+import { GetProductAllColorsAndSizesService } from "@/Application/Products/Services/GetProductAllColorsAndSizesService";
+import { GetProductStoragePositionsService } from "@/Application/Products/Services/GetProductStoragePositionsService";
 import { GetProductStocksListService } from "@/Application/Products/Services/GetProductStocksListService";
 import { AddProductToOutboundService } from "@/Application/Stocks/Services/AddProductToOutboundService";
 import { toPersianDigits } from "@/Application/utils/toPersianDigits";
@@ -21,20 +24,26 @@ type BarcodeInputsProps = {
   orderId: number;
 };
 
-type StockOption = {
+type StoragePositionRow = {
   id: number;
   name: string;
+  stockId: number;
+  stockName: string;
+  count: number;
 };
 
-type StoragePositionOption = {
+type ColorOption = {
   id: number;
   name: string;
+  sizes: Array<{ id: number; name: string }>;
 };
 
 const INITIAL_FORM: CreateProductFormData = {
   Barcode: "",
   StockId: "",
   StoragePositionId: "",
+  ColorId: "",
+  SizeUnitId: "",
   Count: "",
 };
 
@@ -43,71 +52,225 @@ const BarcodeInputs = ({ orderId }: BarcodeInputsProps) => {
   const [formState, setFormState] =
     useState<CreateProductFormData>(INITIAL_FORM);
   const [productId, setProductId] = useState<number | null>(null);
+  const [providerId, setProviderId] = useState<number | null>(null);
   const [productName, setProductName] = useState("");
-  const [stockOptions, setStockOptions] = useState<StockOption[]>([]);
-  const [storageOptions, setStorageOptions] = useState<StoragePositionOption[]>(
-    [],
-  );
+  const [storageRows, setStorageRows] = useState<StoragePositionRow[]>([]);
+  const [colorOptions, setColorOptions] = useState<ColorOption[]>([]);
   const [isChecking, setIsChecking] = useState(false);
   const [isLoadingPositions, setIsLoadingPositions] = useState(false);
+  const [isLoadingColors, setIsLoadingColors] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const colorIdValue = formState.ColorId;
+  const colorId =
+    typeof colorIdValue === "number" && Number.isFinite(colorIdValue)
+      ? colorIdValue
+      : 0;
+  const sizeUnitIdValue = formState.SizeUnitId;
+  const sizeUnitId =
+    typeof sizeUnitIdValue === "number" && Number.isFinite(sizeUnitIdValue)
+      ? sizeUnitIdValue
+      : -1;
   const stockIdValue = formState.StockId;
   const stockId =
     typeof stockIdValue === "number" && Number.isFinite(stockIdValue)
       ? stockIdValue
       : 0;
-  const canSelectPositions = productId != null && stockId > 0;
+
+  const sizeOptions =
+    colorOptions.find((color) => color.id === colorId)?.sizes ?? [];
+
+  const stockOptions = useMemo(() => {
+    const byStock = new Map<number, { id: number; name: string; count: number }>();
+
+    for (const row of storageRows) {
+      const current = byStock.get(row.stockId);
+      if (!current) {
+        byStock.set(row.stockId, {
+          id: row.stockId,
+          name: row.stockName,
+          count: row.count,
+        });
+        continue;
+      }
+
+      current.count += row.count;
+    }
+
+    return Array.from(byStock.values()).map((item) => ({
+      id: item.id,
+      name: `${item.name} — موجودی ${toPersianDigits(item.count)}`,
+    }));
+  }, [storageRows]);
+
+  const storageOptions = useMemo(
+    () =>
+      storageRows
+        .filter((row) => row.stockId === stockId)
+        .map((row) => ({
+          id: row.id,
+          name: `${row.name} (${toPersianDigits(row.count)})`,
+        })),
+    [storageRows, stockId],
+  );
+
+  const canSelectStock = storageRows.length > 0 && !isLoadingPositions;
+  const canSelectPositions =
+    canSelectStock && stockId > 0 && storageOptions.length > 0;
 
   const setFormStateWithCascade: Dispatch<
     SetStateAction<CreateProductFormData>
   > = (updater) => {
     setFormState((prev) => {
       const next = typeof updater === "function" ? updater(prev) : updater;
+      let result = next;
 
-      if (prev.StockId === next.StockId) {
-        return next;
+      if (prev.ColorId !== next.ColorId) {
+        result = {
+          ...result,
+          SizeUnitId: "",
+          StockId: "",
+          StoragePositionId: "",
+        };
       }
 
-      return {
-        ...next,
-        StoragePositionId: "",
-      };
+      if (prev.SizeUnitId !== next.SizeUnitId) {
+        result = {
+          ...result,
+          StockId: "",
+          StoragePositionId: "",
+        };
+      }
+
+      if (prev.StockId !== next.StockId) {
+        result = {
+          ...result,
+          StoragePositionId: "",
+        };
+      }
+
+      return result;
     });
   };
 
   useEffect(() => {
-    if (productId == null || stockId <= 0) {
-      setStorageOptions([]);
-      setIsLoadingPositions(false);
+    if (
+      productId == null ||
+      providerId == null ||
+      !Number.isFinite(providerId) ||
+      providerId <= 0
+    ) {
       return;
     }
 
     let cancelled = false;
 
-    const loadStoragePositions = async () => {
-      setIsLoadingPositions(true);
-      setStorageOptions([]);
+    const loadColorsAndSizes = async () => {
+      await Promise.resolve();
+      if (cancelled) {
+        return;
+      }
+
+      setIsLoadingColors(true);
+      setColorOptions([]);
       setError(null);
 
       try {
-        const result = await new GetProductStockStoragePositionsListService(
+        const result = await new GetProductAllColorsAndSizesService(
           new HttpClient(),
-        ).GetByProductAndStock({
+        ).GetAllColorsAndSizes({
           ProductId: productId,
-          StockId: stockId,
+          ProviderId: providerId,
         });
 
         if (cancelled) {
           return;
         }
 
-        setStorageOptions(
+        const mapped = (result.Colors ?? [])
+          .filter((color) => Number.isFinite(color.Id) && color.Id > 0)
+          .map((color) => ({
+            id: color.Id,
+            name:
+              color.Count > 0
+                ? `${color.Name} (${toPersianDigits(color.Count)})`
+                : color.Name,
+            sizes: (color.Sizes ?? [])
+              .filter((size) => Number.isFinite(size.Id) && size.Id >= 0)
+              .map((size) => ({
+                id: size.Id,
+                name:
+                  size.Count > 0
+                    ? `${size.Name} (${toPersianDigits(size.Count)})`
+                    : size.Name,
+              })),
+          }));
+
+        setColorOptions(mapped);
+      } catch (loadError) {
+        if (cancelled) {
+          return;
+        }
+
+        setColorOptions([]);
+        setError(
+          loadError instanceof Error
+            ? loadError.message
+            : "دریافت رنگ و سایز ناموفق بود.",
+        );
+      } finally {
+        if (!cancelled) {
+          setIsLoadingColors(false);
+        }
+      }
+    };
+
+    void loadColorsAndSizes();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [productId, providerId]);
+
+  useEffect(() => {
+    if (productId == null || colorId <= 0 || sizeUnitId < 0) {
+      return;
+    }
+
+    let cancelled = false;
+
+    const loadStoragePositions = async () => {
+      await Promise.resolve();
+      if (cancelled) {
+        return;
+      }
+
+      setIsLoadingPositions(true);
+      setStorageRows([]);
+      setError(null);
+
+      try {
+        const result = await new GetProductStoragePositionsService(
+          new HttpClient(),
+        ).GetByProductColorSize({
+          ProductId: productId,
+          ColorId: colorId,
+          SizeUnitId: sizeUnitId,
+        });
+
+        if (cancelled) {
+          return;
+        }
+
+        setStorageRows(
           result.StoragePositions.map((item) => ({
             id: item.StoragePositionId,
-            name: `${item.StoragePositionName} (${toPersianDigits(item.Count)})`,
+            name: item.StoragePositionName,
+            stockId: item.StockId,
+            stockName: item.StockName,
+            count: item.Count,
           })),
         );
       } catch (loadError) {
@@ -115,7 +278,7 @@ const BarcodeInputs = ({ orderId }: BarcodeInputsProps) => {
           return;
         }
 
-        setStorageOptions([]);
+        setStorageRows([]);
         setError(
           loadError instanceof Error
             ? loadError.message
@@ -133,7 +296,7 @@ const BarcodeInputs = ({ orderId }: BarcodeInputsProps) => {
     return () => {
       cancelled = true;
     };
-  }, [productId, stockId]);
+  }, [productId, colorId, sizeUnitId]);
 
   const handleCheckBarcode = async () => {
     const barcodeValue = formState.Barcode;
@@ -147,37 +310,58 @@ const BarcodeInputs = ({ orderId }: BarcodeInputsProps) => {
     setIsChecking(true);
     setError(null);
     setFeedback(null);
-    setStorageOptions([]);
+    setStorageRows([]);
+    setColorOptions([]);
+    setProviderId(null);
     setFormState((prev) => ({
       ...prev,
       StockId: "",
       StoragePositionId: "",
+      ColorId: "",
+      SizeUnitId: "",
     }));
 
     try {
-      const result = await new GetProductStocksListService(
-        new HttpClient(),
-      ).GetByBarcode({
-        ProductBarcode: barcode,
-      });
+      const http = new HttpClient();
+      const [stocksResult, orderResult] = await Promise.all([
+        new GetProductStocksListService(http).GetByBarcode({
+          ProductBarcode: barcode,
+        }),
+        new GetOrderService(http).GetById({ OrderId: orderId }),
+      ]);
 
-      setProductId(result.ProductId);
-      setProductName(result.ProductName);
-      setStockOptions(
-        result.Stocks.map((item) => ({
-          id: item.StockId,
-          name: `${item.StockName} — موجودی ${toPersianDigits(item.Count)}`,
-        })),
+      const matchingItems = orderResult.Items.filter(
+        (item) => item.ProductId === stocksResult.ProductId,
       );
-      setFeedback(
-        result.Stocks.length > 0
-          ? `کالا «${result.ProductName}» پیدا شد.`
-          : `کالا «${result.ProductName}» پیدا شد؛ انباری برای آن ثبت نشده است.`,
+      const matchedItem = matchingItems[0] ?? null;
+      const nextProviderId = matchedItem?.ProviderId ?? 0;
+
+      setProductId(stocksResult.ProductId);
+      setProductName(stocksResult.ProductName);
+      setProviderId(
+        Number.isFinite(nextProviderId) && nextProviderId > 0
+          ? nextProviderId
+          : null,
       );
+      setFormState((prev) => ({
+        ...prev,
+        ColorId:
+          matchedItem && matchedItem.ColorId > 0 ? matchedItem.ColorId : "",
+        SizeUnitId:
+          matchedItem && matchedItem.SizeUnitId >= 0
+            ? matchedItem.SizeUnitId
+            : "",
+      }));
+      setFeedback(`کالا «${stocksResult.ProductName}» پیدا شد.`);
+
+      if (!matchedItem) {
+        setError("این کالا در اقلام سفارش یافت نشد.");
+      }
     } catch (checkError) {
       setProductId(null);
+      setProviderId(null);
       setProductName("");
-      setStockOptions([]);
+      setStorageRows([]);
       setError(
         checkError instanceof Error
           ? checkError.message
@@ -203,6 +387,16 @@ const BarcodeInputs = ({ orderId }: BarcodeInputsProps) => {
 
     if (!productId) {
       setError("ابتدا بارکد را بررسی کنید.");
+      return;
+    }
+
+    if (colorId <= 0) {
+      setError("رنگ را انتخاب کنید.");
+      return;
+    }
+
+    if (sizeUnitId < 0) {
+      setError("سایز را انتخاب کنید.");
       return;
     }
 
@@ -234,14 +428,17 @@ const BarcodeInputs = ({ orderId }: BarcodeInputsProps) => {
         Count: count,
         StockId: stockId,
         StoragePositionId: storagePositionId,
+        ColorId: colorId,
+        SizeUnitId: sizeUnitId,
       });
 
       setFeedback(result.Message);
       setFormState(INITIAL_FORM);
       setProductId(null);
+      setProviderId(null);
       setProductName("");
-      setStockOptions([]);
-      setStorageOptions([]);
+      setStorageRows([]);
+      setColorOptions([]);
       router.refresh();
     } catch (submitError) {
       setError(
@@ -290,16 +487,61 @@ const BarcodeInputs = ({ orderId }: BarcodeInputsProps) => {
           </p>
         ) : null}
 
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <DropDownField
+            label="رنگ"
+            name="ColorId"
+            placeholder={
+              isLoadingColors ? "در حال بارگذاری..." : "انتخاب رنگ"
+            }
+            options={colorOptions.map((color) => ({
+              id: color.id,
+              name: color.name,
+            }))}
+            state={formState}
+            setter={setFormStateWithCascade}
+            required
+            disabled={
+              colorOptions.length === 0 || isLoadingColors || isChecking
+            }
+            validationMessage="انتخاب رنگ الزامی است."
+          />
+
+          <DropDownField
+            label="سایز"
+            name="SizeUnitId"
+            placeholder={
+              colorId <= 0
+                ? "ابتدا رنگ را انتخاب کنید"
+                : sizeOptions.length === 0
+                  ? "سایزی یافت نشد"
+                  : "انتخاب سایز"
+            }
+            options={sizeOptions}
+            state={formState}
+            setter={setFormStateWithCascade}
+            required
+            disabled={colorId <= 0 || sizeOptions.length === 0 || isLoadingColors}
+            validationMessage="انتخاب سایز الزامی است."
+          />
+
           <DropDownField
             label="نام انبار"
             name="StockId"
-            placeholder="انتخاب انبار"
+            placeholder={
+              colorId <= 0 || sizeUnitId < 0
+                ? "ابتدا رنگ و سایز را انتخاب کنید"
+                : isLoadingPositions
+                  ? "در حال بارگذاری..."
+                  : stockOptions.length === 0
+                    ? "انباری یافت نشد"
+                    : "انتخاب انبار"
+            }
             options={stockOptions}
             state={formState}
             setter={setFormStateWithCascade}
             required
-            disabled={stockOptions.length === 0 || isChecking}
+            disabled={!canSelectStock || isChecking}
             validationMessage="انتخاب انبار الزامی است."
           />
 
@@ -307,17 +549,19 @@ const BarcodeInputs = ({ orderId }: BarcodeInputsProps) => {
             label="موقعیت انبارش"
             name="StoragePositionId"
             placeholder={
-              isLoadingPositions ? "در حال بارگذاری..." : "انتخاب موقعیت انبارش"
+              stockId <= 0
+                ? "ابتدا انبار را انتخاب کنید"
+                : isLoadingPositions
+                  ? "در حال بارگذاری..."
+                  : storageOptions.length === 0
+                    ? "موقعیتی یافت نشد"
+                    : "انتخاب موقعیت انبارش"
             }
             options={storageOptions}
             state={formState}
             setter={setFormStateWithCascade}
             required
-            disabled={
-              !canSelectPositions ||
-              storageOptions.length === 0 ||
-              isLoadingPositions
-            }
+            disabled={!canSelectPositions || isLoadingPositions}
             validationMessage="انتخاب موقعیت انبارش الزامی است."
           />
         </div>

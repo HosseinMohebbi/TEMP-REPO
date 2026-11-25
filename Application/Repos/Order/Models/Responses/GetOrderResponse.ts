@@ -7,6 +7,10 @@ export interface GetOrderResponseOrderItem {
   productCode: string | null;
   providerId: number;
   providerName: string;
+  colorId: number;
+  colorName: string;
+  sizeUnitId: number;
+  sizeName: string;
   count: number;
   ourPrice: number | null;
   realPrice: number | null;

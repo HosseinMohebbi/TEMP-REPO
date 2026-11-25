@@ -6,7 +6,6 @@ type PageProps = {
   searchParams: Promise<OrdersPageSearchParams>;
 };
 
-export default async function Page({ searchParams }: PageProps) {
-  const params = await searchParams;
-  return <OrdersPage searchParams={params} />;
+export default function Page({ searchParams }: PageProps) {
+  return <OrdersPage searchParams={searchParams} />;
 }

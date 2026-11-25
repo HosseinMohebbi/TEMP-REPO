@@ -4,4 +4,6 @@ export interface AddProductToStockOutboundRequest {
   count: number;
   stockId: number;
   storagePositionId: number;
+  colorId: number;
+  sizeUnitId: number;
 }

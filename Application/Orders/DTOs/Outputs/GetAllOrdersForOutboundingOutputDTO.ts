@@ -4,6 +4,10 @@ export type GetAllOrdersForOutboundingItemOutputDTO = {
   Name: string;
   ProductCode: string | null;
   Provider: string;
+  ColorId: number;
+  ColorName: string;
+  SizeUnitId: number;
+  SizeName: string;
   Count: number;
   StockOutboundCount: number;
   RemainingCount: number;

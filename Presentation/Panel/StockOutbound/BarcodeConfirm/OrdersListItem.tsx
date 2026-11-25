@@ -6,6 +6,8 @@ export type OrdersListItemProps = {
   productName: string;
   productCode: string;
   providerName: string;
+  colorName: string;
+  sizeName: string;
   requiredCount: number;
   scannedCount: number;
   remainingCount: number;
@@ -19,6 +21,8 @@ const OrdersListItem = ({
   productName,
   productCode,
   providerName,
+  colorName,
+  sizeName,
   requiredCount,
   scannedCount,
   remainingCount,
@@ -34,6 +38,8 @@ const OrdersListItem = ({
         </span>
       </div>
       <div className={`${COL} w-32`}>{providerName}</div>
+      <div className={`${COL} w-24`}>{colorName || "—"}</div>
+      <div className={`${COL} w-24`}>{sizeName || "—"}</div>
       <div className={`${COL} w-28`}>{toPersianDigits(requiredCount)}</div>
       <div className={`${COL} w-28`}>{toPersianDigits(scannedCount)}</div>
       <div className={`${COL} w-24`}>{toPersianDigits(remainingCount)}</div>

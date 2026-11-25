@@ -5,6 +5,7 @@ import OptionChip from "./OptionChip";
 export type ProductOptionItem = {
   id: number;
   name: string;
+  count?: number;
 };
 
 export type ProductOptionsProps = {
@@ -40,6 +41,7 @@ const ProductOptions = ({
               <OptionChip
                 key={color.id}
                 label={color.name}
+                count={color.count}
                 selected={selectedColorId === color.id}
                 onClick={() => onColorChange(color.id)}
               />
@@ -58,6 +60,7 @@ const ProductOptions = ({
               <OptionChip
                 key={size.id}
                 label={size.name}
+                count={size.count}
                 selected={selectedSizeUnitId === size.id}
                 onClick={() => onSizeChange(size.id)}
               />

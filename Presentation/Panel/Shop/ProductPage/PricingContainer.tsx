@@ -1,4 +1,4 @@
-import type { AddToCartInput } from "@/Domain/CartContext";
+import type { CreateOrderCartItem } from "@/Domain/CartContext";
 import { CartIcon } from "@/Presentation/Svgs/CartIcon";
 import AddToCart from "./AddToCart";
 import OrderPricingDetail, {
@@ -7,14 +7,16 @@ import OrderPricingDetail, {
 
 export type PricingContainerProps = {
   pricing: OrderPricingDetailProps;
-  addToCartInput: AddToCartInput;
+  addToCartItem: CreateOrderCartItem;
+  max: number;
   addToCartDisabled?: boolean;
   className?: string;
 };
 
 const PricingContainer = ({
   pricing,
-  addToCartInput,
+  addToCartItem,
+  max,
   addToCartDisabled = false,
   className = "",
 }: PricingContainerProps) => {
@@ -35,7 +37,8 @@ const PricingContainer = ({
 
       <AddToCart
         className="mt-4"
-        input={addToCartInput}
+        item={addToCartItem}
+        max={max}
         disabled={addToCartDisabled}
       />
     </section>

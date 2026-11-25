@@ -13,34 +13,21 @@ export type CreateOrderCartItem = {
   sizeUnitId: number;
 };
 
+export type AddToCartPayload = {
+  items: CreateOrderCartItem[];
+};
+
 export type CartContextPayload = {
   providers: CartProviderEntry[];
   items: CreateOrderCartItem[];
 };
 
-export type CreateOrderPayload = {
-  items: CreateOrderCartItem[];
-};
-
-export type CartLineKey = {
-  productId: number;
-  providerId: number;
-  colorId: number;
-  sizeUnitId: number;
-};
-
-export type AddToCartInput = {
-  item: CreateOrderCartItem;
-  provider: string;
-  maxCount: number;
-};
-
 export type CartContextValue = {
   cart: CartContextPayload;
-  addToCart: (input: AddToCartInput) => void;
-  removeFromCart: (key: CartLineKey) => void;
-  updateItemCount: (key: CartLineKey, count: number) => void;
+  addToCart: (payload: AddToCartPayload) => void;
+  removeFromCart: (item: CreateOrderCartItem) => void;
+  increaseItemCount: (item: CreateOrderCartItem, count: number) => void;
+  decreaseItemCount: (item: CreateOrderCartItem, count: number) => void;
   clearCart: () => void;
-  getCreateOrderPayload: () => CreateOrderPayload | null;
-  getContextPayload: () => CartContextPayload;
+  getCart: () => CartContextPayload;
 };
