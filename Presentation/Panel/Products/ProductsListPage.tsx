@@ -1,100 +1,124 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { FileSpreadsheet, Plus, Search } from "lucide-react";
+import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
+import { FileSpreadsheet, Plus } from "lucide-react";
 import type { ProductSubCategoryItemDTO } from "@/Application/Attributes/Services/ProductSubCategoriesService";
 import { ProductSubCategoriesService } from "@/Application/Attributes/Services/ProductSubCategoriesService";
 import type { ServiceCostCategoryItemDTO } from "@/Application/Attributes/Services/ServiceCostCategoriesService";
 import { ServiceCostCategoriesService } from "@/Application/Attributes/Services/ServiceCostCategoriesService";
+import type { CreateProductFormData } from "@/Application/Product/DTOs/Input/CreateProductServiceInputDTO";
 import type { GetAllProductsItemServiceOutputDTO } from "@/Application/Products/DTOs/Output/GetAllProductsServiceOutputDTO";
 import { GetAllProductsService } from "@/Application/Products/Services/GetAllProductsService";
 import {
   ProductMainCategoriesService,
   type ProductMainCategoryItemDTO,
 } from "@/Application/Products/Services/ProductMainCategoriesService";
-import { ProductStatus } from "@/Application/Domain/Enums/ProductStatus";
-import {
-  getAudienceGroupLabel,
-  getProductStatusLabel,
-  getProductUnitLabel,
-} from "@/Domain/Contents/ProductContent";
 import { toPersianDigits } from "@/Application/utils/toPersianDigits";
 import { HttpClient } from "@/Infrastructure/Services/HttpClient";
-import ImageHandler from "@/Presentation/components/ImageHandler";
+import DropDownField from "@/Presentation/Panel/ui/DropDownField";
+import InputField from "@/Presentation/Panel/ui/InputField";
+import ProductsContainerHeader from "./ProductsContainerHeader";
+import ProductsContainerItem from "./ProductsContainerItem";
 
-const PAGE_SIZE_OPTIONS = [10, 20, 50] as const;
+const PAGE_SIZE_OPTIONS = [5, 10, 15, 20] as const;
 
-const filterFieldClassName =
-  "mt-1.5 w-full rounded-xl border border-border bg-white px-3 py-2.5 text-sm text-foreground outline-none transition-colors focus:border-brand";
+const EMPTY_FILTERS: CreateProductFormData = {
+  SearchQuery: "",
+  MainCategoryId: "",
+  SubCategoryId: "",
+  ServiceCostCategoryId: "",
+};
 
-function ProductThumbnail({
-  imageFileId,
-  name,
-}: {
-  imageFileId: number | null;
-  name: string;
-}) {
-  if (!imageFileId) {
-    return (
-      <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-surface text-xs text-muted">
-        —
-      </span>
-    );
+function getScalar(value: CreateProductFormData[string] | undefined): string {
+  if (value == null || typeof value === "object") {
+    return "";
   }
 
-  return (
-    <ImageHandler
-      fileId={imageFileId}
-      alt={name}
-      width={36}
-      height={36}
-      className="size-9 shrink-0 rounded-full object-cover"
-    />
-  );
+  return String(value);
+}
+
+function getOptionalId(
+  value: CreateProductFormData[string] | undefined,
+): number | undefined {
+  if (typeof value === "number" && Number.isFinite(value) && value > 0) {
+    return value;
+  }
+
+  const parsed = Number(getScalar(value));
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : undefined;
 }
 
 export function ProductsListPage() {
-  const [products, setProducts] = useState<GetAllProductsItemServiceOutputDTO[]>(
-    [],
-  );
+  const [products, setProducts] = useState<
+    GetAllProductsItemServiceOutputDTO[]
+  >([]);
   const [mainCategories, setMainCategories] = useState<
     ProductMainCategoryItemDTO[]
   >([]);
   const [subCategories, setSubCategories] = useState<
     ProductSubCategoryItemDTO[]
   >([]);
-  const [subCategoriesFor, setSubCategoriesFor] = useState("");
+  const [subCategoriesFor, setSubCategoriesFor] = useState<number | "">("");
   const [serviceCostCategories, setServiceCostCategories] = useState<
     ServiceCostCategoryItemDTO[]
   >([]);
 
-  const [searchQuery, setSearchQuery] = useState("");
+  const [filterState, setFilterState] =
+    useState<CreateProductFormData>(EMPTY_FILTERS);
   const [debouncedSearch, setDebouncedSearch] = useState("");
-  const [mainCategoryId, setMainCategoryId] = useState("");
-  const [subCategoryId, setSubCategoryId] = useState("");
-  const [serviceCostCategoryId, setServiceCostCategoryId] = useState("");
 
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState<(typeof PAGE_SIZE_OPTIONS)[number]>(
-    10,
-  );
+  const [pageSize, setPageSize] =
+    useState<(typeof PAGE_SIZE_OPTIONS)[number]>(10);
   const [totalPages, setTotalPages] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const mainCategoryId = getOptionalId(filterState.MainCategoryId);
+  const subCategoryId = getOptionalId(filterState.SubCategoryId);
+  const serviceCostCategoryId = getOptionalId(
+    filterState.ServiceCostCategoryId,
+  );
+
   const visibleSubCategories =
     subCategoriesFor === mainCategoryId ? subCategories : [];
 
+  const setFilterStateSafe: Dispatch<SetStateAction<CreateProductFormData>> = (
+    action,
+  ) => {
+    setFilterState((previous) => {
+      const next = typeof action === "function" ? action(previous) : action;
+
+      if (next.MainCategoryId !== previous.MainCategoryId) {
+        setPage(1);
+        return {
+          ...next,
+          SubCategoryId: "",
+        };
+      }
+
+      if (
+        next.SubCategoryId !== previous.SubCategoryId ||
+        next.ServiceCostCategoryId !== previous.ServiceCostCategoryId
+      ) {
+        setPage(1);
+      }
+
+      return next;
+    });
+  };
+
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      setDebouncedSearch(searchQuery.trim());
+      const nextSearch = getScalar(filterState.SearchQuery).trim();
+      setDebouncedSearch(nextSearch);
       setPage(1);
     }, 350);
 
     return () => window.clearTimeout(timer);
-  }, [searchQuery]);
+  }, [filterState.SearchQuery]);
 
   useEffect(() => {
     let cancelled = false;
@@ -129,6 +153,8 @@ export function ProductsListPage() {
 
   useEffect(() => {
     if (!mainCategoryId) {
+      setSubCategories([]);
+      setSubCategoriesFor("");
       return;
     }
 
@@ -138,7 +164,7 @@ export function ProductsListPage() {
       try {
         const items = await new ProductSubCategoriesService(
           new HttpClient(),
-        ).GetAll(Number(mainCategoryId));
+        ).GetAll(mainCategoryId);
 
         if (!cancelled) {
           setSubCategories(items);
@@ -163,11 +189,6 @@ export function ProductsListPage() {
     let cancelled = false;
 
     const loadProducts = async () => {
-      await Promise.resolve();
-      if (cancelled) {
-        return;
-      }
-
       setIsLoading(true);
       setError(null);
 
@@ -176,13 +197,9 @@ export function ProductsListPage() {
           {
             AdminList: true,
             SearchQuery: debouncedSearch || undefined,
-            MainCategoryId: mainCategoryId
-              ? Number(mainCategoryId)
-              : undefined,
-            SubCategoryId: subCategoryId ? Number(subCategoryId) : undefined,
-            ServiceCostCategoryId: serviceCostCategoryId
-              ? Number(serviceCostCategoryId)
-              : undefined,
+            MainCategoryId: mainCategoryId,
+            SubCategoryId: subCategoryId,
+            ServiceCostCategoryId: serviceCostCategoryId,
             Page: page,
             PageSize: pageSize,
           },
@@ -193,6 +210,7 @@ export function ProductsListPage() {
         }
 
         setProducts(result.Items);
+        setPage(result.Page);
         setTotalPages(Math.max(result.TotalPages, 1));
         setTotalCount(result.TotalCount);
       } catch (loadError) {
@@ -227,6 +245,19 @@ export function ProductsListPage() {
     pageSize,
   ]);
 
+  const pageNumbers = Array.from(
+    { length: totalPages },
+    (_, index) => index + 1,
+  ).filter((pageNumber) => {
+    if (totalPages <= 7) {
+      return true;
+    }
+    if (pageNumber === 1 || pageNumber === totalPages) {
+      return true;
+    }
+    return Math.abs(pageNumber - page) <= 1;
+  });
+
   return (
     <div className="space-y-4">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
@@ -257,82 +288,78 @@ export function ProductsListPage() {
 
       <div className="rounded-2xl border border-border bg-white p-4 shadow-sm">
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-          <label className="block text-sm font-bold text-foreground">
-            نام کالا
-            <div className="relative">
-              <Search
-                className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted"
-                aria-hidden
-                strokeWidth={1.8}
-              />
-              <input
-                value={searchQuery}
-                onChange={(event) => setSearchQuery(event.target.value)}
-                placeholder="جستجوی نام کالا..."
-                className={`${filterFieldClassName} pr-10`}
-              />
-            </div>
-          </label>
+          <InputField
+            label="نام کالا"
+            name="SearchQuery"
+            placeholder="جستجوی نام کالا..."
+            state={filterState}
+            setter={setFilterStateSafe}
+          />
 
-          <label className="block text-sm font-bold text-foreground">
-            دسته اصلی
-            <select
-              value={mainCategoryId}
-              onChange={(event) => {
-                setMainCategoryId(event.target.value);
-                setSubCategoryId("");
-                setPage(1);
-              }}
-              className={filterFieldClassName}
-            >
-              <option value="">همه دسته‌ها</option>
-              {mainCategories.map((category) => (
-                <option key={category.Id} value={category.Id}>
-                  {toPersianDigits(category.Name)}
-                </option>
-              ))}
-            </select>
-          </label>
+          <DropDownField
+            label="دسته اصلی"
+            name="MainCategoryId"
+            placeholder="همه دسته‌ها"
+            options={mainCategories.map((category) => ({
+              id: category.Id,
+              name: category.Name,
+            }))}
+            state={filterState}
+            setter={setFilterStateSafe}
+          />
 
-          <label className="block text-sm font-bold text-foreground">
-            زیرگروه
-            <select
-              value={subCategoryId}
-              disabled={!mainCategoryId}
-              onChange={(event) => {
-                setSubCategoryId(event.target.value);
-                setPage(1);
-              }}
-              className={filterFieldClassName}
-            >
-              <option value="">همه زیرگروه‌ها</option>
-              {visibleSubCategories.map((item) => (
-                <option key={item.Id} value={item.Id}>
-                  {toPersianDigits(item.Name)}
-                </option>
-              ))}
-            </select>
-          </label>
+          <DropDownField
+            label="زیرگروه"
+            name="SubCategoryId"
+            placeholder="همه زیرگروه‌ها"
+            options={visibleSubCategories.map((item) => ({
+              id: item.Id,
+              name: item.Name,
+            }))}
+            state={filterState}
+            setter={setFilterStateSafe}
+            disabled={!mainCategoryId}
+          />
 
-          <label className="block text-sm font-bold text-foreground">
-            رده هزینه خدمت
-            <select
-              value={serviceCostCategoryId}
-              onChange={(event) => {
-                setServiceCostCategoryId(event.target.value);
-                setPage(1);
-              }}
-              className={filterFieldClassName}
-            >
-              <option value="">همه رده‌ها</option>
-              {serviceCostCategories.map((item) => (
-                <option key={item.Id} value={item.Id}>
-                  {toPersianDigits(item.Name)}
-                </option>
-              ))}
-            </select>
-          </label>
+          <DropDownField
+            label="رده هزینه خدمت"
+            name="ServiceCostCategoryId"
+            placeholder="همه رده‌ها"
+            options={serviceCostCategories.map((item) => ({
+              id: item.Id,
+              name: item.Name,
+            }))}
+            state={filterState}
+            setter={setFilterStateSafe}
+          />
         </div>
+      </div>
+
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-sm text-muted">
+          مجموع {toPersianDigits(totalCount)} کالا
+        </p>
+        <label className="inline-flex items-center gap-2 text-sm text-foreground">
+          تعداد نمایش در صفحه
+          <select
+            value={pageSize}
+            onChange={(event) => {
+              setPageSize(
+                Number(
+                  event.target.value,
+                ) as (typeof PAGE_SIZE_OPTIONS)[number],
+              );
+              setPage(1);
+            }}
+            className="rounded-lg border border-border bg-white px-2.5 py-1.5 text-sm outline-none focus:border-brand"
+          >
+            {PAGE_SIZE_OPTIONS.map((size) => (
+              <option key={size} value={size}>
+                {toPersianDigits(size)}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
 
       {error ? (
@@ -341,173 +368,44 @@ export function ProductsListPage() {
         </p>
       ) : null}
 
-      <div className="overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
-        <div className="flex flex-col gap-2 border-b border-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm text-muted">
-            مجموع: {toPersianDigits(totalCount)} کالا
-          </p>
-          <label className="inline-flex items-center gap-2 text-sm text-foreground">
-            تعداد نمایش در صفحه
-            <select
-              value={pageSize}
-              onChange={(event) => {
-                setPageSize(
-                  Number(event.target.value) as (typeof PAGE_SIZE_OPTIONS)[number],
-                );
-                setPage(1);
-              }}
-              className="rounded-lg border border-border bg-white px-2.5 py-1.5 text-sm outline-none focus:border-brand"
-            >
-              {PAGE_SIZE_OPTIONS.map((size) => (
-                <option key={size} value={size}>
-                  {toPersianDigits(size)}
-                </option>
-              ))}
-            </select>
-          </label>
+      <div className="rounded-2xl border border-border bg-white p-4 shadow-sm sm:p-5">
+        <div className="overflow-x-auto rounded-xl border border-border">
+          <div className="w-full min-w-[72rem]">
+            <ProductsContainerHeader />
+            {isLoading ? (
+              <p className="px-4 py-8 text-center text-sm text-muted">
+                در حال بارگذاری...
+              </p>
+            ) : products.length === 0 ? (
+              <p className="px-4 py-8 text-center text-sm text-muted">
+                کالایی یافت نشد.
+              </p>
+            ) : (
+              products.map((product) => (
+                <ProductsContainerItem
+                  key={product.Id}
+                  id={product.Id}
+                  productName={product.ProductName}
+                  productCode={product.ProductCode}
+                  mainCategoryName={product.MainCategory?.Name ?? null}
+                  subCategoryName={product.SubCategory?.Name ?? null}
+                  audienceGroup={product.AudienceGroup}
+                  productUnit={product.ProductUnit}
+                  brandName={product.ProductBrand?.Name ?? null}
+                  type={product.Type}
+                  status={product.Status}
+                  mainImageFileId={product.MainImageFileId}
+                />
+              ))
+            )}
+          </div>
         </div>
 
-        <div className="-mx-px overflow-x-auto">
-          <table className="min-w-6xl w-full text-sm">
-            <thead className="bg-surface text-foreground">
-              <tr className="border-b border-border">
-                <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
-                  نام کالا
-                </th>
-                <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
-                  کد کالا
-                </th>
-                <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
-                  دسته اصلی
-                </th>
-                <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
-                  زیرگروه
-                </th>
-                <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
-                  گروه استفاده کننده
-                </th>
-                <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
-                  واحد
-                </th>
-                <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
-                  برند
-                </th>
-                <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
-                  مدل
-                </th>
-                <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
-                  وضعیت انتشار
-                </th>
-                <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
-                  عملیات
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {isLoading ? (
-                <tr>
-                  <td
-                    colSpan={10}
-                    className="px-4 py-10 text-center text-muted"
-                  >
-                    در حال بارگذاری...
-                  </td>
-                </tr>
-              ) : products.length === 0 ? (
-                <tr>
-                  <td
-                    colSpan={10}
-                    className="px-4 py-10 text-center text-muted"
-                  >
-                    کالایی یافت نشد.
-                  </td>
-                </tr>
-              ) : (
-                products.map((product) => (
-                  <tr
-                    key={product.Id}
-                    className="border-b border-border last:border-b-0"
-                  >
-                    <td className="px-3 py-3 text-foreground sm:px-4">
-                      <Link
-                        href={`/panel/products/${product.Id}`}
-                        className="flex min-w-48 items-center gap-2.5 transition-colors hover:text-brand"
-                      >
-                        <ProductThumbnail
-                          imageFileId={product.MainImageFileId}
-                          name={product.ProductName}
-                        />
-                        <span className="line-clamp-2 underline-offset-2 hover:underline">
-                          {toPersianDigits(product.ProductName || "—")}
-                        </span>
-                      </Link>
-                    </td>
-                    <td className="whitespace-nowrap px-3 py-3 text-foreground sm:px-4">
-                      {toPersianDigits(product.ProductCode || "—")}
-                    </td>
-                    <td className="whitespace-nowrap px-3 py-3 text-foreground sm:px-4">
-                      {toPersianDigits(product.MainCategory?.Name || "—")}
-                    </td>
-                    <td className="whitespace-nowrap px-3 py-3 text-foreground sm:px-4">
-                      {toPersianDigits(product.SubCategory?.Name || "—")}
-                    </td>
-                    <td className="whitespace-nowrap px-3 py-3 text-foreground sm:px-4">
-                      {getAudienceGroupLabel(product.AudienceGroup)}
-                    </td>
-                    <td className="whitespace-nowrap px-3 py-3 text-foreground sm:px-4">
-                      {getProductUnitLabel(product.ProductUnit)}
-                    </td>
-                    <td className="whitespace-nowrap px-3 py-3 text-foreground sm:px-4">
-                      {toPersianDigits(product.ProductBrand?.Name || "—")}
-                    </td>
-                    <td className="whitespace-nowrap px-3 py-3 text-foreground sm:px-4">
-                      {toPersianDigits(product.Type || "—")}
-                    </td>
-                    <td className="whitespace-nowrap px-3 py-3 sm:px-4">
-                      <span
-                        className={`inline-flex rounded-lg px-2.5 py-1 text-xs font-medium ${
-                          product.Status === ProductStatus.PENDING
-                            ? "bg-amber-50 text-amber-800"
-                            : product.Status === ProductStatus.APPROVED
-                              ? "bg-brand-soft text-brand"
-                              : product.Status === ProductStatus.REJECTED
-                                ? "bg-red-50 text-red-700"
-                                : "bg-surface text-muted"
-                        }`}
-                      >
-                        {getProductStatusLabel(product.Status)}
-                      </span>
-                    </td>
-                    <td className="whitespace-nowrap px-3 py-3 sm:px-4">
-                      <div className="flex flex-col items-start gap-1">
-                        <button
-                          type="button"
-                          disabled
-                          className="cursor-not-allowed text-sm text-muted"
-                        >
-                          ویرایش
-                        </button>
-                        <button
-                          type="button"
-                          disabled
-                          className="cursor-not-allowed text-sm text-brand/60"
-                        >
-                          تعیین ارزش/بها
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-
-        <div className="flex flex-col gap-3 border-t border-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-muted">
             صفحه {toPersianDigits(page)} از {toPersianDigits(totalPages)}
           </p>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               disabled={page <= 1 || isLoading}
@@ -516,6 +414,36 @@ export function ProductsListPage() {
             >
               قبلی
             </button>
+
+            {pageNumbers.map((pageNumber, index) => {
+              const previous = pageNumbers[index - 1];
+              const showEllipsis =
+                previous != null && pageNumber - previous > 1;
+
+              return (
+                <span
+                  key={pageNumber}
+                  className="inline-flex items-center gap-2"
+                >
+                  {showEllipsis ? (
+                    <span className="px-1 text-sm text-muted">…</span>
+                  ) : null}
+                  <button
+                    type="button"
+                    disabled={isLoading}
+                    onClick={() => setPage(pageNumber)}
+                    className={`inline-flex min-w-9 cursor-pointer items-center justify-center rounded-xl px-2.5 py-2 text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+                      pageNumber === page
+                        ? "bg-brand text-white"
+                        : "border border-border bg-white text-foreground hover:bg-surface"
+                    }`}
+                  >
+                    {toPersianDigits(pageNumber)}
+                  </button>
+                </span>
+              );
+            })}
+
             <button
               type="button"
               disabled={page >= totalPages || isLoading}

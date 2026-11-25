@@ -110,26 +110,44 @@ const Form = ({ formData, setFormData }: FormProps) => {
 
   const setFormDataWithCascade: Dispatch<
     SetStateAction<CreateProductFormData>
-  > = (
-    action,
-  ) => {
+  > = (action) => {
     setFormData((prev) => {
-      const next = typeof action === "function" ? action(prev) : action;
+      let next = typeof action === "function" ? action(prev) : action;
 
       if (next.MainCategoryId !== prev.MainCategoryId) {
-        return {
+        next = {
           ...next,
           SubCategoryId: "",
           BrandId: "",
           MaterialId: "",
+          SubCategoryName: "",
+          BrandName: "",
         };
       }
 
       if (next.SubCategoryId !== prev.SubCategoryId) {
-        return {
+        const selectedSubCategoryId = Number(getScalarValue(next.SubCategoryId));
+        const subCategoryName =
+          subCategoryOptions.find((item) => item.id === selectedSubCategoryId)
+            ?.name ?? "";
+
+        next = {
           ...next,
           BrandId: "",
           MaterialId: "",
+          SubCategoryName: subCategoryName,
+          BrandName: "",
+        };
+      }
+
+      if (next.BrandId !== prev.BrandId) {
+        const selectedBrandId = Number(getScalarValue(next.BrandId));
+        const brandName =
+          brandOptions.find((item) => item.id === selectedBrandId)?.name ?? "";
+
+        next = {
+          ...next,
+          BrandName: brandName,
         };
       }
 
@@ -264,16 +282,6 @@ const Form = ({ formData, setFormData }: FormProps) => {
   return (
     <div className="flex w-full flex-col gap-5">
       <div className="grid grid-cols-1 gap-x-4 gap-y-4 md:grid-cols-2">
-        <InputField
-          label="نام کالا"
-          name="ProductName"
-          placeholder="نام کالا"
-          state={formData}
-          setter={setFormDataWithCascade}
-          required
-          validationMessage="نام کالا را وارد کنید"
-          validationFunction={validateName}
-        />
         <DropDownField
           label="دسته اصلی"
           name="MainCategoryId"
