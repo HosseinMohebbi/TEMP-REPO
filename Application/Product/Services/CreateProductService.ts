@@ -166,6 +166,11 @@ export class CreateProductService implements ICreateProductService {
         Success: true,
         Message: "محصول با موفقیت ثبت شد.",
         Id: response.id,
+        ProductCode: response.productCode ?? null,
+        BarcodeFileId:
+          response.barcodeFileId && response.barcodeFileId > 0
+            ? response.barcodeFileId
+            : null,
       };
     } catch (error) {
       return {
@@ -173,6 +178,8 @@ export class CreateProductService implements ICreateProductService {
         Message:
           error instanceof Error ? error.message : "ثبت محصول ناموفق بود.",
         Id: null,
+        ProductCode: null,
+        BarcodeFileId: null,
       };
     }
   };

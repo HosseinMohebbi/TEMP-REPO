@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { FileSpreadsheet, Pencil, RefreshCw, UserPlus } from "lucide-react";
+import { FileSpreadsheet, RefreshCw, UserPlus } from "lucide-react";
 import type { GetAllPeopleGroupsItemServiceOutputDTO } from "@/Application/PeopleGroups/DTOs/Output/GetAllPeopleGroupsServiceOutputDTO";
 import { ChangePeopleGroupStatusService } from "@/Application/PeopleGroups/Services/ChangePeopleGroupStatusService";
 import { GetAllPeopleGroupsService } from "@/Application/PeopleGroups/Services/GetAllPeopleGroupsService";
@@ -9,13 +9,21 @@ import { toPersianDigits } from "@/Application/utils/toPersianDigits";
 import { HttpClient } from "@/Infrastructure/Services/HttpClient";
 import { CreateGroupModal } from "./CreateGroupModal";
 import { EditGroupModal } from "./EditGroupModal";
+import GroupsContainerHeader from "./GroupsContainerHeader";
+import GroupsContainerItem from "./GroupsContainerItem";
+
+const PAGE_SIZE_OPTIONS = [5, 10, 15, 20] as const;
 
 export function GroupsManagementPage() {
   const [groups, setGroups] = useState<GetAllPeopleGroupsItemServiceOutputDTO[]>(
     [],
   );
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState<(typeof PAGE_SIZE_OPTIONS)[number]>(
+    10,
+  );
   const [totalPages, setTotalPages] = useState(1);
+  const [totalCount, setTotalCount] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
@@ -24,7 +32,10 @@ export function GroupsManagementPage() {
     useState<GetAllPeopleGroupsItemServiceOutputDTO | null>(null);
   const [togglingGroupId, setTogglingGroupId] = useState<number | null>(null);
 
-  const loadGroups = async (targetPage = page) => {
+  const loadGroups = async (
+    targetPage = page,
+    targetPageSize = pageSize,
+  ) => {
     setIsLoading(true);
     setError(null);
 
@@ -33,12 +44,13 @@ export function GroupsManagementPage() {
         new HttpClient(),
       ).GetAll({
         Page: targetPage,
-        PageSize: 10,
+        PageSize: targetPageSize,
       });
 
       setGroups(result.Items);
       setPage(result.Page);
       setTotalPages(Math.max(result.TotalPages, 1));
+      setTotalCount(result.TotalCount);
     } catch (loadError) {
       setError(
         loadError instanceof Error
@@ -51,8 +63,21 @@ export function GroupsManagementPage() {
   };
 
   useEffect(() => {
-    void loadGroups(1);
-  }, []);
+    void loadGroups(page, pageSize);
+  }, [page, pageSize]);
+
+  const pageNumbers = Array.from(
+    { length: totalPages },
+    (_, index) => index + 1,
+  ).filter((pageNumber) => {
+    if (totalPages <= 7) {
+      return true;
+    }
+    if (pageNumber === 1 || pageNumber === totalPages) {
+      return true;
+    }
+    return Math.abs(pageNumber - page) <= 1;
+  });
 
   const handleToggleStatus = async (
     group: GetAllPeopleGroupsItemServiceOutputDTO,
@@ -69,7 +94,7 @@ export function GroupsManagementPage() {
     setStatusMessage(result.Message);
 
     if (result.Success) {
-      await loadGroups(page);
+      await loadGroups(page, pageSize);
     }
   };
 
@@ -77,7 +102,7 @@ export function GroupsManagementPage() {
     <div className="space-y-4">
       <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
         <h1 className="text-lg font-bold text-foreground sm:text-xl">
-          مدیریت گروه‌ها
+          لیست گروه‌ها
         </h1>
 
         <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
@@ -114,6 +139,31 @@ export function GroupsManagementPage() {
         </div>
       </div>
 
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-sm text-muted">
+          مجموع {toPersianDigits(totalCount)} گروه
+        </p>
+        <label className="inline-flex items-center gap-2 text-sm text-foreground">
+          تعداد نمایش در صفحه
+          <select
+            value={pageSize}
+            onChange={(event) => {
+              setPageSize(
+                Number(event.target.value) as (typeof PAGE_SIZE_OPTIONS)[number],
+              );
+              setPage(1);
+            }}
+            className="rounded-lg border border-border bg-white px-2.5 py-1.5 text-sm outline-none focus:border-brand"
+          >
+            {PAGE_SIZE_OPTIONS.map((size) => (
+              <option key={size} value={size}>
+                {toPersianDigits(size)}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+
       {statusMessage ? (
         <p className="rounded-xl bg-brand-soft px-3 py-2 text-sm text-brand">
           {statusMessage}
@@ -126,175 +176,92 @@ export function GroupsManagementPage() {
         </p>
       ) : null}
 
-      <div className="overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
-        <div className="-mx-px overflow-x-auto">
-          <table className="min-w-[72rem] w-full text-sm">
-            <thead className="bg-surface text-foreground">
-              <tr className="border-b border-border">
-                <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
-                  نام گروه
-                </th>
-                <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
-                  شناسه گروه
-                </th>
-                <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
-                  تأمین‌کننده‌ها
-                </th>
-                <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
-                  نام مسئول
-                </th>
-                <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
-                  موبایل مسئول
-                </th>
-                <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
-                  کدملی مسئول
-                </th>
-                <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
-                  آدرس گروه
-                </th>
-                <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
-                  استان
-                </th>
-                <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
-                  شهرستان
-                </th>
-                <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
-                  وضعیت
-                </th>
-                <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
-                  عملیات
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {isLoading ? (
-                <tr>
-                  <td
-                    colSpan={11}
-                    className="px-4 py-10 text-center text-muted"
-                  >
-                    در حال بارگذاری...
-                  </td>
-                </tr>
-              ) : groups.length === 0 ? (
-                <tr>
-                  <td
-                    colSpan={11}
-                    className="px-4 py-10 text-center text-muted"
-                  >
-                    گروهی یافت نشد.
-                  </td>
-                </tr>
-              ) : (
-                groups.map((group) => (
-                  <tr
-                    key={group.Id}
-                    className="border-b border-border last:border-b-0"
-                  >
-                    <td className="whitespace-nowrap px-3 py-3 text-foreground sm:px-4">
-                      {toPersianDigits(group.Name || "—")}
-                    </td>
-                    <td className="whitespace-nowrap px-3 py-3 text-foreground sm:px-4">
-                      {toPersianDigits(group.Id)}
-                    </td>
-                    <td className="whitespace-nowrap px-3 py-3 text-foreground sm:px-4">
-                      {toPersianDigits(
-                        group.Providers.length > 0
-                          ? group.Providers.map((provider) => provider.Name)
-                              .filter(Boolean)
-                              .join("، ")
-                          : "—",
-                      )}
-                    </td>
-                    <td className="whitespace-nowrap px-3 py-3 text-foreground sm:px-4">
-                      {toPersianDigits(group.ManagerName || "—")}
-                    </td>
-                    <td className="whitespace-nowrap px-3 py-3 text-foreground sm:px-4">
-                      {toPersianDigits(group.ManagerPhoneNumber || "—")}
-                    </td>
-                    <td className="whitespace-nowrap px-3 py-3 text-foreground sm:px-4">
-                      {toPersianDigits(group.ManagerNationalId || "—")}
-                    </td>
-                    <td className="max-w-[14rem] truncate px-3 py-3 text-foreground sm:px-4">
-                      {toPersianDigits(group.Address || "—")}
-                    </td>
-                    <td className="whitespace-nowrap px-3 py-3 text-foreground sm:px-4">
-                      {toPersianDigits(group.Province || "—")}
-                    </td>
-                    <td className="whitespace-nowrap px-3 py-3 text-foreground sm:px-4">
-                      {toPersianDigits(group.City || "—")}
-                    </td>
-                    <td className="whitespace-nowrap px-3 py-3 sm:px-4">
-                      <label className="inline-flex cursor-pointer items-center gap-2">
-                        <input
-                          type="checkbox"
-                          role="switch"
-                          checked={group.IsActive}
-                          disabled={togglingGroupId === group.Id}
-                          onChange={() => {
-                            void handleToggleStatus(group);
-                          }}
-                          className="peer sr-only"
-                        />
-                        <span
-                          className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
-                            group.IsActive ? "bg-brand" : "bg-border"
-                          }`}
-                        >
-                          <span
-                            className={`absolute top-1 size-4 rounded-full bg-white transition-all ${
-                              group.IsActive ? "start-6" : "start-1"
-                            }`}
-                          />
-                        </span>
-                        <span className="text-xs text-muted">
-                          {group.IsActive ? "فعال" : "غیرفعال"}
-                        </span>
-                      </label>
-                    </td>
-                    <td className="whitespace-nowrap px-3 py-3 sm:px-4">
-                      <button
-                        type="button"
-                        onClick={() => setEditingGroup(group)}
-                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-sky-50 px-3 py-1.5 text-xs font-medium text-sky-700 transition-colors hover:bg-sky-100"
-                      >
-                        <Pencil
-                          className="size-3.5"
-                          aria-hidden
-                          strokeWidth={1.8}
-                        />
-                        ویرایش
-                      </button>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
+      <div className="rounded-2xl border border-border bg-white p-4 shadow-sm sm:p-5">
+        <div className="overflow-x-auto rounded-xl border border-border">
+          <div className="w-full min-w-[64rem]">
+            <GroupsContainerHeader />
+            {isLoading ? (
+              <p className="px-4 py-8 text-center text-sm text-muted">
+                در حال بارگذاری...
+              </p>
+            ) : groups.length === 0 ? (
+              <p className="px-4 py-8 text-center text-sm text-muted">
+                گروهی یافت نشد.
+              </p>
+            ) : (
+              groups.map((group) => (
+                <GroupsContainerItem
+                  key={group.Id}
+                  name={group.Name}
+                  code={group.Code ?? ""}
+                  managerName={group.ManagerName}
+                  managerPhoneNumber={group.ManagerPhoneNumber}
+                  managerNationalId={group.ManagerNationalId}
+                  providerNames={group.Providers.map(
+                    (provider) => provider.Name,
+                  ).filter(Boolean)}
+                  isActive={group.IsActive}
+                  isToggling={togglingGroupId === group.Id}
+                  onToggleStatus={() => {
+                    void handleToggleStatus(group);
+                  }}
+                  onEdit={() => setEditingGroup(group)}
+                />
+              ))
+            )}
+          </div>
         </div>
 
-        <div className="flex flex-col gap-3 border-t border-border px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-4">
-          <p className="text-xs text-muted">
+        <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm text-muted">
             صفحه {toPersianDigits(page)} از {toPersianDigits(totalPages)}
           </p>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               disabled={page <= 1 || isLoading}
-              onClick={() => {
-                void loadGroups(page - 1);
-              }}
-              className="flex-1 rounded-lg border border-border px-3 py-1.5 text-xs transition-colors hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
+              onClick={() => setPage((current) => Math.max(1, current - 1))}
+              className="inline-flex cursor-pointer items-center justify-center rounded-xl border border-border bg-white px-3 py-2 text-sm text-foreground transition-colors hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50"
             >
               قبلی
             </button>
+
+            {pageNumbers.map((pageNumber, index) => {
+              const previous = pageNumbers[index - 1];
+              const showEllipsis =
+                previous != null && pageNumber - previous > 1;
+
+              return (
+                <span
+                  key={pageNumber}
+                  className="inline-flex items-center gap-2"
+                >
+                  {showEllipsis ? (
+                    <span className="px-1 text-sm text-muted">…</span>
+                  ) : null}
+                  <button
+                    type="button"
+                    disabled={isLoading}
+                    onClick={() => setPage(pageNumber)}
+                    className={`inline-flex min-w-9 cursor-pointer items-center justify-center rounded-xl px-2.5 py-2 text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+                      pageNumber === page
+                        ? "bg-brand text-white"
+                        : "border border-border bg-white text-foreground hover:bg-surface"
+                    }`}
+                  >
+                    {toPersianDigits(pageNumber)}
+                  </button>
+                </span>
+              );
+            })}
+
             <button
               type="button"
               disabled={page >= totalPages || isLoading}
-              onClick={() => {
-                void loadGroups(page + 1);
-              }}
-              className="flex-1 rounded-lg border border-border px-3 py-1.5 text-xs transition-colors hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
+              onClick={() =>
+                setPage((current) => Math.min(totalPages, current + 1))
+              }
+              className="inline-flex cursor-pointer items-center justify-center rounded-xl border border-border bg-white px-3 py-2 text-sm text-foreground transition-colors hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50"
             >
               بعدی
             </button>
@@ -306,7 +273,8 @@ export function GroupsManagementPage() {
         isOpen={isCreateOpen}
         onClose={() => setIsCreateOpen(false)}
         onCreated={() => {
-          void loadGroups(1);
+          setPage(1);
+          void loadGroups(1, pageSize);
         }}
       />
 
@@ -316,7 +284,7 @@ export function GroupsManagementPage() {
         isActive={editingGroup?.IsActive ?? true}
         onClose={() => setEditingGroup(null)}
         onUpdated={() => {
-          void loadGroups(page);
+          void loadGroups(page, pageSize);
         }}
       />
     </div>

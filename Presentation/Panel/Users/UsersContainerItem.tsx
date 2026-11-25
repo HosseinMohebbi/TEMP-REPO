@@ -1,4 +1,4 @@
-import { Pencil, Trash2 } from "lucide-react";
+import { KeyRound, Pencil, Trash2 } from "lucide-react";
 import { toPersianDigits } from "@/Application/utils/toPersianDigits";
 
 export type UsersContainerItemProps = {
@@ -11,6 +11,7 @@ export type UsersContainerItemProps = {
   isToggling: boolean;
   onToggleStatus: () => void;
   onEdit: () => void;
+  onChangePassword: () => void;
 };
 
 const COL = "px-2 text-center whitespace-nowrap";
@@ -27,6 +28,7 @@ const UsersContainerItem = ({
   isToggling,
   onToggleStatus,
   onEdit,
+  onChangePassword,
 }: UsersContainerItemProps) => {
   return (
     <div className="flex w-full items-center border-b border-border bg-white py-3 text-sm text-foreground">
@@ -63,8 +65,17 @@ const UsersContainerItem = ({
           </span>
         </label>
       </div>
-      <div className={`${FLEX_COL} min-w-52`}>
+      <div className={`${FLEX_COL} min-w-64`}>
         <div className="inline-flex items-center justify-center gap-2">
+          <button
+            type="button"
+            onClick={onChangePassword}
+            title="تغییر رمز عبور"
+            aria-label="تغییر رمز عبور"
+            className="inline-flex cursor-pointer items-center justify-center rounded-lg bg-amber-50 p-2 text-amber-700 transition-colors hover:bg-amber-100"
+          >
+            <KeyRound className="size-3.5" aria-hidden strokeWidth={1.8} />
+          </button>
           <button
             type="button"
             onClick={onEdit}

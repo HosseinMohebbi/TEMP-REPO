@@ -11,7 +11,7 @@ const UsersContainerHeader = () => {
       <div className={`${FIXED_COL} w-36`}>شماره تماس</div>
       <div className={FLEX_COL}>نام کاربری</div>
       <div className={`${FIXED_COL} w-36`}>وضعیت</div>
-      <div className={`${FLEX_COL} min-w-52`}>عملیات</div>
+      <div className={`${FLEX_COL} min-w-64`}>عملیات</div>
     </div>
   );
 };

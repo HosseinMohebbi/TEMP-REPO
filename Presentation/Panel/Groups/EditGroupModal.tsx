@@ -1,19 +1,24 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type Dispatch,
+  type SetStateAction,
+} from "react";
 import { X } from "lucide-react";
-import type { GetCitiesServiceOutputDTO } from "@/Application/Attributes/DTOs/Output/GetCitiesServiceOutputDTO";
-import type { GetProvincesServiceOutputDTO } from "@/Application/Attributes/DTOs/Output/GetProvincesServiceOutputDTO";
-import { GetCitiesService } from "@/Application/Attributes/Services/GetCitiesService";
-import { GetProvincesService } from "@/Application/Attributes/Services/GetProvincesService";
 import { GetPeopleGroupService } from "@/Application/PeopleGroups/Services/GetPeopleGroupService";
 import { UpdatePeopleGroupService } from "@/Application/PeopleGroups/Services/UpdatePeopleGroupService";
+import type { CreateProductFormData } from "@/Application/Product/DTOs/Input/CreateProductServiceInputDTO";
 import type { GetAvailableProvidersItemServiceOutputDTO } from "@/Application/Providers/DTOs/Output/GetAvailableProvidersServiceOutputDTO";
-import { GetAvailableProvidersService } from "@/Application/Providers/Services/GetAvailableProvidersService";
-import { toPersianDigits } from "@/Application/utils/toPersianDigits";
+import { GetAllProvidersService } from "@/Application/Providers/Services/GetAllProvidersService";
 import type { GetAllUsersItemServiceOutputDTO } from "@/Application/Users/DTOs/Output/GetAllUsersServiceOutputDTO";
 import { GetAllUsersService } from "@/Application/Users/Services/GetAllUsersService";
 import { HttpClient } from "@/Infrastructure/Services/HttpClient";
+import DropDownField from "@/Presentation/Panel/ui/DropDownField";
+import InputField from "@/Presentation/Panel/ui/InputField";
+import MultiSelectDropDown from "@/Presentation/Panel/ui/MultiSelectDropDown";
 
 type EditGroupModalProps = {
   isOpen: boolean;
@@ -23,8 +28,41 @@ type EditGroupModalProps = {
   onUpdated: () => void;
 };
 
-const fieldClassName =
-  "mt-1.5 w-full rounded-xl border border-border bg-surface px-3.5 py-2.5 text-sm text-foreground outline-none transition-colors placeholder:text-muted/70 focus:border-brand focus:bg-white";
+type FieldName = "Name" | "ProviderIds" | "ManagerUserId";
+type FieldErrors = Partial<Record<FieldName, string>>;
+
+const EMPTY_FORM: CreateProductFormData = {
+  Name: "",
+  ProviderIds: [],
+  ManagerUserId: "",
+};
+
+function getScalar(value: CreateProductFormData[string] | undefined): string {
+  if (value == null || typeof value === "object") {
+    return "";
+  }
+
+  return String(value);
+}
+
+function getNumber(value: CreateProductFormData[string] | undefined): number {
+  if (typeof value === "number") {
+    return value;
+  }
+
+  const parsed = Number(getScalar(value));
+  return Number.isFinite(parsed) ? parsed : NaN;
+}
+
+function getSelectedIds(
+  value: CreateProductFormData[string] | undefined,
+): number[] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+
+  return value.filter((item): item is number => typeof item === "number");
+}
 
 function formatUserLabel(user: GetAllUsersItemServiceOutputDTO) {
   const fullName = `${user.FirstName ?? ""} ${user.LastName ?? ""}`.trim();
@@ -42,27 +80,41 @@ export function EditGroupModal({
   onUpdated,
 }: EditGroupModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
-  const [name, setName] = useState("");
-  const [providerIds, setProviderIds] = useState<number[]>([]);
-  const [managerUserId, setManagerUserId] = useState("");
-  const [provinceId, setProvinceId] = useState("");
-  const [cityId, setCityId] = useState("");
-  const [address, setAddress] = useState("");
-
+  const [formState, setFormState] = useState<CreateProductFormData>(EMPTY_FORM);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const [formKey, setFormKey] = useState(0);
   const [providers, setProviders] = useState<
     GetAvailableProvidersItemServiceOutputDTO[]
   >([]);
   const [users, setUsers] = useState<GetAllUsersItemServiceOutputDTO[]>([]);
-  const [provinces, setProvinces] = useState<GetProvincesServiceOutputDTO[]>(
-    [],
-  );
-  const [cities, setCities] = useState<GetCitiesServiceOutputDTO[]>([]);
-
   const [feedback, setFeedback] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isLoadingCities, setIsLoadingCities] = useState(false);
-  const skipNextCityResetRef = useRef(false);
+
+  const setFormStateWithErrorClear: Dispatch<
+    SetStateAction<CreateProductFormData>
+  > = (action) => {
+    setFormState((previous) => {
+      const next = typeof action === "function" ? action(previous) : action;
+      const changedFields = (
+        Object.keys(next) as Array<keyof CreateProductFormData>
+      ).filter((key) => next[key] !== previous[key]);
+
+      if (changedFields.length > 0) {
+        setFieldErrors((current) => {
+          const updated = { ...current };
+          for (const field of changedFields) {
+            if (field in updated) {
+              delete updated[field as FieldName];
+            }
+          }
+          return updated;
+        });
+      }
+
+      return next;
+    });
+  };
 
   useEffect(() => {
     if (!isOpen) {
@@ -89,6 +141,11 @@ export function EditGroupModal({
 
   useEffect(() => {
     if (!isOpen || groupId === null) {
+      setFormState(EMPTY_FORM);
+      setFieldErrors({});
+      setFormKey((current) => current + 1);
+      setFeedback(null);
+      setIsSubmitting(false);
       return;
     }
 
@@ -100,29 +157,19 @@ export function EditGroupModal({
 
       try {
         const http = new HttpClient();
-        const [group, providersResult, usersResult, provincesResult] =
-          await Promise.all([
-            new GetPeopleGroupService(http).GetById(groupId),
-            new GetAvailableProvidersService(http).GetAvailable(),
-            new GetAllUsersService(http).GetAll({
-              IsActive: true,
-              Page: 1,
-              PageSize: 100,
-            }),
-            new GetProvincesService(http).GetProvinces(),
-          ]);
+        const [group, providersResult, usersResult] = await Promise.all([
+          new GetPeopleGroupService(http).GetById(groupId),
+          new GetAllProvidersService(http).GetAll(),
+          new GetAllUsersService(http).GetAll({
+            IsActive: true,
+            Page: 1,
+            PageSize: 100,
+          }),
+        ]);
 
         if (cancelled) {
           return;
         }
-
-        skipNextCityResetRef.current = true;
-        setName(group.Name);
-        setProviderIds(group.Providers.map((provider) => provider.Id));
-        setManagerUserId(String(group.ManagerUserId));
-        setProvinceId(String(group.ProvinceId));
-        setCityId(String(group.CityId));
-        setAddress(group.Address);
 
         const availableById = new Map(
           providersResult.Items.map((item) => [item.Id, item]),
@@ -138,9 +185,15 @@ export function EditGroupModal({
             });
           }
         }
+
         setProviders([...availableById.values()]);
         setUsers(usersResult.Items);
-        setProvinces(provincesResult);
+        setFormState({
+          Name: group.Name,
+          ProviderIds: group.Providers.map((provider) => provider.Id),
+          ManagerUserId: group.ManagerUserId,
+        });
+        setFormKey((current) => current + 1);
       } catch (loadError) {
         if (!cancelled) {
           setFeedback(
@@ -163,83 +216,47 @@ export function EditGroupModal({
     };
   }, [isOpen, groupId]);
 
-  useEffect(() => {
-    if (!isOpen || !provinceId) {
-      setCities([]);
-      return;
-    }
-
-    let cancelled = false;
-
-    const loadCities = async () => {
-      setIsLoadingCities(true);
-      try {
-        const result = await new GetCitiesService(new HttpClient()).GetCities(
-          Number(provinceId),
-        );
-        if (!cancelled) {
-          setCities(result);
-          if (skipNextCityResetRef.current) {
-            skipNextCityResetRef.current = false;
-          } else {
-            setCityId("");
-          }
-        }
-      } catch {
-        if (!cancelled) {
-          setCities([]);
-          setFeedback("بارگذاری شهرستان‌ها ناموفق بود.");
-        }
-      } finally {
-        if (!cancelled) {
-          setIsLoadingCities(false);
-        }
-      }
-    };
-
-    void loadCities();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [isOpen, provinceId]);
-
   if (!isOpen || groupId === null) {
     return null;
   }
 
-  const toggleProvider = (providerId: number) => {
-    setProviderIds((previous) =>
-      previous.includes(providerId)
-        ? previous.filter((id) => id !== providerId)
-        : [...previous, providerId],
-    );
+  const validateForm = (): FieldErrors => {
+    const errors: FieldErrors = {};
+    const name = getScalar(formState.Name).trim();
+    const providerIds = getSelectedIds(formState.ProviderIds);
+    const managerUserId = getNumber(formState.ManagerUserId);
+
+    if (!name) {
+      errors.Name = "این فیلد اجباری می‌باشد";
+    }
+    if (providerIds.length === 0) {
+      errors.ProviderIds = "حداقل یک تأمین‌کننده انتخاب کنید.";
+    }
+    if (!Number.isFinite(managerUserId) || managerUserId <= 0) {
+      errors.ManagerUserId = "این فیلد اجباری می‌باشد";
+    }
+
+    return errors;
   };
 
   const handleSubmit = async () => {
-    if (
-      !name.trim() ||
-      providerIds.length === 0 ||
-      !managerUserId ||
-      !provinceId ||
-      !cityId ||
-      !address.trim()
-    ) {
-      setFeedback("لطفاً همه فیلدهای الزامی را تکمیل کنید.");
+    const clientErrors = validateForm();
+    if (Object.keys(clientErrors).length > 0) {
+      setFieldErrors(clientErrors);
+      setFormKey((current) => current + 1);
+      setFeedback(null);
       return;
     }
 
     setIsSubmitting(true);
     setFeedback(null);
+    setFieldErrors({});
 
     const result = await new UpdatePeopleGroupService(new HttpClient()).Update({
       Id: groupId,
-      Name: name.trim(),
-      ProviderIds: providerIds,
-      ManagerUserId: Number(managerUserId),
-      ProvinceId: Number(provinceId),
-      CityId: Number(cityId),
-      Address: address.trim(),
+      Name: getScalar(formState.Name).trim(),
+      ProviderIds: getSelectedIds(formState.ProviderIds),
+      ManagerUserId: getNumber(formState.ManagerUserId),
       IsActive: isActive,
     });
 
@@ -269,7 +286,7 @@ export function EditGroupModal({
         aria-modal="true"
         aria-label="ویرایش گروه"
         tabIndex={-1}
-        className="relative z-10 h-[100dvh] w-full max-w-full overflow-x-hidden overflow-y-auto overscroll-contain bg-white p-4 shadow-xl outline-none sm:h-auto sm:max-h-[90vh] sm:max-w-3xl sm:rounded-2xl sm:p-6"
+        className="relative z-10 h-[100dvh] w-full max-w-full overflow-x-hidden overflow-y-auto overscroll-contain bg-white p-4 shadow-xl outline-none sm:h-auto sm:max-h-[90vh] sm:max-w-2xl sm:rounded-2xl sm:p-6"
       >
         <div className="mb-5 flex items-start justify-between gap-3">
           <h2 className="text-lg font-bold text-foreground">ویرایش گروه</h2>
@@ -290,125 +307,72 @@ export function EditGroupModal({
         ) : (
           <form
             className="space-y-4"
+            noValidate
             onSubmit={(event) => {
               event.preventDefault();
               void handleSubmit();
             }}
           >
-            <div className="grid gap-4 sm:grid-cols-2">
-              <label className="block text-sm font-bold text-foreground">
-                نام گروه <span className="text-red-500">*</span>
-                <input
-                  value={name}
-                  onChange={(event) => setName(event.target.value)}
-                  className={fieldClassName}
+            <div key={formKey} className="grid gap-4 sm:grid-cols-2">
+              <div className="flex w-full flex-col gap-1.5 sm:col-span-2">
+                <InputField
+                  label="نام گروه"
+                  name="Name"
+                  placeholder="نام گروه را وارد کنید"
+                  state={formState}
+                  setter={setFormStateWithErrorClear}
+                  required
+                  validationMessage="این فیلد اجباری می‌باشد"
                 />
-              </label>
+                {fieldErrors.Name ? (
+                  <span className="text-xs text-red-500">
+                    {fieldErrors.Name}
+                  </span>
+                ) : null}
+              </div>
 
-              <label className="block text-sm font-bold text-foreground">
-                شناسه گروه
-                <input
-                  value={toPersianDigits(groupId)}
-                  disabled
-                  className={`${fieldClassName} cursor-not-allowed opacity-70`}
+              <div className="flex w-full flex-col gap-1.5 sm:col-span-2">
+                <MultiSelectDropDown
+                  label="تأمین‌کننده‌ها / معرف‌ها"
+                  name="ProviderIds"
+                  placeholder="یک یا چند تأمین‌کننده انتخاب کنید"
+                  options={providers.map((provider) => ({
+                    id: provider.Id,
+                    name: provider.Name,
+                  }))}
+                  state={formState}
+                  setter={setFormStateWithErrorClear}
+                  required
+                  validationMessage="حداقل یک تأمین‌کننده انتخاب کنید."
                 />
-              </label>
+                {fieldErrors.ProviderIds ? (
+                  <span className="text-xs text-red-500">
+                    {fieldErrors.ProviderIds}
+                  </span>
+                ) : null}
+              </div>
 
-              <fieldset className="block text-sm font-bold text-foreground sm:col-span-2">
-                <legend>
-                  تأمین‌کننده‌ها / معرف‌ها{" "}
-                  <span className="text-red-500">*</span>
-                </legend>
-                <div className="mt-1.5 max-h-40 space-y-2 overflow-y-auto rounded-xl border border-border bg-surface p-3">
-                  {providers.length === 0 ? (
-                    <p className="text-sm font-normal text-muted">
-                      تأمین‌کننده‌ای یافت نشد.
-                    </p>
-                  ) : (
-                    providers.map((provider) => {
-                      const checked = providerIds.includes(provider.Id);
-                      return (
-                        <label
-                          key={provider.Id}
-                          className="flex cursor-pointer items-center gap-2 text-sm font-normal text-foreground"
-                        >
-                          <input
-                            type="checkbox"
-                            checked={checked}
-                            onChange={() => toggleProvider(provider.Id)}
-                            className="size-4 accent-brand"
-                          />
-                          <span>{toPersianDigits(provider.Name)}</span>
-                        </label>
-                      );
-                    })
-                  )}
-                </div>
-              </fieldset>
-
-              <label className="block text-sm font-bold text-foreground">
-                مسئول گروه <span className="text-red-500">*</span>
-                <select
-                  value={managerUserId}
-                  onChange={(event) => setManagerUserId(event.target.value)}
-                  className={fieldClassName}
-                >
-                  <option value="">انتخاب مسئول گروه</option>
-                  {users.map((user) => (
-                    <option key={user.Id} value={user.Id}>
-                      {toPersianDigits(formatUserLabel(user))}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <label className="block text-sm font-bold text-foreground">
-                استان <span className="text-red-500">*</span>
-                <select
-                  value={provinceId}
-                  onChange={(event) => setProvinceId(event.target.value)}
-                  className={fieldClassName}
-                >
-                  <option value="">انتخاب استان</option>
-                  {provinces.map((province) => (
-                    <option key={province.Id} value={province.Id}>
-                      {toPersianDigits(province.Name)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <label className="block text-sm font-bold text-foreground">
-                شهرستان <span className="text-red-500">*</span>
-                <select
-                  value={cityId}
-                  onChange={(event) => setCityId(event.target.value)}
-                  disabled={!provinceId || isLoadingCities}
-                  className={fieldClassName}
-                >
-                  <option value="">
-                    {isLoadingCities
-                      ? "در حال بارگذاری..."
-                      : "انتخاب شهرستان"}
-                  </option>
-                  {cities.map((city) => (
-                    <option key={city.Id} value={city.Id}>
-                      {toPersianDigits(city.Name)}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <div className="flex w-full flex-col gap-1.5 sm:col-span-2">
+                <DropDownField
+                  label="مسئول گروه"
+                  name="ManagerUserId"
+                  placeholder="انتخاب مسئول گروه"
+                  options={users.map((user) => ({
+                    id: user.Id,
+                    name: formatUserLabel(user),
+                  }))}
+                  state={formState}
+                  setter={setFormStateWithErrorClear}
+                  required
+                  validationMessage="این فیلد اجباری می‌باشد"
+                />
+                {fieldErrors.ManagerUserId ? (
+                  <span className="text-xs text-red-500">
+                    {fieldErrors.ManagerUserId}
+                  </span>
+                ) : null}
+              </div>
             </div>
-
-            <label className="block text-sm font-bold text-foreground">
-              آدرس گروه <span className="text-red-500">*</span>
-              <textarea
-                value={address}
-                onChange={(event) => setAddress(event.target.value)}
-                rows={3}
-                className={fieldClassName}
-              />
-            </label>
 
             {feedback ? (
               <p className="rounded-xl bg-red-50 px-3 py-2 text-sm leading-6 text-red-700">

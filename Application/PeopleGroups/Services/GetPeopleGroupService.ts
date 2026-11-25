@@ -25,8 +25,8 @@ export class GetPeopleGroupService implements IGetPeopleGroupService {
         IsActive: provider.isActive,
       })),
       ManagerUserId: response.managerUserId,
-      ProvinceId: response.provinceId,
-      CityId: response.cityId,
+      ProvinceId: response.provinceId ?? 0,
+      CityId: response.cityId ?? 0,
       Address: response.address ?? "",
     };
   };

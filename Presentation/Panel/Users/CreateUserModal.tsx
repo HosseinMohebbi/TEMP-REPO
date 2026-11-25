@@ -9,11 +9,19 @@ import {
   type SetStateAction,
 } from "react";
 import { Check, Copy, X } from "lucide-react";
+import type { GetCitiesServiceOutputDTO } from "@/Application/Attributes/DTOs/Output/GetCitiesServiceOutputDTO";
+import type { GetProvincesServiceOutputDTO } from "@/Application/Attributes/DTOs/Output/GetProvincesServiceOutputDTO";
+import { GetCitiesService } from "@/Application/Attributes/Services/GetCitiesService";
+import { GetProvincesService } from "@/Application/Attributes/Services/GetProvincesService";
+import type { GetAllPeopleGroupsItemServiceOutputDTO } from "@/Application/PeopleGroups/DTOs/Output/GetAllPeopleGroupsServiceOutputDTO";
+import { GetAllPeopleGroupsService } from "@/Application/PeopleGroups/Services/GetAllPeopleGroupsService";
 import type { CreateProductFormData } from "@/Application/Product/DTOs/Input/CreateProductServiceInputDTO";
 import { CreateUserService } from "@/Application/Users/Services/CreateUserService";
 import { toEnglishDigits } from "@/Application/utils/toPersianDigits";
 import { HttpClient } from "@/Infrastructure/Services/HttpClient";
+import DropDownField from "@/Presentation/Panel/ui/DropDownField";
 import InputField from "@/Presentation/Panel/ui/InputField";
+import TextAreaField from "@/Presentation/Panel/ui/TextAreaField";
 
 type CreateUserModalProps = {
   isOpen: boolean;
@@ -26,7 +34,11 @@ type FieldName =
   | "LastName"
   | "NationalId"
   | "PhoneNumber"
-  | "Email";
+  | "Email"
+  | "ProvinceId"
+  | "CityId"
+  | "Address"
+  | "PeopleGroupId";
 
 type FieldErrors = Partial<Record<FieldName, string>>;
 
@@ -36,6 +48,10 @@ const EMPTY_FORM: CreateProductFormData = {
   NationalId: "",
   PhoneNumber: "",
   Email: "",
+  ProvinceId: "",
+  CityId: "",
+  Address: "",
+  PeopleGroupId: 2,
 };
 
 function getScalar(value: CreateProductFormData[string] | undefined): string {
@@ -44,6 +60,15 @@ function getScalar(value: CreateProductFormData[string] | undefined): string {
   }
 
   return String(value);
+}
+
+function getNumber(value: CreateProductFormData[string] | undefined): number {
+  if (typeof value === "number") {
+    return value;
+  }
+
+  const parsed = Number(getScalar(value));
+  return Number.isFinite(parsed) ? parsed : NaN;
 }
 
 function isValidIranMobile(value: string): boolean {
@@ -71,6 +96,26 @@ function mapServerErrorToFields(message: string): FieldErrors {
     return { PhoneNumber: message };
   }
 
+  if (message.includes("استان") || normalized.includes("province")) {
+    return { ProvinceId: message };
+  }
+
+  if (message.includes("شهر") || normalized.includes("city")) {
+    return { CityId: message };
+  }
+
+  if (message.includes("آدرس") || normalized.includes("address")) {
+    return { Address: message };
+  }
+
+  if (
+    message.includes("گروه") ||
+    normalized.includes("peoplegroup") ||
+    normalized.includes("people group")
+  ) {
+    return { PeopleGroupId: message };
+  }
+
   return {};
 }
 
@@ -88,8 +133,18 @@ export function CreateUserModal({
   const [createdMessage, setCreatedMessage] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [formKey, setFormKey] = useState(0);
+  const [isLoadingOptions, setIsLoadingOptions] = useState(false);
+
+  const [provinces, setProvinces] = useState<GetProvincesServiceOutputDTO[]>(
+    [],
+  );
+  const [cities, setCities] = useState<GetCitiesServiceOutputDTO[]>([]);
+  const [peopleGroups, setPeopleGroups] = useState<
+    GetAllPeopleGroupsItemServiceOutputDTO[]
+  >([]);
 
   const isPasswordVisible = Boolean(createdPassword);
+  const provinceId = getNumber(formState.ProvinceId);
 
   const handleClose = useCallback(() => {
     setFormState(EMPTY_FORM);
@@ -99,6 +154,7 @@ export function CreateUserModal({
     setCreatedPassword(null);
     setCreatedMessage(null);
     setCopied(false);
+    setCities([]);
     setFormKey((current) => current + 1);
     onClose();
   }, [onClose]);
@@ -122,6 +178,16 @@ export function CreateUserModal({
           }
           return updated;
         });
+      }
+
+      if (
+        changedFields.includes("ProvinceId") &&
+        next.ProvinceId !== previous.ProvinceId
+      ) {
+        return {
+          ...next,
+          CityId: "",
+        };
       }
 
       return next;
@@ -151,6 +217,109 @@ export function CreateUserModal({
     };
   }, [handleClose, isOpen, isPasswordVisible]);
 
+  useEffect(() => {
+    if (!isOpen) {
+      return;
+    }
+
+    let cancelled = false;
+
+    const loadOptions = async () => {
+      setIsLoadingOptions(true);
+      setFeedback(null);
+
+      try {
+        const http = new HttpClient();
+        const [provincesResult, groupsResult] = await Promise.all([
+          new GetProvincesService(http).GetProvinces(),
+          new GetAllPeopleGroupsService(http).GetAll({
+            IsActive: true,
+            Page: 1,
+            PageSize: 100,
+          }),
+        ]);
+
+        if (cancelled) {
+          return;
+        }
+
+        setProvinces(provincesResult);
+        setPeopleGroups(groupsResult.Items);
+
+        const defaultGroup =
+          groupsResult.Items.find(
+            (group) => group.Id === 2,
+          ) ??
+          groupsResult.Items.find(
+            (group) => group.Name.trim() === "گروه همگانی",
+          ) ??
+          groupsResult.Items.find((group) => group.IsPublic) ??
+          groupsResult.Items[0];
+
+        setFormState((current) => ({
+          ...current,
+          PeopleGroupId: defaultGroup?.Id ?? 2,
+        }));
+      } catch (loadError) {
+        if (!cancelled) {
+          setFeedback(
+            loadError instanceof Error
+              ? loadError.message
+              : "بارگذاری اطلاعات فرم ناموفق بود.",
+          );
+        }
+      } finally {
+        if (!cancelled) {
+          setIsLoadingOptions(false);
+        }
+      }
+    };
+
+    void loadOptions();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen || !Number.isFinite(provinceId) || provinceId <= 0) {
+      setCities([]);
+      return;
+    }
+
+    let cancelled = false;
+
+    const loadCities = async () => {
+      try {
+        const nextCities = await new GetCitiesService(
+          new HttpClient(),
+        ).GetCities(provinceId);
+
+        if (cancelled) {
+          return;
+        }
+
+        setCities(nextCities);
+      } catch (loadError) {
+        if (!cancelled) {
+          setCities([]);
+          setFeedback(
+            loadError instanceof Error
+              ? loadError.message
+              : "بارگذاری شهرها ناموفق بود.",
+          );
+        }
+      }
+    };
+
+    void loadCities();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, provinceId]);
+
   if (!isOpen) {
     return null;
   }
@@ -164,6 +333,9 @@ export function CreateUserModal({
     const phoneNumber = toEnglishDigits(
       getScalar(formState.PhoneNumber).trim(),
     ).replace(/[\s-]/g, "");
+    const address = getScalar(formState.Address).trim();
+    const cityId = getNumber(formState.CityId);
+    const peopleGroupId = getNumber(formState.PeopleGroupId);
     const errors: FieldErrors = {};
 
     if (!firstName) {
@@ -179,6 +351,18 @@ export function CreateUserModal({
       errors.PhoneNumber = "این فیلد اجباری می‌باشد";
     } else if (!isValidIranMobile(phoneNumber)) {
       errors.PhoneNumber = "شماره تلفن وارد شده معتبر نیست.";
+    }
+    if (!Number.isFinite(provinceId) || provinceId <= 0) {
+      errors.ProvinceId = "این فیلد اجباری می‌باشد";
+    }
+    if (!Number.isFinite(cityId) || cityId <= 0) {
+      errors.CityId = "این فیلد اجباری می‌باشد";
+    }
+    if (!address) {
+      errors.Address = "این فیلد اجباری می‌باشد";
+    }
+    if (!Number.isFinite(peopleGroupId) || peopleGroupId <= 0) {
+      errors.PeopleGroupId = "این فیلد اجباری می‌باشد";
     }
 
     return errors;
@@ -200,14 +384,17 @@ export function CreateUserModal({
     const result = await new CreateUserService(new HttpClient()).Create({
       FirstName: getScalar(formState.FirstName).trim(),
       LastName: getScalar(formState.LastName).trim(),
-      NationalId: toEnglishDigits(getScalar(formState.NationalId).trim()).replace(
-        /\s/g,
-        "",
-      ),
+      NationalId: toEnglishDigits(
+        getScalar(formState.NationalId).trim(),
+      ).replace(/\s/g, ""),
       PhoneNumber: toEnglishDigits(
         getScalar(formState.PhoneNumber).trim(),
       ).replace(/[\s-]/g, ""),
       Email: getScalar(formState.Email).trim() || undefined,
+      ProvinceId: provinceId,
+      CityId: getNumber(formState.CityId),
+      Address: getScalar(formState.Address).trim(),
+      PeopleGroupId: getNumber(formState.PeopleGroupId),
     });
 
     setIsSubmitting(false);
@@ -263,11 +450,9 @@ export function CreateUserModal({
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
-        aria-label={
-          isPasswordVisible ? "رمز عبور موقت کاربر" : "افزودن کاربر"
-        }
+        aria-label={isPasswordVisible ? "رمز عبور موقت کاربر" : "افزودن کاربر"}
         tabIndex={-1}
-        className="relative z-10 h-[100dvh] w-full max-w-full overflow-x-hidden overflow-y-auto overscroll-contain bg-white p-4 shadow-xl outline-none sm:h-auto sm:max-h-[90vh] sm:max-w-lg sm:rounded-2xl sm:p-6"
+        className="relative z-10 h-[100dvh] w-full max-w-full overflow-x-hidden overflow-y-auto overscroll-contain bg-white p-4 shadow-xl outline-none sm:h-auto sm:max-h-[90vh] sm:max-w-2xl sm:rounded-2xl sm:p-6"
       >
         <div className="mb-5 flex items-start justify-between gap-3">
           <h2 className="text-lg font-bold text-foreground">
@@ -290,9 +475,7 @@ export function CreateUserModal({
             </p>
 
             <div className="rounded-2xl border border-border bg-surface p-4">
-              <p className="text-sm font-bold text-foreground">
-                رمز عبور موقت
-              </p>
+              <p className="text-sm font-bold text-foreground">رمز عبور موقت</p>
               <p className="mt-1 text-xs leading-6 text-muted">
                 این رمز را کپی کنید؛ پس از بستن این پنجره دیگر نمایش داده
                 نمی‌شود.
@@ -313,20 +496,12 @@ export function CreateUserModal({
                 >
                   {copied ? (
                     <>
-                      <Check
-                        className="size-4"
-                        aria-hidden
-                        strokeWidth={1.8}
-                      />
+                      <Check className="size-4" aria-hidden strokeWidth={1.8} />
                       کپی شد
                     </>
                   ) : (
                     <>
-                      <Copy
-                        className="size-4"
-                        aria-hidden
-                        strokeWidth={1.8}
-                      />
+                      <Copy className="size-4" aria-hidden strokeWidth={1.8} />
                       کپی رمز
                     </>
                   )}
@@ -338,6 +513,10 @@ export function CreateUserModal({
               برای بستن این پنجره فقط از دکمه ضربدر استفاده کنید.
             </p>
           </div>
+        ) : isLoadingOptions ? (
+          <p className="py-10 text-center text-sm text-muted">
+            در حال بارگذاری اطلاعات فرم...
+          </p>
         ) : (
           <form
             className="space-y-4"
@@ -419,7 +598,7 @@ export function CreateUserModal({
                   </span>
                 ) : null}
               </div>
-              <div className="flex w-full flex-col gap-1.5">
+              <div className="flex w-full flex-col gap-1.5 sm:col-span-2">
                 <InputField
                   label="ایمیل"
                   name="Email"
@@ -430,6 +609,88 @@ export function CreateUserModal({
                 {fieldErrors.Email ? (
                   <span className="text-xs text-red-500">
                     {fieldErrors.Email}
+                  </span>
+                ) : null}
+              </div>
+              <div className="flex w-full flex-col gap-1.5">
+                <DropDownField
+                  label="استان"
+                  name="ProvinceId"
+                  placeholder="انتخاب استان"
+                  options={provinces.map((item) => ({
+                    id: item.Id,
+                    name: item.Name,
+                  }))}
+                  state={formState}
+                  setter={setFormStateWithErrorClear}
+                  required
+                  validationMessage="این فیلد اجباری می‌باشد"
+                />
+                {fieldErrors.ProvinceId ? (
+                  <span className="text-xs text-red-500">
+                    {fieldErrors.ProvinceId}
+                  </span>
+                ) : null}
+              </div>
+              <div className="flex w-full flex-col gap-1.5">
+                <DropDownField
+                  label="شهر"
+                  name="CityId"
+                  placeholder={
+                    Number.isFinite(provinceId) && provinceId > 0
+                      ? "انتخاب شهر"
+                      : "ابتدا استان را انتخاب کنید"
+                  }
+                  options={cities.map((item) => ({
+                    id: item.Id,
+                    name: item.Name,
+                  }))}
+                  state={formState}
+                  setter={setFormStateWithErrorClear}
+                  required
+                  disabled={!Number.isFinite(provinceId) || provinceId <= 0}
+                  validationMessage="این فیلد اجباری می‌باشد"
+                />
+                {fieldErrors.CityId ? (
+                  <span className="text-xs text-red-500">
+                    {fieldErrors.CityId}
+                  </span>
+                ) : null}
+              </div>
+              <div className="flex w-full flex-col gap-1.5 sm:col-span-2">
+                <TextAreaField
+                  label="آدرس"
+                  name="Address"
+                  placeholder="آدرس"
+                  state={formState}
+                  setter={setFormStateWithErrorClear}
+                  required
+                  validationMessage="این فیلد اجباری می‌باشد"
+                  className="[&_textarea]:min-h-20 [&_textarea]:resize-none"
+                />
+                {fieldErrors.Address ? (
+                  <span className="text-xs text-red-500">
+                    {fieldErrors.Address}
+                  </span>
+                ) : null}
+              </div>
+              <div className="flex w-full flex-col gap-1.5 sm:col-span-2">
+                <DropDownField
+                  label="گروه مردمی"
+                  name="PeopleGroupId"
+                  placeholder="انتخاب گروه مردمی"
+                  options={peopleGroups.map((group) => ({
+                    id: group.Id,
+                    name: group.Name,
+                  }))}
+                  state={formState}
+                  setter={setFormStateWithErrorClear}
+                  required
+                  validationMessage="این فیلد اجباری می‌باشد"
+                />
+                {fieldErrors.PeopleGroupId ? (
+                  <span className="text-xs text-red-500">
+                    {fieldErrors.PeopleGroupId}
                   </span>
                 ) : null}
               </div>

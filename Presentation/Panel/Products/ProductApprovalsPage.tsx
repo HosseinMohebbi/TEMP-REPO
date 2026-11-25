@@ -1,6 +1,11 @@
 "use client";
 
-import { useEffect, useState, type SetStateAction } from "react";
+import {
+  useEffect,
+  useState,
+  type Dispatch,
+  type SetStateAction,
+} from "react";
 import type { ProductSubCategoryItemDTO } from "@/Application/Attributes/Services/ProductSubCategoriesService";
 import { ProductSubCategoriesService } from "@/Application/Attributes/Services/ProductSubCategoriesService";
 import type { ServiceCostCategoryItemDTO } from "@/Application/Attributes/Services/ServiceCostCategoriesService";
@@ -14,65 +19,46 @@ import {
   ProductMainCategoriesService,
   type ProductMainCategoryItemDTO,
 } from "@/Application/Products/Services/ProductMainCategoriesService";
-import {
-  getAudienceGroupLabel,
-  getProductStatusLabel,
-  getProductUnitLabel,
-} from "@/Domain/Contents/ProductContent";
 import { toPersianDigits } from "@/Application/utils/toPersianDigits";
 import { HttpClient } from "@/Infrastructure/Services/HttpClient";
-import ImageHandler from "@/Presentation/components/ImageHandler";
 import DropDownField from "@/Presentation/Panel/ui/DropDownField";
 import InputField from "@/Presentation/Panel/ui/InputField";
 import { ApproveProductConfirmModal } from "./ApproveProductConfirmModal";
+import ProductApprovalsContainerHeader from "./ProductApprovalsContainerHeader";
+import ProductApprovalsContainerItem from "./ProductApprovalsContainerItem";
 import {
   ProductPriceModal,
   type ProductPriceValues,
 } from "./ProductPriceModal";
 
-const PAGE_SIZE_OPTIONS = [10, 20, 50] as const;
+const PAGE_SIZE_OPTIONS = [5, 10, 15, 20] as const;
 
-const INITIAL_FILTER_STATE: CreateProductFormData = {
+const EMPTY_FILTERS: CreateProductFormData = {
   SearchQuery: "",
   MainCategoryId: "",
   SubCategoryId: "",
   ServiceCostCategoryId: "",
 };
 
-function getFilterScalar(value: CreateProductFormData[string] | undefined) {
+type DraftPrices = Record<number, ProductPriceValues>;
+
+function getScalar(value: CreateProductFormData[string] | undefined): string {
   if (value == null || typeof value === "object") {
     return "";
   }
 
-  return value;
+  return String(value);
 }
 
-type DraftPrices = Record<number, ProductPriceValues>;
-
-function ProductThumbnail({
-  imageFileId,
-  name,
-}: {
-  imageFileId: number | null;
-  name: string;
-}) {
-  if (!imageFileId) {
-    return (
-      <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-surface text-xs text-muted">
-        —
-      </span>
-    );
+function getOptionalId(
+  value: CreateProductFormData[string] | undefined,
+): number | undefined {
+  if (typeof value === "number" && Number.isFinite(value) && value > 0) {
+    return value;
   }
 
-  return (
-    <ImageHandler
-      fileId={imageFileId}
-      alt={name}
-      width={36}
-      height={36}
-      className="size-9 shrink-0 rounded-full object-cover"
-    />
-  );
+  const parsed = Number(getScalar(value));
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : undefined;
 }
 
 export function ProductApprovalsPage() {
@@ -85,50 +71,19 @@ export function ProductApprovalsPage() {
   const [subCategories, setSubCategories] = useState<
     ProductSubCategoryItemDTO[]
   >([]);
-  const [subCategoriesFor, setSubCategoriesFor] = useState("");
+  const [subCategoriesFor, setSubCategoriesFor] = useState<number | "">("");
   const [serviceCostCategories, setServiceCostCategories] = useState<
     ServiceCostCategoryItemDTO[]
   >([]);
 
   const [filterState, setFilterState] =
-    useState<CreateProductFormData>(INITIAL_FILTER_STATE);
+    useState<CreateProductFormData>(EMPTY_FILTERS);
   const [debouncedSearch, setDebouncedSearch] = useState("");
+
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState<(typeof PAGE_SIZE_OPTIONS)[number]>(
     10,
   );
-
-  const searchQuery = String(getFilterScalar(filterState.SearchQuery));
-  const mainCategoryId = String(getFilterScalar(filterState.MainCategoryId));
-  const subCategoryId = String(getFilterScalar(filterState.SubCategoryId));
-  const serviceCostCategoryId = String(
-    getFilterScalar(filterState.ServiceCostCategoryId),
-  );
-
-  const setFilterStateWithCascade = (
-    action: SetStateAction<CreateProductFormData>,
-  ) => {
-    setFilterState((prev) => {
-      const next = typeof action === "function" ? action(prev) : action;
-
-      if (next.MainCategoryId !== prev.MainCategoryId) {
-        queueMicrotask(() => setPage(1));
-        return {
-          ...next,
-          SubCategoryId: "",
-        };
-      }
-
-      if (
-        next.SubCategoryId !== prev.SubCategoryId ||
-        next.ServiceCostCategoryId !== prev.ServiceCostCategoryId
-      ) {
-        queueMicrotask(() => setPage(1));
-      }
-
-      return next;
-    });
-  };
   const [totalPages, setTotalPages] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
@@ -144,17 +99,49 @@ export function ProductApprovalsPage() {
   const [isApproving, setIsApproving] = useState(false);
   const [approveFeedback, setApproveFeedback] = useState<string | null>(null);
 
+  const mainCategoryId = getOptionalId(filterState.MainCategoryId);
+  const subCategoryId = getOptionalId(filterState.SubCategoryId);
+  const serviceCostCategoryId = getOptionalId(
+    filterState.ServiceCostCategoryId,
+  );
+
   const visibleSubCategories =
     subCategoriesFor === mainCategoryId ? subCategories : [];
 
+  const setFilterStateSafe: Dispatch<SetStateAction<CreateProductFormData>> = (
+    action,
+  ) => {
+    setFilterState((previous) => {
+      const next = typeof action === "function" ? action(previous) : action;
+
+      if (next.MainCategoryId !== previous.MainCategoryId) {
+        setPage(1);
+        return {
+          ...next,
+          SubCategoryId: "",
+        };
+      }
+
+      if (
+        next.SubCategoryId !== previous.SubCategoryId ||
+        next.ServiceCostCategoryId !== previous.ServiceCostCategoryId
+      ) {
+        setPage(1);
+      }
+
+      return next;
+    });
+  };
+
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      setDebouncedSearch(searchQuery.trim());
+      const nextSearch = getScalar(filterState.SearchQuery).trim();
+      setDebouncedSearch(nextSearch);
       setPage(1);
     }, 350);
 
     return () => window.clearTimeout(timer);
-  }, [searchQuery]);
+  }, [filterState.SearchQuery]);
 
   useEffect(() => {
     let cancelled = false;
@@ -189,6 +176,8 @@ export function ProductApprovalsPage() {
 
   useEffect(() => {
     if (!mainCategoryId) {
+      setSubCategories([]);
+      setSubCategoriesFor("");
       return;
     }
 
@@ -198,7 +187,7 @@ export function ProductApprovalsPage() {
       try {
         const items = await new ProductSubCategoriesService(
           new HttpClient(),
-        ).GetAll(Number(mainCategoryId));
+        ).GetAll(mainCategoryId);
 
         if (!cancelled) {
           setSubCategories(items);
@@ -223,11 +212,6 @@ export function ProductApprovalsPage() {
     let cancelled = false;
 
     const loadProducts = async () => {
-      await Promise.resolve();
-      if (cancelled) {
-        return;
-      }
-
       setIsLoading(true);
       setError(null);
 
@@ -236,13 +220,9 @@ export function ProductApprovalsPage() {
           {
             Status: ProductStatus.PENDING,
             SearchQuery: debouncedSearch || undefined,
-            MainCategoryId: mainCategoryId
-              ? Number(mainCategoryId)
-              : undefined,
-            SubCategoryId: subCategoryId ? Number(subCategoryId) : undefined,
-            ServiceCostCategoryId: serviceCostCategoryId
-              ? Number(serviceCostCategoryId)
-              : undefined,
+            MainCategoryId: mainCategoryId,
+            SubCategoryId: subCategoryId,
+            ServiceCostCategoryId: serviceCostCategoryId,
             Page: page,
             PageSize: pageSize,
           },
@@ -253,6 +233,7 @@ export function ProductApprovalsPage() {
         }
 
         setProducts(result.Items);
+        setPage(result.Page);
         setTotalPages(Math.max(result.TotalPages, 1));
         setTotalCount(result.TotalCount);
       } catch (loadError) {
@@ -287,6 +268,19 @@ export function ProductApprovalsPage() {
     pageSize,
     reloadKey,
   ]);
+
+  const pageNumbers = Array.from(
+    { length: totalPages },
+    (_, index) => index + 1,
+  ).filter((pageNumber) => {
+    if (totalPages <= 7) {
+      return true;
+    }
+    if (pageNumber === 1 || pageNumber === totalPages) {
+      return true;
+    }
+    return Math.abs(pageNumber - page) <= 1;
+  });
 
   const handleApprove = async () => {
     if (!approvingProduct) {
@@ -332,7 +326,7 @@ export function ProductApprovalsPage() {
           تأیید و انتشار کالا
         </h1>
         <p className="mt-1 text-sm text-muted">
-          ارزش مرجع هر کالا باید پیش از تأیید و انتشار توسط مدیر سیستم ثبت شود.
+          لیست کالاهای در انتظار تأیید و انتشار
         </p>
       </div>
 
@@ -343,7 +337,7 @@ export function ProductApprovalsPage() {
             name="SearchQuery"
             placeholder="جستجوی نام کالا..."
             state={filterState}
-            setter={setFilterStateWithCascade}
+            setter={setFilterStateSafe}
           />
 
           <DropDownField
@@ -352,23 +346,23 @@ export function ProductApprovalsPage() {
             placeholder="همه دسته‌ها"
             options={mainCategories.map((category) => ({
               id: category.Id,
-              name: toPersianDigits(category.Name),
+              name: category.Name,
             }))}
             state={filterState}
-            setter={setFilterStateWithCascade}
+            setter={setFilterStateSafe}
           />
 
           <DropDownField
             label="زیرگروه"
             name="SubCategoryId"
             placeholder="همه زیرگروه‌ها"
-            disabled={!mainCategoryId}
             options={visibleSubCategories.map((item) => ({
               id: item.Id,
-              name: toPersianDigits(item.Name),
+              name: item.Name,
             }))}
             state={filterState}
-            setter={setFilterStateWithCascade}
+            setter={setFilterStateSafe}
+            disabled={!mainCategoryId}
           />
 
           <DropDownField
@@ -377,12 +371,37 @@ export function ProductApprovalsPage() {
             placeholder="همه رده‌ها"
             options={serviceCostCategories.map((item) => ({
               id: item.Id,
-              name: toPersianDigits(item.Name),
+              name: item.Name,
             }))}
             state={filterState}
-            setter={setFilterStateWithCascade}
+            setter={setFilterStateSafe}
           />
         </div>
+      </div>
+
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-sm text-muted">
+          مجموع {toPersianDigits(totalCount)} کالا
+        </p>
+        <label className="inline-flex items-center gap-2 text-sm text-foreground">
+          تعداد نمایش در صفحه
+          <select
+            value={pageSize}
+            onChange={(event) => {
+              setPageSize(
+                Number(event.target.value) as (typeof PAGE_SIZE_OPTIONS)[number],
+              );
+              setPage(1);
+            }}
+            className="rounded-lg border border-border bg-white px-2.5 py-1.5 text-sm outline-none focus:border-brand"
+          >
+            {PAGE_SIZE_OPTIONS.map((size) => (
+              <option key={size} value={size}>
+                {toPersianDigits(size)}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
 
       {statusMessage ? (
@@ -397,183 +416,57 @@ export function ProductApprovalsPage() {
         </p>
       ) : null}
 
-      <div className="overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
-        <div className="flex flex-col gap-2 border-b border-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h2 className="text-sm font-bold text-foreground">
-              لیست کالاهای در انتظار تأیید و انتشار
-            </h2>
-            <p className="mt-1 text-sm text-muted">
-              مجموع: {toPersianDigits(totalCount)} کالا
-            </p>
-          </div>
-          <label className="inline-flex items-center gap-2 text-sm text-foreground">
-            تعداد نمایش در صفحه
-            <select
-              value={pageSize}
-              onChange={(event) => {
-                setPageSize(
-                  Number(event.target.value) as (typeof PAGE_SIZE_OPTIONS)[number],
+      <div className="rounded-2xl border border-border bg-white p-4 shadow-sm sm:p-5">
+        <div className="overflow-x-auto rounded-xl border border-border">
+          <div className="w-full min-w-[72rem]">
+            <ProductApprovalsContainerHeader />
+            {isLoading ? (
+              <p className="px-4 py-8 text-center text-sm text-muted">
+                در حال بارگذاری...
+              </p>
+            ) : products.length === 0 ? (
+              <p className="px-4 py-8 text-center text-sm text-muted">
+                کالایی در انتظار تأیید نیست.
+              </p>
+            ) : (
+              products.map((product) => {
+                const hasPrice = Boolean(draftPrices[product.Id]);
+
+                return (
+                  <ProductApprovalsContainerItem
+                    key={product.Id}
+                    productName={product.ProductName}
+                    productCode={product.ProductCode}
+                    mainCategoryName={product.MainCategory?.Name ?? null}
+                    subCategoryName={product.SubCategory?.Name ?? null}
+                    audienceGroup={product.AudienceGroup}
+                    productUnit={product.ProductUnit}
+                    brandName={product.ProductBrand?.Name ?? null}
+                    type={product.Type}
+                    status={product.Status}
+                    mainImageFileId={product.MainImageFileId}
+                    hasPrice={hasPrice}
+                    onApprove={() => {
+                      setApproveFeedback(null);
+                      if (!draftPrices[product.Id]) {
+                        setPricingProduct(product);
+                        return;
+                      }
+                      setApprovingProduct(product);
+                    }}
+                    onSetPrice={() => setPricingProduct(product)}
+                  />
                 );
-                setPage(1);
-              }}
-              className="rounded-lg border border-border bg-white px-2.5 py-1.5 text-sm outline-none focus:border-brand"
-            >
-              {PAGE_SIZE_OPTIONS.map((size) => (
-                <option key={size} value={size}>
-                  {toPersianDigits(size)}
-                </option>
-              ))}
-            </select>
-          </label>
+              })
+            )}
+          </div>
         </div>
 
-        <div className="-mx-px overflow-x-auto">
-          <table className="min-w-6xl w-full text-sm">
-            <thead className="bg-surface text-foreground">
-              <tr className="border-b border-border">
-                <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
-                  نام کالا
-                </th>
-                <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
-                  کد کالا
-                </th>
-                <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
-                  دسته اصلی
-                </th>
-                <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
-                  زیرگروه
-                </th>
-                <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
-                  گروه استفاده کننده
-                </th>
-                <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
-                  واحد
-                </th>
-                <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
-                  برند
-                </th>
-                <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
-                  مدل
-                </th>
-                <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
-                  وضعیت
-                </th>
-                <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
-                  عملیات
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {isLoading ? (
-                <tr>
-                  <td
-                    colSpan={10}
-                    className="px-4 py-10 text-center text-muted"
-                  >
-                    در حال بارگذاری...
-                  </td>
-                </tr>
-              ) : products.length === 0 ? (
-                <tr>
-                  <td
-                    colSpan={10}
-                    className="px-4 py-10 text-center text-muted"
-                  >
-                    کالایی در انتظار تأیید نیست.
-                  </td>
-                </tr>
-              ) : (
-                products.map((product) => {
-                  const hasPrice = Boolean(draftPrices[product.Id]);
-
-                  return (
-                    <tr
-                      key={product.Id}
-                      className="border-b border-border last:border-b-0"
-                    >
-                      <td className="px-3 py-3 text-foreground sm:px-4">
-                        <div className="flex min-w-48 items-center gap-2.5">
-                          <ProductThumbnail
-                            imageFileId={product.MainImageFileId}
-                            name={product.ProductName}
-                          />
-                          <span className="line-clamp-2">
-                            {toPersianDigits(product.ProductName || "—")}
-                          </span>
-                        </div>
-                      </td>
-                      <td className="whitespace-nowrap px-3 py-3 text-foreground sm:px-4">
-                        {toPersianDigits(product.ProductCode || "—")}
-                      </td>
-                      <td className="whitespace-nowrap px-3 py-3 text-foreground sm:px-4">
-                        {toPersianDigits(product.MainCategory?.Name || "—")}
-                      </td>
-                      <td className="whitespace-nowrap px-3 py-3 text-foreground sm:px-4">
-                        {toPersianDigits(product.SubCategory?.Name || "—")}
-                      </td>
-                      <td className="whitespace-nowrap px-3 py-3 text-foreground sm:px-4">
-                        {getAudienceGroupLabel(product.AudienceGroup)}
-                      </td>
-                      <td className="whitespace-nowrap px-3 py-3 text-foreground sm:px-4">
-                        {getProductUnitLabel(product.ProductUnit)}
-                      </td>
-                      <td className="whitespace-nowrap px-3 py-3 text-foreground sm:px-4">
-                        {toPersianDigits(product.ProductBrand?.Name || "—")}
-                      </td>
-                      <td className="whitespace-nowrap px-3 py-3 text-foreground sm:px-4">
-                        {toPersianDigits(product.Type || "—")}
-                      </td>
-                      <td className="whitespace-nowrap px-3 py-3 sm:px-4">
-                        <span className="inline-flex rounded-lg bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-800">
-                          {getProductStatusLabel(product.Status)}
-                        </span>
-                      </td>
-                      <td className="whitespace-nowrap px-3 py-3 sm:px-4">
-                        <div className="flex flex-col items-start gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setApproveFeedback(null);
-                              if (!draftPrices[product.Id]) {
-                                setPricingProduct(product);
-                                return;
-                              }
-                              setApprovingProduct(product);
-                            }}
-                            className="inline-flex cursor-pointer items-center justify-center rounded-lg bg-brand px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-brand-dark"
-                          >
-                            تأیید و انتشار
-                          </button>
-                          <button
-                            type="button"
-                            disabled
-                            className="cursor-not-allowed text-sm text-sky-700/50"
-                          >
-                            مشاهده جزئیات
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setPricingProduct(product)}
-                            className="cursor-pointer text-sm text-emerald-700 transition-colors hover:text-emerald-900"
-                          >
-                            {hasPrice ? "اصلاح ارزش" : "تعیین ارزش/بها"}
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
-
-        <div className="flex flex-col gap-3 border-t border-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-muted">
             صفحه {toPersianDigits(page)} از {toPersianDigits(totalPages)}
           </p>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               disabled={page <= 1 || isLoading}
@@ -582,6 +475,36 @@ export function ProductApprovalsPage() {
             >
               قبلی
             </button>
+
+            {pageNumbers.map((pageNumber, index) => {
+              const previous = pageNumbers[index - 1];
+              const showEllipsis =
+                previous != null && pageNumber - previous > 1;
+
+              return (
+                <span
+                  key={pageNumber}
+                  className="inline-flex items-center gap-2"
+                >
+                  {showEllipsis ? (
+                    <span className="px-1 text-sm text-muted">…</span>
+                  ) : null}
+                  <button
+                    type="button"
+                    disabled={isLoading}
+                    onClick={() => setPage(pageNumber)}
+                    className={`inline-flex min-w-9 cursor-pointer items-center justify-center rounded-xl px-2.5 py-2 text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+                      pageNumber === page
+                        ? "bg-brand text-white"
+                        : "border border-border bg-white text-foreground hover:bg-surface"
+                    }`}
+                  >
+                    {toPersianDigits(pageNumber)}
+                  </button>
+                </span>
+              );
+            })}
+
             <button
               type="button"
               disabled={page >= totalPages || isLoading}
@@ -616,7 +539,9 @@ export function ProductApprovalsPage() {
             ...current,
             [pricingProduct.Id]: values,
           }));
-          setStatusMessage("ارزش و بهای کالا ذخیره شد. اکنون می‌توانید تأیید و انتشار را انجام دهید.");
+          setStatusMessage(
+            "ارزش و بهای کالا ذخیره شد. اکنون می‌توانید تأیید و انتشار را انجام دهید.",
+          );
         }}
       />
 

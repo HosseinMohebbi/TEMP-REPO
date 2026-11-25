@@ -7,6 +7,7 @@ import { ChangeUserStatusService } from "@/Application/Users/Services/ChangeUser
 import { GetAllUsersService } from "@/Application/Users/Services/GetAllUsersService";
 import { toPersianDigits } from "@/Application/utils/toPersianDigits";
 import { HttpClient } from "@/Infrastructure/Services/HttpClient";
+import { ChangeUserPasswordModal } from "./ChangeUserPasswordModal";
 import { CreateUserModal } from "./CreateUserModal";
 import { EditUserModal } from "./EditUserModal";
 import UsersContainerHeader from "./UsersContainerHeader";
@@ -27,6 +28,7 @@ export function UsersManagementPage() {
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [editingUserId, setEditingUserId] = useState<number | null>(null);
+  const [passwordUserId, setPasswordUserId] = useState<number | null>(null);
   const [togglingUserId, setTogglingUserId] = useState<number | null>(null);
 
   const loadUsers = async (targetPage = page, targetPageSize = pageSize) => {
@@ -143,7 +145,7 @@ export function UsersManagementPage() {
 
       <div className="rounded-2xl border border-border bg-white p-4 shadow-sm sm:p-5">
         <div className="overflow-x-auto rounded-xl border border-border">
-          <div className="w-full min-w-[56rem]">
+          <div className="w-full min-w-[60rem]">
             <UsersContainerHeader />
             {isLoading ? (
               <p className="px-4 py-8 text-center text-sm text-muted">
@@ -168,6 +170,7 @@ export function UsersManagementPage() {
                     void handleToggleStatus(user);
                   }}
                   onEdit={() => setEditingUserId(user.Id)}
+                  onChangePassword={() => setPasswordUserId(user.Id)}
                 />
               ))
             )}
@@ -246,6 +249,25 @@ export function UsersManagementPage() {
         onClose={() => setEditingUserId(null)}
         onUpdated={() => {
           void loadUsers(page, pageSize);
+        }}
+      />
+
+      <ChangeUserPasswordModal
+        isOpen={passwordUserId !== null}
+        userId={passwordUserId}
+        userLabel={(() => {
+          const user = users.find((item) => item.Id === passwordUserId);
+          if (!user) {
+            return undefined;
+          }
+
+          const fullName =
+            `${user.FirstName ?? ""} ${user.LastName ?? ""}`.trim();
+          return fullName || user.UserName || undefined;
+        })()}
+        onClose={() => setPasswordUserId(null)}
+        onChanged={() => {
+          setStatusMessage("رمز عبور کاربر با موفقیت تغییر کرد.");
         }}
       />
     </div>

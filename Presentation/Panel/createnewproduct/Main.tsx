@@ -8,17 +8,20 @@ import NavigationButton from "./NavigationButton";
 import ResultModal from "./ResultModal";
 import StepIndicator from "./StepIndicator";
 import StepOne from "./Steps/StepOne";
+import StepThree, { buildSuggestedProductName } from "./Steps/StepThree";
 import StepTwo from "./Steps/StepTwo";
 
 const initialCreateProductFormData: CreateProductFormData = {
   ProductName: "",
   MainCategoryId: "",
   SubCategoryId: "",
+  SubCategoryName: "",
   AudienceGroup: "",
   ProductUnit: "",
   SizeUnits: [],
   ColorIds: [],
   BrandId: "",
+  BrandName: "",
   Type: "",
   MaterialId: "",
   Details: "",
@@ -39,19 +42,31 @@ const Main = () => {
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
-  const [successMessage, setSuccessMessage] = useState(
-    "محصول با موفقیت ثبت شد.",
-  );
+  const [productCode, setProductCode] = useState<string | null>(null);
+  const [barcodeFileId, setBarcodeFileId] = useState<number | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const handleNext = () => {
     setErrorMessage(null);
-    setStep(2);
+
+    if (step === 1) {
+      setStep(2);
+      return;
+    }
+
+    if (step === 2) {
+      const suggestedName = buildSuggestedProductName(formData);
+      setFormData((prev) => ({
+        ...prev,
+        ProductName: suggestedName,
+      }));
+      setStep(3);
+    }
   };
 
   const handlePrev = () => {
     setErrorMessage(null);
-    setStep(1);
+    setStep((prev) => Math.max(1, prev - 1));
   };
 
   const handleSubmit = async () => {
@@ -64,7 +79,8 @@ const Main = () => {
       });
 
       if (result.Success) {
-        setSuccessMessage(result.Message);
+        setProductCode(result.ProductCode);
+        setBarcodeFileId(result.BarcodeFileId);
         setIsSuccess(true);
         return;
       }
@@ -79,13 +95,20 @@ const Main = () => {
     }
   };
 
-  const handleCreateNew = () => {
+  const handleExitSuccess = () => {
     setFormData(initialCreateProductFormData);
     setStep(1);
     setIsSuccess(false);
+    setProductCode(null);
+    setBarcodeFileId(null);
     setErrorMessage(null);
-    setSuccessMessage("محصول با موفقیت ثبت شد.");
   };
+
+  const productName =
+    typeof formData.ProductName === "string" ||
+    typeof formData.ProductName === "number"
+      ? String(formData.ProductName)
+      : "";
 
   return (
     <div className="flex w-full flex-col gap-6">
@@ -100,52 +123,60 @@ const Main = () => {
           text="بارگذاری تصاویر"
           isActive={!isSuccess && step === 2}
         />
+        <StepIndicator
+          step={3}
+          text="نام‌گذاری کالا"
+          isActive={!isSuccess && step === 3}
+        />
       </div>
 
-      {isSuccess ? (
-        <ResultModal message={successMessage} />
-      ) : step === 1 ? (
+      {step === 1 ? (
         <StepOne formData={formData} setFormData={setFormData} />
-      ) : (
+      ) : step === 2 ? (
         <StepTwo formData={formData} setFormData={setFormData} />
+      ) : (
+        <StepThree formData={formData} setFormData={setFormData} />
       )}
 
-      {!isSuccess && errorMessage ? (
+      {errorMessage ? (
         <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">
           {errorMessage}
         </p>
       ) : null}
 
-      {isSuccess ? (
-        <div className="flex justify-center">
-          <NavigationButton text="ثبت محصول جدید" onClick={handleCreateNew} />
-        </div>
-      ) : (
-        <div className="flex items-center justify-between gap-3">
-          {step === 2 ? (
-            <NavigationButton
-              text="قبلی"
-              direction="prev"
-              onClick={handlePrev}
-              disabled={isSubmitting}
-            />
-          ) : (
-            <span />
-          )}
+      <div className="flex items-center justify-between gap-3">
+        {step > 1 ? (
+          <NavigationButton
+            text="قبلی"
+            direction="prev"
+            onClick={handlePrev}
+            disabled={isSubmitting}
+          />
+        ) : (
+          <span />
+        )}
 
-          {step === 1 ? (
-            <NavigationButton text="بعدی" onClick={handleNext} />
-          ) : (
-            <NavigationButton
-              text={isSubmitting ? "در حال ثبت..." : "ثبت"}
-              onClick={() => {
-                void handleSubmit();
-              }}
-              disabled={isSubmitting}
-            />
-          )}
-        </div>
-      )}
+        {step < 3 ? (
+          <NavigationButton text="بعدی" onClick={handleNext} />
+        ) : (
+          <NavigationButton
+            text={isSubmitting ? "در حال ثبت..." : "ثبت"}
+            onClick={() => {
+              void handleSubmit();
+            }}
+            disabled={isSubmitting}
+          />
+        )}
+      </div>
+
+      {isSuccess ? (
+        <ResultModal
+          productCode={productCode}
+          barcodeFileId={barcodeFileId}
+          productName={productName}
+          onExit={handleExitSuccess}
+        />
+      ) : null}
     </div>
   );
 };
