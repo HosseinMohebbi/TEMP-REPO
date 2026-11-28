@@ -14,6 +14,24 @@ type BarcodePreviewModalProps = {
   onClose: () => void;
 };
 
+function escapeHtml(value: string) {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+function blobToDataUrl(blob: Blob) {
+  return new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(new Error("خواندن تصویر بارکد ناموفق بود."));
+    reader.readAsDataURL(blob);
+  });
+}
+
 export function BarcodePreviewModal({
   isOpen,
   barcodeFileId,
@@ -71,60 +89,117 @@ export function BarcodePreviewModal({
     return result.data;
   };
 
-  const handleDownloadPdf = async () => {
+  const handlePrintPdf = async () => {
     setIsBusy(true);
     setFeedback(null);
 
+    let objectUrl: string | null = null;
+
     try {
       const image = await loadBarcodeBlob();
+      objectUrl = image.Url;
+      const dataUrl = await blobToDataUrl(image.Blob);
       const safeName = productName.trim() || "barcode";
-      const printWindow = window.open("", "_blank", "noopener,noreferrer");
+      const title = escapeHtml(safeName);
+      const printWindow = window.open("", "_blank");
 
       if (!printWindow) {
-        const link = document.createElement("a");
-        link.href = image.Url;
-        link.download = `${safeName}-barcode.png`;
-        link.click();
-        URL.revokeObjectURL(image.Url);
-        setFeedback("پنجره چاپ مسدود شد؛ تصویر بارکد دانلود شد.");
+        setFeedback(
+          "پنجره چاپ مسدود شد. لطفاً اجازه پاپ‌آپ را فعال کنید و دوباره تلاش کنید.",
+        );
         return;
       }
 
+      printWindow.opener = null;
       printWindow.document.write(`<!doctype html>
 <html lang="fa" dir="rtl">
   <head>
     <meta charset="utf-8" />
-    <title>${safeName} - بارکد</title>
+    <title>${title} - بارکد</title>
     <style>
-      @page { margin: 16mm; }
-      body {
+      @page {
+        size: A5 portrait;
+        margin: 12mm;
+      }
+      * { box-sizing: border-box; }
+      html, body {
         margin: 0;
-        font-family: Tahoma, sans-serif;
+        padding: 0;
+        width: 100%;
+        min-height: 100%;
+        background: #fff;
+        color: #111;
+        font-family: Tahoma, "Segoe UI", sans-serif;
+      }
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .sheet {
+        width: 100%;
+        max-width: 124mm;
+        min-height: 186mm;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        min-height: 100vh;
-        gap: 16px;
+        gap: 18px;
+        text-align: center;
+        padding: 8mm;
       }
-      h1 { font-size: 16px; margin: 0; }
-      img { max-width: 100%; height: auto; }
+      h1 {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 700;
+        line-height: 1.5;
+      }
+      .barcode {
+        width: 100%;
+        max-width: 110mm;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        background: #fff;
+      }
+      img {
+        display: block;
+        width: 100%;
+        height: auto;
+        object-fit: contain;
+      }
+      .hint {
+        margin: 0;
+        font-size: 11px;
+        color: #666;
+      }
+      @media print {
+        .hint { display: none; }
+        .barcode { border: none; padding: 0; }
+      }
     </style>
   </head>
   <body>
-    <h1>${safeName}</h1>
-    <img src="${image.Url}" alt="بارکد ${safeName}" />
+    <div class="sheet">
+      <h1>${title}</h1>
+      <div class="barcode">
+        <img src="${dataUrl}" alt="بارکد ${title}" />
+      </div>
+      <p class="hint">برای ذخیره PDF، در پنجره چاپ گزینه «Save as PDF» را انتخاب کنید.</p>
+    </div>
     <script>
       const img = document.querySelector("img");
       const printWhenReady = () => {
         window.focus();
         window.print();
       };
-      if (img.complete) {
+      if (img && img.complete) {
         printWhenReady();
-      } else {
+      } else if (img) {
         img.onload = printWhenReady;
         img.onerror = printWhenReady;
+      } else {
+        printWhenReady();
       }
     </script>
   </body>
@@ -134,9 +209,12 @@ export function BarcodePreviewModal({
       setFeedback(
         error instanceof Error
           ? error.message
-          : "چاپ یا دانلود بارکد ناموفق بود.",
+          : "چاپ یا دانلود PDF بارکد ناموفق بود.",
       );
     } finally {
+      if (objectUrl) {
+        URL.revokeObjectURL(objectUrl);
+      }
       setIsBusy(false);
     }
   };
@@ -199,7 +277,7 @@ export function BarcodePreviewModal({
             type="button"
             disabled={isBusy}
             onClick={() => {
-              void handleDownloadPdf();
+              void handlePrintPdf();
             }}
             className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto"
           >

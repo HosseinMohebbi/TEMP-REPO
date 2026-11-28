@@ -31,5 +31,3 @@ export type CartContextValue = {
   clearCart: () => void;
   getCart: () => CartContextPayload;
 };
-
-//test
