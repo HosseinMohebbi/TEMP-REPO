@@ -1,17 +1,23 @@
-﻿import { GetOrderFullDetailService } from "@/Application/Orders/Services/GetOrderFullDetailService";
+﻿import { formatIsoDateFa } from "@/Application/utils/date";
+import { GetOrderOutboundItemsService } from "@/Application/Stocks/Services/GetOrderOutboundItemsService";
+import { GetOutboundReceiptService } from "@/Application/Stocks/Services/GetOutboundReceiptService";
 import { HttpServer } from "@/Infrastructure/Services/HttpServer";
+import ButtonsContainer from "@/Presentation/Panel/StockOutboundManaging/OrderDetail/ButtonsContainer";
 import ProductsContainer from "@/Presentation/Panel/StockOutboundManaging/OrderDetail/ProductsContainer";
 import type { ProductListItemProps } from "@/Presentation/Panel/StockOutboundManaging/OrderDetail/ProductListItem";
-import OrdererUserDetail from "./OrdererUserDetail";
-import FinancialDetail from "./FinancialDetail";
+import type { ReceiptDetailProps } from "@/Presentation/Panel/StockOutboundManaging/OrderDetail/ReceiptDetail";
+import SuccessFullMessage from "@/Presentation/Panel/StockOutboundManaging/OrderDetail/SuccessFullMessage";
 
 type ContentProps = {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ success?: string }>;
 };
 
-const Content = async ({ params }: ContentProps) => {
+const Content = async ({ params, searchParams }: ContentProps) => {
   const { id } = await params;
+  const query = await searchParams;
   const orderId = Number(id);
+  const showSuccess = query.success === "1";
 
   if (!Number.isFinite(orderId) || orderId <= 0) {
     return (
@@ -22,65 +28,69 @@ const Content = async ({ params }: ContentProps) => {
   }
 
   let errorMessage: string | null = null;
-  let items: ProductListItemProps[] = [];
-  let userDetail: {
-    PeopleGroupName: string;
-    PeopleGroupCode: string | null;
-    FullName: string;
-    PhoneNumber: string;
-    CityName: string;
-    ProvinceName: string;
-    PostalCode: string | null;
-    Address: string;
-  } | null = null;
+  let items: Omit<ProductListItemProps, "rowIndex">[] = [];
+  let receipt: ReceiptDetailProps | null = null;
 
   try {
-    const result = await new GetOrderFullDetailService(
-      new HttpServer(),
-    ).GetById({ OrderId: orderId });
+    const http = new HttpServer();
+
+    const outboundItems = await new GetOrderOutboundItemsService(
+      http,
+    ).GetByOrderId({ OrderId: orderId });
+
+    const outboundId = outboundItems.StockOutboundId;
+    if (outboundId == null || !Number.isFinite(outboundId) || outboundId <= 0) {
+      throw new Error("حواله خروجی برای این سفارش یافت نشد.");
+    }
+
+    const result = await new GetOutboundReceiptService(http).GetOutboundReceipt(
+      {
+        OutboundId: outboundId,
+      },
+    );
 
     items = result.Items.map((item) => ({
-      productName: item.ProductName || "—",
-      productCode: item.ProductCode || "—",
-      providerName: item.ProviderName || "—",
+      productName: item.ProductName || item.PRoductCode || "—",
+      productCode: item.PRoductCode || "—",
       requestCount: item.Count,
-      unit: item.Unit || "—",
+      unit: "عدد",
       colorName: item.ColorName || "—",
-      size: item.Size || "—",
-      technicalDetails: item.TechnicalDetails || "—",
+      size: item.SizeName || "—",
+      technicalDetails: item.Detail || "—",
+      warehouseName: item.StockName || "—",
+      storagePosition: item.Position || "—",
     }));
-    userDetail = result.UserDetail;
+
+    receipt = {
+      createdDate: formatIsoDateFa(result.CreatedDate.toISOString()),
+      orderId: result.OrderId,
+      ordererUserName: result.OrdererName || "—",
+      approverUserName: result.ApproverName || "—",
+      productCount: result.ProductsCount,
+      stockOutboundId: result.OutboundId,
+    };
   } catch (error) {
     errorMessage =
       error instanceof Error
         ? error.message
-        : "دریافت جزئیات سفارش ناموفق بود.";
+        : "دریافت جزئیات حواله خروج ناموفق بود.";
   }
 
-  if (errorMessage || !userDetail) {
+  if (errorMessage || !receipt) {
     return (
       <div className="rounded-2xl border border-border bg-white px-4 py-10 text-center text-sm text-red-700 shadow-sm">
-        {errorMessage ?? "دریافت جزئیات سفارش ناموفق بود."}
+        {errorMessage ?? "دریافت جزئیات حواله خروج ناموفق بود."}
       </div>
     );
   }
 
   return (
     <div className="space-y-5">
-      <ProductsContainer items={items} />
-      <div className="grid gap-5 lg:grid-cols-2">
-        <OrdererUserDetail
-          propleGroupName={userDetail.PeopleGroupName || "—"}
-          peopleGroupCode={userDetail.PeopleGroupCode || "—"}
-          ordererUserName={userDetail.FullName || "—"}
-          ordererUserPhoneNumber={userDetail.PhoneNumber || "—"}
-          cityName={userDetail.CityName || "—"}
-          provinceName={userDetail.ProvinceName || "—"}
-          postalCode={userDetail.PostalCode || "—"}
-          adress={userDetail.Address || "—"}
-        />
-        <FinancialDetail />
-      </div>
+      {showSuccess ? (
+        <SuccessFullMessage voucherNumber={receipt.stockOutboundId} />
+      ) : null}
+      <ButtonsContainer />
+      <ProductsContainer items={items} receipt={receipt} />
     </div>
   );
 };

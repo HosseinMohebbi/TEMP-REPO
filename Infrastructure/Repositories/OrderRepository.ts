@@ -4,6 +4,7 @@ import { CreateOrderRequest } from "@/Application/Repos/Order/Models/Requests/Cr
 import { GetActiveOrdersForStockHolderRequest } from "@/Application/Repos/Order/Models/Requests/GetActiveOrdersForStockHolderRequest";
 import { GetAllOrdersCountRequest } from "@/Application/Repos/Order/Models/Requests/GetAllOrdersCountRequest";
 import { GetAllOrdersRequest } from "@/Application/Repos/Order/Models/Requests/GetAllOrdersRequest";
+import { GetOutboundedOrdersRequest } from "@/Application/Repos/Order/Models/Requests/GetOutboundedOrdersRequest";
 import { SetOrderPaidRequest } from "@/Application/Repos/Order/Models/Requests/SetOrderPaidRequest";
 import { UpdateOrderRequest } from "@/Application/Repos/Order/Models/Requests/UpdateOrderRequest";
 import { CancelOrderResponse } from "@/Application/Repos/Order/Models/Responses/CancelOrderResponse";
@@ -13,6 +14,7 @@ import { GetAllOrdersCountResponse } from "@/Application/Repos/Order/Models/Resp
 import { GetAllOrdersResponse } from "@/Application/Repos/Order/Models/Responses/GetAllOrdersResponse";
 import { GetOrderFullDetailResponse } from "@/Application/Repos/Order/Models/Responses/GetOrderFullDetailResponse";
 import { GetOrderResponse } from "@/Application/Repos/Order/Models/Responses/GetOrderResponse";
+import { GetOutboundedOrdersResponse } from "@/Application/Repos/Order/Models/Responses/GetOutboundedOrdersResponse";
 import { SetOrderPaidResponse } from "@/Application/Repos/Order/Models/Responses/SetOrderPaidResponse";
 import { UpdateOrderResponse } from "@/Application/Repos/Order/Models/Responses/UpdateOrderResponse";
 import { OrderStatus } from "@/Application/Domain/Enums/OrderStatus";
@@ -204,6 +206,40 @@ export class OrderRepository implements IOrderRepository {
     if (!response.ok) {
       throw new Error(
         payload.errors?.[0] ?? "دریافت سفارش‌های فعال انباردار ناموفق بود.",
+      );
+    }
+
+    return payload.data ?? { orders: [] };
+  };
+
+  GetOutboundedOrders = async (
+    request: GetOutboundedOrdersRequest = {},
+  ): Promise<GetOutboundedOrdersResponse> => {
+    const url = new URL(backendUrl("/api/Order/getoutboundedorders"));
+
+    if (request.peopleGroupId != null) {
+      url.searchParams.set("PeopleGroupId", String(request.peopleGroupId));
+    }
+    if (request.productName) {
+      url.searchParams.set("ProductName", request.productName);
+    }
+    if (request.providerId != null) {
+      url.searchParams.set("ProviderId", String(request.providerId));
+    }
+    if (request.pricingPolicy != null) {
+      url.searchParams.set(
+        "PricingPolicy",
+        toPricingPolicyQueryValue(request.pricingPolicy),
+      );
+    }
+
+    const response = await this._http.Fetch(url.toString());
+    const payload: ApiResponse<GetOutboundedOrdersResponse> =
+      await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        payload.errors?.[0] ?? "دریافت سفارش‌های دارای حواله خروج ناموفق بود.",
       );
     }
 

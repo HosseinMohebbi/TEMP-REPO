@@ -1,3 +1,3 @@
 export interface ApproveOutboundServiceInputDTO {
-  OutboundId: number;
+  OrderId: number;
 }

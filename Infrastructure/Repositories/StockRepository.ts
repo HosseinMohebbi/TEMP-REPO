@@ -33,6 +33,7 @@ import { CreateStockReceiptResponse } from "@/Application/Repos/Stock/Models/Res
 import { GetOrderItemsListForStockOutboundingResponse } from "@/Application/Repos/Stock/Models/Responses/GetOrderItemsListForStockOutboundingResponse";
 import { GetOrderOutboundItemsResponse } from "@/Application/Repos/Stock/Models/Responses/GetOrderOutboundItemsResponse";
 import { GetProductsListForReceiptResponse } from "@/Application/Repos/Stock/Models/Responses/GetProductsListForReceiptResponse";
+import { GetStockReceiptResponse } from "@/Application/Repos/Stock/Models/Responses/GetStockReceiptResponse";
 import { RevokeStockReceiptResponse } from "@/Application/Repos/Stock/Models/Responses/RevokeStockReceiptResponse";
 import { SoftDeleteStockOutboundItemResponse } from "@/Application/Repos/Stock/Models/Responses/SoftDeleteStockOutboundItemResponse";
 import { GetProductAllStocksAndPositionsResponse } from "@/Application/Repos/Stock/Models/Responses/GetProductAllStocksAndPositionsResponse";
@@ -283,6 +284,23 @@ export class StockRepository implements IStockRepository {
       return payload.data;
     };
 
+  GetReceipt = async (
+    receiptId: number,
+  ): Promise<GetStockReceiptResponse> => {
+    const response = await this._http.Fetch(
+      backendUrl(`/api/Stock/getreceipt/${receiptId}`),
+    );
+    const payload: ApiResponse<GetStockReceiptResponse> = await response.json();
+
+    if (!response.ok || !payload.data) {
+      throw new Error(
+        payload.errors?.[0] ?? "دریافت جزئیات رسید انبار ناموفق بود.",
+      );
+    }
+
+    return payload.data;
+  };
+
   RevokeReceipt = async (
     receiptId: number,
   ): Promise<RevokeStockReceiptResponse> => {
@@ -465,10 +483,10 @@ export class StockRepository implements IStockRepository {
   };
 
   ApproveOutbound = async (
-    outboundId: number,
+    orderId: number,
   ): Promise<ApproveStockOutboundResponse> => {
     const response = await this._http.Fetch(
-      backendUrl(`/api/Stock/approveoutbound/${outboundId}`),
+      backendUrl(`/api/Stock/approveoutbound/${orderId}`),
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },

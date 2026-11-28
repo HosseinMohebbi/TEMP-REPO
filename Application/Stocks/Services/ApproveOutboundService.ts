@@ -16,11 +16,11 @@ export class ApproveOutboundService implements IApproveOutboundService {
   Approve = async (
     input: ApproveOutboundServiceInputDTO,
   ): Promise<ApproveOutboundServiceOutputDTO> => {
-    if (!Number.isFinite(input.OutboundId) || input.OutboundId <= 0) {
-      throw new Error("شناسه خروج انبار نامعتبر است.");
+    if (!Number.isFinite(input.OrderId) || input.OrderId <= 0) {
+      throw new Error("شناسه سفارش نامعتبر است.");
     }
 
-    const response = await this.repo.Stock.ApproveOutbound(input.OutboundId);
+    const response = await this.repo.Stock.ApproveOutbound(input.OrderId);
 
     const isApproved = response.status === StockOutboundStatus.APPROVED;
 

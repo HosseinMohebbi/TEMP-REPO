@@ -2,6 +2,7 @@ import { CreateOrderRequest } from "@/Application/Repos/Order/Models/Requests/Cr
 import { GetActiveOrdersForStockHolderRequest } from "@/Application/Repos/Order/Models/Requests/GetActiveOrdersForStockHolderRequest";
 import { GetAllOrdersCountRequest } from "@/Application/Repos/Order/Models/Requests/GetAllOrdersCountRequest";
 import { GetAllOrdersRequest } from "@/Application/Repos/Order/Models/Requests/GetAllOrdersRequest";
+import { GetOutboundedOrdersRequest } from "@/Application/Repos/Order/Models/Requests/GetOutboundedOrdersRequest";
 import { SetOrderPaidRequest } from "@/Application/Repos/Order/Models/Requests/SetOrderPaidRequest";
 import { UpdateOrderRequest } from "@/Application/Repos/Order/Models/Requests/UpdateOrderRequest";
 import { CancelOrderResponse } from "@/Application/Repos/Order/Models/Responses/CancelOrderResponse";
@@ -11,6 +12,7 @@ import { GetAllOrdersCountResponse } from "@/Application/Repos/Order/Models/Resp
 import { GetAllOrdersResponse } from "@/Application/Repos/Order/Models/Responses/GetAllOrdersResponse";
 import { GetOrderFullDetailResponse } from "@/Application/Repos/Order/Models/Responses/GetOrderFullDetailResponse";
 import { GetOrderResponse } from "@/Application/Repos/Order/Models/Responses/GetOrderResponse";
+import { GetOutboundedOrdersResponse } from "@/Application/Repos/Order/Models/Responses/GetOutboundedOrdersResponse";
 import { SetOrderPaidResponse } from "@/Application/Repos/Order/Models/Responses/SetOrderPaidResponse";
 import { UpdateOrderResponse } from "@/Application/Repos/Order/Models/Responses/UpdateOrderResponse";
 
@@ -29,6 +31,9 @@ export interface IOrderRepository {
   GetActiveForStockHolder: (
     request?: GetActiveOrdersForStockHolderRequest,
   ) => Promise<GetActiveOrdersForStockHolderResponse>;
+  GetOutboundedOrders: (
+    request?: GetOutboundedOrdersRequest,
+  ) => Promise<GetOutboundedOrdersResponse>;
   Get: (orderId: number) => Promise<GetOrderResponse>;
   GetFullDetail: (orderId: number) => Promise<GetOrderFullDetailResponse>;
 }

@@ -31,6 +31,7 @@ import { CreateStockReceiptResponse } from "@/Application/Repos/Stock/Models/Res
 import { GetOrderItemsListForStockOutboundingResponse } from "@/Application/Repos/Stock/Models/Responses/GetOrderItemsListForStockOutboundingResponse";
 import { GetOrderOutboundItemsResponse } from "@/Application/Repos/Stock/Models/Responses/GetOrderOutboundItemsResponse";
 import { GetProductsListForReceiptResponse } from "@/Application/Repos/Stock/Models/Responses/GetProductsListForReceiptResponse";
+import { GetStockReceiptResponse } from "@/Application/Repos/Stock/Models/Responses/GetStockReceiptResponse";
 import { RevokeStockReceiptResponse } from "@/Application/Repos/Stock/Models/Responses/RevokeStockReceiptResponse";
 import { SoftDeleteStockOutboundItemResponse } from "@/Application/Repos/Stock/Models/Responses/SoftDeleteStockOutboundItemResponse";
 import { GetProductAllStocksAndPositionsResponse } from "@/Application/Repos/Stock/Models/Responses/GetProductAllStocksAndPositionsResponse";
@@ -77,6 +78,7 @@ export interface IStockRepository {
     request: CreateStockReceiptRequest,
   ) => Promise<CreateStockReceiptResponse>;
   GetProductsListForReceipt: () => Promise<GetProductsListForReceiptResponse>;
+  GetReceipt: (receiptId: number) => Promise<GetStockReceiptResponse>;
   RevokeReceipt: (receiptId: number) => Promise<RevokeStockReceiptResponse>;
   CheckProductWithBarcode: (
     request: CheckProductWithBarcodeRequest,
@@ -103,6 +105,6 @@ export interface IStockRepository {
     outboundId: number,
   ) => Promise<GetOutboundReceiptResponse>;
   ApproveOutbound: (
-    outboundId: number,
+    orderId: number,
   ) => Promise<ApproveStockOutboundResponse>;
 }

@@ -1,9 +1,10 @@
-﻿import Link from "next/link";
+﻿import LinkButton from "@/Presentation/Panel/StockOutboundManaging/LinkButton";
 import OrderItem from "@/Presentation/Panel/StockOutboundManaging/OrderItem";
 import OrdersContainerHeader from "@/Presentation/Panel/StockOutboundManaging/OrdersContainerHeader";
 import OrdersContainerItem, {
   type OrdersContainerItemProps,
 } from "@/Presentation/Panel/StockOutboundManaging/OrdersContainerItem";
+import ApproveButton from "./ApproveButton";
 
 export type OrdersContainerProps = {
   orderId: number;
@@ -47,20 +48,17 @@ const OrdersContainer = ({
       </div>
 
       <div className="mt-4 flex flex-wrap justify-end gap-2">
-        <Link
-          href={`/panel/stockoutboundmanaging/order/${orderId}`}
-          className="inline-flex h-10 items-center justify-center rounded-xl border border-border bg-white px-4 text-sm font-bold text-brand transition-colors hover:bg-surface"
-        >
+        <LinkButton href={`/panel/stockoutboundmanaging/order/${orderId}`}>
           مشاهده جزئیات
-        </Link>
-        <Link
+        </LinkButton>
+        <LinkButton
           href={`/print/stockoutboundmanaging/${orderId}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex h-10 items-center justify-center rounded-xl border border-border bg-white px-4 text-sm font-bold text-brand transition-colors hover:bg-surface"
         >
           چاپ رسید برداشت کالا
-        </Link>
+        </LinkButton>
+        <ApproveButton disabled={false} label="تایید قطعی" orderId={orderId} />
       </div>
     </div>
   );

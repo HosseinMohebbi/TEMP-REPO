@@ -1,6 +1,6 @@
-﻿import { OrderStatus } from "@/Application/Domain/Enums/OrderStatus";
-import { PricingPolicy } from "@/Application/Domain/Enums/PricingPolicy";
-import { GetActiveOrdersForStockHolderService } from "@/Application/Orders/Services/GetActiveOrdersForStockHolderService";
+﻿import { PricingPolicy } from "@/Application/Domain/Enums/PricingPolicy";
+import { StockOutboundStatus } from "@/Application/Domain/Enums/StockOutboundStatus";
+import { GetOutboundedOrdersService } from "@/Application/Orders/Services/GetOutboundedOrdersService";
 import { formatIsoDateFa } from "@/Application/utils/date";
 import { HttpServer } from "@/Infrastructure/Services/HttpServer";
 import FilterBar, {
@@ -9,14 +9,11 @@ import FilterBar, {
 import OrdersContainer from "@/Presentation/Panel/StockOutboundManaging/OrdersContainer";
 import type { OrdersContainerProps } from "@/Presentation/Panel/StockOutboundManaging/OrdersContainer";
 
-const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
-  [OrderStatus.NEEDPAYMENT]: "نیاز به پرداخت",
-  [OrderStatus.PENDING]: "در انتظار تایید مدیر",
-  [OrderStatus.PAID]: "پرداخت‌شده",
-  [OrderStatus.APPROVED]: "تأیید شده",
-  [OrderStatus.SENT]: "در حال توزیع",
-  [OrderStatus.REJECTED]: "رد شده",
-  [OrderStatus.CANCELLED]: "لغو شده",
+const OUTBOUND_STATUS_LABELS: Record<StockOutboundStatus, string> = {
+  [StockOutboundStatus.PENDING]: "در انتظار تأیید",
+  [StockOutboundStatus.REJECTED]: "رد شده",
+  [StockOutboundStatus.APPROVED]: "تأیید شده",
+  [StockOutboundStatus.ONGOING]: "در حال انجام",
 };
 
 const PRICING_POLICY_LABELS: Record<PricingPolicy, string> = {
@@ -69,9 +66,9 @@ const StockOutboundManagingPage = async ({
   let errorMessage: string | null = null;
 
   try {
-    const result = await new GetActiveOrdersForStockHolderService(
+    const result = await new GetOutboundedOrdersService(
       new HttpServer(),
-    ).GetActive({
+    ).GetOutbounded({
       PeopleGroupId:
         peopleGroupId != null && Number.isFinite(peopleGroupId)
           ? peopleGroupId
@@ -86,9 +83,10 @@ const StockOutboundManagingPage = async ({
 
     orders = result.Orders.map((order) => ({
       orderId: order.Id,
-      requesterName: order.UserFirstName || "—",
+      requesterName:
+        order.PeopleGroupName || order.UserFirstName || "—",
       orderDate: formatIsoDateFa(order.CreatedAt),
-      status: ORDER_STATUS_LABELS[order.Status] ?? String(order.Status),
+      status: OUTBOUND_STATUS_LABELS[order.Status] ?? String(order.Status),
       items: order.Items.map((item) => ({
         productName: item.ProductName || "—",
         productCode: item.ProductCode || String(item.ProductId),
@@ -106,7 +104,7 @@ const StockOutboundManagingPage = async ({
     errorMessage =
       error instanceof Error
         ? error.message
-        : "دریافت سفارش‌های فعال انباردار ناموفق بود.";
+        : "دریافت سفارش‌های دارای حواله خروج ناموفق بود.";
   }
 
   return (
