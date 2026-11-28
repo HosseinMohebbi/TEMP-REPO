@@ -57,6 +57,14 @@ const PAGE_TITLES: Record<
     description:
       "ارزش مرجع هر کالا باید پیش از تأیید و انتشار توسط مدیر سیستم ثبت شود.",
   },
+  "/panel/stockoutbound": {
+    title: "ثبت حواله خروج انبار",
+    description: "مشاهده سفارش‌های فعال و ثبت خروج کالا از انبار",
+  },
+  "/panel/stockoutboundmanaging": {
+    title: "ثبت خروج از انبار",
+    description: "مدیریت و پیگیری حواله‌های خروج انبار",
+  },
 };
 
 const DEFAULT_TITLE = {

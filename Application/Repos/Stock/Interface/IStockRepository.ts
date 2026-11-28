@@ -34,11 +34,16 @@ import { GetProductsListForReceiptResponse } from "@/Application/Repos/Stock/Mod
 import { RevokeStockReceiptResponse } from "@/Application/Repos/Stock/Models/Responses/RevokeStockReceiptResponse";
 import { SoftDeleteStockOutboundItemResponse } from "@/Application/Repos/Stock/Models/Responses/SoftDeleteStockOutboundItemResponse";
 import { GetProductAllStocksAndPositionsResponse } from "@/Application/Repos/Stock/Models/Responses/GetProductAllStocksAndPositionsResponse";
+import { ApproveStockOutboundResponse } from "../Models/Responses/ApproveStockOutboundResponse";
+import { GetOutboundReceiptResponse } from "../Models/Responses/GetOutboundReceiptResponse";
 
 export interface IStockRepository {
   Create: (request: CreateStockRequest) => Promise<CreateStockResponse>;
   GetAll: (request?: GetAllStocksRequest) => Promise<GetAllStocksResponse>;
-  Update: (stockId: number, request: UpdateStockRequest) => Promise<UpdateStockResponse>;
+  Update: (
+    stockId: number,
+    request: UpdateStockRequest,
+  ) => Promise<UpdateStockResponse>;
   CreateKeeper: (
     stockId: number,
     request: CreateStockKeeperRequest,
@@ -94,4 +99,10 @@ export interface IStockRepository {
   GetProductAllStocksAndPositions: (
     productId: number,
   ) => Promise<GetProductAllStocksAndPositionsResponse>;
+  GetOutboundReceipt: (
+    outboundId: number,
+  ) => Promise<GetOutboundReceiptResponse>;
+  ApproveOutbound: (
+    outboundId: number,
+  ) => Promise<ApproveStockOutboundResponse>;
 }

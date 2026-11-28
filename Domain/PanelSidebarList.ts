@@ -137,11 +137,11 @@ const staffSidebarItems: PanelSidebarItem[] = [
         roles: [...ADMIN_ROLES],
       },
       {
-        id: "pick-queue",
+        id: "stockoutboundmanaging",
         title: "ثبت خروج از انبار",
         icon: "file",
-        path: "/panel/pick-queue",
-        roles: [...STAFF_ROLES],
+        path: "/panel/stockoutboundmanaging",
+        roles: [...ADMIN_ROLES],
       },
       {
         id: "dispatch",

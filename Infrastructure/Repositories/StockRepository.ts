@@ -36,6 +36,8 @@ import { GetProductsListForReceiptResponse } from "@/Application/Repos/Stock/Mod
 import { RevokeStockReceiptResponse } from "@/Application/Repos/Stock/Models/Responses/RevokeStockReceiptResponse";
 import { SoftDeleteStockOutboundItemResponse } from "@/Application/Repos/Stock/Models/Responses/SoftDeleteStockOutboundItemResponse";
 import { GetProductAllStocksAndPositionsResponse } from "@/Application/Repos/Stock/Models/Responses/GetProductAllStocksAndPositionsResponse";
+import { ApproveStockOutboundResponse } from "@/Application/Repos/Stock/Models/Responses/ApproveStockOutboundResponse";
+import { GetOutboundReceiptResponse } from "@/Application/Repos/Stock/Models/Responses/GetOutboundReceiptResponse";
 import { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
 import { backendUrl } from "@/Infrastructure/Config/backendUrl";
 
@@ -438,8 +440,46 @@ export class StockRepository implements IStockRepository {
 
     if (!response.ok || !payload.data) {
       throw new Error(
-        payload.errors?.[0] ??
-          "دریافت انبارها و موقعیت‌های محصول ناموفق بود.",
+        payload.errors?.[0] ?? "دریافت انبارها و موقعیت‌های محصول ناموفق بود.",
+      );
+    }
+
+    return payload.data;
+  };
+  GetOutboundReceipt = async (
+    outboundId: number,
+  ): Promise<GetOutboundReceiptResponse> => {
+    const response = await this._http.Fetch(
+      backendUrl(`/api/Stock/getoutboundreceipt/${outboundId}`),
+    );
+    const payload: ApiResponse<GetOutboundReceiptResponse> =
+      await response.json();
+
+    if (!response.ok || !payload.data) {
+      throw new Error(
+        payload.errors?.[0] ?? "دریافت رسید خروج انبار ناموفق بود.",
+      );
+    }
+
+    return payload.data;
+  };
+
+  ApproveOutbound = async (
+    outboundId: number,
+  ): Promise<ApproveStockOutboundResponse> => {
+    const response = await this._http.Fetch(
+      backendUrl(`/api/Stock/approveoutbound/${outboundId}`),
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+      },
+    );
+    const payload: ApiResponse<ApproveStockOutboundResponse> =
+      await response.json();
+
+    if (!response.ok || !payload.data) {
+      throw new Error(
+        payload.errors?.[0] ?? "تأیید نهایی خروج انبار ناموفق بود.",
       );
     }
 

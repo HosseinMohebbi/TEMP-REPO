@@ -98,8 +98,8 @@ export const adminNavItems: AdminNavItem[] = [
       },
       {
         label: "ثبت خروج از انبار",
-        href: "/admin/outbound/exit",
-        roles: [...STAFF_ROLES],
+        href: "/panel/stockoutboundmanaging",
+        roles: [...ADMIN_ROLES],
       },
       {
         label: "رهگیری سفارش‌ها",

@@ -7,6 +7,7 @@ const PAGE_TITLES: Record<string, string> = {
   barcode: "بارکد و لیبل",
   createnewproduct: "تعریف کالای جدید",
   stockoutbound: "ثبت حواله خروج انبار",
+  stockoutboundmanaging: "ثبت خروج از انبار",
   "pick-queue": "ثبت خروج از انبار",
   dispatch: "رهگیری سفارش‌ها",
   "shipment-api": "ثبت کد رهگیری مرسوله‌ها",
