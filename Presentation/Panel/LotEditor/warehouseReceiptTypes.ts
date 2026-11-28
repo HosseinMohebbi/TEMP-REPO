@@ -1,4 +1,15 @@
-import type { ProductUnit } from "@/Application/Domain/Enums/ProductUnit";
+import { ProductUnit } from "@/Application/Domain/Enums/ProductUnit";
+import { getProductUnitLabel } from "@/Domain/Contents/ProductContent";
+
+export const UNIT_OPTIONS = [
+  {
+    id: ProductUnit.HALF_DOZEN,
+    name: getProductUnitLabel(ProductUnit.HALF_DOZEN),
+  },
+  { id: ProductUnit.PACK, name: getProductUnitLabel(ProductUnit.PACK) },
+  { id: ProductUnit.PAIR, name: getProductUnitLabel(ProductUnit.PAIR) },
+  { id: ProductUnit.CARTON, name: getProductUnitLabel(ProductUnit.CARTON) },
+] as const;
 
 export type WarehouseReceiptItem = {
   Id: string;

@@ -42,7 +42,7 @@ const ServiceTariffsContainerItem = ({
             type="button"
             onClick={onEdit}
             className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-sky-50 px-3 py-1.5 text-xs font-medium text-sky-700 transition-colors hover:bg-sky-100"
-            aria-label={`ثبت هزینه جدید برای ${name}"
+            aria-label={`ثبت هزینه جدید برای ${name}`}
           >
             <Pencil className="size-3.5" aria-hidden strokeWidth={1.8} />
             ویرایش

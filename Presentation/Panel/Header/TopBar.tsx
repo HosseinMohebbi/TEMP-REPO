@@ -11,7 +11,7 @@ const TopBar = ({
   userRole = "انباردار",
 }: TopBarProps = {}) => {
   return (
-    <div className="sticky top-0 z-30 flex w-full shrink-0 items-center justify-end gap-4 border-b border-border bg-white px-4 py-3 sm:px-5 lg:px-6">
+    <div className="sticky top-0 z-30 flex w-full shrink-0 items-center justify-between gap-4 border-b border-border bg-white px-4 py-3 sm:px-5 lg:px-6">
       <CurrentPath />
       <UserDetail name={userName} role={userRole} />
     </div>

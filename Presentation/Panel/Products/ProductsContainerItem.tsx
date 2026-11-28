@@ -67,7 +67,7 @@ const ProductsContainerItem = ({
     <div className="panel-table-row w-full">
       <div className="panel-table-col-flex-sm min-w-52 !text-start">
         <Link
-          href={`/panel/products/${id}"
+          href={`/panel/products/${id}`}
           className="flex w-full items-center justify-start gap-2.5 transition-colors hover:text-brand"
         >
           <ProductThumbnail imageFileId={mainImageFileId} name={productName} />
@@ -95,7 +95,7 @@ const ProductsContainerItem = ({
       <div className="panel-table-col-flex-sm">{toPersianDigits(type || "—")}</div>
       <div className="panel-table-col w-36">
         <span
-          className="inline-flex rounded-lg px-2.5 py-1 text-xs font-medium ${
+          className={`inline-flex rounded-lg px-2.5 py-1 text-xs font-medium ${
             status === ProductStatus.PENDING
               ? "bg-amber-50 text-amber-800"
               : status === ProductStatus.APPROVED
@@ -103,7 +103,7 @@ const ProductsContainerItem = ({
                 : status === ProductStatus.REJECTED
                   ? "bg-red-50 text-red-700"
                   : "bg-surface text-muted"
-          }"
+          }`}
         >
           {getProductStatusLabel(status)}
         </span>

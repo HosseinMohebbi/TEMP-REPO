@@ -1,13 +1,15 @@
 "use client";
-import { usePathname } from 'next/navigation';
-import React from 'react'
+
+import { usePathname } from "next/navigation";
+import { getPathLabel } from "./pathLabels";
 
 const CurrentPath = () => {
-    const url = usePathname();
-    console.log(url);
-  return (
-    <div>{url}</div>
-  )
-}
+  const pathname = usePathname();
+  const label = getPathLabel(pathname);
 
-export default CurrentPath
+  return (
+    <div className="truncate text-sm font-medium text-foreground">{label}</div>
+  );
+};
+
+export default CurrentPath;
