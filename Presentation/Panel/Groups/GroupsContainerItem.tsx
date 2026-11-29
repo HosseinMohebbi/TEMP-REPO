@@ -59,14 +59,14 @@ const GroupsContainerItem = ({
             className="peer sr-only"
           />
           <span
-            className="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
+            className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
               isActive ? "bg-brand" : "bg-border"
-            }"
+            }`}
           >
             <span
-              className="absolute top-1 size-4 rounded-full bg-white transition-all ${
+              className={`absolute top-1 size-4 rounded-full bg-white transition-all ${
                 isActive ? "start-6" : "start-1"
-              }"
+              }`}
             />
           </span>
           <span className="text-xs text-muted">
