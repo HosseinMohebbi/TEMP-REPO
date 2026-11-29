@@ -5,7 +5,7 @@ import { Plus } from "lucide-react";
 import type { CreateProductFormData } from "@/Application/Product/DTOs/Input/CreateProductServiceInputDTO";
 import { ProductColorsService } from "@/Application/Attributes/Services/ProductColorsService";
 import { ProductSizeUnitsService } from "@/Application/Attributes/Services/ProductSizeUnitsService";
-import { ProductUnitsService } from "@/Application/Attributes/Services/ProductUnitsService";
+import { GetProductUnitsListService } from "@/Application/Product/Services/GetProductUnitsListService";
 import { GetProviderStocksService } from "@/Application/Stocks/Services/GetProviderStocksService";
 import { GetProductsListForReceiptService } from "@/Application/Stocks/Services/GetProductsListForReceiptService";
 import { GetStockStoragePositionsService } from "@/Application/Stocks/Services/GetStockStoragePositionsService";
@@ -57,12 +57,13 @@ export function WarehouseReceiptItemForm({
   const [isLoadingColors, setIsLoadingColors] = useState(true);
   const [sizeOptions, setSizeOptions] = useState<DropdownOption[]>([]);
   const [isLoadingSizes, setIsLoadingSizes] = useState(true);
-  const [unitOptions, setUnitOptions] = useState<DropdownOption[]>([]);
-  const [isLoadingUnits, setIsLoadingUnits] = useState(true);
+  const [isLoadingUnits, setIsLoadingUnits] = useState(false);
 
   const stockId = Number(getScalar(state.StockId));
   const hasValidStock = Number.isFinite(stockId) && stockId > 0;
   const visibleStorageOptions = hasValidStock ? storageOptions : [];
+  const productId = Number(getScalar(state.ProductId));
+  const hasValidProduct = Number.isFinite(productId) && productId > 0;
 
   useEffect(() => {
     let cancelled = false;
@@ -238,27 +239,37 @@ export function WarehouseReceiptItemForm({
   }, []);
 
   useEffect(() => {
+    if (!hasValidProduct) {
+      setIsLoadingUnits(false);
+      return;
+    }
+
     let cancelled = false;
 
-    const loadUnits = async () => {
+    const loadUnit = async () => {
       setIsLoadingUnits(true);
 
       try {
-        const result = await new ProductUnitsService(new HttpClient()).GetAll();
+        const result = await new GetProductUnitsListService(
+          new HttpClient(),
+        ).GetByProductId(productId);
 
         if (cancelled) {
           return;
         }
 
-        setUnitOptions(
-          result.map((item) => ({
-            id: item.Id,
-            name: item.Name,
-          })),
-        );
+        setter((previous) => ({
+          ...previous,
+          ProductUnit: result.Unit.Id > 0 ? result.Unit.Id : "",
+          ProductUnitName: result.Unit.Name,
+        }));
       } catch {
         if (!cancelled) {
-          setUnitOptions([]);
+          setter((previous) => ({
+            ...previous,
+            ProductUnit: "",
+            ProductUnitName: "",
+          }));
         }
       } finally {
         if (!cancelled) {
@@ -267,12 +278,12 @@ export function WarehouseReceiptItemForm({
       }
     };
 
-    void loadUnits();
+    void loadUnit();
 
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [hasValidProduct, productId, setter]);
 
   useEffect(() => {
     if (!hasValidStock) {
@@ -327,7 +338,6 @@ export function WarehouseReceiptItemForm({
       const nextPositionId = getScalar(next.StoragePositionId);
       const nextColorId = getScalar(next.ColorId);
       const nextSizeUnitId = getScalar(next.SizeUnitId);
-      const nextProductUnitId = getScalar(next.ProductUnit);
 
       const selectedStock = stockOptions.find(
         (stock) => String(stock.id) === nextStockId,
@@ -341,9 +351,6 @@ export function WarehouseReceiptItemForm({
       const selectedSize = sizeOptions.find(
         (size) => String(size.id) === nextSizeUnitId,
       );
-      const selectedUnit = unitOptions.find(
-        (unit) => String(unit.id) === nextProductUnitId,
-      );
 
       return {
         ...next,
@@ -351,7 +358,6 @@ export function WarehouseReceiptItemForm({
         StoragePosition: selectedPosition?.name ?? "",
         ColorName: selectedColor?.name ?? "",
         SizeUnitName: selectedSize?.name ?? "",
-        ProductUnitName: selectedUnit?.name ?? "",
       };
     });
   };
@@ -509,25 +515,19 @@ export function WarehouseReceiptItemForm({
             disabled={isLoadingSizes || sizeOptions.length === 0}
             validationMessage="انتخاب سایز الزامی است."
           />
-          <DropDownField
+          <InputField
             label="واحد"
-            name="ProductUnit"
+            name="ProductUnitName"
             placeholder={
-              isLoadingUnits
-                ? "در حال بارگذاری..."
-                : unitOptions.length === 0
-                  ? "واحدی یافت نشد"
-                  : "انتخاب واحد"
+              !hasValidProduct
+                ? "ابتدا کالا را انتخاب کنید"
+                : isLoadingUnits
+                  ? "در حال بارگذاری..."
+                  : "واحد کالا"
             }
-            options={unitOptions.map((unit) => ({
-              id: unit.id,
-              name: toPersianDigits(unit.name),
-            }))}
             state={state}
             setter={setStateWithLabels}
-            required
-            disabled={isLoadingUnits || unitOptions.length === 0}
-            validationMessage="انتخاب واحد الزامی است."
+            disabled
           />
         </div>
 

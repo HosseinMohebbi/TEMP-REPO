@@ -17,6 +17,7 @@ import { GetProductAllColorsAndSizesResponse } from "@/Application/Repos/Product
 import { GetProductForShopResponse } from "@/Application/Repos/Product/Models/Responses/GetProductForShopResponse";
 import { GetProductProvidersResponse } from "@/Application/Repos/Product/Models/Responses/GetProductProvidersResponse";
 import { GetProductsPricesResponse } from "@/Application/Repos/Product/Models/Responses/GetProductsPricesResponse";
+import { GetProductUnitsListResponse } from "@/Application/Repos/Product/Models/Responses/GetProductUnitsListResponse";
 import { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
 import { backendUrl } from "@/Infrastructure/Config/backendUrl";
 
@@ -130,9 +131,7 @@ export class ProductRepository implements IProductRepository {
       await response.json();
 
     if (!response.ok || !payload.data) {
-      throw new Error(
-        payload.errors?.[0] ?? "دریافت قیمت محصولات ناموفق بود.",
-      );
+      throw new Error(payload.errors?.[0] ?? "دریافت قیمت محصولات ناموفق بود.");
     }
 
     return {
@@ -270,8 +269,7 @@ export class ProductRepository implements IProductRepository {
 
     if (!response.ok || !payload.data) {
       throw new Error(
-        payload.errors?.[0] ??
-          "دریافت لیست موقعیت‌های انبار محصول ناموفق بود.",
+        payload.errors?.[0] ?? "دریافت لیست موقعیت‌های انبار محصول ناموفق بود.",
       );
     }
 
@@ -307,6 +305,22 @@ export class ProductRepository implements IProductRepository {
       throw new Error(
         payload.errors?.[0] ?? "دریافت موجودی قابل فروش ناموفق بود.",
       );
+    }
+
+    return payload.data;
+  };
+
+  GetUnitsList = async (
+    productId: number,
+  ): Promise<GetProductUnitsListResponse> => {
+    const response = await this._http.Fetch(
+      backendUrl(`/api/Product/getunitslist/${productId}`),
+    );
+    const payload: ApiResponse<GetProductUnitsListResponse> =
+      await response.json();
+
+    if (!response.ok || !payload.data) {
+      throw new Error(payload.errors?.[0] ?? "دریافت واحد محصول ناموفق بود.");
     }
 
     return payload.data;

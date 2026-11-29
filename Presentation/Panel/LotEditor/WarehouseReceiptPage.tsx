@@ -74,41 +74,44 @@ export function WarehouseReceiptPage() {
     [],
   );
 
-  const setItemStateWithCascade = (
-    action: SetStateAction<CreateProductFormData>,
-  ) => {
-    setItemState((previous) => {
-      const next = typeof action === "function" ? action(previous) : action;
+  const setItemStateWithCascade = useCallback(
+    (action: SetStateAction<CreateProductFormData>) => {
+      setItemState((previous) => {
+        const next = typeof action === "function" ? action(previous) : action;
 
-      const previousProductId = getScalar(previous.ProductId);
-      const nextProductId = getScalar(next.ProductId);
-      const previousStockId = getScalar(previous.StockId);
-      const nextStockId = getScalar(next.StockId);
+        const previousProductId = getScalar(previous.ProductId);
+        const nextProductId = getScalar(next.ProductId);
+        const previousStockId = getScalar(previous.StockId);
+        const nextStockId = getScalar(next.StockId);
 
-      let result = next;
+        let result = next;
 
-      if (previousProductId !== nextProductId) {
-        const selectedProduct = products.find(
-          (product) => String(product.id) === nextProductId,
-        );
+        if (previousProductId !== nextProductId) {
+          const selectedProduct = products.find(
+            (product) => String(product.id) === nextProductId,
+          );
 
-        result = {
-          ...result,
-          ProductCode: selectedProduct?.code ?? "",
-        };
-      }
+          result = {
+            ...result,
+            ProductCode: selectedProduct?.code ?? "",
+            ProductUnit: "",
+            ProductUnitName: "",
+          };
+        }
 
-      if (previousStockId !== nextStockId) {
-        result = {
-          ...result,
-          StoragePositionId: "",
-          StoragePosition: "",
-        };
-      }
+        if (previousStockId !== nextStockId) {
+          result = {
+            ...result,
+            StoragePositionId: "",
+            StoragePosition: "",
+          };
+        }
 
-      return result;
-    });
-  };
+        return result;
+      });
+    },
+    [products],
+  );
 
   useEffect(() => {
     if (!feedback) {
