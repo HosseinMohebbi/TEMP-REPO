@@ -10,6 +10,7 @@ export const PATH_LABELS: Record<string, string> = {
   "/panel/barcode": "بارکد و لیبل",
   "/panel/createnewproduct": "تعریف کالای جدید",
   "/panel/lot-editor": "ثبت رسید انبار",
+  "/panel/lot-editor/receipt/:id": "ثبت رسید انبار/رسید/:id",
   "/panel/orders": "لیست سفارش‌های ارسالی",
   "/panel/stockoutbound": "ثبت حواله خروج انبار",
   "/panel/stockoutbound/order/:id": "ثبت حواله خروج انبار/جزئیات/:id",

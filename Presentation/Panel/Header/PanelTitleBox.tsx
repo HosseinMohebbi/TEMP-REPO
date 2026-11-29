@@ -83,6 +83,13 @@ function resolveTitle(pathname: string) {
     };
   }
 
+  if (pathname.startsWith("/panel/lot-editor/receipt/")) {
+    return {
+      title: "رسید انبار",
+      description: "خلاصه رسید ثبت‌شده و اقلام دریافتی",
+    };
+  }
+
   return PAGE_TITLES[pathname] ?? DEFAULT_TITLE;
 }
 

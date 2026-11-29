@@ -33,7 +33,7 @@ export class GetAllStocksService implements IGetAllStocksService {
         })),
         Managers: (item.keepers ?? item.managers ?? []).map((keeper) => ({
           Id: keeper.id,
-          Name: keeper.fullName ?? keeper.name ?? "",
+          Name: keeper.fullName?.trim() || keeper.name?.trim() || "یافت نشد",
         })),
       })),
       Page: response.page,

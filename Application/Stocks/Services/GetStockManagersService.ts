@@ -44,10 +44,11 @@ export class GetStockManagersService implements IGetStockManagersService {
       Items: (response.keepers ?? []).map((item) => ({
         Id: item.id,
         UserId: item.userId,
-        UserName: item.userName ?? "",
-        FullName: item.fullName ?? item.userName ?? "",
+        UserName: item.userName?.trim() || "یافت نشد",
+        FullName:
+          item.fullName?.trim() || item.userName?.trim() || "یافت نشد",
         StockId: item.stockId,
-        StockName: item.stockName ?? "",
+        StockName: item.stockName?.trim() || "یافت نشد",
         StartAt: item.startAt,
         EndAt: item.endAt,
         IsActive: isKeeperActive(item.endAt, nowMs),

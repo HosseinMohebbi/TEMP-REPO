@@ -5,6 +5,11 @@ import type { GetOutboundedOrdersServiceInputDTO } from "../DTOs/Inputs/GetOutbo
 import type { GetOutboundedOrdersServiceOutputDTO } from "../DTOs/Outputs/GetOutboundedOrdersServiceOutputDTO";
 import type { IGetOutboundedOrdersService } from "../Interfaces/IGetOutboundedOrdersService";
 
+const orNotFound = (value: string | null | undefined) => {
+  const trimmed = (value ?? "").trim();
+  return trimmed.length > 0 ? trimmed : "یافت نشد";
+};
+
 export class GetOutboundedOrdersService implements IGetOutboundedOrdersService {
   private readonly repo: IRepository;
 
@@ -25,22 +30,24 @@ export class GetOutboundedOrdersService implements IGetOutboundedOrdersService {
     return {
       Orders: (response.orders ?? []).map((order) => ({
         Id: order.id,
-        UserFirstName: order.userFirstName,
+        UserFirstName: orNotFound(order.userFirstName),
         PeopleGroupId: order.peopleGroupId,
-        PeopleGroupName: order.peopleGroupName,
+        PeopleGroupName: orNotFound(order.peopleGroupName),
         CreatedAt: order.createdAt,
         Status: order.status,
         Items: (order.items ?? []).map((item) => ({
           Id: item.id,
           ProductId: item.productId,
-          ProductName: item.productName,
-          ProductCode: item.productCode ?? null,
+          ProductName: orNotFound(item.productName),
+          ProductCode: item.productCode?.trim()
+            ? item.productCode
+            : "یافت نشد",
           ProviderId: item.providerId,
-          ProviderName: item.providerName,
+          ProviderName: orNotFound(item.providerName),
           ColorId: item.colorId,
-          ColorName: item.colorName,
+          ColorName: orNotFound(item.colorName),
           SizeUnitId: item.sizeUnitId,
-          SizeName: item.sizeName,
+          SizeName: orNotFound(item.sizeName),
           Count: item.count,
           OurPrice: item.ourPrice,
           RealPrice: item.realPrice,

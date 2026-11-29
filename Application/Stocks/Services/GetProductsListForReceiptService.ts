@@ -4,6 +4,11 @@ import { Repository } from "@/Infrastructure/Repositories/Repository";
 import type { GetProductsListForReceiptServiceOutputDTO } from "../DTOs/Output/GetProductsListForReceiptServiceOutputDTO";
 import type { IGetProductsListForReceiptService } from "../Interfaces/IGetProductsListForReceiptService";
 
+const orNotFound = (value: string | null | undefined) => {
+  const trimmed = (value ?? "").trim();
+  return trimmed.length > 0 ? trimmed : "یافت نشد";
+};
+
 export class GetProductsListForReceiptService
   implements IGetProductsListForReceiptService
 {
@@ -19,8 +24,8 @@ export class GetProductsListForReceiptService
     return {
       Items: (response.products ?? []).map((item) => ({
         Id: item.id,
-        Name: item.name ?? "",
-        ProductCode: item.productCode ?? "",
+        Name: orNotFound(item.name),
+        ProductCode: orNotFound(item.productCode),
         ProductUnit: item.productUnit,
         ProductUnitCount: item.productUnitCount ?? 0,
       })),

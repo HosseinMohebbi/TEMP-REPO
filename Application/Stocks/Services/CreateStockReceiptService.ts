@@ -81,7 +81,7 @@ export class CreateStockReceiptService implements ICreateStockReceiptService {
         ProviderName: response.providerName ?? null,
         StockName: response.stockName ?? null,
         Products: (response.products ?? []).map((product) => ({
-          ProductName: product.productName ?? "",
+          ProductName: product.productName?.trim() || "یافت نشد",
           Count: product.count ?? 0,
         })),
       };

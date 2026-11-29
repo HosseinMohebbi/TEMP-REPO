@@ -1,15 +1,18 @@
 "use client";
 
 import { useCallback, useEffect, useState, type SetStateAction } from "react";
+import { useRouter } from "next/navigation";
 import { Check } from "lucide-react";
 import type { CreateProductFormData } from "@/Application/Product/DTOs/Input/CreateProductServiceInputDTO";
+import { CreateStockReceiptService } from "@/Application/Stocks/Services/CreateStockReceiptService";
+import { HttpClient } from "@/Infrastructure/Services/HttpClient";
 import { WarehouseReceiptInfoSection } from "./WarehouseReceiptInfoSection";
 import { WarehouseReceiptItemForm } from "./WarehouseReceiptItemForm";
 import { WarehouseReceiptItemsTable } from "./WarehouseReceiptItemsTable";
-import {
-  UNIT_OPTIONS,
-  type WarehouseReceiptItem,
-  type WarehouseReceiptProductOption,
+import type { ProductUnit } from "@/Application/Domain/Enums/ProductUnit";
+import type {
+  WarehouseReceiptItem,
+  WarehouseReceiptProductOption,
 } from "./warehouseReceiptTypes";
 
 const INITIAL_RECEIPT_STATE: CreateProductFormData = {
@@ -24,12 +27,15 @@ const INITIAL_RECEIPT_STATE: CreateProductFormData = {
 const INITIAL_ITEM_STATE: CreateProductFormData = {
   ProductId: "",
   ProductCode: "",
-  StockName: "انبار مرکزی",
-  StoragePosition: "",
+  StockId: "",
+  StoragePositionId: "",
   Quantity: "",
-  UnitId: 1,
-  ReceivedItemCount: "",
-  ReceivedItemCountSecondary: "",
+  SizeUnitId: "",
+  SizeUnitName: "",
+  ProductUnit: "",
+  ProductUnitName: "",
+  ColorId: "",
+  ColorName: "",
   MaxPerOrder: "",
   ItemDescription: "",
 };
@@ -47,6 +53,7 @@ function createItemId() {
 }
 
 export function WarehouseReceiptPage() {
+  const router = useRouter();
   const [receiptState, setReceiptState] = useState<CreateProductFormData>(
     INITIAL_RECEIPT_STATE,
   );
@@ -58,6 +65,7 @@ export function WarehouseReceiptPage() {
   const [feedbackTone, setFeedbackTone] = useState<"error" | "success">(
     "error",
   );
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleProductsChange = useCallback(
     (nextProducts: WarehouseReceiptProductOption[]) => {
@@ -74,19 +82,31 @@ export function WarehouseReceiptPage() {
 
       const previousProductId = getScalar(previous.ProductId);
       const nextProductId = getScalar(next.ProductId);
+      const previousStockId = getScalar(previous.StockId);
+      const nextStockId = getScalar(next.StockId);
 
-      if (previousProductId === nextProductId) {
-        return next;
+      let result = next;
+
+      if (previousProductId !== nextProductId) {
+        const selectedProduct = products.find(
+          (product) => String(product.id) === nextProductId,
+        );
+
+        result = {
+          ...result,
+          ProductCode: selectedProduct?.code ?? "",
+        };
       }
 
-      const selectedProduct = products.find(
-        (product) => String(product.id) === nextProductId,
-      );
+      if (previousStockId !== nextStockId) {
+        result = {
+          ...result,
+          StoragePositionId: "",
+          StoragePosition: "",
+        };
+      }
 
-      return {
-        ...next,
-        ProductCode: selectedProduct?.code ?? "",
-      };
+      return result;
     });
   };
 
@@ -109,25 +129,45 @@ export function WarehouseReceiptPage() {
   const handleAddToTable = () => {
     const productId = Number(getScalar(itemState.ProductId));
     const product = products.find((entry) => entry.id === productId);
-    const unitId = Number(getScalar(itemState.UnitId));
-    const unit = UNIT_OPTIONS.find((entry) => entry.id === unitId);
+    const stockId = Number(getScalar(itemState.StockId));
+    const storagePositionId = Number(getScalar(itemState.StoragePositionId));
+    const colorId = Number(getScalar(itemState.ColorId));
+    const sizeUnitId = Number(getScalar(itemState.SizeUnitId));
+    const productUnit = Number(getScalar(itemState.ProductUnit)) as ProductUnit;
     const quantity = getScalar(itemState.Quantity).trim();
-    const stockName = getScalar(itemState.StockName).trim();
-    const storagePosition = getScalar(itemState.StoragePosition).trim();
-    const receivedItemCount = getScalar(itemState.ReceivedItemCount).trim();
-    const receivedItemCountSecondary = getScalar(
-      itemState.ReceivedItemCountSecondary,
-    ).trim();
 
     if (
       !product ||
-      !unit ||
+      !Number.isFinite(stockId) ||
+      stockId <= 0 ||
+      !Number.isFinite(storagePositionId) ||
+      storagePositionId <= 0 ||
+      !Number.isFinite(colorId) ||
+      colorId <= 0 ||
+      !Number.isFinite(sizeUnitId) ||
+      sizeUnitId <= 0 ||
+      !Number.isFinite(productUnit) ||
+      productUnit <= 0 ||
+      !quantity ||
+      Number(quantity) <= 0
+    ) {
+      setFeedbackTone("error");
+      setFeedback("لطفاً فیلدهای الزامی قلم کالا را تکمیل کنید.");
+      return;
+    }
+
+    const stockName = getScalar(itemState.StockName).trim();
+    const storagePosition = getScalar(itemState.StoragePosition).trim();
+    const colorName = getScalar(itemState.ColorName).trim();
+    const sizeUnitName = getScalar(itemState.SizeUnitName).trim();
+    const productUnitName = getScalar(itemState.ProductUnitName).trim();
+
+    if (
       !stockName ||
       !storagePosition ||
-      !quantity ||
-      Number(quantity) <= 0 ||
-      !receivedItemCount ||
-      !receivedItemCountSecondary
+      !colorName ||
+      !sizeUnitName ||
+      !productUnitName
     ) {
       setFeedbackTone("error");
       setFeedback("لطفاً فیلدهای الزامی قلم کالا را تکمیل کنید.");
@@ -141,13 +181,17 @@ export function WarehouseReceiptPage() {
         ProductId: product.id,
         ProductName: product.name,
         ProductCode: getScalar(itemState.ProductCode) || product.code,
+        StockId: stockId,
         StockName: stockName,
+        StoragePositionId: storagePositionId,
         StoragePosition: storagePosition,
         Quantity: quantity,
-        UnitId: unit.id,
-        UnitName: unit.name,
-        ReceivedItemCount: receivedItemCount,
-        ReceivedItemCountSecondary: receivedItemCountSecondary,
+        ProductUnit: productUnit,
+        ProductUnitName: productUnitName,
+        SizeUnitId: sizeUnitId,
+        SizeUnitName: sizeUnitName,
+        ColorId: colorId,
+        ColorName: colorName,
         MaxPerOrder: getScalar(itemState.MaxPerOrder).trim(),
         Description: getScalar(itemState.ItemDescription).trim(),
       },
@@ -158,12 +202,11 @@ export function WarehouseReceiptPage() {
     resetItemForm();
   };
 
-  const handleFinalSubmit = () => {
+  const handleFinalSubmit = async () => {
     const receiptDate = getScalar(receiptState.ReceiptDate).trim();
-    const receiptNumber = getScalar(receiptState.ReceiptNumber).trim();
-    const supplierId = getScalar(receiptState.SupplierId).trim();
+    const supplierId = Number(getScalar(receiptState.SupplierId).trim());
 
-    if (!receiptDate || !receiptNumber || !supplierId) {
+    if (!receiptDate || !Number.isFinite(supplierId) || supplierId <= 0) {
       setFeedbackTone("error");
       setFeedback("لطفاً اطلاعات الزامی رسید را تکمیل کنید.");
       return;
@@ -175,10 +218,47 @@ export function WarehouseReceiptPage() {
       return;
     }
 
-    setFeedbackTone("success");
-    setFeedback(
-      "فرم آماده است؛ اتصال به API ثبت رسید در مرحله بعد انجام می‌شود.",
-    );
+    setIsSubmitting(true);
+    setFeedback(null);
+
+    try {
+      const result = await new CreateStockReceiptService(
+        new HttpClient(),
+      ).Create({
+        EntryDate: receiptDate,
+        ProviderId: supplierId,
+        DelivererName: getScalar(receiptState.DelivererName).trim(),
+        SessionNumber: getScalar(receiptState.DeliveryMinutesNumber).trim(),
+        Description: getScalar(receiptState.Description).trim() || undefined,
+        Items: items.map((item) => ({
+          ProductId: item.ProductId,
+          StockId: item.StockId,
+          StoragePositionId: item.StoragePositionId,
+          Count: Number(item.Quantity),
+          ProductUnit: item.ProductUnit,
+          ColorId: item.ColorId,
+          SizeUnitId: item.SizeUnitId,
+          Description: item.Description || undefined,
+        })),
+      });
+
+      if (!result.Success || result.ReceiptId == null || result.ReceiptId <= 0) {
+        setFeedbackTone("error");
+        setFeedback(result.Message || "ثبت رسید انبار ناموفق بود.");
+        return;
+      }
+
+      router.push(`/panel/lot-editor/receipt/${result.ReceiptId}`);
+    } catch (submitError) {
+      setFeedbackTone("error");
+      setFeedback(
+        submitError instanceof Error
+          ? submitError.message
+          : "ثبت رسید انبار ناموفق بود.",
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -219,11 +299,14 @@ export function WarehouseReceiptPage() {
       <div className="flex justify-start">
         <button
           type="button"
-          onClick={handleFinalSubmit}
-          className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-brand-dark sm:w-auto"
+          disabled={isSubmitting}
+          onClick={() => {
+            void handleFinalSubmit();
+          }}
+          className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
         >
           <Check className="size-4" aria-hidden strokeWidth={2.2} />
-          ثبت نهایی و ایجاد رسید
+          {isSubmitting ? "در حال ثبت..." : "ثبت نهایی و ایجاد رسید"}
         </button>
       </div>
     </div>

@@ -5,8 +5,15 @@ import type { GetOutboundServiceInputDTO } from "../DTOs/Input/GetOuntboundRecei
 import type { GetOutboundReceiptOutputDTO } from "../DTOs/Output/GetOutboundServiceOutputDTO";
 import type { IGetOutboundReceiptService } from "../Interfaces/IGetOutboundReceiptService";
 
-const fullName = (name: string, lastName: string) =>
-  `${name ?? ""} ${lastName ?? ""}`.trim();
+const orNotFound = (value: string | null | undefined) => {
+  const trimmed = (value ?? "").trim();
+  return trimmed.length > 0 ? trimmed : "یافت نشد";
+};
+
+const fullName = (name: string, lastName: string) => {
+  const value = `${name ?? ""} ${lastName ?? ""}`.trim();
+  return value.length > 0 ? value : "یافت نشد";
+};
 
 export class GetOutboundReceiptService implements IGetOutboundReceiptService {
   private readonly repo: IRepository;
@@ -41,14 +48,14 @@ export class GetOutboundReceiptService implements IGetOutboundReceiptService {
       OutboundId: response.outboundId,
       Items: (response.items ?? []).map((item) => ({
         Id: item.id,
-        ProductName: "",
-        PRoductCode: item.productCode ?? "",
+        ProductName: "یافت نشد",
+        PRoductCode: orNotFound(item.productCode),
         Count: item.count,
-        ColorName: item.color?.name ?? "",
-        SizeName: item.size?.name ?? "",
-        Detail: item.detail ?? "",
-        StockName: item.stock?.name ?? "",
-        Position: item.stock?.position?.name ?? "",
+        ColorName: orNotFound(item.color?.name),
+        SizeName: orNotFound(item.size?.name),
+        Detail: orNotFound(item.detail),
+        StockName: orNotFound(item.stock?.name),
+        Position: orNotFound(item.stock?.position?.name),
       })),
     };
   };

@@ -3,16 +3,23 @@
 import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
 import { Plus } from "lucide-react";
 import type { CreateProductFormData } from "@/Application/Product/DTOs/Input/CreateProductServiceInputDTO";
-import { GetAllProductsService } from "@/Application/Products/Services/GetAllProductsService";
+import { ProductColorsService } from "@/Application/Attributes/Services/ProductColorsService";
+import { ProductSizeUnitsService } from "@/Application/Attributes/Services/ProductSizeUnitsService";
+import { ProductUnitsService } from "@/Application/Attributes/Services/ProductUnitsService";
+import { GetProviderStocksService } from "@/Application/Stocks/Services/GetProviderStocksService";
+import { GetProductsListForReceiptService } from "@/Application/Stocks/Services/GetProductsListForReceiptService";
+import { GetStockStoragePositionsService } from "@/Application/Stocks/Services/GetStockStoragePositionsService";
 import { toPersianDigits } from "@/Application/utils/toPersianDigits";
 import { HttpClient } from "@/Infrastructure/Services/HttpClient";
 import DropDownField from "@/Presentation/Panel/ui/DropDownField";
 import InputField from "@/Presentation/Panel/ui/InputField";
 import TextAreaField from "@/Presentation/Panel/ui/TextAreaField";
-import {
-  UNIT_OPTIONS,
-  type WarehouseReceiptProductOption,
-} from "./warehouseReceiptTypes";
+import type { WarehouseReceiptProductOption } from "./warehouseReceiptTypes";
+
+type DropdownOption = {
+  id: number;
+  name: string;
+};
 
 type WarehouseReceiptItemFormProps = {
   state: CreateProductFormData;
@@ -22,6 +29,14 @@ type WarehouseReceiptItemFormProps = {
   onAddToTable: () => void;
   onStartNewItem: () => void;
 };
+
+function getScalar(value: CreateProductFormData[string] | undefined): string {
+  if (value == null || typeof value === "object") {
+    return "";
+  }
+
+  return String(value);
+}
 
 export function WarehouseReceiptItemForm({
   state,
@@ -33,6 +48,21 @@ export function WarehouseReceiptItemForm({
 }: WarehouseReceiptItemFormProps) {
   const [isLoadingProducts, setIsLoadingProducts] = useState(true);
   const [productsError, setProductsError] = useState<string | null>(null);
+  const [stockOptions, setStockOptions] = useState<DropdownOption[]>([]);
+  const [isLoadingStocks, setIsLoadingStocks] = useState(true);
+  const [stocksError, setStocksError] = useState<string | null>(null);
+  const [storageOptions, setStorageOptions] = useState<DropdownOption[]>([]);
+  const [isLoadingPositions, setIsLoadingPositions] = useState(false);
+  const [colorOptions, setColorOptions] = useState<DropdownOption[]>([]);
+  const [isLoadingColors, setIsLoadingColors] = useState(true);
+  const [sizeOptions, setSizeOptions] = useState<DropdownOption[]>([]);
+  const [isLoadingSizes, setIsLoadingSizes] = useState(true);
+  const [unitOptions, setUnitOptions] = useState<DropdownOption[]>([]);
+  const [isLoadingUnits, setIsLoadingUnits] = useState(true);
+
+  const stockId = Number(getScalar(state.StockId));
+  const hasValidStock = Number.isFinite(stockId) && stockId > 0;
+  const visibleStorageOptions = hasValidStock ? storageOptions : [];
 
   useEffect(() => {
     let cancelled = false;
@@ -42,24 +72,23 @@ export function WarehouseReceiptItemForm({
       setProductsError(null);
 
       try {
-        const result = await new GetAllProductsService(new HttpClient()).GetAll(
-          {
-            Page: 1,
-            PageSize: 100,
-          },
-        );
+        const result = await new GetProductsListForReceiptService(
+          new HttpClient(),
+        ).GetAll();
 
         if (cancelled) {
           return;
         }
 
-        const nextProducts = result.Items.map((item) => ({
-          id: item.Id,
-          name: item.ProductName,
-          code: String(item.Id),
-        }));
-
-        onProductsChange(nextProducts);
+        onProductsChange(
+          result.Items.map((item) => ({
+            id: item.Id,
+            name: item.Name,
+            code: item.ProductCode,
+            productUnit: item.ProductUnit,
+            productUnitCount: item.ProductUnitCount,
+          })),
+        );
       } catch (loadError) {
         if (cancelled) {
           return;
@@ -85,6 +114,248 @@ export function WarehouseReceiptItemForm({
     };
   }, [onProductsChange]);
 
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadStocks = async () => {
+      setIsLoadingStocks(true);
+      setStocksError(null);
+
+      try {
+        const result = await new GetProviderStocksService(
+          new HttpClient(),
+        ).GetAll();
+
+        if (cancelled) {
+          return;
+        }
+
+        setStockOptions(
+          result.Items.map((item) => ({
+            id: item.Id,
+            name: item.Name,
+          })),
+        );
+      } catch (loadError) {
+        if (cancelled) {
+          return;
+        }
+
+        setStockOptions([]);
+        setStocksError(
+          loadError instanceof Error
+            ? loadError.message
+            : "بارگذاری لیست انبارها ناموفق بود.",
+        );
+      } finally {
+        if (!cancelled) {
+          setIsLoadingStocks(false);
+        }
+      }
+    };
+
+    void loadStocks();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadColors = async () => {
+      setIsLoadingColors(true);
+
+      try {
+        const result = await new ProductColorsService(new HttpClient()).GetAll();
+
+        if (cancelled) {
+          return;
+        }
+
+        setColorOptions(
+          result.map((item) => ({
+            id: item.Id,
+            name: item.Name,
+          })),
+        );
+      } catch {
+        if (!cancelled) {
+          setColorOptions([]);
+        }
+      } finally {
+        if (!cancelled) {
+          setIsLoadingColors(false);
+        }
+      }
+    };
+
+    void loadColors();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadSizes = async () => {
+      setIsLoadingSizes(true);
+
+      try {
+        const result = await new ProductSizeUnitsService(
+          new HttpClient(),
+        ).GetAll();
+
+        if (cancelled) {
+          return;
+        }
+
+        setSizeOptions(
+          result.map((item) => ({
+            id: item.Id,
+            name: item.Name,
+          })),
+        );
+      } catch {
+        if (!cancelled) {
+          setSizeOptions([]);
+        }
+      } finally {
+        if (!cancelled) {
+          setIsLoadingSizes(false);
+        }
+      }
+    };
+
+    void loadSizes();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadUnits = async () => {
+      setIsLoadingUnits(true);
+
+      try {
+        const result = await new ProductUnitsService(new HttpClient()).GetAll();
+
+        if (cancelled) {
+          return;
+        }
+
+        setUnitOptions(
+          result.map((item) => ({
+            id: item.Id,
+            name: item.Name,
+          })),
+        );
+      } catch {
+        if (!cancelled) {
+          setUnitOptions([]);
+        }
+      } finally {
+        if (!cancelled) {
+          setIsLoadingUnits(false);
+        }
+      }
+    };
+
+    void loadUnits();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!hasValidStock) {
+      return;
+    }
+
+    let cancelled = false;
+
+    const loadPositions = async () => {
+      setIsLoadingPositions(true);
+
+      try {
+        const result = await new GetStockStoragePositionsService(
+          new HttpClient(),
+        ).GetByStockId(stockId);
+
+        if (cancelled) {
+          return;
+        }
+
+        setStorageOptions(
+          result.Items.map((item) => ({
+            id: item.Id,
+            name: item.Name,
+          })),
+        );
+      } catch {
+        if (!cancelled) {
+          setStorageOptions([]);
+        }
+      } finally {
+        if (!cancelled) {
+          setIsLoadingPositions(false);
+        }
+      }
+    };
+
+    void loadPositions();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [hasValidStock, stockId]);
+
+  const setStateWithLabels: Dispatch<SetStateAction<CreateProductFormData>> = (
+    action,
+  ) => {
+    setter((previous) => {
+      const next = typeof action === "function" ? action(previous) : action;
+
+      const nextStockId = getScalar(next.StockId);
+      const nextPositionId = getScalar(next.StoragePositionId);
+      const nextColorId = getScalar(next.ColorId);
+      const nextSizeUnitId = getScalar(next.SizeUnitId);
+      const nextProductUnitId = getScalar(next.ProductUnit);
+
+      const selectedStock = stockOptions.find(
+        (stock) => String(stock.id) === nextStockId,
+      );
+      const selectedPosition = visibleStorageOptions.find(
+        (position) => String(position.id) === nextPositionId,
+      );
+      const selectedColor = colorOptions.find(
+        (color) => String(color.id) === nextColorId,
+      );
+      const selectedSize = sizeOptions.find(
+        (size) => String(size.id) === nextSizeUnitId,
+      );
+      const selectedUnit = unitOptions.find(
+        (unit) => String(unit.id) === nextProductUnitId,
+      );
+
+      return {
+        ...next,
+        StockName: selectedStock?.name ?? "",
+        StoragePosition: selectedPosition?.name ?? "",
+        ColorName: selectedColor?.name ?? "",
+        SizeUnitName: selectedSize?.name ?? "",
+        ProductUnitName: selectedUnit?.name ?? "",
+      };
+    });
+  };
+
   return (
     <section className="rounded-2xl border border-border bg-white p-4 shadow-sm sm:p-5">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -107,8 +378,14 @@ export function WarehouseReceiptItemForm({
         </p>
       ) : null}
 
+      {stocksError ? (
+        <p className="mb-3 rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">
+          {stocksError}
+        </p>
+      ) : null}
+
       <div className="space-y-3">
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
           <DropDownField
             label="انتخاب کالا"
             name="ProductId"
@@ -120,44 +397,71 @@ export function WarehouseReceiptItemForm({
               name: toPersianDigits(product.name),
             }))}
             state={state}
-            setter={setter}
+            setter={setStateWithLabels}
             required
             disabled={isLoadingProducts || products.length === 0}
             validationMessage="انتخاب کالا الزامی است."
-            className="2xl:col-span-1"
           />
           <InputField
             label="کد کالا"
             name="ProductCode"
             placeholder="کد کالا"
             state={state}
-            setter={setter}
+            setter={setStateWithLabels}
             disabled
           />
-          <InputField
+          <DropDownField
             label="نام انبار"
-            name="StockName"
-            placeholder="نام انبار"
+            name="StockId"
+            placeholder={
+              isLoadingStocks
+                ? "در حال بارگذاری..."
+                : stockOptions.length === 0
+                  ? "انباری یافت نشد"
+                  : "انتخاب انبار"
+            }
+            options={stockOptions.map((stock) => ({
+              id: stock.id,
+              name: toPersianDigits(stock.name),
+            }))}
             state={state}
-            setter={setter}
+            setter={setStateWithLabels}
             required
-            validationMessage="نام انبار الزامی است."
+            disabled={isLoadingStocks || stockOptions.length === 0}
+            validationMessage="انتخاب انبار الزامی است."
           />
-          <InputField
+          <DropDownField
             label="موقعیت انبارش"
-            name="StoragePosition"
-            placeholder="A-03-12"
+            name="StoragePositionId"
+            placeholder={
+              !hasValidStock
+                ? "ابتدا انبار را انتخاب کنید"
+                : isLoadingPositions
+                  ? "در حال بارگذاری..."
+                  : visibleStorageOptions.length === 0
+                    ? "موقعیتی یافت نشد"
+                    : "انتخاب موقعیت انبارش"
+            }
+            options={visibleStorageOptions.map((position) => ({
+              id: position.id,
+              name: toPersianDigits(position.name),
+            }))}
             state={state}
-            setter={setter}
+            setter={setStateWithLabels}
             required
-            validationMessage="موقعیت انبارش الزامی است."
+            disabled={
+              !hasValidStock ||
+              isLoadingPositions ||
+              visibleStorageOptions.length === 0
+            }
+            validationMessage="انتخاب موقعیت انبارش الزامی است."
           />
           <InputField
             label="تعداد"
             name="Quantity"
             placeholder="۰"
             state={state}
-            setter={setter}
+            setter={setStateWithLabels}
             required
             validationMessage="تعداد باید بیشتر از صفر باشد."
             validationFunction={(value) => {
@@ -166,60 +470,82 @@ export function WarehouseReceiptItemForm({
             }}
           />
           <DropDownField
-            label="واحد"
-            name="UnitId"
-            placeholder="انتخاب واحد"
-            options={[...UNIT_OPTIONS]}
+            label="رنگ"
+            name="ColorId"
+            placeholder={
+              isLoadingColors
+                ? "در حال بارگذاری..."
+                : colorOptions.length === 0
+                  ? "رنگی یافت نشد"
+                  : "انتخاب رنگ"
+            }
+            options={colorOptions.map((color) => ({
+              id: color.id,
+              name: toPersianDigits(color.name),
+            }))}
             state={state}
-            setter={setter}
+            setter={setStateWithLabels}
             required
+            disabled={isLoadingColors || colorOptions.length === 0}
+            validationMessage="انتخاب رنگ الزامی است."
+          />
+          <DropDownField
+            label="سایز"
+            name="SizeUnitId"
+            placeholder={
+              isLoadingSizes
+                ? "در حال بارگذاری..."
+                : sizeOptions.length === 0
+                  ? "سایزی یافت نشد"
+                  : "انتخاب سایز"
+            }
+            options={sizeOptions.map((size) => ({
+              id: size.id,
+              name: toPersianDigits(size.name),
+            }))}
+            state={state}
+            setter={setStateWithLabels}
+            required
+            disabled={isLoadingSizes || sizeOptions.length === 0}
+            validationMessage="انتخاب سایز الزامی است."
+          />
+          <DropDownField
+            label="واحد"
+            name="ProductUnit"
+            placeholder={
+              isLoadingUnits
+                ? "در حال بارگذاری..."
+                : unitOptions.length === 0
+                  ? "واحدی یافت نشد"
+                  : "انتخاب واحد"
+            }
+            options={unitOptions.map((unit) => ({
+              id: unit.id,
+              name: toPersianDigits(unit.name),
+            }))}
+            state={state}
+            setter={setStateWithLabels}
+            required
+            disabled={isLoadingUnits || unitOptions.length === 0}
             validationMessage="انتخاب واحد الزامی است."
           />
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          <div className="flex flex-col gap-1.5 sm:col-span-2 xl:col-span-1">
-            <span className="text-sm font-medium text-foreground">
-              تعداد قلم دریافتی
-              <span className="text-red-500"> *</span>
-            </span>
-            <div className="grid grid-cols-2 gap-2 [&_label]:gap-0 [&_label>span:first-child]:hidden">
-              <InputField
-                label="مقدار اول"
-                name="ReceivedItemCount"
-                placeholder="۰"
-                state={state}
-                setter={setter}
-                required
-                validationMessage="الزامی"
-              />
-              <InputField
-                label="مقدار دوم"
-                name="ReceivedItemCountSecondary"
-                placeholder="۰"
-                state={state}
-                setter={setter}
-                required
-                validationMessage="الزامی"
-              />
-            </div>
-          </div>
-
-          <InputField
-            label="سقف تعداد در هر سفارش"
-            name="MaxPerOrder"
-            placeholder="۰"
-            state={state}
-            setter={setter}
-          />
-        </div>
+        <InputField
+          label="سقف تعداد در هر سفارش"
+          name="MaxPerOrder"
+          placeholder="۰"
+          state={state}
+          setter={setStateWithLabels}
+          className="sm:max-w-xs"
+        />
 
         <TextAreaField
           label="توضیحات"
           name="ItemDescription"
           placeholder="توضیحات قلم"
           state={state}
-          setter={setter}
+          setter={setStateWithLabels}
         />
 
         <div className="flex justify-start pt-1">
