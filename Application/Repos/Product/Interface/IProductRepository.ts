@@ -15,6 +15,7 @@ import { GetProductAllColorsAndSizesResponse } from "@/Application/Repos/Product
 import { GetProductForShopResponse } from "@/Application/Repos/Product/Models/Responses/GetProductForShopResponse";
 import { GetProductProvidersResponse } from "@/Application/Repos/Product/Models/Responses/GetProductProvidersResponse";
 import { GetProductsPricesResponse } from "@/Application/Repos/Product/Models/Responses/GetProductsPricesResponse";
+import { GetProductUnitsListResponse } from "@/Application/Repos/Product/Models/Responses/GetProductUnitsListResponse";
 
 export interface IProductRepository {
   Create: (request: CreateProductRequest) => Promise<CreateProductResponse>;
@@ -48,4 +49,5 @@ export interface IProductRepository {
   GetAvailableCount: (
     productId: number,
   ) => Promise<GetProductAvailableCountResponse>;
+  GetUnitsList: (productId: number) => Promise<GetProductUnitsListResponse>;
 }
