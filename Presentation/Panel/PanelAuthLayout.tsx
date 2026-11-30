@@ -22,8 +22,9 @@ const PanelAuthLayout = async ({ children }: PanelAuthLayoutProps) => {
     Payload: payload,
   });
   const roleRoutesService = new RoleRoutesService();
-  const { SidebarRole: sidebarRole } =
-    roleRoutesService.GetSidebarRoleForRoles({ Roles: roles });
+  const { SidebarRole: sidebarRole } = roleRoutesService.GetSidebarRoleForRoles(
+    { Roles: roles },
+  );
   const { PanelPath: panelPath } = roleRoutesService.GetPanelPathForRoles({
     Roles: roles,
   });
@@ -34,14 +35,14 @@ const PanelAuthLayout = async ({ children }: PanelAuthLayoutProps) => {
 
   return (
     <PanelProviders>
-      <div className="flex h-screen overflow-hidden">
+      <div className="flex h-screen w-full max-w-full overflow-hidden">
         <Suspense fallback={<Sidebar role={sidebarRole} userRoles={roles} />}>
           <Sidebar role={sidebarRole} userRoles={roles} />
         </Suspense>
         <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-surface">
           <TopBar />
-          <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
-            <div className="flex flex-col gap-3 p-3 sm:gap-4 sm:p-4 lg:gap-6 lg:p-6">
+          <div className="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden">
+            <div className="flex w-full max-w-full min-w-0 flex-col gap-3 p-3 sm:gap-4 sm:p-4 lg:gap-6 lg:p-6">
               <PanelTitleBox />
               {children}
             </div>
