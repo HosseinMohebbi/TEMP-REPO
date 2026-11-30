@@ -1,12 +1,11 @@
-import { Suspense, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { getJwtPayloadAction } from "@/app/Actions/GetJwtPayloadAction";
 import { JwtService } from "@/Application/Auth/Services/JwtService";
 import { RoleRoutesService } from "@/Application/Auth/Services/RoleRoutesService";
 import PanelProviders from "@/Presentation/Panel/PanelProviders";
+import PanelShell from "@/Presentation/Panel/PanelShell";
 import PanelTitleBox from "@/Presentation/Panel/Header/PanelTitleBox";
-import TopBar from "@/Presentation/Panel/Header/TopBar";
-import Sidebar from "@/Presentation/Panel/Sidebar";
 
 type PanelAuthLayoutProps = {
   children: ReactNode;
@@ -35,20 +34,12 @@ const PanelAuthLayout = async ({ children }: PanelAuthLayoutProps) => {
 
   return (
     <PanelProviders>
-      <div className="flex h-screen w-full max-w-full overflow-hidden">
-        <Suspense fallback={<Sidebar role={sidebarRole} userRoles={roles} />}>
-          <Sidebar role={sidebarRole} userRoles={roles} />
-        </Suspense>
-        <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-surface">
-          <TopBar />
-          <div className="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden">
-            <div className="flex w-full max-w-full min-w-0 flex-col gap-3 p-3 sm:gap-4 sm:p-4 lg:gap-6 lg:p-6">
-              <PanelTitleBox />
-              {children}
-            </div>
-          </div>
-        </main>
-      </div>
+      <PanelShell role={sidebarRole} userRoles={roles}>
+        <div className="flex w-full max-w-full min-w-0 flex-col gap-3 p-3 sm:gap-4 sm:p-4 lg:gap-6 lg:p-6">
+          <PanelTitleBox />
+          {children}
+        </div>
+      </PanelShell>
     </PanelProviders>
   );
 };

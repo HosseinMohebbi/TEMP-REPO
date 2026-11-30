@@ -91,7 +91,7 @@ export function UsersManagementPage() {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="min-w-0 max-w-full space-y-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         <h1 className="text-lg font-bold text-foreground sm:text-xl">
           لیست کاربران
@@ -143,9 +143,12 @@ export function UsersManagementPage() {
         </p>
       ) : null}
 
-      <div className="rounded-2xl border border-border bg-white p-4 shadow-sm sm:p-5">
-        <div className="overflow-x-auto rounded-xl border border-border">
-          <div className="w-full min-w-[60rem]">
+      <div className="min-w-0 max-w-full rounded-2xl border border-border bg-white p-4 shadow-sm sm:p-5">
+        <div
+          dir="ltr"
+          className="max-w-full overflow-x-auto rounded-xl border border-border"
+        >
+          <div dir="rtl" className="w-full lg:min-w-[60rem]">
             <UsersContainerHeader />
             {isLoading ? (
               <p className="px-4 py-8 text-center text-sm text-muted">

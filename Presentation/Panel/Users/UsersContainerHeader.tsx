@@ -1,6 +1,6 @@
 const UsersContainerHeader = () => {
   return (
-    <div className="panel-table-header w-full">
+    <div className="panel-table-header hidden w-full lg:flex">
       <div className="panel-table-col-flex">نام</div>
       <div className="panel-table-col-flex">نام خانوادگی</div>
       <div className="panel-table-col w-36">کد ملی</div>

@@ -1,12 +1,17 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { HeartHandIcon } from "@/Presentation/Svgs/HeartHandIcon";
 
-const Logo = () => {
+type LogoProps = {
+  action?: ReactNode;
+};
+
+const Logo = ({ action }: LogoProps) => {
   return (
-    <div className="mt-0 flex w-full flex-col items-center justify-center border-b border-white/20 pb-5">
+    <div className="mt-0 flex w-full items-center justify-between gap-2 border-b border-white/20 pb-5">
       <Link
         href="/"
-        className="flex w-[95%] cursor-pointer items-center justify-start gap-3 rounded-xl transition-opacity hover:opacity-90"
+        className="flex min-w-0 flex-1 cursor-pointer items-center justify-start gap-3 rounded-xl transition-opacity hover:opacity-90"
         aria-label="بازگشت به صفحه اصلی برسان"
       >
         <span
@@ -24,6 +29,7 @@ const Logo = () => {
           </span>
         </span>
       </Link>
+      {action}
     </div>
   );
 };
