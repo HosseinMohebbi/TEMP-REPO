@@ -1,5 +1,6 @@
 import type { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
 import type { IRepository } from "@/Application/Repos/Interface/IRepositroy";
+import { getErrorMessage } from "@/Application/utils/getApiErrorMessage";
 import { Repository } from "@/Infrastructure/Repositories/Repository";
 import type { UpdateStockStoragePositionServiceInputDTO } from "../DTOs/Input/UpdateStockStoragePositionServiceInputDTO";
 import type { UpdateStockStoragePositionServiceOutputDTO } from "../DTOs/Output/UpdateStockStoragePositionServiceOutputDTO";
@@ -29,10 +30,7 @@ export class UpdateStockStoragePositionService
     } catch (error) {
       return {
         Success: false,
-        Message:
-          error instanceof Error
-            ? error.message
-            : "ویرایش موقعیت انبارش ناموفق بود.",
+        Message: getErrorMessage(error, "ویرایش موقعیت انبارش ناموفق بود."),
       };
     }
   };

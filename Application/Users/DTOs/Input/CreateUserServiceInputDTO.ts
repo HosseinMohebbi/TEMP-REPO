@@ -7,5 +7,4 @@ export interface CreateUserServiceInputDTO {
   ProvinceId: number;
   CityId: number;
   Address: string;
-  PeopleGroupId: number;
 }

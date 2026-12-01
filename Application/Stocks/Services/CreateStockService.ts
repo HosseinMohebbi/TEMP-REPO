@@ -1,5 +1,6 @@
 import type { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
 import type { IRepository } from "@/Application/Repos/Interface/IRepositroy";
+import { getErrorMessage } from "@/Application/utils/getApiErrorMessage";
 import { Repository } from "@/Infrastructure/Repositories/Repository";
 import type { CreateStockServiceInputDTO } from "../DTOs/Input/CreateStockServiceInputDTO";
 import type { CreateStockServiceOutputDTO } from "../DTOs/Output/CreateStockServiceOutputDTO";
@@ -21,6 +22,14 @@ export class CreateStockService implements ICreateStockService {
         address: input.Address,
       });
 
+      if (response?.stockId == null) {
+        return {
+          Success: false,
+          Message: "ثبت انبار ناموفق بود.",
+          StockId: null,
+        };
+      }
+
       return {
         Success: true,
         Message: "انبار با موفقیت ثبت شد.",
@@ -29,8 +38,7 @@ export class CreateStockService implements ICreateStockService {
     } catch (error) {
       return {
         Success: false,
-        Message:
-          error instanceof Error ? error.message : "ثبت انبار ناموفق بود.",
+        Message: getErrorMessage(error, "ثبت انبار ناموفق بود."),
         StockId: null,
       };
     }

@@ -26,7 +26,6 @@ export class CreateUserService implements ICreateUserService {
         provinceId: input.ProvinceId,
         cityId: input.CityId,
         address: input.Address,
-        peopleGroupId: input.PeopleGroupId,
       });
 
       if (response?.id == null) {

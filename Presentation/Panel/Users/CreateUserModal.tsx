@@ -13,8 +13,6 @@ import type { GetCitiesServiceOutputDTO } from "@/Application/Attributes/DTOs/Ou
 import type { GetProvincesServiceOutputDTO } from "@/Application/Attributes/DTOs/Output/GetProvincesServiceOutputDTO";
 import { GetCitiesService } from "@/Application/Attributes/Services/GetCitiesService";
 import { GetProvincesService } from "@/Application/Attributes/Services/GetProvincesService";
-import type { GetAllPeopleGroupsItemServiceOutputDTO } from "@/Application/PeopleGroups/DTOs/Output/GetAllPeopleGroupsServiceOutputDTO";
-import { GetAllPeopleGroupsService } from "@/Application/PeopleGroups/Services/GetAllPeopleGroupsService";
 import type { CreateProductFormData } from "@/Application/Product/DTOs/Input/CreateProductServiceInputDTO";
 import { CreateUserService } from "@/Application/Users/Services/CreateUserService";
 import { toEnglishDigits } from "@/Application/utils/toPersianDigits";
@@ -37,8 +35,7 @@ type FieldName =
   | "Email"
   | "ProvinceId"
   | "CityId"
-  | "Address"
-  | "PeopleGroupId";
+  | "Address";
 
 type FieldErrors = Partial<Record<FieldName, string>>;
 
@@ -51,7 +48,6 @@ const EMPTY_FORM: CreateProductFormData = {
   ProvinceId: "",
   CityId: "",
   Address: "",
-  PeopleGroupId: 2,
 };
 
 function getScalar(value: CreateProductFormData[string] | undefined): string {
@@ -108,14 +104,6 @@ function mapServerErrorToFields(message: string): FieldErrors {
     return { Address: message };
   }
 
-  if (
-    message.includes("گروه") ||
-    normalized.includes("peoplegroup") ||
-    normalized.includes("people group")
-  ) {
-    return { PeopleGroupId: message };
-  }
-
   return {};
 }
 
@@ -139,9 +127,6 @@ export function CreateUserModal({
     [],
   );
   const [cities, setCities] = useState<GetCitiesServiceOutputDTO[]>([]);
-  const [peopleGroups, setPeopleGroups] = useState<
-    GetAllPeopleGroupsItemServiceOutputDTO[]
-  >([]);
 
   const isPasswordVisible = Boolean(createdPassword);
   const provinceId = getNumber(formState.ProvinceId);
@@ -230,36 +215,15 @@ export function CreateUserModal({
 
       try {
         const http = new HttpClient();
-        const [provincesResult, groupsResult] = await Promise.all([
-          new GetProvincesService(http).GetProvinces(),
-          new GetAllPeopleGroupsService(http).GetAll({
-            IsActive: true,
-            Page: 1,
-            PageSize: 100,
-          }),
-        ]);
+        const provincesResult = await new GetProvincesService(
+          http,
+        ).GetProvinces();
 
         if (cancelled) {
           return;
         }
 
         setProvinces(provincesResult);
-        setPeopleGroups(groupsResult.Items);
-
-        const defaultGroup =
-          groupsResult.Items.find(
-            (group) => group.Id === 2,
-          ) ??
-          groupsResult.Items.find(
-            (group) => group.Name.trim() === "گروه همگانی",
-          ) ??
-          groupsResult.Items.find((group) => group.IsPublic) ??
-          groupsResult.Items[0];
-
-        setFormState((current) => ({
-          ...current,
-          PeopleGroupId: defaultGroup?.Id ?? 2,
-        }));
       } catch (loadError) {
         if (!cancelled) {
           setFeedback(
@@ -335,7 +299,6 @@ export function CreateUserModal({
     ).replace(/[\s-]/g, "");
     const address = getScalar(formState.Address).trim();
     const cityId = getNumber(formState.CityId);
-    const peopleGroupId = getNumber(formState.PeopleGroupId);
     const errors: FieldErrors = {};
 
     if (!firstName) {
@@ -360,9 +323,6 @@ export function CreateUserModal({
     }
     if (!address) {
       errors.Address = "این فیلد اجباری می‌باشد";
-    }
-    if (!Number.isFinite(peopleGroupId) || peopleGroupId <= 0) {
-      errors.PeopleGroupId = "این فیلد اجباری می‌باشد";
     }
 
     return errors;
@@ -394,7 +354,6 @@ export function CreateUserModal({
       ProvinceId: provinceId,
       CityId: getNumber(formState.CityId),
       Address: getScalar(formState.Address).trim(),
-      PeopleGroupId: getNumber(formState.PeopleGroupId),
     });
 
     setIsSubmitting(false);
@@ -671,26 +630,6 @@ export function CreateUserModal({
                 {fieldErrors.Address ? (
                   <span className="text-xs text-red-500">
                     {fieldErrors.Address}
-                  </span>
-                ) : null}
-              </div>
-              <div className="flex w-full flex-col gap-1.5 sm:col-span-2">
-                <DropDownField
-                  label="گروه مردمی"
-                  name="PeopleGroupId"
-                  placeholder="انتخاب گروه مردمی"
-                  options={peopleGroups.map((group) => ({
-                    id: group.Id,
-                    name: group.Name,
-                  }))}
-                  state={formState}
-                  setter={setFormStateWithErrorClear}
-                  required
-                  validationMessage="این فیلد اجباری می‌باشد"
-                />
-                {fieldErrors.PeopleGroupId ? (
-                  <span className="text-xs text-red-500">
-                    {fieldErrors.PeopleGroupId}
                   </span>
                 ) : null}
               </div>

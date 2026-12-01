@@ -7,5 +7,5 @@ export interface CreateUserRequest {
   provinceId: number;
   cityId: number;
   address: string;
-  peopleGroupId: number;
+  peopleGroupId?: number | null;
 }
