@@ -6,4 +6,8 @@ export interface UpdateUserServiceInputDTO {
   UserName: string;
   NationalId: string;
   Email?: string;
+  ProvinceId: number;
+  CityId: number;
+  Address: string;
+  PeopleGroupId?: number;
 }

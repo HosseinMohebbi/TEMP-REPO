@@ -23,6 +23,10 @@ export class UpdateUserService implements IUpdateUserService {
         userName: input.UserName,
         nationalId: input.NationalId,
         email: input.Email,
+        provinceId: input.ProvinceId,
+        cityId: input.CityId,
+        address: input.Address,
+        peopleGroupId: input.PeopleGroupId,
       });
 
       return {

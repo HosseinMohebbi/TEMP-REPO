@@ -322,12 +322,18 @@ export function CreateProviderModal({
     setIsSuccess(false);
     setFieldErrors({});
 
+    const discount =
+      pricingPolicy === PricingPolicy.Discount
+        ? Number(getScalar(formState.DiscountPercent).trim())
+        : null;
+
     const result = await new CreateProviderService(new HttpClient()).Create({
       Name: getScalar(formState.Name).trim(),
       ProviderType: getNumber(formState.ProviderType),
       IsActive: getNumber(formState.IsActive) === 1,
       Description: getScalar(formState.Description).trim(),
       PricingPolicy: pricingPolicy,
+      Discount: discount,
       MaxOrdersCount: hasOrderLimit
         ? Number(getScalar(formState.MaxOrdersCount).trim())
         : UnlimitedMaxOrdersCount,

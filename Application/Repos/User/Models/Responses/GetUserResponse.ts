@@ -1,9 +1,14 @@
 export interface GetUserResponse {
-  id: number;
+  userName: string;
   firstName: string;
   lastName: string;
-  nationalId: string;
   phoneNumber: string;
-  userName: string;
-  isActive: boolean;
+  nationalId: string;
+  provinceId: number;
+  provinceName: string;
+  cityId: number;
+  cityName: string;
+  address: string;
+  peopleGroupId?: number | null;
+  peopleGroupName?: string | null;
 }

@@ -22,9 +22,18 @@ export class CreateProviderService implements ICreateProviderService {
         isActive: input.IsActive,
         description: input.Description,
         pricingPolicy: input.PricingPolicy,
+        discount: input.Discount,
         maxOrdersCount: input.MaxOrdersCount,
         users: input.Users,
       });
+
+      if (response?.providerId == null) {
+        return {
+          Success: false,
+          Message: "ثبت تأمین‌کننده / خیر ناموفق بود.",
+          ProviderId: null,
+        };
+      }
 
       return {
         Success: true,

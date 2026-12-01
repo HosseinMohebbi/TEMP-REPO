@@ -7,4 +7,5 @@ export interface UpdateProviderServiceInputDTO {
   PricingPolicy: number;
   Discount: number;
   MaxOrdersCount: number;
+  Users: string[];
 }

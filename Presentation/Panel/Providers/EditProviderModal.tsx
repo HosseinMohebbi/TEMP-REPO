@@ -15,10 +15,11 @@ import {
   ProviderTypeApiNameLabels,
   UnlimitedMaxOrdersCount,
 } from "@/Application/Providers/Constants/ProviderConstants";
-import type { GetProviderUsersItemServiceOutputDTO } from "@/Application/Providers/DTOs/Output/GetProviderUsersServiceOutputDTO";
 import { GetProviderService } from "@/Application/Providers/Services/GetProviderService";
 import { GetProviderUsersService } from "@/Application/Providers/Services/GetProviderUsersService";
 import { UpdateProviderService } from "@/Application/Providers/Services/UpdateProviderService";
+import type { GetAllUsersItemServiceOutputDTO } from "@/Application/Users/DTOs/Output/GetAllUsersServiceOutputDTO";
+import { GetAllUsersService } from "@/Application/Users/Services/GetAllUsersService";
 import { HttpClient } from "@/Infrastructure/Services/HttpClient";
 import DropDownField from "@/Presentation/Panel/ui/DropDownField";
 import InputField from "@/Presentation/Panel/ui/InputField";
@@ -110,8 +111,8 @@ export function EditProviderModal({
   const [formKey, setFormKey] = useState(0);
 
   const [providerTypes, setProviderTypes] = useState<ProviderTypeOption[]>([]);
-  const [assignedUsers, setAssignedUsers] = useState<
-    GetProviderUsersItemServiceOutputDTO[]
+  const [activeUsers, setActiveUsers] = useState<
+    GetAllUsersItemServiceOutputDTO[]
   >([]);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [isSuccess, setIsSuccess] = useState(false);
@@ -174,7 +175,7 @@ export function EditProviderModal({
       setIsSuccess(false);
       setIsSubmitting(false);
       setIsLoadingOptions(true);
-      setAssignedUsers([]);
+      setActiveUsers([]);
       setFormKey((current) => current + 1);
       return;
     }
@@ -185,12 +186,17 @@ export function EditProviderModal({
       try {
         const http = new HttpClient();
 
-        const [types, provider, providerUsers] = await Promise.all([
+        const [types, provider, providerUsers, usersResult] = await Promise.all([
           new GetActivityTypesService(http).GetActivityTypes(),
           // /api/Provider/get/{id}
           new GetProviderService(http).Get({ Id: providerId }),
           // /api/Provider/getusers/{id}
           new GetProviderUsersService(http).GetUsers(providerId),
+          new GetAllUsersService(http).GetAll({
+            IsActive: true,
+            Page: 1,
+            PageSize: 100,
+          }),
         ]);
 
         if (cancelled) {
@@ -207,8 +213,26 @@ export function EditProviderModal({
           provider.MaxOrdersCount > 0 &&
           provider.MaxOrdersCount < UnlimitedMaxOrdersCount;
 
+        const usersById = new Map<number, GetAllUsersItemServiceOutputDTO>();
+        for (const user of usersResult.Items) {
+          usersById.set(user.Id, user);
+        }
+        for (const user of providerUsers.Users) {
+          if (!usersById.has(user.Id)) {
+            usersById.set(user.Id, {
+              Id: user.Id,
+              FirstName: user.Name,
+              LastName: "",
+              NationalId: "",
+              PhoneNumber: "",
+              UserName: user.UserName,
+              IsActive: true,
+            });
+          }
+        }
+
         setProviderTypes(mappedTypes);
-        setAssignedUsers(providerUsers.Users);
+        setActiveUsers(Array.from(usersById.values()));
         setFormState({
           Name: provider.Name ?? "",
           ProviderType: provider.ProviderType,
@@ -253,6 +277,12 @@ export function EditProviderModal({
 
   const pricingPolicy = getNumber(formState.PricingPolicy);
   const hasOrderLimit = getNumber(formState.HasOrderLimit) === 1;
+  const selectedUserIds = Array.isArray(formState.UserIds)
+    ? formState.UserIds.filter(
+        (value): value is number =>
+          typeof value === "number" && Number.isFinite(value),
+      )
+    : [];
 
   const validateForm = (): FieldErrors => {
     const errors: FieldErrors = {};
@@ -298,6 +328,10 @@ export function EditProviderModal({
       }
     }
 
+    if (selectedUserIds.length === 0) {
+      errors.UserIds = "حداقل یک کاربر برای تأمین‌کننده انتخاب کنید.";
+    }
+
     return errors;
   };
 
@@ -308,6 +342,21 @@ export function EditProviderModal({
       setFormKey((current) => current + 1);
       setFeedback(null);
       setIsSuccess(false);
+      return;
+    }
+
+    const selectedUserNames = selectedUserIds
+      .map(
+        (userId) =>
+          activeUsers.find((user) => user.Id === userId)?.UserName?.trim() ??
+          "",
+      )
+      .filter(Boolean);
+
+    if (selectedUserNames.length === 0) {
+      setFieldErrors({
+        UserIds: "حداقل یک کاربر برای تأمین‌کننده انتخاب کنید.",
+      });
       return;
     }
 
@@ -332,6 +381,7 @@ export function EditProviderModal({
       MaxOrdersCount: hasOrderLimit
         ? Number(getScalar(formState.MaxOrdersCount).trim())
         : UnlimitedMaxOrdersCount,
+      Users: selectedUserNames,
     });
 
     setIsSubmitting(false);
@@ -557,15 +607,21 @@ export function EditProviderModal({
                 <MultiSelectDropDown
                   label="کاربران تأمین‌کننده"
                   name="UserIds"
-                  placeholder="کاربری برای این تأمین‌کننده ثبت نشده است"
-                  options={assignedUsers.map((user) => ({
+                  placeholder="یک یا چند کاربر فعال انتخاب کنید"
+                  options={activeUsers.map((user) => ({
                     id: user.Id,
-                    name: `${user.Name} (${user.UserName})`,
+                    name: `${user.FirstName} ${user.LastName} (${user.UserName})`.trim(),
                   }))}
                   state={formState}
                   setter={setFormStateWithErrorClear}
-                  disabled
+                  required
+                  validationMessage="حداقل یک کاربر برای تأمین‌کننده انتخاب کنید."
                 />
+                {fieldErrors.UserIds ? (
+                  <span className="text-xs text-red-500">
+                    {fieldErrors.UserIds}
+                  </span>
+                ) : null}
               </div>
             </div>
 

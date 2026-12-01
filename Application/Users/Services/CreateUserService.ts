@@ -1,5 +1,6 @@
 import type { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
 import type { IRepository } from "@/Application/Repos/Interface/IRepositroy";
+import { getErrorMessage } from "@/Application/utils/getApiErrorMessage";
 import { Repository } from "@/Infrastructure/Repositories/Repository";
 import type { CreateUserServiceInputDTO } from "../DTOs/Input/CreateUserServiceInputDTO";
 import type { CreateUserServiceOutputDTO } from "../DTOs/Output/CreateUserServiceOutputDTO";
@@ -28,17 +29,25 @@ export class CreateUserService implements ICreateUserService {
         peopleGroupId: input.PeopleGroupId,
       });
 
+      if (response?.id == null) {
+        return {
+          Success: false,
+          Message: "ایجاد کاربر ناموفق بود.",
+          Id: null,
+          Password: null,
+        };
+      }
+
       return {
         Success: true,
         Message: "کاربر با موفقیت ایجاد شد.",
         Id: response.id,
-        Password: response.password,
+        Password: response.password ?? null,
       };
     } catch (error) {
       return {
         Success: false,
-        Message:
-          error instanceof Error ? error.message : "ایجاد کاربر ناموفق بود.",
+        Message: getErrorMessage(error, "ایجاد کاربر ناموفق بود."),
         Id: null,
         Password: null,
       };
