@@ -7,7 +7,7 @@ export interface UpdateProviderRequest {
   isActive: boolean;
   description: string;
   pricingPolicy: PricingPolicy;
-  discount: number;
+  discount?: number | null;
   maxOrdersCount: number;
   users: string[];
 }

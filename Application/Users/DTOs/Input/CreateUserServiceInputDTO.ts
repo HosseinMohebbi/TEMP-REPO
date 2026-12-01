@@ -7,4 +7,6 @@ export interface CreateUserServiceInputDTO {
   ProvinceId: number;
   CityId: number;
   Address: string;
+  /** اختیاری؛ در صورت عدم ارسال، کاربر به هیچ گروه مردمی متصل نمی‌شود. */
+  PeopleGroupId?: number | null;
 }

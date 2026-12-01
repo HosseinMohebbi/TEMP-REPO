@@ -14,6 +14,7 @@ import { GetProviderUsersResponse } from "@/Application/Repos/Provider/Models/Re
 import { UpdateProviderResponse } from "@/Application/Repos/Provider/Models/Responses/UpdateProviderResponse";
 import { SoftDeleteProviderResponse } from "@/Application/Repos/Provider/Models/Responses/SoftDeleteProviderResponse";
 import { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
+import { getApiErrorMessage } from "@/Application/utils/getApiErrorMessage";
 import { backendUrl } from "@/Infrastructure/Config/backendUrl";
 
 export class ProviderRepository implements IProviderRepository {
@@ -55,17 +56,34 @@ export class ProviderRepository implements IProviderRepository {
         body: JSON.stringify(request),
       },
     );
-    const payload: ApiResponse<UpdateProviderResponse | null> =
-      await response.json();
 
-    if (!response.ok || (payload.errors && payload.errors.length > 0)) {
+    let payload: unknown = null;
+    try {
+      payload = await response.json();
+    } catch {
+      throw new Error("ویرایش تأمین‌کننده ناموفق بود.");
+    }
+
+    const record =
+      payload !== null && typeof payload === "object"
+        ? (payload as Record<string, unknown>)
+        : null;
+    const data = (record?.data ?? record?.Data ?? null) as
+      | UpdateProviderResponse
+      | null;
+
+    if (!response.ok || !data) {
       throw new Error(
-        payload.errors?.[0] ?? "ویرایش تأمین‌کننده ناموفق بود.",
+        getApiErrorMessage(payload, "ویرایش تأمین‌کننده ناموفق بود."),
       );
     }
 
     return {
-      providerId: payload.data?.providerId ?? id,
+      providerId: data.providerId ?? id,
+      users: (data.users ?? []).map((user) => ({
+        id: user.id,
+        name: user.name ?? "",
+      })),
     };
   };
 

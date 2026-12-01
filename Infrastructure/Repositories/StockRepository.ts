@@ -399,12 +399,48 @@ export class StockRepository implements IStockRepository {
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(request),
+        body: JSON.stringify({
+          barcodeCode: request.barcodeCode,
+          receiptId: request.receiptId,
+          count: request.count,
+          storagePositionId: request.storagePositionId,
+        }),
       },
     );
-    const payload: ApiResponse<CheckProductWithBarcodeResponse> =
-      await response.json();
-    return payload.data;
+
+    let payload: unknown = null;
+    try {
+      payload = await response.json();
+    } catch {
+      throw new Error("بررسی محصول با بارکد ناموفق بود.");
+    }
+
+    const record =
+      payload !== null && typeof payload === "object"
+        ? (payload as Record<string, unknown>)
+        : null;
+    const data = (record?.data ?? record?.Data ?? null) as
+      | CheckProductWithBarcodeResponse
+      | null;
+
+    if (!response.ok || !data) {
+      throw new Error(
+        getApiErrorMessage(payload, "بررسی محصول با بارکد ناموفق بود."),
+      );
+    }
+
+    return {
+      receiptItemId: data.receiptItemId,
+      receiptId: data.receiptId,
+      productId: data.productId,
+      productName: data.productName ?? "",
+      productCode: data.productCode ?? null,
+      barcodeCode: data.barcodeCode ?? request.barcodeCode,
+      storagePositionId: data.storagePositionId,
+      count: data.count,
+      isApproved: Boolean(data.isApproved),
+      receiptStatus: data.receiptStatus,
+    };
   };
 
   AddProductToOutbound = async (

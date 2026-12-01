@@ -31,6 +31,10 @@ export class UpdateProviderService implements IUpdateProviderService {
         Success: true,
         Message: "تأمین‌کننده / خیر با موفقیت ویرایش شد.",
         ProviderId: response.providerId ?? input.Id,
+        Users: (response.users ?? []).map((user) => ({
+          Id: user.id,
+          Name: user.name,
+        })),
       };
     } catch (error) {
       return {
@@ -40,6 +44,7 @@ export class UpdateProviderService implements IUpdateProviderService {
             ? error.message
             : "ویرایش تأمین‌کننده / خیر ناموفق بود.",
         ProviderId: null,
+        Users: [],
       };
     }
   };

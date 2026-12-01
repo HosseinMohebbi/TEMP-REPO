@@ -13,9 +13,11 @@ import { UpdateProductBrandRequest } from "@/Application/Repos/Attributes/Models
 import { UpdateProductColorRequest } from "@/Application/Repos/Attributes/Models/Requests/UpdateProductColorRequest";
 import { UpdateProductMaterialRequest } from "@/Application/Repos/Attributes/Models/Requests/UpdateProductMaterialRequest";
 import { UpdateProductSubCategoryRequest } from "@/Application/Repos/Attributes/Models/Requests/UpdateProductSubCategoryRequest";
+import { AddAllMaterialsToSubCategoryResponse } from "@/Application/Repos/Attributes/Models/Responses/AddAllMaterialsToSubCategoryResponse";
 import { CreateCategoryResponse } from "@/Application/Repos/Attributes/Models/Responses/CreateCategoryResponse";
 import { CreateNewPriceForServiceCostCategoryResponse } from "@/Application/Repos/Attributes/Models/Responses/CreateNewPriceForServiceCostCategoryResponse";
 import { CreateProductMainCategoryResponse } from "@/Application/Repos/Attributes/Models/Responses/CreateProductMainCategoryResponse";
+import { CreateProductSubCategoryResponse } from "@/Application/Repos/Attributes/Models/Responses/CreateProductSubCategoryResponse";
 import { CreateProductUnitResponse } from "@/Application/Repos/Attributes/Models/Responses/CreateProductUnitResponse";
 import { GetCategoriesResponse } from "@/Application/Repos/Attributes/Models/Responses/GetCategoriesResponse";
 import { GetProductBrandsResponse } from "@/Application/Repos/Attributes/Models/Responses/GetProductBrandsResponse";
@@ -194,16 +196,22 @@ export class AttributesRepository implements IAttributesRepository {
 
   CreateProductSubCategory = async (
     request: CreateProductSubCategoryRequest,
-  ): Promise<void> => {
+  ): Promise<CreateProductSubCategoryResponse> => {
     const response = await this._http.Fetch(
       `${backendUrl("/api/Attributes/createproductsubcategory")}`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(request),
+        body: JSON.stringify({
+          productSubCategoryName: request.productSubCategoryName,
+          code: request.code,
+          imageFileId: request.imageFileId,
+          productCategoryId: request.productCategoryId,
+          importAllMaterials: request.importAllMaterials ?? false,
+        }),
       },
     );
-    await this.readPayload(response, "ثبت زیردسته ناموفق بود.");
+    return this.readPayload(response, "ثبت زیردسته ناموفق بود.");
   };
 
   UpdateProductSubCategory = async (
@@ -297,6 +305,24 @@ export class AttributesRepository implements IAttributesRepository {
       },
     );
     await this.readPayload(response, "ویرایش ماده ناموفق بود.");
+  };
+
+  AddAllMaterialsToSubCategory = async (
+    subCategoryId: number,
+  ): Promise<AddAllMaterialsToSubCategoryResponse> => {
+    const response = await this._http.Fetch(
+      `${backendUrl(
+        `/api/Attributes/addallmaterialstosubcategory/${subCategoryId}`,
+      )}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+      },
+    );
+    return this.readPayload(
+      response,
+      "افزودن تمام جنس‌ها به زیردسته ناموفق بود.",
+    );
   };
 
   GetServiceCostCategories = async (): Promise<

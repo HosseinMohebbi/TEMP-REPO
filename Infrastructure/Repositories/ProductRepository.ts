@@ -19,6 +19,7 @@ import { GetProductProvidersResponse } from "@/Application/Repos/Product/Models/
 import { GetProductsPricesResponse } from "@/Application/Repos/Product/Models/Responses/GetProductsPricesResponse";
 import { GetProductUnitsListResponse } from "@/Application/Repos/Product/Models/Responses/GetProductUnitsListResponse";
 import { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
+import { getApiErrorMessage } from "@/Application/utils/getApiErrorMessage";
 import { backendUrl } from "@/Infrastructure/Config/backendUrl";
 
 export class ProductRepository implements IProductRepository {
@@ -238,21 +239,45 @@ export class ProductRepository implements IProductRepository {
   GetStocksList = async (
     productBarcode: string,
   ): Promise<GetProductStocksListResponse> => {
+    const scannedCode = productBarcode.trim();
     const response = await this._http.Fetch(
       backendUrl(
-        `/api/Product/getstockslist/${encodeURIComponent(productBarcode)}`,
+        `/api/Product/getstockslist/${encodeURIComponent(scannedCode)}`,
       ),
     );
-    const payload: ApiResponse<GetProductStocksListResponse> =
-      await response.json();
 
-    if (!response.ok || !payload.data) {
+    let payload: unknown = null;
+    try {
+      payload = await response.json();
+    } catch {
+      throw new Error("دریافت لیست انبارهای محصول ناموفق بود.");
+    }
+
+    const record =
+      payload !== null && typeof payload === "object"
+        ? (payload as Record<string, unknown>)
+        : null;
+    const data = (record?.data ?? record?.Data ?? null) as
+      | GetProductStocksListResponse
+      | null;
+
+    if (!response.ok || !data) {
       throw new Error(
-        payload.errors?.[0] ?? "دریافت لیست انبارهای محصول ناموفق بود.",
+        getApiErrorMessage(payload, "دریافت لیست انبارهای محصول ناموفق بود."),
       );
     }
 
-    return payload.data;
+    return {
+      productId: data.productId,
+      productName: data.productName ?? "",
+      productCode: data.productCode ?? null,
+      stocks: (data.stocks ?? []).map((stock) => ({
+        stockId: stock.stockId,
+        stockName: stock.stockName ?? "",
+        address: stock.address ?? "",
+        count: stock.count ?? 0,
+      })),
+    };
   };
 
   GetStockStoragePositionsList = async (
