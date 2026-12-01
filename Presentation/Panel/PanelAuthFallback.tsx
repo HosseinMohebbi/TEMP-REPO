@@ -1,10 +1,13 @@
 const PanelAuthFallback = () => {
   return (
-    <div className="flex min-h-screen">
-      <aside className="h-screen w-[22.5rem] shrink-0 bg-brand" />
-      <main className="min-h-0 min-w-0 flex-1 bg-surface">
+    <div
+      dir="rtl"
+      className="grid h-screen w-full max-w-full grid-cols-1 overflow-hidden sm:grid-cols-[22.5rem_minmax(0,1fr)]"
+    >
+      <div className="hidden min-w-0 bg-brand sm:block" />
+      <main className="min-h-0 min-w-0 overflow-hidden bg-surface">
         <div className="h-14 border-b border-border bg-white" />
-        <div className="p-3 sm:p-4 lg:p-6">
+        <div className="min-h-0 min-w-0 overflow-x-hidden p-3 sm:p-4 lg:p-6">
           <div className="h-28 animate-pulse rounded-2xl bg-brand/20" />
         </div>
       </main>

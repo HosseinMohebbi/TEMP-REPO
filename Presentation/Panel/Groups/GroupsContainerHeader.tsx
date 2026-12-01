@@ -8,7 +8,7 @@ const GroupsContainerHeader = () => {
       <div className="panel-table-col w-36">شماره مسئول</div>
       <div className="panel-table-col-flex-sm min-w-44">تأمین‌کننده‌ها</div>
       <div className="panel-table-col w-36">وضعیت</div>
-      <div className="panel-table-col-flex-sm min-w-52">عملیات</div>
+      <div className="panel-table-col-flex-sm min-w-80">عملیات</div>
     </div>
   );
 };

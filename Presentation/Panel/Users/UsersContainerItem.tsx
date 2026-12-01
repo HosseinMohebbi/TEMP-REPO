@@ -26,8 +26,88 @@ const UsersContainerItem = ({
   onEdit,
   onChangePassword,
 }: UsersContainerItemProps) => {
+  const fullName = `${firstName} ${lastName}`.trim();
+
   return (
-    <div className="panel-table-row w-full">
+    <>
+    <article className="space-y-3 border-b border-border p-3 last:border-b-0 lg:hidden">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0 text-start">
+          <p className="truncate font-medium text-foreground">
+            {toPersianDigits(fullName)}
+          </p>
+          <p className="truncate text-sm text-muted">
+            {toPersianDigits(userName)}
+          </p>
+        </div>
+        <label className="inline-flex shrink-0 cursor-pointer items-center gap-2">
+          <input
+            type="checkbox"
+            role="switch"
+            checked={isActive}
+            disabled={isToggling}
+            onChange={onToggleStatus}
+            className="peer sr-only"
+          />
+          <span
+            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
+              isActive ? "bg-brand" : "bg-border"
+            }`}
+          >
+            <span
+              className={`absolute top-1 size-4 rounded-full bg-white transition-all ${
+                isActive ? "start-6" : "start-1"
+              }`}
+            />
+          </span>
+          <span className="text-xs text-muted">
+            {isActive ? "فعال" : "غیرفعال"}
+          </span>
+        </label>
+      </div>
+      <dl className="grid grid-cols-2 gap-3 text-sm">
+        <div className="min-w-0 text-start">
+          <dt className="text-xs text-muted">کد ملی</dt>
+          <dd className="mt-0.5 truncate text-foreground">
+            {toPersianDigits(nationalId)}
+          </dd>
+        </div>
+        <div className="min-w-0 text-start">
+          <dt className="text-xs text-muted">شماره تماس</dt>
+          <dd className="mt-0.5 truncate text-foreground">
+            {toPersianDigits(phoneNumber)}
+          </dd>
+        </div>
+      </dl>
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={onChangePassword}
+          title="تغییر رمز عبور"
+          aria-label="تغییر رمز عبور"
+          className="inline-flex cursor-pointer items-center justify-center rounded-lg bg-amber-50 p-2 text-amber-700 transition-colors hover:bg-amber-100"
+        >
+          <KeyRound className="size-3.5" aria-hidden strokeWidth={1.8} />
+        </button>
+        <button
+          type="button"
+          onClick={onEdit}
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-sky-50 px-3 py-1.5 text-xs font-medium text-sky-700 transition-colors hover:bg-sky-100"
+        >
+          <Pencil className="size-3.5" aria-hidden strokeWidth={1.8} />
+          ویرایش
+        </button>
+        <button
+          type="button"
+          disabled
+          className="inline-flex items-center gap-1.5 rounded-lg bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700 opacity-50"
+        >
+          <Trash2 className="size-3.5" aria-hidden strokeWidth={1.8} />
+          حذف
+        </button>
+      </div>
+    </article>
+    <div className="panel-table-row hidden w-full lg:flex">
       <div className="panel-table-col-flex font-medium">
         {toPersianDigits(firstName)}
       </div>
@@ -91,6 +171,7 @@ const UsersContainerItem = ({
         </div>
       </div>
     </div>
+    </>
   );
 };
 
