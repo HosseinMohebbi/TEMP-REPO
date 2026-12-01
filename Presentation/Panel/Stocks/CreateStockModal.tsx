@@ -10,7 +10,11 @@ import {
 import { X } from "lucide-react";
 import type { CreateProductFormData } from "@/Application/Product/DTOs/Input/CreateProductServiceInputDTO";
 import { CreateStockService } from "@/Application/Stocks/Services/CreateStockService";
+import type { GetAllUsersItemServiceOutputDTO } from "@/Application/Users/DTOs/Output/GetAllUsersServiceOutputDTO";
+import { GetAllUsersService } from "@/Application/Users/Services/GetAllUsersService";
+import { toPersianDigits } from "@/Application/utils/toPersianDigits";
 import { HttpClient } from "@/Infrastructure/Services/HttpClient";
+import DropDownField from "@/Presentation/Panel/ui/DropDownField";
 import InputField from "@/Presentation/Panel/ui/InputField";
 import TextAreaField from "@/Presentation/Panel/ui/TextAreaField";
 
@@ -20,12 +24,13 @@ type CreateStockModalProps = {
   onCreated: () => void;
 };
 
-type FieldName = "Name" | "Address";
+type FieldName = "Name" | "Address" | "ManagerUserId";
 type FieldErrors = Partial<Record<FieldName, string>>;
 
 const EMPTY_FORM: CreateProductFormData = {
   Name: "",
   Address: "",
+  ManagerUserId: "",
 };
 
 function getScalar(value: CreateProductFormData[string] | undefined): string {
@@ -43,10 +48,14 @@ export function CreateStockModal({
 }: CreateStockModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const [formState, setFormState] = useState<CreateProductFormData>(EMPTY_FORM);
+  const [activeUsers, setActiveUsers] = useState<
+    GetAllUsersItemServiceOutputDTO[]
+  >([]);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [feedback, setFeedback] = useState<string | null>(null);
   const [isSuccess, setIsSuccess] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isLoadingUsers, setIsLoadingUsers] = useState(false);
   const [formKey, setFormKey] = useState(0);
 
   const setFormStateWithErrorClear: Dispatch<
@@ -100,12 +109,45 @@ export function CreateStockModal({
   useEffect(() => {
     if (!isOpen) {
       setFormState(EMPTY_FORM);
+      setActiveUsers([]);
       setFieldErrors({});
       setFeedback(null);
       setIsSuccess(false);
       setIsSubmitting(false);
+      setIsLoadingUsers(false);
       setFormKey((current) => current + 1);
+      return;
     }
+
+    let cancelled = false;
+
+    const loadUsers = async () => {
+      setIsLoadingUsers(true);
+      try {
+        const result = await new GetAllUsersService(new HttpClient()).GetAll({
+          IsActive: true,
+          Page: 1,
+          PageSize: 200,
+        });
+        if (!cancelled) {
+          setActiveUsers(result.Items);
+        }
+      } catch {
+        if (!cancelled) {
+          setActiveUsers([]);
+        }
+      } finally {
+        if (!cancelled) {
+          setIsLoadingUsers(false);
+        }
+      }
+    };
+
+    void loadUsers();
+
+    return () => {
+      cancelled = true;
+    };
   }, [isOpen]);
 
   if (!isOpen) {
@@ -120,6 +162,9 @@ export function CreateStockModal({
     }
     if (!getScalar(formState.Address).trim()) {
       errors.Address = "این فیلد اجباری می‌باشد";
+    }
+    if (!getScalar(formState.ManagerUserId).trim()) {
+      errors.ManagerUserId = "این فیلد اجباری می‌باشد";
     }
 
     return errors;
@@ -143,6 +188,7 @@ export function CreateStockModal({
     const result = await new CreateStockService(new HttpClient()).Create({
       Name: getScalar(formState.Name).trim(),
       Address: getScalar(formState.Address).trim(),
+      ManagerUserId: Number(getScalar(formState.ManagerUserId)),
     });
 
     setIsSubmitting(false);
@@ -227,6 +273,32 @@ export function CreateStockModal({
               {fieldErrors.Address ? (
                 <span className="text-xs text-red-500">
                   {fieldErrors.Address}
+                </span>
+              ) : null}
+            </div>
+
+            <div className="flex w-full flex-col gap-1.5">
+              <DropDownField
+                label="مدیر انبار"
+                name="ManagerUserId"
+                placeholder={
+                  isLoadingUsers ? "در حال بارگذاری..." : "انتخاب کاربر فعال"
+                }
+                options={activeUsers.map((user) => ({
+                  id: user.Id,
+                  name: toPersianDigits(
+                    `${user.FirstName} ${user.LastName}`.trim(),
+                  ),
+                }))}
+                state={formState}
+                setter={setFormStateWithErrorClear}
+                required
+                disabled={isLoadingUsers}
+                validationMessage="این فیلد اجباری می‌باشد"
+              />
+              {fieldErrors.ManagerUserId ? (
+                <span className="text-xs text-red-500">
+                  {fieldErrors.ManagerUserId}
                 </span>
               ) : null}
             </div>

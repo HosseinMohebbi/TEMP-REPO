@@ -305,6 +305,7 @@ export function StocksManagementPage() {
         stockId={editingStock?.Id ?? null}
         initialName={editingStock?.Name ?? ""}
         initialAddress={editingStock?.Address ?? ""}
+        initialManagerUserId={editingStock?.ManagerUserId ?? null}
         onClose={() => setEditingStock(null)}
         onUpdated={() => {
           setStatusMessage("اطلاعات انبار با موفقیت به‌روزرسانی شد.");

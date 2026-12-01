@@ -12,6 +12,7 @@ export interface GetAllStocksItemServiceOutputDTO {
   Id: number;
   Name: string;
   Address: string;
+  ManagerUserId: number | null;
   StoragePositions: GetAllStocksStoragePositionItemServiceOutputDTO[];
   Managers: GetAllStocksManagerItemServiceOutputDTO[];
 }

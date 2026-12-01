@@ -19,6 +19,7 @@ export class UpdateStockService implements IUpdateStockService {
       await this.repo.Stock.Update(input.Id, {
         name: input.Name,
         address: input.Address,
+        managerUserId: input.ManagerUserId,
       });
 
       return {

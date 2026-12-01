@@ -20,6 +20,7 @@ export class CreateStockService implements ICreateStockService {
       const response = await this.repo.Stock.Create({
         name: input.Name,
         address: input.Address,
+        managerUserId: input.ManagerUserId,
       });
 
       if (response?.stockId == null) {
