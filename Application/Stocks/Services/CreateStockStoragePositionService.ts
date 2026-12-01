@@ -25,6 +25,14 @@ export class CreateStockStoragePositionService
         },
       );
 
+      if (response == null || response.storagePositionId == null) {
+        return {
+          Success: false,
+          Message: "این موقعیت انبارش قبلا تعریف شده است",
+          StoragePositionId: null,
+        };
+      }
+
       return {
         Success: true,
         Message: "موقعیت انبارش با موفقیت ثبت شد.",

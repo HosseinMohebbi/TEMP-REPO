@@ -170,6 +170,13 @@ export class StockRepository implements IStockRepository {
     );
     const payload: ApiResponse<CreateStockStoragePositionResponse> =
       await response.json();
+
+    if (!response.ok || payload.data == null) {
+      throw new Error(
+        payload.errors?.[0] ?? "ثبت موقعیت انبارش ناموفق بود.",
+      );
+    }
+
     return payload.data;
   };
 
@@ -187,6 +194,13 @@ export class StockRepository implements IStockRepository {
     );
     const payload: ApiResponse<UpdateStockStoragePositionResponse> =
       await response.json();
+
+    if (!response.ok || payload.data == null) {
+      throw new Error(
+        payload.errors?.[0] ?? "ویرایش موقعیت انبارش ناموفق بود.",
+      );
+    }
+
     return payload.data;
   };
 

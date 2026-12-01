@@ -48,15 +48,27 @@ const PAGE_TITLES: Record<
     title: "ثبت تعرفه خدمات",
     description: "تعریف و مدیریت هزینه پردازش خدمات به ازای هر قلم",
   },
+  "/panel/base-information": {
+    title: "تعریف اطلاعات پایه",
+    description:
+      "مدیریت دسته‌ها، زیردسته‌ها، رنگ‌ها، برندها و سایر ویژگی‌های پایه کالا",
+  },
   "/panel/products": {
     title: "لیست کالاها",
     description: "جستجو، فیلتر و مدیریت کالاهای ثبت‌شده در سامانه",
+  },
+
+  "/panel/createnewproduct": {
+    title: "تعریف کالای جدید",
+    description:
+      "اطلاعات کالا، تصاویر و نام نهایی را مرحله‌به‌مرحله ثبت کنید.",
   },
   "/panel/product-approvals": {
     title: "تأیید و انتشار کالا",
     description:
       "ارزش مرجع هر کالا باید پیش از تأیید و انتشار توسط مدیر سیستم ثبت شود.",
   },
+
   "/panel/stockoutbound": {
     title: "ثبت حواله خروج انبار",
     description: "مشاهده سفارش‌های فعال و ثبت خروج کالا از انبار",
@@ -87,6 +99,14 @@ function resolveTitle(pathname: string) {
     return {
       title: "رسید انبار",
       description: "خلاصه رسید ثبت‌شده و اقلام دریافتی",
+    };
+  }
+
+  if (pathname.startsWith("/panel/stockoutbound/scan/")) {
+    return {
+      title: "اسکن بارکد خروج انبار",
+      description:
+        "بارکد کالا را اسکن کنید و اقلام خروجی سفارش را ثبت نمایید.",
     };
   }
 

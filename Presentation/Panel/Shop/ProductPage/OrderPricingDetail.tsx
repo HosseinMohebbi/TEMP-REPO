@@ -8,7 +8,6 @@ export type OrderPricingDetailProps = {
   colorName?: string;
   sizeName?: string;
   quantity: number;
-  onQuantityChange: (quantity: number) => void;
   maxAvailable?: number | null;
   productPrice: number;
   groupWalletBalance: number;
@@ -23,7 +22,6 @@ const OrderPricingDetail = ({
   colorName,
   sizeName,
   quantity,
-  onQuantityChange,
   maxAvailable = null,
   productPrice,
   groupWalletBalance,
@@ -69,38 +67,6 @@ const OrderPricingDetail = ({
           />
         ) : null}
       </div>
-
-      <label className="flex flex-col gap-1.5 px-1">
-        <span className="text-sm font-medium text-foreground">تعداد</span>
-        <input
-          type="number"
-          min={1}
-          max={hasMax ? Math.max(1, maxAvailable) : undefined}
-          step={1}
-          inputMode="numeric"
-          placeholder="تعداد"
-          value={Number.isFinite(quantity) && quantity > 0 ? quantity : ""}
-          onChange={(event) => {
-            const next = Number(event.target.value);
-            if (!Number.isFinite(next) || next <= 0) {
-              onQuantityChange(0);
-              return;
-            }
-
-            const floored = Math.floor(next);
-            onQuantityChange(
-              hasMax ? Math.min(floored, Math.max(0, maxAvailable)) : floored,
-            );
-          }}
-          className="w-full rounded-xl border border-border bg-white px-3.5 py-2.5 text-sm text-foreground outline-none transition-colors placeholder:text-muted/70 focus:border-brand"
-        />
-        {hasMax && quantity > maxAvailable ? (
-          <span className="text-xs text-red-600">
-            حداکثر تعداد قابل سفارش{" "}
-            {toPersianDigits(String(maxAvailable))} است.
-          </span>
-        ) : null}
-      </label>
 
       <div className="px-1">
         <OrderPricingDetailRow

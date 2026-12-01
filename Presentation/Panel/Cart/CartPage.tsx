@@ -303,7 +303,7 @@ export default function CartPage() {
   }
 
   return (
-    <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(17.5rem,22rem)]">
+    <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,28rem)] xl:grid-cols-[minmax(0,1fr)_minmax(22rem,32rem)]">
       <SelectedItemsList
         items={displayItems}
         onIncrease={(item) => {

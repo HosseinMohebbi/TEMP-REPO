@@ -15,14 +15,14 @@ const FinancialDetailRow = ({
 }: FinancialDetailRowProps) => {
   return (
     <div
-      className={`flex items-start justify-between gap-4 py-3.5 ${
+      className={`flex items-start justify-between gap-3 py-3.5 sm:items-center ${
         dashed ? "border-b border-dashed border-white/25" : ""
       }`}
     >
-      <span className="min-w-0 text-sm font-medium leading-6 text-white sm:text-base">
+      <span className="min-w-0 text-sm font-medium leading-6 text-white sm:text-base lg:whitespace-nowrap">
         {label}
       </span>
-      <span className="shrink-0 text-sm text-white/70 sm:text-base">
+      <span className="shrink-0 whitespace-nowrap text-sm text-white/70 sm:text-base">
         {formatMoneyFa(amount)} تومان
       </span>
     </div>

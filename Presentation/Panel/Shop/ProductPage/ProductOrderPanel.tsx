@@ -6,6 +6,7 @@ import { GetProductAvailableCountBySizeColorProviderService } from "@/Applicatio
 import type { GetProductProvidersItemServiceOutputDTO } from "@/Application/Products/DTOs/Output/GetProductProvidersServiceOutputDTO";
 import type { CreateOrderCartItem } from "@/Domain/CartContext";
 import { HttpClient } from "@/Infrastructure/Services/HttpClient";
+import { useCart } from "@/Presentation/Panel/useCart";
 import PricingContainer from "./PricingContainer";
 import ProductOptions from "./ProductOptions";
 import ProvidersContainer from "./ProvidersContainer";
@@ -46,8 +47,8 @@ const ProductOrderPanel = ({
   children,
   className = "",
 }: ProductOrderPanelProps) => {
+  const { cart } = useCart();
   const [selected, setSelected] = useState<SelectedProvider | null>(null);
-  const [quantity, setQuantity] = useState(1);
   const [colors, setColors] = useState<ProductOrderPanelColorOption[]>([]);
   const [colorsError, setColorsError] = useState<string | null>(null);
   const [isLoadingColors, setIsLoadingColors] = useState(false);
@@ -182,12 +183,6 @@ const ProductOrderPanel = ({
           : apiMax;
 
         setMaxAvailable(nextMax);
-        setQuantity((current) => {
-          if (!Number.isFinite(current) || current <= 0) {
-            return nextMax > 0 ? 1 : 0;
-          }
-          return Math.min(current, nextMax);
-        });
       } catch {
         if (cancelled) {
           return;
@@ -200,12 +195,6 @@ const ProductOrderPanel = ({
           : sizeCount;
 
         setMaxAvailable(Math.max(0, fallback));
-        setQuantity((current) => {
-          if (!Number.isFinite(current) || current <= 0) {
-            return fallback > 0 ? 1 : 0;
-          }
-          return Math.min(current, fallback);
-        });
       } finally {
         if (!cancelled) {
           setIsLoadingAvailable(false);
@@ -240,7 +229,6 @@ const ProductOrderPanel = ({
     setSelectedSizeUnitId(0);
     setMaxAvailable(null);
     setIsLoadingAvailable(false);
-    setQuantity(1);
   };
 
   const handleColorChange = (colorId: number) => {
@@ -256,29 +244,24 @@ const ProductOrderPanel = ({
     setMaxAvailable(null);
   };
 
-  const handleQuantityChange = (next: number) => {
-    if (!Number.isFinite(next) || next <= 0) {
-      setQuantity(0);
-      return;
-    }
+  const cartQuantity =
+    cart.items.find(
+      (entry) =>
+        entry.productId === Number(productId) &&
+        entry.providerId === selectedProviderId &&
+        entry.colorId === resolvedColorId &&
+        entry.sizeUnitId === resolvedSizeUnitId,
+    )?.count ?? 0;
 
-    if (maxAvailable != null) {
-      setQuantity(Math.min(Math.floor(next), Math.max(0, maxAvailable)));
-      return;
-    }
-
-    setQuantity(Math.floor(next));
-  };
+  const displayQuantity = cartQuantity > 0 ? cartQuantity : 1;
 
   const canAddToCart =
     selected != null &&
     hasProvider &&
     resolvedColorId > 0 &&
     resolvedSizeUnitId > 0 &&
-    quantity > 0 &&
     maxAvailable != null &&
     maxAvailable > 0 &&
-    quantity <= maxAvailable &&
     !isLoadingAvailable;
 
   const singlePrice = selected
@@ -288,14 +271,14 @@ const ProductOrderPanel = ({
   const addToCartItem: CreateOrderCartItem = {
     productId: Number(productId),
     providerId: hasProvider ? selectedProviderId : 0,
-    count: quantity,
+    count: 1,
     colorId: resolvedColorId,
     sizeUnitId: resolvedSizeUnitId,
   };
 
   return (
     <div
-      className={`grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(17.5rem,22rem)] ${className}`}
+      className={`grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,28rem)] xl:grid-cols-[minmax(0,1fr)_minmax(22rem,32rem)] ${className}`}
     >
       <div className="min-w-0 space-y-5">
         {children}
@@ -344,8 +327,7 @@ const ProductOrderPanel = ({
             groupName,
             colorName: selectedColor?.name,
             sizeName: selectedSize?.name,
-            quantity,
-            onQuantityChange: handleQuantityChange,
+            quantity: displayQuantity,
             maxAvailable,
             productPrice: singlePrice,
             groupWalletBalance: selected?.AvailableBalance ?? 0,

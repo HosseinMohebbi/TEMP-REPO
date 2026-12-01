@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus, Trash2 } from "lucide-react";
+import { Minus, Plus, Trash2 } from "lucide-react";
 import { toPersianDigits } from "@/Application/utils/toPersianDigits";
 
 export type QuantityBoxProps = {
@@ -20,6 +20,7 @@ const QuantityBox = ({
 }: QuantityBoxProps) => {
   const safeQuantity =
     Number.isFinite(quantity) && quantity > 0 ? Math.floor(quantity) : 1;
+  const showTrash = safeQuantity <= 1;
 
   return (
     <div
@@ -28,11 +29,15 @@ const QuantityBox = ({
     >
       <button
         type="button"
-        aria-label={safeQuantity <= 1 ? "حذف از سبد" : "کاهش تعداد"}
+        aria-label={showTrash ? "حذف از سبد" : "کاهش تعداد"}
         onClick={onDecrease}
         className="flex w-11 items-center justify-center transition-colors hover:bg-surface"
       >
-        <Trash2 className="size-4" strokeWidth={1.8} aria-hidden />
+        {showTrash ? (
+          <Trash2 className="size-4" strokeWidth={1.8} aria-hidden />
+        ) : (
+          <Minus className="size-4" strokeWidth={1.8} aria-hidden />
+        )}
       </button>
 
       <span className="flex min-w-11 items-center justify-center border-x border-border px-3 text-sm font-bold">

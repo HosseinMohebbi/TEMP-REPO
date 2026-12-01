@@ -36,7 +36,7 @@ const FinancialSection = ({
         payableTotal={payableTotal}
       />
 
-      <div className="flex flex-col gap-2 sm:flex-row">
+      <div className="flex flex-col gap-2">
         <CreateOrderButton
           disabled={confirmDisabled}
           onSuccess={onOrderSuccess}

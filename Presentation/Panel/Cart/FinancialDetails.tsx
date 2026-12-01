@@ -22,7 +22,7 @@ const FinancialDetails = ({
 }: FinancialDetailsProps) => {
   return (
     <section
-      className={`rounded-3xl bg-brand p-5 text-white sm:p-6 ${className}`}
+      className={`min-w-0 overflow-hidden rounded-3xl bg-brand p-4 text-white sm:p-6 ${className}`}
     >
       <h2 className="text-lg font-bold sm:text-xl">جزئیات پرداخت</h2>
 
