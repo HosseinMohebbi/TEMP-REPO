@@ -15,6 +15,7 @@ import { UpdateProductSubCategoryRequest } from "@/Application/Repos/Attributes/
 import { AddAllMaterialsToSubCategoryResponse } from "@/Application/Repos/Attributes/Models/Responses/AddAllMaterialsToSubCategoryResponse";
 import { ChangeAttributeStatusResponse } from "@/Application/Repos/Attributes/Models/Responses/ChangeAttributeStatusResponse";
 import { CreateCategoryResponse } from "@/Application/Repos/Attributes/Models/Responses/CreateCategoryResponse";
+import { HardDeleteAttributeResponse } from "@/Application/Repos/Attributes/Models/Responses/HardDeleteAttributeResponse";
 import { CreateNewPriceForServiceCostCategoryResponse } from "@/Application/Repos/Attributes/Models/Responses/CreateNewPriceForServiceCostCategoryResponse";
 import { CreateProductMainCategoryResponse } from "@/Application/Repos/Attributes/Models/Responses/CreateProductMainCategoryResponse";
 import { CreateProductSubCategoryResponse } from "@/Application/Repos/Attributes/Models/Responses/CreateProductSubCategoryResponse";
@@ -38,6 +39,7 @@ export interface IAttributesRepository {
   ) => Promise<CreateCategoryResponse>;
   ActiveCategory: (id: number) => Promise<ChangeAttributeStatusResponse>;
   DeActiveCategory: (id: number) => Promise<ChangeAttributeStatusResponse>;
+  DeleteCategory: (id: number) => Promise<HardDeleteAttributeResponse>;
 
   GetProviderTypes: () => Promise<GetProviderTypesResponse[]>;
 
@@ -53,6 +55,9 @@ export interface IAttributesRepository {
   DeActiveProductMainCategory: (
     id: number,
   ) => Promise<ChangeAttributeStatusResponse>;
+  DeleteProductMainCategory: (
+    id: number,
+  ) => Promise<HardDeleteAttributeResponse>;
 
   GetProductUnits: (isActive?: boolean) => Promise<GetProductUnitsResponse[]>;
   CreateProductUnit: (
@@ -60,6 +65,7 @@ export interface IAttributesRepository {
   ) => Promise<CreateProductUnitResponse>;
   ActiveProductUnit: (id: number) => Promise<ChangeAttributeStatusResponse>;
   DeActiveProductUnit: (id: number) => Promise<ChangeAttributeStatusResponse>;
+  DeleteProductUnit: (id: number) => Promise<HardDeleteAttributeResponse>;
 
   GetProductColors: (isActive?: boolean) => Promise<GetProductColorsResponse[]>;
   CreateProductColor: (request: CreateProductColorRequest) => Promise<void>;
@@ -69,6 +75,7 @@ export interface IAttributesRepository {
   ) => Promise<void>;
   ActiveProductColor: (id: number) => Promise<ChangeAttributeStatusResponse>;
   DeActiveProductColor: (id: number) => Promise<ChangeAttributeStatusResponse>;
+  DeleteProductColor: (id: number) => Promise<HardDeleteAttributeResponse>;
 
   GetProductSizeUnits: (
     isActive?: boolean,
@@ -77,6 +84,7 @@ export interface IAttributesRepository {
   DeActiveProductSizeUnit: (
     id: number,
   ) => Promise<ChangeAttributeStatusResponse>;
+  DeleteProductSizeUnit: (id: number) => Promise<HardDeleteAttributeResponse>;
 
   GetProductSubCategories: (
     productCategoryId?: number,
@@ -95,6 +103,9 @@ export interface IAttributesRepository {
   DeActiveProductSubCategory: (
     id: number,
   ) => Promise<ChangeAttributeStatusResponse>;
+  DeleteProductSubCategory: (
+    id: number,
+  ) => Promise<HardDeleteAttributeResponse>;
 
   GetProductBrands: (
     subCategoryId: number,
@@ -107,6 +118,7 @@ export interface IAttributesRepository {
   ) => Promise<void>;
   ActiveProductBrand: (id: number) => Promise<ChangeAttributeStatusResponse>;
   DeActiveProductBrand: (id: number) => Promise<ChangeAttributeStatusResponse>;
+  DeleteProductBrand: (id: number) => Promise<HardDeleteAttributeResponse>;
 
   GetProductMaterials: (
     subCategoryId: number,
@@ -126,6 +138,7 @@ export interface IAttributesRepository {
   DeActiveProductMaterial: (
     id: number,
   ) => Promise<ChangeAttributeStatusResponse>;
+  DeleteProductMaterial: (id: number) => Promise<HardDeleteAttributeResponse>;
 
   GetServiceCostCategories: (
     isActive?: boolean,
@@ -146,10 +159,16 @@ export interface IAttributesRepository {
   DeActiveServiceCostCategory: (
     id: number,
   ) => Promise<ChangeAttributeStatusResponse>;
+  DeleteServiceCostCategory: (
+    id: number,
+  ) => Promise<HardDeleteAttributeResponse>;
   ActiveServiceCostCategoryCost: (
     id: number,
   ) => Promise<ChangeAttributeStatusResponse>;
   DeActiveServiceCostCategoryCost: (
     id: number,
   ) => Promise<ChangeAttributeStatusResponse>;
+  DeleteServiceCostCategoryCost: (
+    id: number,
+  ) => Promise<HardDeleteAttributeResponse>;
 }

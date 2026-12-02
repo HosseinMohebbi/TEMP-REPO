@@ -1,5 +1,6 @@
 import { formatIsoDateFa } from "@/Application/utils/date";
 import { toPersianDigits } from "@/Application/utils/toPersianDigits";
+import SwitchButton from "@/Presentation/Panel/ui/SwitchButton";
 
 export type GroupCreditCardProps = {
   index: number;
@@ -40,30 +41,12 @@ export function GroupCreditCard({
           </dl>
         </div>
 
-        <label className="inline-flex shrink-0 cursor-pointer items-center gap-2 self-start">
-          <input
-            type="checkbox"
-            role="switch"
-            checked={isActive}
-            disabled={isToggling}
-            onChange={onToggleStatus}
-            className="peer sr-only"
-          />
-          <span
-            className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
-              isActive ? "bg-brand" : "bg-border"
-            }`}
-          >
-            <span
-              className={`absolute top-1 size-4 rounded-full bg-white transition-all ${
-                isActive ? "start-6" : "start-1"
-              }`}
-            />
-          </span>
-          <span className="text-xs text-muted">
-            {isActive ? "فعال" : "غیرفعال"}
-          </span>
-        </label>
+        <SwitchButton
+          checked={isActive}
+          disabled={isToggling}
+          onChange={onToggleStatus}
+          className="shrink-0 self-start"
+        />
       </div>
     </article>
   );

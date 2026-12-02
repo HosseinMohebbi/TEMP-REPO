@@ -1,7 +1,7 @@
 "use client";
 
-import { Trash2 } from "lucide-react";
 import { toPersianDigits } from "@/Application/utils/toPersianDigits";
+import DeletButtonForTable from "@/Presentation/Panel/ui/DeletButtonForTable";
 import type { WarehouseReceiptItem } from "./warehouseReceiptTypes";
 
 type WarehouseReceiptItemsTableProps = {
@@ -102,18 +102,7 @@ export function WarehouseReceiptItemsTable({
                     </span>
                   </td>
                   <td className="whitespace-nowrap px-3 py-3 sm:px-4">
-                    <button
-                      type="button"
-                      onClick={() => onRemove(item.Id)}
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700 transition-colors hover:bg-red-100"
-                    >
-                      <Trash2
-                        className="size-3.5"
-                        aria-hidden
-                        strokeWidth={1.8}
-                      />
-                      حذف
-                    </button>
+                    <DeletButtonForTable onClick={() => onRemove(item.Id)} />
                   </td>
                 </tr>
               ))

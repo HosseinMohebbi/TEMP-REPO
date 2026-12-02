@@ -1,7 +1,8 @@
 export interface GetServiceCostCategoryPriceListResponsePriceItem {
   id: number;
   cost: number;
-  isActive: boolean;
+  isActive?: boolean;
+  IsActive?: boolean;
   createdAt: string;
 }
 

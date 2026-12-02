@@ -1,6 +1,7 @@
 import { type ReactNode } from "react";
-import { Pencil, Trash2 } from "lucide-react";
 import { toPersianDigits } from "@/Application/utils/toPersianDigits";
+import DeletButtonForTable from "@/Presentation/Panel/ui/DeletButtonForTable";
+import EditButtonForTable from "@/Presentation/Panel/ui/EditButtonForTable";
 
 export type StocksContainerItemProps = {
   rowNumber: number;
@@ -107,22 +108,8 @@ const StocksContainerItem = ({
       </div>
       <div className="panel-table-col-flex-sm min-w-52">
         <div className="inline-flex items-center justify-center gap-2">
-          <button
-            type="button"
-            onClick={onEdit}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-sky-50 px-3 py-1.5 text-xs font-medium text-sky-700 transition-colors hover:bg-sky-100"
-          >
-            <Pencil className="size-3.5" aria-hidden strokeWidth={1.8} />
-            ویرایش
-          </button>
-          <button
-            type="button"
-            onClick={onDelete}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700 transition-colors hover:bg-red-100"
-          >
-            <Trash2 className="size-3.5" aria-hidden strokeWidth={1.8} />
-            حذف
-          </button>
+          <EditButtonForTable onClick={onEdit} />
+          <DeletButtonForTable onClick={onDelete} />
         </div>
       </div>
     </div>

@@ -4,6 +4,7 @@ import { Repository } from "@/Infrastructure/Repositories/Repository";
 import { GetCategoriesServiceOutputDTO } from "../DTOs/Output/GetCategoriesServiceOutputDTO";
 import { IGetCategoriesService } from "../Interfaces/IGetCategoriesService";
 import type { AttributeMutationServiceOutputDTO } from "../DTOs/Output/AttributeMutationServiceOutputDTO";
+import { resolveIsActive } from "../Utils/resolveIsActive";
 
 export class GetCategoriesService implements IGetCategoriesService {
   private readonly repo: IRepository;
@@ -25,7 +26,7 @@ export class GetCategoriesService implements IGetCategoriesService {
         response.imageFileId == null || response.imageFileId === ""
           ? null
           : Number(response.imageFileId),
-      IsActive: Boolean(response.isActive),
+      IsActive: resolveIsActive(response),
     }));
   };
 

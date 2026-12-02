@@ -2,5 +2,6 @@ export interface GetProductUnitsResponse {
   id: number;
   name: string;
   count: number;
-  isActive: boolean;
+  isActive?: boolean;
+  IsActive?: boolean;
 }

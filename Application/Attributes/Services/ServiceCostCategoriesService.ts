@@ -2,6 +2,7 @@ import type { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
 import type { IRepository } from "@/Application/Repos/Interface/IRepositroy";
 import { Repository } from "@/Infrastructure/Repositories/Repository";
 import type { AttributeMutationServiceOutputDTO } from "../DTOs/Output/AttributeMutationServiceOutputDTO";
+import { resolveIsActive } from "../Utils/resolveIsActive";
 
 export type ServiceCostCategoryCostItemDTO = {
   Id: number;
@@ -56,13 +57,13 @@ export class ServiceCostCategoriesService {
       const costs = (item.costs ?? []).map((cost) => ({
         Id: cost.id,
         Cost: cost.cost,
-        IsActive: Boolean(cost.isActive),
+        IsActive: resolveIsActive(cost),
       }));
 
       return {
         Id: item.id,
         Name: item.name ?? "",
-        IsActive: Boolean(item.isActive),
+        IsActive: resolveIsActive(item),
         Costs: costs,
         CurrentCost: resolveCurrentCost(costs),
       };
@@ -83,7 +84,7 @@ export class ServiceCostCategoriesService {
       Prices: (response.prices ?? []).map((price) => ({
         Id: price.id,
         Cost: price.cost,
-        IsActive: Boolean(price.isActive),
+        IsActive: resolveIsActive(price),
         CreatedAt: price.createdAt ?? "",
       })),
     };

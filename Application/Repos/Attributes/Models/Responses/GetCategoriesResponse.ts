@@ -4,5 +4,6 @@ export interface GetCategoriesResponse {
   description: string;
   code: string;
   imageFileId: number | string | null;
-  isActive: boolean;
+  isActive?: boolean;
+  IsActive?: boolean;
 }

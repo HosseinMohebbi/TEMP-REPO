@@ -1,4 +1,5 @@
 import type { AttributeMutationServiceOutputDTO } from "@/Application/Attributes/DTOs/Output/AttributeMutationServiceOutputDTO";
+import { resolveIsActive } from "@/Application/Attributes/Utils/resolveIsActive";
 import type { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
 import type { IRepository } from "@/Application/Repos/Interface/IRepositroy";
 import { Repository } from "@/Infrastructure/Repositories/Repository";
@@ -25,7 +26,7 @@ export class ProductMainCategoriesService {
       Name: item.name ?? "",
       Code: item.code ?? "",
       ImageFileId: item.imageFileId ?? null,
-      IsActive: Boolean(item.isActive),
+      IsActive: resolveIsActive(item),
     }));
   };
 

@@ -2,5 +2,6 @@ export interface GetProductMaterialsResponse {
   id: number;
   name: string;
   subCategoryId: number;
-  isActive: boolean;
+  isActive?: boolean;
+  IsActive?: boolean;
 }

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Pencil, Plus, Trash2 } from "lucide-react";
+import { ArrowRight, Plus } from "lucide-react";
 import type { GetStockStoragePositionItemServiceOutputDTO } from "@/Application/Stocks/DTOs/Output/GetStockStoragePositionsServiceOutputDTO";
 import { CreateStockStoragePositionService } from "@/Application/Stocks/Services/CreateStockStoragePositionService";
 import { DeleteStockStoragePositionService } from "@/Application/Stocks/Services/DeleteStockStoragePositionService";
@@ -10,6 +10,8 @@ import { GetStockStoragePositionsService } from "@/Application/Stocks/Services/G
 import { UpdateStockStoragePositionService } from "@/Application/Stocks/Services/UpdateStockStoragePositionService";
 import { toPersianDigits } from "@/Application/utils/toPersianDigits";
 import { HttpClient } from "@/Infrastructure/Services/HttpClient";
+import DeletButtonForTable from "@/Presentation/Panel/ui/DeletButtonForTable";
+import EditButtonForTable from "@/Presentation/Panel/ui/EditButtonForTable";
 import { ConfirmDeleteModal } from "./ConfirmDeleteModal";
 import { StoragePositionFormModal } from "./StoragePositionFormModal";
 
@@ -227,33 +229,15 @@ export function StoragePositionsPage({
                     </td>
                     <td className="whitespace-nowrap px-3 py-3 sm:px-4">
                       <div className="flex items-center gap-2">
-                        <button
-                          type="button"
+                        <EditButtonForTable
                           onClick={() => setEditingPosition(position)}
-                          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-sky-50 px-3 py-1.5 text-xs font-medium text-sky-700 transition-colors hover:bg-sky-100"
-                        >
-                          <Pencil
-                            className="size-3.5"
-                            aria-hidden
-                            strokeWidth={1.8}
-                          />
-                          ویرایش
-                        </button>
-                        <button
-                          type="button"
+                        />
+                        <DeletButtonForTable
                           onClick={() => {
                             setDeleteFeedback(null);
                             setDeletingPosition(position);
                           }}
-                          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700 transition-colors hover:bg-red-100"
-                        >
-                          <Trash2
-                            className="size-3.5"
-                            aria-hidden
-                            strokeWidth={1.8}
-                          />
-                          حذف
-                        </button>
+                        />
                       </div>
                     </td>
                   </tr>

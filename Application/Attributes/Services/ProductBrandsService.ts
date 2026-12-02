@@ -2,6 +2,7 @@ import type { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
 import type { IRepository } from "@/Application/Repos/Interface/IRepositroy";
 import { Repository } from "@/Infrastructure/Repositories/Repository";
 import type { AttributeMutationServiceOutputDTO } from "../DTOs/Output/AttributeMutationServiceOutputDTO";
+import { resolveIsActive } from "../Utils/resolveIsActive";
 
 export type ProductBrandItemDTO = {
   Id: number;
@@ -29,7 +30,7 @@ export class ProductBrandsService {
       Id: item.id,
       Name: item.name ?? "",
       SubCategoryId: item.subCategoryId,
-      IsActive: Boolean(item.isActive),
+      IsActive: resolveIsActive(item),
     }));
   };
 

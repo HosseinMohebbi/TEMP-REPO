@@ -1,12 +1,14 @@
 export interface GetServiceCostCategoriesResponseCostItem {
   id: number;
   cost: number;
-  isActive: boolean;
+  isActive?: boolean;
+  IsActive?: boolean;
 }
 
 export interface GetServiceCostCategoriesResponse {
   id: number;
   name: string;
-  isActive: boolean;
+  isActive?: boolean;
+  IsActive?: boolean;
   costs: GetServiceCostCategoriesResponseCostItem[];
 }

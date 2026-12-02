@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Pencil, Plus, Trash2 } from "lucide-react";
+import { ArrowRight, Plus } from "lucide-react";
 import type { GetStockManagerItemServiceOutputDTO } from "@/Application/Stocks/DTOs/Output/GetStockManagersServiceOutputDTO";
 import { CreateStockManagerService } from "@/Application/Stocks/Services/CreateStockManagerService";
 import { DeleteStockManagerService } from "@/Application/Stocks/Services/DeleteStockManagerService";
@@ -11,6 +11,8 @@ import { UpdateStockManagerService } from "@/Application/Stocks/Services/UpdateS
 import { formatIsoDateFa } from "@/Application/utils/date";
 import { toPersianDigits } from "@/Application/utils/toPersianDigits";
 import { HttpClient } from "@/Infrastructure/Services/HttpClient";
+import DeletButtonForTable from "@/Presentation/Panel/ui/DeletButtonForTable";
+import EditButtonForTable from "@/Presentation/Panel/ui/EditButtonForTable";
 import { ConfirmDeleteModal } from "./ConfirmDeleteModal";
 import { StockManagerFormModal } from "./StockManagerFormModal";
 
@@ -282,33 +284,15 @@ export function StockManagersPage({
                     </td>
                     <td className="whitespace-nowrap px-3 py-3 sm:px-4">
                       <div className="flex items-center gap-2">
-                        <button
-                          type="button"
+                        <EditButtonForTable
                           onClick={() => setEditingManager(manager)}
-                          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-sky-50 px-3 py-1.5 text-xs font-medium text-sky-700 transition-colors hover:bg-sky-100"
-                        >
-                          <Pencil
-                            className="size-3.5"
-                            aria-hidden
-                            strokeWidth={1.8}
-                          />
-                          ویرایش
-                        </button>
-                        <button
-                          type="button"
+                        />
+                        <DeletButtonForTable
                           onClick={() => {
                             setDeleteFeedback(null);
                             setDeletingManager(manager);
                           }}
-                          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700 transition-colors hover:bg-red-100"
-                        >
-                          <Trash2
-                            className="size-3.5"
-                            aria-hidden
-                            strokeWidth={1.8}
-                          />
-                          حذف
-                        </button>
+                        />
                       </div>
                     </td>
                   </tr>
