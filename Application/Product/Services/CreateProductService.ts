@@ -2,7 +2,6 @@ import type { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
 import type { IRepository } from "@/Application/Repos/Interface/IRepositroy";
 import type { CreateProductRequest } from "@/Application/Repos/Product/Models/Requests/CreateProductRequest";
 import { ProductAudienceGroup } from "@/Application/Domain/Enums/ProductAudienceGroup";
-import { ProductSizeUnit } from "@/Application/Domain/Enums/ProductSizeUnit";
 import { ProductUnit } from "@/Application/Domain/Enums/ProductUnit";
 import { Repository } from "@/Infrastructure/Repositories/Repository";
 import type {
@@ -51,20 +50,6 @@ const getOptionalEnumNumber = (
   return Number.isFinite(value) ? value : null;
 };
 
-const getNumberArray = (
-  formData: CreateProductFormData,
-  key: string,
-): number[] => {
-  const value = formData[key];
-  if (!Array.isArray(value)) {
-    return [];
-  }
-
-  return value.filter(
-    (item): item is number => typeof item === "number" && Number.isFinite(item),
-  );
-};
-
 const mapFormDataToRequest = (
   formData: CreateProductFormData,
 ): CreateProductRequest => {
@@ -109,12 +94,6 @@ const mapFormDataToRequest = (
     throw new Error("حداقل یک تصویر برای محصول الزامی است.");
   }
 
-  const colorIds = getNumberArray(formData, "ColorIds");
-  if (colorIds.length === 0) {
-    throw new Error("حداقل یک رنگ برای محصول الزامی است.");
-  }
-
-  const sizeUnits = getNumberArray(formData, "SizeUnits") as ProductSizeUnit[];
   const productUnit = getOptionalEnumNumber(formData, "ProductUnit");
   const materialId = getOptionalEnumNumber(formData, "MaterialId");
 
@@ -131,7 +110,6 @@ const mapFormDataToRequest = (
       "AudienceGroup",
       "گروه استفاده‌کننده",
     ) as ProductAudienceGroup,
-    colorIds,
     brandId: getRequiredNumber(formData, "BrandId", "برند"),
     type,
     materialId,
@@ -143,7 +121,6 @@ const mapFormDataToRequest = (
       "رده هزینه خدمات",
     ),
     productUnit: productUnit as ProductUnit | null,
-    sizeUnits,
     imageItems,
   };
 };

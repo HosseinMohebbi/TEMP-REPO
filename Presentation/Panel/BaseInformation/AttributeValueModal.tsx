@@ -245,7 +245,7 @@ export function AttributeValueModal({
                   }))
                 }
                 className={fieldClassName}
-                placeholder="مثلاً 01"
+                placeholder="مثلاً CL"
               />
             </label>
           ) : null}
