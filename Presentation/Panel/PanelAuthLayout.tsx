@@ -32,9 +32,15 @@ const PanelAuthLayout = async ({ children }: PanelAuthLayoutProps) => {
     redirect("/");
   }
 
+  const firstName =
+    typeof payload.firstName === "string" ? payload.firstName.trim() : "";
+  const lastName =
+    typeof payload.lastName === "string" ? payload.lastName.trim() : "";
+  const userName = `${firstName} ${lastName}`.trim();
+
   return (
     <PanelProviders>
-      <PanelShell role={sidebarRole} userRoles={roles}>
+      <PanelShell role={sidebarRole} userRoles={roles} userName={userName}>
         <div className="flex w-full max-w-full min-w-0 flex-col gap-3 p-3 sm:gap-4 sm:p-4 lg:gap-6 lg:p-6">
           <PanelTitleBox />
           {children}

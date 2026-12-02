@@ -9,12 +9,14 @@ import Sidebar from "@/Presentation/Panel/Sidebar";
 type PanelShellProps = {
   role: PanelSidebarRole;
   userRoles?: string[];
+  userName?: string;
   children: ReactNode;
 };
 
 export default function PanelShell({
   role,
   userRoles,
+  userName,
   children,
 }: PanelShellProps) {
   const [isOpen, setIsOpen] = useState(false);
@@ -35,6 +37,7 @@ export default function PanelShell({
 
       <div className="flex min-h-0 min-w-0 flex-col overflow-hidden">
         <TopBar
+          userName={userName}
           menuButton={
             <button
               type="button"

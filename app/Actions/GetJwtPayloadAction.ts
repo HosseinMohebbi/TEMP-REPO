@@ -12,6 +12,8 @@ export type JwtPayload = JwtPayloadServiceInputDTO & {
   jti?: string;
   iss?: string;
   aud?: string | string[];
+  firstName?: string;
+  lastName?: string;
 };
 
 export const getJwtPayloadAction = cache(async (): Promise<JwtPayload | null> => {

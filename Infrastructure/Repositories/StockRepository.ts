@@ -119,6 +119,14 @@ export class StockRepository implements IStockRepository {
     );
     const payload: ApiResponse<CreateStockKeeperResponse> =
       await response.json();
+
+    if (!response.ok || payload.data == null) {
+      throw new Error(
+        payload.errors?.[0] ??
+          "ثبت انباردار ناموفق بود. ممکن است این کاربر از قبل به انبار اختصاص داده شده باشد.",
+      );
+    }
+
     return payload.data;
   };
 
@@ -136,6 +144,13 @@ export class StockRepository implements IStockRepository {
     );
     const payload: ApiResponse<UpdateStockKeeperResponse> =
       await response.json();
+
+    if (!response.ok || payload.data == null) {
+      throw new Error(
+        payload.errors?.[0] ?? "ویرایش انباردار ناموفق بود.",
+      );
+    }
+
     return payload.data;
   };
 
@@ -150,6 +165,13 @@ export class StockRepository implements IStockRepository {
     );
     const payload: ApiResponse<SoftDeleteStockKeeperResponse> =
       await response.json();
+
+    if (!response.ok || payload.data == null) {
+      throw new Error(
+        payload.errors?.[0] ?? "حذف انباردار ناموفق بود.",
+      );
+    }
+
     return payload.data;
   };
 
@@ -188,7 +210,6 @@ export class StockRepository implements IStockRepository {
         body: JSON.stringify(request),
       },
     );
-
     let payload: unknown = null;
     try {
       payload = await response.json();
@@ -225,7 +246,6 @@ export class StockRepository implements IStockRepository {
         body: JSON.stringify(request),
       },
     );
-
     let payload: unknown = null;
     try {
       payload = await response.json();

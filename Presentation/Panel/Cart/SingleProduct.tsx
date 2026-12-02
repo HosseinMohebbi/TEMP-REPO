@@ -80,9 +80,9 @@ const SingleProduct = ({
         </div>
 
         <div className="min-w-0 flex-1 space-y-1">
-          <div className="flex items-start justify-between gap-3">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div className="min-w-0">
-              <h3 className="text-base font-bold leading-7 text-foreground sm:text-lg">
+              <h3 className="break-words text-base font-bold leading-7 text-foreground sm:text-lg">
                 {toPersianDigits(productName || "کالا")}
               </h3>
               <p className="text-sm text-muted">
@@ -90,7 +90,7 @@ const SingleProduct = ({
               </p>
             </div>
 
-            <div className="flex shrink-0 flex-col items-end gap-2">
+            <div className="flex shrink-0 items-center gap-2 self-start sm:flex-col sm:items-end">
               <QuantityBox
                 quantity={safeCount}
                 onIncrease={onIncrease}

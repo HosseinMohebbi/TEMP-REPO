@@ -18,8 +18,6 @@ const initialCreateProductFormData: CreateProductFormData = {
   SubCategoryName: "",
   AudienceGroup: "",
   ProductUnit: "",
-  SizeUnits: [],
-  ColorIds: [],
   BrandId: "",
   BrandName: "",
   Type: "",

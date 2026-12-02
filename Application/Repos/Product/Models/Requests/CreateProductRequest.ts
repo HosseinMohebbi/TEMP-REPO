@@ -1,5 +1,4 @@
 import { ProductAudienceGroup } from "@/Application/Domain/Enums/ProductAudienceGroup";
-import { ProductSizeUnit } from "@/Application/Domain/Enums/ProductSizeUnit";
 import { ProductUnit } from "@/Application/Domain/Enums/ProductUnit";
 
 interface CreateProductRequestImageItem {
@@ -12,7 +11,6 @@ export interface CreateProductRequest {
   mainCategoryId: number;
   subCategoryId: number;
   audienceGroup: ProductAudienceGroup;
-  colorIds: number[];
   brandId: number;
   type: string;
   materialId?: number | null;
@@ -20,6 +18,5 @@ export interface CreateProductRequest {
   description: string;
   serviceCostCategoryId: number;
   productUnit?: ProductUnit | null;
-  sizeUnits: ProductSizeUnit[];
   imageItems: CreateProductRequestImageItem[];
 }

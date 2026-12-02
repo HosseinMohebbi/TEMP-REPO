@@ -9,8 +9,8 @@ type TopBarProps = {
 };
 
 const TopBar = ({
-  userName = "علی محمدی",
-  userRole = "انباردار",
+  userName = "",
+  userRole = "",
   menuButton,
 }: TopBarProps = {}) => {
   return (

@@ -25,7 +25,7 @@ export class CreateStockManagerService implements ICreateStockManagerService {
       return {
         Success: true,
         Message: "انباردار با موفقیت ثبت شد.",
-        StockManagerId: response.stockKeeperId ?? response.id ?? null,
+        StockManagerId: response?.stockKeeperId ?? response?.id ?? null,
       };
     } catch (error) {
       return {

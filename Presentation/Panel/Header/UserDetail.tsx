@@ -13,7 +13,7 @@ const UserDetail = ({ name, role }: UserDetailProps) => {
       </div>
       <div className="min-w-0 pe-1 text-start">
         <p className="truncate text-sm font-semibold text-foreground">{name}</p>
-        <p className="truncate text-xs text-muted">{role}</p>
+        {/* <p className="truncate text-xs text-muted">{role}</p> */}
       </div>
     </div>
   );
