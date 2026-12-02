@@ -15,15 +15,15 @@ import {
   ProviderTypeApiNameLabels,
   UnlimitedMaxOrdersCount,
 } from "@/Application/Providers/Constants/ProviderConstants";
-import type { GetProviderUsersItemServiceOutputDTO } from "@/Application/Providers/DTOs/Output/GetProviderUsersServiceOutputDTO";
 import { GetProviderService } from "@/Application/Providers/Services/GetProviderService";
 import { GetProviderUsersService } from "@/Application/Providers/Services/GetProviderUsersService";
 import { UpdateProviderService } from "@/Application/Providers/Services/UpdateProviderService";
 import { HttpClient } from "@/Infrastructure/Services/HttpClient";
 import DropDownField from "@/Presentation/Panel/ui/DropDownField";
 import InputField from "@/Presentation/Panel/ui/InputField";
-import MultiSelectDropDown from "@/Presentation/Panel/ui/MultiSelectDropDown";
 import TextAreaField from "@/Presentation/Panel/ui/TextAreaField";
+import UserPickerButton from "@/Presentation/Panel/ui/UserPicker/UserPickerButton";
+import UserPickerModal from "@/Presentation/Panel/ui/UserPicker/UserPickerModal";
 
 type EditProviderModalProps = {
   isOpen: boolean;
@@ -42,6 +42,7 @@ type FieldName =
   | "Name"
   | "ProviderType"
   | "IsActive"
+  | "IsPublic"
   | "PricingPolicy"
   | "DiscountPercent"
   | "HasOrderLimit"
@@ -53,6 +54,11 @@ type FieldErrors = Partial<Record<FieldName, string>>;
 const STATUS_OPTIONS = [
   { id: 1, name: "فعال" },
   { id: 0, name: "غیرفعال" },
+];
+
+const PUBLIC_OPTIONS = [
+  { id: true, name: "همه متقاضیان" },
+  { id: false, name: "گروه های این تامین کننده" },
 ];
 
 const PRICING_OPTIONS = [
@@ -72,6 +78,7 @@ const EMPTY_FORM: CreateProductFormData = {
   Name: "",
   ProviderType: "",
   IsActive: 1,
+  IsPublic: false,
   Description: "",
   PricingPolicy: PricingPolicy.Free,
   DiscountPercent: "",
@@ -110,13 +117,11 @@ export function EditProviderModal({
   const [formKey, setFormKey] = useState(0);
 
   const [providerTypes, setProviderTypes] = useState<ProviderTypeOption[]>([]);
-  const [assignedUsers, setAssignedUsers] = useState<
-    GetProviderUsersItemServiceOutputDTO[]
-  >([]);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [isSuccess, setIsSuccess] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isLoadingOptions, setIsLoadingOptions] = useState(true);
+  const [isUserPickerOpen, setIsUserPickerOpen] = useState(false);
 
   const setFormStateWithErrorClear: Dispatch<
     SetStateAction<CreateProductFormData>
@@ -174,7 +179,7 @@ export function EditProviderModal({
       setIsSuccess(false);
       setIsSubmitting(false);
       setIsLoadingOptions(true);
-      setAssignedUsers([]);
+      setIsUserPickerOpen(false);
       setFormKey((current) => current + 1);
       return;
     }
@@ -208,11 +213,11 @@ export function EditProviderModal({
           provider.MaxOrdersCount < UnlimitedMaxOrdersCount;
 
         setProviderTypes(mappedTypes);
-        setAssignedUsers(providerUsers.Users);
         setFormState({
           Name: provider.Name ?? "",
           ProviderType: provider.ProviderType,
           IsActive: provider.IsActive ? 1 : 0,
+          IsPublic: provider.IsPublic,
           Description: provider.Description ?? "",
           PricingPolicy: provider.PricingPolicy,
           DiscountPercent:
@@ -268,6 +273,9 @@ export function EditProviderModal({
     }
     if (!Number.isFinite(isActive)) {
       errors.IsActive = "این فیلد اجباری می‌باشد";
+    }
+    if (typeof formState.IsPublic !== "boolean") {
+      errors.IsPublic = "این فیلد اجباری می‌باشد";
     }
     if (!Number.isFinite(pricingPolicy)) {
       errors.PricingPolicy = "این فیلد اجباری می‌باشد";
@@ -332,6 +340,7 @@ export function EditProviderModal({
       MaxOrdersCount: hasOrderLimit
         ? Number(getScalar(formState.MaxOrdersCount).trim())
         : UnlimitedMaxOrdersCount,
+      IsPublic: formState.IsPublic === true,
     });
 
     setIsSubmitting(false);
@@ -454,6 +463,24 @@ export function EditProviderModal({
 
               <div className="flex w-full flex-col gap-1.5">
                 <DropDownField
+                  label="مشاهده کالا های این تامین کننده توسط"
+                  name="IsPublic"
+                  placeholder="انتخاب کنید"
+                  options={PUBLIC_OPTIONS}
+                  state={formState}
+                  setter={setFormStateWithErrorClear}
+                  required
+                  validationMessage="این فیلد اجباری می‌باشد"
+                />
+                {fieldErrors.IsPublic ? (
+                  <span className="text-xs text-red-500">
+                    {fieldErrors.IsPublic}
+                  </span>
+                ) : null}
+              </div>
+
+              <div className="flex w-full flex-col gap-1.5">
+                <DropDownField
                   label="مبنای بهای کالا"
                   name="PricingPolicy"
                   placeholder="انتخاب مبنا"
@@ -554,14 +581,22 @@ export function EditProviderModal({
               </div>
 
               <div className="flex w-full flex-col gap-1.5 sm:col-span-2 lg:col-span-3">
-                <MultiSelectDropDown
+                <UserPickerButton
+                  label="کاربران تأمین‌کننده"
+                  count={
+                    Array.isArray(formState.UserIds)
+                      ? formState.UserIds.filter(
+                          (item): item is number => typeof item === "number",
+                        ).length
+                      : 0
+                  }
+                  onClick={() => setIsUserPickerOpen(true)}
+                />
+                <UserPickerModal
+                  isOpen={isUserPickerOpen}
+                  onClose={() => setIsUserPickerOpen(false)}
                   label="کاربران تأمین‌کننده"
                   name="UserIds"
-                  placeholder="کاربری برای این تأمین‌کننده ثبت نشده است"
-                  options={assignedUsers.map((user) => ({
-                    id: user.Id,
-                    name: `${user.Name} (${user.UserName})`,
-                  }))}
                   state={formState}
                   setter={setFormStateWithErrorClear}
                   disabled

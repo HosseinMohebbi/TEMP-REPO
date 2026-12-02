@@ -8,7 +8,7 @@ import type {
 
 type DropDownOption = {
   name: string;
-  id: number;
+  id: number | boolean;
 };
 
 type DropDownFieldProps = {
@@ -34,7 +34,7 @@ const getFieldValue = (
   state: CreateProductFormData,
   name: string,
   secondName?: string,
-): string | number => {
+): string | number | boolean => {
   const raw = state[name];
 
   if (secondName) {
@@ -53,6 +53,22 @@ const getFieldValue = (
   }
 
   return raw ?? "";
+};
+
+const parseOptionValue = (
+  rawValue: string,
+  options: DropDownOption[],
+): string | number | boolean => {
+  if (rawValue === "") {
+    return "";
+  }
+
+  const matched = options.find((option) => String(option.id) === rawValue);
+  if (matched) {
+    return matched.id;
+  }
+
+  return Number(rawValue);
 };
 
 const DropDownField = ({
@@ -82,7 +98,7 @@ const DropDownField = ({
       </span>
       <select
         name={secondName ? `${name}.${secondName}` : name}
-        value={value}
+        value={value === "" ? "" : String(value)}
         required={required}
         disabled={disabled}
         aria-invalid={showValidation}
@@ -91,8 +107,7 @@ const DropDownField = ({
         }}
         onChange={(event) => {
           setTouched(true);
-          const rawValue = event.target.value;
-          const nextValue = rawValue === "" ? "" : Number(rawValue);
+          const nextValue = parseOptionValue(event.target.value, options);
 
           setter((prev) => {
             if (secondName) {
@@ -103,7 +118,7 @@ const DropDownField = ({
                 ...prev,
                 [name]: {
                   ...nested,
-                  [secondName]: nextValue,
+                  [secondName]: nextValue as string | number,
                 },
               };
             }
@@ -121,7 +136,7 @@ const DropDownField = ({
       >
         <option value="">{placeholder}</option>
         {options.map((option) => (
-          <option key={option.id} value={option.id}>
+          <option key={String(option.id)} value={String(option.id)}>
             {option.name}
           </option>
         ))}

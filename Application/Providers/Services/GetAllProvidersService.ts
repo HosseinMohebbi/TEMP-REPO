@@ -33,6 +33,7 @@ export class GetAllProvidersService implements IGetAllProvidersService {
         ProviderTypeLabel:
           ProviderTypeLabels[item.providerType] ?? String(item.providerType),
         IsActive: item.isActive,
+        IsPublic: item.isPublic,
       })),
       Page: response.page,
       TotalPages: response.totalPages,

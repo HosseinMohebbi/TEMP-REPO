@@ -26,6 +26,7 @@ export class GetProviderService implements IGetProviderService {
       PricingPolicy: response.pricingPolicy,
       Discount: response.discount ?? 0,
       MaxOrdersCount: response.maxOrdersCount,
+      IsPublic: response.isPublic,
     };
   };
 }

@@ -8,5 +8,6 @@ export interface CreateProviderRequest {
   description: string;
   pricingPolicy: PricingPolicy;
   maxOrdersCount: number;
+  isPublic: boolean;
   users: string[];
 }

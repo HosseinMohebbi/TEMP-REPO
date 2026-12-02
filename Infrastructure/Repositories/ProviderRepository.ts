@@ -27,7 +27,19 @@ export class ProviderRepository implements IProviderRepository {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(request),
     });
-    const payload: ApiResponse<CreateProviderResponse> = await response.json();
+    const payload: ApiResponse<CreateProviderResponse | null> =
+      await response.json();
+
+    if (
+      !response.ok ||
+      (payload.errors && payload.errors.length > 0) ||
+      !payload.data
+    ) {
+      throw new Error(
+        payload.errors?.[0] ?? "ثبت تأمین‌کننده ناموفق بود.",
+      );
+    }
+
     return payload.data;
   };
 

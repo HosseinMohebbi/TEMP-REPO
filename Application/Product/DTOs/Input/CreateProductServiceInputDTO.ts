@@ -1,6 +1,7 @@
 export type CreateProductFormDataValue =
   | string
   | number
+  | boolean
   | number[]
   | Record<string, string | number | number[]>;
 

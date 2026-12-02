@@ -9,4 +9,5 @@ export interface UpdateProviderRequest {
   pricingPolicy: PricingPolicy;
   discount: number;
   maxOrdersCount: number;
+  isPublic: boolean;
 }

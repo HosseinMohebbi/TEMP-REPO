@@ -10,4 +10,5 @@ export interface GetProviderResponse {
   pricingPolicy: PricingPolicy;
   discount: number;
   maxOrdersCount: number;
+  isPublic: boolean;
 }

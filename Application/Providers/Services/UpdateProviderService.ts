@@ -24,6 +24,7 @@ export class UpdateProviderService implements IUpdateProviderService {
         pricingPolicy: input.PricingPolicy,
         discount: input.Discount,
         maxOrdersCount: input.MaxOrdersCount,
+        isPublic: input.IsPublic,
       });
 
       return {

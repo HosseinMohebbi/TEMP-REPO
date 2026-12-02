@@ -14,12 +14,11 @@ import { UpdatePeopleGroupService } from "@/Application/PeopleGroups/Services/Up
 import type { CreateProductFormData } from "@/Application/Product/DTOs/Input/CreateProductServiceInputDTO";
 import type { GetAvailableProvidersItemServiceOutputDTO } from "@/Application/Providers/DTOs/Output/GetAvailableProvidersServiceOutputDTO";
 import { GetAllProvidersService } from "@/Application/Providers/Services/GetAllProvidersService";
-import type { GetAllUsersItemServiceOutputDTO } from "@/Application/Users/DTOs/Output/GetAllUsersServiceOutputDTO";
-import { GetAllUsersService } from "@/Application/Users/Services/GetAllUsersService";
 import { HttpClient } from "@/Infrastructure/Services/HttpClient";
-import DropDownField from "@/Presentation/Panel/ui/DropDownField";
 import InputField from "@/Presentation/Panel/ui/InputField";
 import MultiSelectDropDown from "@/Presentation/Panel/ui/MultiSelectDropDown";
+import UserPickerButton from "@/Presentation/Panel/ui/UserPicker/UserPickerButton";
+import UserPickerModal from "@/Presentation/Panel/ui/UserPicker/UserPickerModal";
 
 type EditGroupModalProps = {
   isOpen: boolean;
@@ -35,7 +34,7 @@ type FieldErrors = Partial<Record<FieldName, string>>;
 const EMPTY_FORM: CreateProductFormData = {
   Name: "",
   ProviderIds: [],
-  ManagerUserId: "",
+  ManagerUserId: [],
 };
 
 function getScalar(value: CreateProductFormData[string] | undefined): string {
@@ -46,15 +45,6 @@ function getScalar(value: CreateProductFormData[string] | undefined): string {
   return String(value);
 }
 
-function getNumber(value: CreateProductFormData[string] | undefined): number {
-  if (typeof value === "number") {
-    return value;
-  }
-
-  const parsed = Number(getScalar(value));
-  return Number.isFinite(parsed) ? parsed : NaN;
-}
-
 function getSelectedIds(
   value: CreateProductFormData[string] | undefined,
 ): number[] {
@@ -63,14 +53,6 @@ function getSelectedIds(
   }
 
   return value.filter((item): item is number => typeof item === "number");
-}
-
-function formatUserLabel(user: GetAllUsersItemServiceOutputDTO) {
-  const fullName = `${user.FirstName ?? ""} ${user.LastName ?? ""}`.trim();
-  if (fullName && user.UserName) {
-    return `${fullName} – ${user.UserName}`;
-  }
-  return fullName || user.UserName || String(user.Id);
 }
 
 export function EditGroupModal({
@@ -87,10 +69,10 @@ export function EditGroupModal({
   const [providers, setProviders] = useState<
     GetAvailableProvidersItemServiceOutputDTO[]
   >([]);
-  const [users, setUsers] = useState<GetAllUsersItemServiceOutputDTO[]>([]);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isUserPickerOpen, setIsUserPickerOpen] = useState(false);
 
   const handleClose = useCallback(() => {
     setFormState(EMPTY_FORM);
@@ -98,6 +80,7 @@ export function EditGroupModal({
     setFormKey((current) => current + 1);
     setFeedback(null);
     setIsSubmitting(false);
+    setIsUserPickerOpen(false);
     setIsLoading(false);
     onClose();
   }, [onClose]);
@@ -168,14 +151,9 @@ export function EditGroupModal({
 
       try {
         const http = new HttpClient();
-        const [group, providersResult, usersResult] = await Promise.all([
+        const [group, providersResult] = await Promise.all([
           new GetPeopleGroupService(http).GetById(groupId),
           new GetAllProvidersService(http).GetAll(),
-          new GetAllUsersService(http).GetAll({
-            IsActive: true,
-            Page: 1,
-            PageSize: 100,
-          }),
         ]);
 
         if (cancelled) {
@@ -198,11 +176,10 @@ export function EditGroupModal({
         }
 
         setProviders([...availableById.values()]);
-        setUsers(usersResult.Items);
         setFormState({
           Name: group.Name,
           ProviderIds: group.Providers.map((provider) => provider.Id),
-          ManagerUserId: group.ManagerUserId,
+          ManagerUserId: [group.ManagerUserId],
         });
         setFormKey((current) => current + 1);
       } catch (loadError) {
@@ -235,7 +212,7 @@ export function EditGroupModal({
     const errors: FieldErrors = {};
     const name = getScalar(formState.Name).trim();
     const providerIds = getSelectedIds(formState.ProviderIds);
-    const managerUserId = getNumber(formState.ManagerUserId);
+    const managerUserIds = getSelectedIds(formState.ManagerUserId);
 
     if (!name) {
       errors.Name = "این فیلد اجباری می‌باشد";
@@ -243,7 +220,7 @@ export function EditGroupModal({
     if (providerIds.length === 0) {
       errors.ProviderIds = "حداقل یک تأمین‌کننده انتخاب کنید.";
     }
-    if (!Number.isFinite(managerUserId) || managerUserId <= 0) {
+    if (managerUserIds.length === 0) {
       errors.ManagerUserId = "این فیلد اجباری می‌باشد";
     }
 
@@ -267,7 +244,7 @@ export function EditGroupModal({
       Id: groupId,
       Name: getScalar(formState.Name).trim(),
       ProviderIds: getSelectedIds(formState.ProviderIds),
-      ManagerUserId: getNumber(formState.ManagerUserId),
+      ManagerUserId: getSelectedIds(formState.ManagerUserId)[0]!,
       IsActive: isActive,
     });
 
@@ -364,24 +341,30 @@ export function EditGroupModal({
               </div>
 
               <div className="flex w-full flex-col gap-1.5 sm:col-span-2">
-                <DropDownField
+                <UserPickerButton
                   label="مسئول گروه"
-                  name="ManagerUserId"
-                  placeholder="انتخاب مسئول گروه"
-                  options={users.map((user) => ({
-                    id: user.Id,
-                    name: formatUserLabel(user),
-                  }))}
-                  state={formState}
-                  setter={setFormStateWithErrorClear}
+                  count={getSelectedIds(formState.ManagerUserId).length}
                   required
                   validationMessage="این فیلد اجباری می‌باشد"
+                  showValidation={Boolean(fieldErrors.ManagerUserId)}
+                  onClick={() => setIsUserPickerOpen(true)}
                 />
                 {fieldErrors.ManagerUserId ? (
                   <span className="text-xs text-red-500">
                     {fieldErrors.ManagerUserId}
                   </span>
                 ) : null}
+                <UserPickerModal
+                  isOpen={isUserPickerOpen}
+                  onClose={() => setIsUserPickerOpen(false)}
+                  label="مسئول گروه"
+                  name="ManagerUserId"
+                  state={formState}
+                  setter={setFormStateWithErrorClear}
+                  required
+                  validationMessage="این فیلد اجباری می‌باشد"
+                  single
+                />
               </div>
             </div>
 

@@ -38,6 +38,7 @@ type FieldName =
   | "ProvinceId"
   | "CityId"
   | "Address"
+  | "IsPeopleGroupMember"
   | "PeopleGroupId";
 
 type FieldErrors = Partial<Record<FieldName, string>>;
@@ -51,7 +52,8 @@ const EMPTY_FORM: CreateProductFormData = {
   ProvinceId: "",
   CityId: "",
   Address: "",
-  PeopleGroupId: 2,
+  IsPeopleGroupMember: false,
+  PeopleGroupId: "",
 };
 
 function getScalar(value: CreateProductFormData[string] | undefined): string {
@@ -245,21 +247,6 @@ export function CreateUserModal({
 
         setProvinces(provincesResult);
         setPeopleGroups(groupsResult.Items);
-
-        const defaultGroup =
-          groupsResult.Items.find(
-            (group) => group.Id === 2,
-          ) ??
-          groupsResult.Items.find(
-            (group) => group.Name.trim() === "گروه همگانی",
-          ) ??
-          groupsResult.Items.find((group) => group.IsPublic) ??
-          groupsResult.Items[0];
-
-        setFormState((current) => ({
-          ...current,
-          PeopleGroupId: defaultGroup?.Id ?? 2,
-        }));
       } catch (loadError) {
         if (!cancelled) {
           setFeedback(
@@ -335,6 +322,7 @@ export function CreateUserModal({
     ).replace(/[\s-]/g, "");
     const address = getScalar(formState.Address).trim();
     const cityId = getNumber(formState.CityId);
+    const isPeopleGroupMember = formState.IsPeopleGroupMember === true;
     const peopleGroupId = getNumber(formState.PeopleGroupId);
     const errors: FieldErrors = {};
 
@@ -361,7 +349,10 @@ export function CreateUserModal({
     if (!address) {
       errors.Address = "این فیلد اجباری می‌باشد";
     }
-    if (!Number.isFinite(peopleGroupId) || peopleGroupId <= 0) {
+    if (
+      isPeopleGroupMember &&
+      (!Number.isFinite(peopleGroupId) || peopleGroupId <= 0)
+    ) {
       errors.PeopleGroupId = "این فیلد اجباری می‌باشد";
     }
 
@@ -394,7 +385,10 @@ export function CreateUserModal({
       ProvinceId: provinceId,
       CityId: getNumber(formState.CityId),
       Address: getScalar(formState.Address).trim(),
-      PeopleGroupId: getNumber(formState.PeopleGroupId),
+      PeopleGroupId:
+        formState.IsPeopleGroupMember === true
+          ? getNumber(formState.PeopleGroupId)
+          : 0,
     });
 
     setIsSubmitting(false);
@@ -674,24 +668,45 @@ export function CreateUserModal({
                   </span>
                 ) : null}
               </div>
-              <div className="flex w-full flex-col gap-1.5 sm:col-span-2">
-                <DropDownField
-                  label="گروه مردمی"
-                  name="PeopleGroupId"
-                  placeholder="انتخاب گروه مردمی"
-                  options={peopleGroups.map((group) => ({
-                    id: group.Id,
-                    name: group.Name,
-                  }))}
-                  state={formState}
-                  setter={setFormStateWithErrorClear}
-                  required
-                  validationMessage="این فیلد اجباری می‌باشد"
-                />
-                {fieldErrors.PeopleGroupId ? (
-                  <span className="text-xs text-red-500">
-                    {fieldErrors.PeopleGroupId}
-                  </span>
+              <div className="flex w-full flex-col gap-2 sm:col-span-2">
+                <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-foreground">
+                  <input
+                    type="checkbox"
+                    checked={formState.IsPeopleGroupMember === true}
+                    onChange={(event) => {
+                      const checked = event.target.checked;
+                      setFormStateWithErrorClear((prev) => ({
+                        ...prev,
+                        IsPeopleGroupMember: checked,
+                        PeopleGroupId: checked ? prev.PeopleGroupId || "" : "",
+                      }));
+                    }}
+                    className="size-4 accent-brand"
+                  />
+                  کاربر عضو گروه مردمیست
+                </label>
+
+                {formState.IsPeopleGroupMember === true ? (
+                  <>
+                    <DropDownField
+                      label="گروه مردمی"
+                      name="PeopleGroupId"
+                      placeholder="انتخاب گروه مردمی"
+                      options={peopleGroups.map((group) => ({
+                        id: group.Id,
+                        name: group.Name,
+                      }))}
+                      state={formState}
+                      setter={setFormStateWithErrorClear}
+                      required
+                      validationMessage="این فیلد اجباری می‌باشد"
+                    />
+                    {fieldErrors.PeopleGroupId ? (
+                      <span className="text-xs text-red-500">
+                        {fieldErrors.PeopleGroupId}
+                      </span>
+                    ) : null}
+                  </>
                 ) : null}
               </div>
             </div>

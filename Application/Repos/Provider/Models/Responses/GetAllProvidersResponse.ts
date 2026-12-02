@@ -13,4 +13,5 @@ export interface GetAllProvidersResponseProviderItem {
   name: string;
   providerType: ProviderType;
   isActive: boolean;
+  isPublic: boolean;
 }

@@ -3,6 +3,7 @@ export type GetAllProvidersItemResponse = {
   name: string;
   providerType: number;
   isActive: boolean;
+  isPublic: boolean;
 };
 
 export type GetAllProvidersResponse = {

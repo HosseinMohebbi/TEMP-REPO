@@ -501,10 +501,7 @@ export function getSidebarItemsForUserRoles(
     return filterSidebarItems(staffSidebarItems, normalized);
   }
 
-  if (
-    normalized.length === 0 ||
-    normalized.includes(UserRole.GroupPeople)
-  ) {
+  if (normalized.includes(UserRole.GroupPeople)) {
     return groupSidebarItems;
   }
 
@@ -514,6 +511,22 @@ export function getSidebarItemsForUserRoles(
 
   if (normalized.includes(UserRole.FUNDER)) {
     return sponsorSidebarItems;
+  }
+
+  // کاربر بدون نقش (یا فقط USER) فقط پشتیبانی ببیند
+  if (
+    normalized.length === 0 ||
+    normalized.every((role) => role === UserRole.USER)
+  ) {
+    return [
+      {
+        id: "support",
+        title: "پشتیبانی",
+        icon: "help",
+        path: "/panel/support",
+        roles: [],
+      },
+    ];
   }
 
   return [];

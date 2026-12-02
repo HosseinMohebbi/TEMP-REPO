@@ -17,6 +17,7 @@ export type CreateProviderRequest = {
   description: string;
   pricingPolicy: number;
   maxOrdersCount: number;
+  isPublic: boolean;
   users: string[];
 };
 

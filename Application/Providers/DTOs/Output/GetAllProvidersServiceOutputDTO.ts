@@ -4,6 +4,7 @@ export interface GetAllProvidersItemServiceOutputDTO {
   ProviderType: number;
   ProviderTypeLabel: string;
   IsActive: boolean;
+  IsPublic: boolean;
 }
 
 export interface GetAllProvidersServiceOutputDTO {

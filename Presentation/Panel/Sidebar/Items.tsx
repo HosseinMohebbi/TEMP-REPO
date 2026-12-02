@@ -47,15 +47,19 @@ function isPathActive(pathname: string, path?: string) {
 export default function Items({ role, userRoles }: ItemsProps) {
   const pathname = usePathname();
   const items = useMemo(() => {
-    const mergedRoles = [
-      ...(userRoles ?? []),
-      ...sidebarRoleToUserRoles(role),
-    ];
-
-    if (mergedRoles.length > 0) {
-      const fromRoles = getSidebarItemsForUserRoles(mergedRoles);
+    // نقش‌های JWT معیار اصلی‌اند؛ حتی اگر خالی باشند نباید با نقش سایدبار پر شوند
+    if (userRoles !== undefined) {
+      const fromRoles = getSidebarItemsForUserRoles(userRoles);
       if (fromRoles.length > 0) {
         return fromRoles;
+      }
+    }
+
+    const fallbackRoles = sidebarRoleToUserRoles(role);
+    if (fallbackRoles.length > 0) {
+      const fromFallback = getSidebarItemsForUserRoles(fallbackRoles);
+      if (fromFallback.length > 0) {
+        return fromFallback;
       }
     }
 

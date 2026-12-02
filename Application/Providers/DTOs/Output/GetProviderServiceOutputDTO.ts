@@ -7,4 +7,5 @@ export interface GetProviderServiceOutputDTO {
   PricingPolicy: number;
   Discount: number;
   MaxOrdersCount: number;
+  IsPublic: boolean;
 }

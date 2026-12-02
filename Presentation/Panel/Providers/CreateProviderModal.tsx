@@ -7,6 +7,7 @@ import {
   type Dispatch,
   type SetStateAction,
 } from "react";
+import { useRouter } from "next/navigation";
 import { X } from "lucide-react";
 import { GetActivityTypesService } from "@/Application/Attributes/Services/GetActivityTypesService";
 import type { CreateProductFormData } from "@/Application/Product/DTOs/Input/CreateProductServiceInputDTO";
@@ -16,13 +17,13 @@ import {
   UnlimitedMaxOrdersCount,
 } from "@/Application/Providers/Constants/ProviderConstants";
 import { CreateProviderService } from "@/Application/Providers/Services/CreateProviderService";
-import type { GetAllUsersItemServiceOutputDTO } from "@/Application/Users/DTOs/Output/GetAllUsersServiceOutputDTO";
-import { GetAllUsersService } from "@/Application/Users/Services/GetAllUsersService";
+import { GetUserService } from "@/Application/Users/Services/GetUserService";
 import { HttpClient } from "@/Infrastructure/Services/HttpClient";
 import DropDownField from "@/Presentation/Panel/ui/DropDownField";
 import InputField from "@/Presentation/Panel/ui/InputField";
-import MultiSelectDropDown from "@/Presentation/Panel/ui/MultiSelectDropDown";
 import TextAreaField from "@/Presentation/Panel/ui/TextAreaField";
+import UserPickerButton from "@/Presentation/Panel/ui/UserPicker/UserPickerButton";
+import UserPickerModal from "@/Presentation/Panel/ui/UserPicker/UserPickerModal";
 
 type CreateProviderModalProps = {
   isOpen: boolean;
@@ -40,6 +41,7 @@ type FieldName =
   | "Name"
   | "ProviderType"
   | "IsActive"
+  | "IsPublic"
   | "PricingPolicy"
   | "DiscountPercent"
   | "HasOrderLimit"
@@ -51,6 +53,11 @@ type FieldErrors = Partial<Record<FieldName, string>>;
 const STATUS_OPTIONS = [
   { id: 1, name: "فعال" },
   { id: 0, name: "غیرفعال" },
+];
+
+const PUBLIC_OPTIONS = [
+  { id: true, name: "همه متقاضیان" },
+  { id: false, name: "گروه های این تامین کننده" },
 ];
 
 const PRICING_OPTIONS = [
@@ -70,6 +77,7 @@ const EMPTY_FORM: CreateProductFormData = {
   Name: "",
   ProviderType: "",
   IsActive: 1,
+  IsPublic: false,
   Description: "",
   PricingPolicy: PricingPolicy.Free,
   DiscountPercent: "",
@@ -110,6 +118,7 @@ export function CreateProviderModal({
   onClose,
   onCreated,
 }: CreateProviderModalProps) {
+  const router = useRouter();
   const dialogRef = useRef<HTMLDivElement>(null);
 
   const [formState, setFormState] = useState<CreateProductFormData>(EMPTY_FORM);
@@ -117,13 +126,11 @@ export function CreateProviderModal({
   const [formKey, setFormKey] = useState(0);
 
   const [providerTypes, setProviderTypes] = useState<ProviderTypeOption[]>([]);
-  const [activeUsers, setActiveUsers] = useState<
-    GetAllUsersItemServiceOutputDTO[]
-  >([]);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [isSuccess, setIsSuccess] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isLoadingOptions, setIsLoadingOptions] = useState(true);
+  const [isUserPickerOpen, setIsUserPickerOpen] = useState(false);
 
   const setFormStateWithErrorClear: Dispatch<
     SetStateAction<CreateProductFormData>
@@ -181,6 +188,7 @@ export function CreateProviderModal({
       setIsSuccess(false);
       setIsSubmitting(false);
       setIsLoadingOptions(true);
+      setIsUserPickerOpen(false);
       setFormKey((current) => current + 1);
       return;
     }
@@ -189,15 +197,9 @@ export function CreateProviderModal({
 
     const loadOptions = async () => {
       try {
-        const http = new HttpClient();
-        const [types, usersResult] = await Promise.all([
-          new GetActivityTypesService(http).GetActivityTypes(),
-          new GetAllUsersService(http).GetAll({
-            IsActive: true,
-            Page: 1,
-            PageSize: 100,
-          }),
-        ]);
+        const types = await new GetActivityTypesService(
+          new HttpClient(),
+        ).GetActivityTypes();
 
         if (cancelled) {
           return;
@@ -210,7 +212,6 @@ export function CreateProviderModal({
         }));
 
         setProviderTypes(mappedTypes);
-        setActiveUsers(usersResult.Items);
         setFormState((current) => ({
           ...current,
           ProviderType: mappedTypes[0]?.Id ?? "",
@@ -255,6 +256,9 @@ export function CreateProviderModal({
     }
     if (!Number.isFinite(isActive)) {
       errors.IsActive = "این فیلد اجباری می‌باشد";
+    }
+    if (typeof formState.IsPublic !== "boolean") {
+      errors.IsPublic = "این فیلد اجباری می‌باشد";
     }
     if (!Number.isFinite(pricingPolicy)) {
       errors.PricingPolicy = "این فیلد اجباری می‌باشد";
@@ -302,27 +306,42 @@ export function CreateProviderModal({
       return;
     }
 
-    const selectedUserNames = selectedUserIds
-      .map(
-        (userId) =>
-          activeUsers.find((user) => user.Id === userId)?.UserName?.trim() ??
-          "",
-      )
-      .filter(Boolean);
+    setIsSubmitting(true);
+    setFeedback(null);
+    setIsSuccess(false);
+    setFieldErrors({});
+
+    const http = new HttpClient();
+    let selectedUserNames: string[] = [];
+
+    try {
+      const users = await Promise.all(
+        selectedUserIds.map((userId) =>
+          new GetUserService(http).GetById(userId),
+        ),
+      );
+      selectedUserNames = users
+        .map((user) => user.UserName?.trim() ?? "")
+        .filter(Boolean);
+    } catch (loadError) {
+      setIsSubmitting(false);
+      setFeedback(
+        loadError instanceof Error
+          ? loadError.message
+          : "دریافت اطلاعات کاربران انتخاب‌شده ناموفق بود.",
+      );
+      return;
+    }
 
     if (selectedUserNames.length === 0) {
+      setIsSubmitting(false);
       setFieldErrors({
         UserIds: "حداقل یک کاربر برای تأمین‌کننده انتخاب کنید.",
       });
       return;
     }
 
-    setIsSubmitting(true);
-    setFeedback(null);
-    setIsSuccess(false);
-    setFieldErrors({});
-
-    const result = await new CreateProviderService(new HttpClient()).Create({
+    const result = await new CreateProviderService(http).Create({
       Name: getScalar(formState.Name).trim(),
       ProviderType: getNumber(formState.ProviderType),
       IsActive: getNumber(formState.IsActive) === 1,
@@ -331,6 +350,7 @@ export function CreateProviderModal({
       MaxOrdersCount: hasOrderLimit
         ? Number(getScalar(formState.MaxOrdersCount).trim())
         : UnlimitedMaxOrdersCount,
+      IsPublic: formState.IsPublic === true,
       Users: selectedUserNames,
     });
 
@@ -347,6 +367,7 @@ export function CreateProviderModal({
     onCreated();
     window.setTimeout(() => {
       onClose();
+      router.refresh();
     }, 800);
   };
 
@@ -454,6 +475,24 @@ export function CreateProviderModal({
 
               <div className="flex w-full flex-col gap-1.5">
                 <DropDownField
+                  label="مشاهده کالا های این تامین کننده توسط"
+                  name="IsPublic"
+                  placeholder="انتخاب کنید"
+                  options={PUBLIC_OPTIONS}
+                  state={formState}
+                  setter={setFormStateWithErrorClear}
+                  required
+                  validationMessage="این فیلد اجباری می‌باشد"
+                />
+                {fieldErrors.IsPublic ? (
+                  <span className="text-xs text-red-500">
+                    {fieldErrors.IsPublic}
+                  </span>
+                ) : null}
+              </div>
+
+              <div className="flex w-full flex-col gap-1.5">
+                <DropDownField
                   label="مبنای بهای کالا"
                   name="PricingPolicy"
                   placeholder="انتخاب مبنا"
@@ -554,24 +593,29 @@ export function CreateProviderModal({
               </div>
 
               <div className="flex w-full flex-col gap-1.5 sm:col-span-2 lg:col-span-3">
-                <MultiSelectDropDown
+                <UserPickerButton
                   label="کاربران تأمین‌کننده"
-                  name="UserIds"
-                  placeholder="یک یا چند کاربر فعال انتخاب کنید"
-                  options={activeUsers.map((user) => ({
-                    id: user.Id,
-                    name: `${user.FirstName} ${user.LastName} (${user.UserName})`,
-                  }))}
-                  state={formState}
-                  setter={setFormStateWithErrorClear}
+                  count={selectedUserIds.length}
                   required
                   validationMessage="حداقل یک کاربر برای تأمین‌کننده انتخاب کنید."
+                  showValidation={Boolean(fieldErrors.UserIds)}
+                  onClick={() => setIsUserPickerOpen(true)}
                 />
                 {fieldErrors.UserIds ? (
                   <span className="text-xs text-red-500">
                     {fieldErrors.UserIds}
                   </span>
                 ) : null}
+                <UserPickerModal
+                  isOpen={isUserPickerOpen}
+                  onClose={() => setIsUserPickerOpen(false)}
+                  label="کاربران تأمین‌کننده"
+                  name="UserIds"
+                  state={formState}
+                  setter={setFormStateWithErrorClear}
+                  required
+                  validationMessage="حداقل یک کاربر برای تأمین‌کننده انتخاب کنید."
+                />
               </div>
             </div>
 

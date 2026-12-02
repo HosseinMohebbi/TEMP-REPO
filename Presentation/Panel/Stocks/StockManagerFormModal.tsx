@@ -9,17 +9,14 @@ import {
 } from "react";
 import { X } from "lucide-react";
 import type { CreateProductFormData } from "@/Application/Product/DTOs/Input/CreateProductServiceInputDTO";
-import type { GetAllUsersItemServiceOutputDTO } from "@/Application/Users/DTOs/Output/GetAllUsersServiceOutputDTO";
-import { GetAllUsersService } from "@/Application/Users/Services/GetAllUsersService";
 import {
   dateInputToIso,
   isEndBeforeStart,
   isoToDateInput,
 } from "@/Application/utils/date";
-import { toPersianDigits } from "@/Application/utils/toPersianDigits";
 import { PersianDateInput } from "@/Presentation/components/PersianDateInput";
-import { HttpClient } from "@/Infrastructure/Services/HttpClient";
-import DropDownField from "@/Presentation/Panel/ui/DropDownField";
+import UserPickerButton from "@/Presentation/Panel/ui/UserPicker/UserPickerButton";
+import UserPickerModal from "@/Presentation/Panel/ui/UserPicker/UserPickerModal";
 
 type StockManagerFormModalProps = {
   isOpen: boolean;
@@ -40,19 +37,21 @@ type FieldName = "UserId" | "StartAt" | "EndAt";
 type FieldErrors = Partial<Record<FieldName, string>>;
 
 const EMPTY_FORM: CreateProductFormData = {
-  UserId: "",
+  UserId: [],
 };
+
+function getSelectedIds(
+  value: CreateProductFormData[string] | undefined,
+): number[] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+
+  return value.filter((item): item is number => typeof item === "number");
+}
 
 const dateFieldClassName =
   "mt-0 w-full rounded-lg border border-border bg-white px-3.5 py-2.5 text-sm text-foreground outline-none transition-colors placeholder:text-muted/70 focus:border-brand disabled:cursor-not-allowed disabled:bg-surface disabled:opacity-70";
-
-function getScalar(value: CreateProductFormData[string] | undefined): string {
-  if (value == null || typeof value === "object") {
-    return "";
-  }
-
-  return String(value);
-}
 
 export function StockManagerFormModal({
   isOpen,
@@ -68,15 +67,12 @@ export function StockManagerFormModal({
   const [formState, setFormState] = useState<CreateProductFormData>(EMPTY_FORM);
   const [startAt, setStartAt] = useState("");
   const [endAt, setEndAt] = useState("");
-  const [activeUsers, setActiveUsers] = useState<
-    GetAllUsersItemServiceOutputDTO[]
-  >([]);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [feedback, setFeedback] = useState<string | null>(null);
   const [isSuccess, setIsSuccess] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isLoadingUsers, setIsLoadingUsers] = useState(false);
   const [formKey, setFormKey] = useState(0);
+  const [isUserPickerOpen, setIsUserPickerOpen] = useState(false);
 
   const title =
     mode === "create"
@@ -134,7 +130,7 @@ export function StockManagerFormModal({
     }
 
     setFormState({
-      UserId: initialUserId ? String(initialUserId) : "",
+      UserId: initialUserId ? [initialUserId] : [],
     });
     setStartAt(isoToDateInput(initialStartAt));
     setEndAt(isoToDateInput(initialEndAt));
@@ -142,42 +138,8 @@ export function StockManagerFormModal({
     setFeedback(null);
     setIsSuccess(false);
     setIsSubmitting(false);
+    setIsUserPickerOpen(false);
     setFormKey((current) => current + 1);
-
-    if (mode !== "create") {
-      return;
-    }
-
-    let cancelled = false;
-
-    const loadUsers = async () => {
-      setIsLoadingUsers(true);
-      try {
-        const result = await new GetAllUsersService(new HttpClient()).GetAll({
-          IsActive: true,
-          Page: 1,
-          PageSize: 100,
-        });
-
-        if (!cancelled) {
-          setActiveUsers(result.Items);
-        }
-      } catch {
-        if (!cancelled) {
-          setFeedback("بارگذاری لیست کاربران فعال ناموفق بود.");
-        }
-      } finally {
-        if (!cancelled) {
-          setIsLoadingUsers(false);
-        }
-      }
-    };
-
-    void loadUsers();
-
-    return () => {
-      cancelled = true;
-    };
   }, [isOpen, mode, initialUserId, initialStartAt, initialEndAt]);
 
   if (!isOpen) {
@@ -185,10 +147,10 @@ export function StockManagerFormModal({
   }
 
   const handleSubmit = async () => {
-    const userId = getScalar(formState.UserId);
+    const selectedUserIds = getSelectedIds(formState.UserId);
     const errors: FieldErrors = {};
 
-    if (mode === "create" && !userId) {
+    if (mode === "create" && selectedUserIds.length === 0) {
       errors.UserId = "این فیلد اجباری می‌باشد";
     }
 
@@ -214,7 +176,7 @@ export function StockManagerFormModal({
     setIsSuccess(false);
 
     const errorMessage = await onSubmit({
-      UserId: Number(userId || initialUserId || 0),
+      UserId: selectedUserIds[0] ?? initialUserId ?? 0,
       StartAt: dateInputToIso(startAt),
       EndAt: endAt ? dateInputToIso(endAt) : null,
     });
@@ -278,29 +240,30 @@ export function StockManagerFormModal({
           <div key={formKey} className="space-y-4">
             {mode === "create" ? (
               <div className="flex w-full flex-col gap-1.5">
-                <DropDownField
+                <UserPickerButton
                   label={`نام و نام خانوادگی ${roleLabel}`}
-                  name="UserId"
-                  placeholder={
-                    isLoadingUsers ? "در حال بارگذاری..." : "انتخاب کاربر فعال"
-                  }
-                  options={activeUsers.map((user) => ({
-                    id: user.Id,
-                    name: toPersianDigits(
-                      `${user.FirstName} ${user.LastName}`.trim(),
-                    ),
-                  }))}
-                  state={formState}
-                  setter={setFormStateWithErrorClear}
+                  count={getSelectedIds(formState.UserId).length}
                   required
-                  disabled={isLoadingUsers}
                   validationMessage="این فیلد اجباری می‌باشد"
+                  showValidation={Boolean(fieldErrors.UserId)}
+                  onClick={() => setIsUserPickerOpen(true)}
                 />
                 {fieldErrors.UserId ? (
                   <span className="text-xs text-red-500">
                     {fieldErrors.UserId}
                   </span>
                 ) : null}
+                <UserPickerModal
+                  isOpen={isUserPickerOpen}
+                  onClose={() => setIsUserPickerOpen(false)}
+                  label={`نام و نام خانوادگی ${roleLabel}`}
+                  name="UserId"
+                  state={formState}
+                  setter={setFormStateWithErrorClear}
+                  required
+                  validationMessage="این فیلد اجباری می‌باشد"
+                  single
+                />
               </div>
             ) : null}
 
@@ -376,7 +339,7 @@ export function StockManagerFormModal({
           <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:items-center sm:justify-start">
             <button
               type="submit"
-              disabled={isSubmitting || isLoadingUsers}
+              disabled={isSubmitting}
               className="inline-flex w-full cursor-pointer items-center justify-center rounded-xl bg-brand px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto"
             >
               ثبت
