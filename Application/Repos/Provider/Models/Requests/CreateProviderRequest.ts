@@ -7,6 +7,7 @@ export interface CreateProviderRequest {
   isActive: boolean;
   description: string;
   pricingPolicy: PricingPolicy;
+  discount?: number | null;
   maxOrdersCount: number;
   isPublic: boolean;
   users: string[];

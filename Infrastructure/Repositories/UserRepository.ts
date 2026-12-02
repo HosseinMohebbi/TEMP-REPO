@@ -8,6 +8,7 @@ import { GetAllUsersResponse } from "@/Application/Repos/User/Models/Responses/G
 import { GetUserResponse } from "@/Application/Repos/User/Models/Responses/GetUserResponse";
 import { SoftDeleteUserResponse } from "@/Application/Repos/User/Models/Responses/SoftDeleteUserResponse";
 import { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
+import { getApiErrorMessage } from "@/Application/utils/getApiErrorMessage";
 import { backendUrl } from "@/Infrastructure/Config/backendUrl";
 
 export class UserRepository implements IUserRepository {
@@ -26,13 +27,31 @@ export class UserRepository implements IUserRepository {
         body: JSON.stringify(request),
       },
     );
-    const payload: ApiResponse<CreateUserResponse> = await response.json();
 
-    if (!response.ok || !payload.data) {
-      throw new Error(payload.errors?.[0] ?? "ایجاد کاربر ناموفق بود.");
+    let payload: unknown = null;
+    try {
+      payload = await response.json();
+    } catch {
+      throw new Error(
+        response.ok
+          ? "پاسخ نامعتبر از سرور دریافت شد."
+          : "ایجاد کاربر ناموفق بود.",
+      );
     }
 
-    return payload.data;
+    const record =
+      payload !== null && typeof payload === "object"
+        ? (payload as Record<string, unknown>)
+        : null;
+    const data = (record?.data ?? record?.Data ?? null) as
+      | CreateUserResponse
+      | null;
+
+    if (!response.ok || !data) {
+      throw new Error(getApiErrorMessage(payload, "ایجاد کاربر ناموفق بود."));
+    }
+
+    return data;
   };
 
   GetAll = async (

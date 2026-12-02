@@ -12,9 +12,11 @@ import { UpdateProductBrandRequest } from "@/Application/Repos/Attributes/Models
 import { UpdateProductColorRequest } from "@/Application/Repos/Attributes/Models/Requests/UpdateProductColorRequest";
 import { UpdateProductMaterialRequest } from "@/Application/Repos/Attributes/Models/Requests/UpdateProductMaterialRequest";
 import { UpdateProductSubCategoryRequest } from "@/Application/Repos/Attributes/Models/Requests/UpdateProductSubCategoryRequest";
+import { AddAllMaterialsToSubCategoryResponse } from "@/Application/Repos/Attributes/Models/Responses/AddAllMaterialsToSubCategoryResponse";
 import { CreateCategoryResponse } from "@/Application/Repos/Attributes/Models/Responses/CreateCategoryResponse";
 import { CreateNewPriceForServiceCostCategoryResponse } from "@/Application/Repos/Attributes/Models/Responses/CreateNewPriceForServiceCostCategoryResponse";
 import { CreateProductMainCategoryResponse } from "@/Application/Repos/Attributes/Models/Responses/CreateProductMainCategoryResponse";
+import { CreateProductSubCategoryResponse } from "@/Application/Repos/Attributes/Models/Responses/CreateProductSubCategoryResponse";
 import { CreateProductUnitResponse } from "@/Application/Repos/Attributes/Models/Responses/CreateProductUnitResponse";
 import { GetCategoriesResponse } from "@/Application/Repos/Attributes/Models/Responses/GetCategoriesResponse";
 import { GetProductBrandsResponse } from "@/Application/Repos/Attributes/Models/Responses/GetProductBrandsResponse";
@@ -59,7 +61,7 @@ export interface IAttributesRepository {
   ) => Promise<GetProductSubCategoriesResponse[]>;
   CreateProductSubCategory: (
     request: CreateProductSubCategoryRequest,
-  ) => Promise<void>;
+  ) => Promise<CreateProductSubCategoryResponse>;
   UpdateProductSubCategory: (
     id: number,
     request: UpdateProductSubCategoryRequest,
@@ -82,6 +84,9 @@ export interface IAttributesRepository {
     id: number,
     request: UpdateProductMaterialRequest,
   ) => Promise<void>;
+  AddAllMaterialsToSubCategory: (
+    subCategoryId: number,
+  ) => Promise<AddAllMaterialsToSubCategoryResponse>;
 
   GetServiceCostCategories: () => Promise<GetServiceCostCategoriesResponse[]>;
   CreateServiceCostCategory: (

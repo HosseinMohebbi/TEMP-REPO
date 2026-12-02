@@ -1,5 +1,6 @@
 import type { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
 import type { IRepository } from "@/Application/Repos/Interface/IRepositroy";
+import { getErrorMessage } from "@/Application/utils/getApiErrorMessage";
 import { Repository } from "@/Infrastructure/Repositories/Repository";
 import type { CreateStockStoragePositionServiceInputDTO } from "../DTOs/Input/CreateStockStoragePositionServiceInputDTO";
 import type { CreateStockStoragePositionServiceOutputDTO } from "../DTOs/Output/CreateStockStoragePositionServiceOutputDTO";
@@ -25,6 +26,14 @@ export class CreateStockStoragePositionService
         },
       );
 
+      if (response?.storagePositionId == null) {
+        return {
+          Success: false,
+          Message: "ثبت موقعیت انبارش ناموفق بود.",
+          StoragePositionId: null,
+        };
+      }
+
       return {
         Success: true,
         Message: "موقعیت انبارش با موفقیت ثبت شد.",
@@ -33,10 +42,7 @@ export class CreateStockStoragePositionService
     } catch (error) {
       return {
         Success: false,
-        Message:
-          error instanceof Error
-            ? error.message
-            : "ثبت موقعیت انبارش ناموفق بود.",
+        Message: getErrorMessage(error, "ثبت موقعیت انبارش ناموفق بود."),
         StoragePositionId: null,
       };
     }

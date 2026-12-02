@@ -5,7 +5,8 @@ export interface UpdateProviderServiceInputDTO {
   IsActive: boolean;
   Description: string;
   PricingPolicy: number;
-  Discount: number;
+  Discount?: number | null;
   MaxOrdersCount: number;
   IsPublic: boolean;
+  Users: string[];
 }

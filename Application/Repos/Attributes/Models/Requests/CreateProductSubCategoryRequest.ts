@@ -3,4 +3,5 @@ export interface CreateProductSubCategoryRequest {
   code: string;
   imageFileId?: number | null;
   productCategoryId: number;
+  importAllMaterials?: boolean;
 }

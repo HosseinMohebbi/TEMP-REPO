@@ -1,4 +1,4 @@
-import { Pencil, Trash2 } from "lucide-react";
+import { Pencil, Trash2, Wallet } from "lucide-react";
 import { toPersianDigits } from "@/Application/utils/toPersianDigits";
 
 export type GroupsContainerItemProps = {
@@ -12,6 +12,7 @@ export type GroupsContainerItemProps = {
   isToggling: boolean;
   onToggleStatus: () => void;
   onEdit: () => void;
+  onViewCredits: () => void;
 };
 
 const GroupsContainerItem = ({
@@ -25,6 +26,7 @@ const GroupsContainerItem = ({
   isToggling,
   onToggleStatus,
   onEdit,
+  onViewCredits,
 }: GroupsContainerItemProps) => {
   return (
     <div className="panel-table-row w-full">
@@ -74,8 +76,16 @@ const GroupsContainerItem = ({
           </span>
         </label>
       </div>
-      <div className="panel-table-col-flex-sm min-w-52">
-        <div className="inline-flex items-center justify-center gap-2">
+      <div className="panel-table-col-flex-sm min-w-80">
+        <div className="inline-flex flex-wrap items-center justify-center gap-2">
+          <button
+            type="button"
+            onClick={onViewCredits}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-brand-soft px-3 py-1.5 text-xs font-medium text-brand transition-colors hover:bg-brand/15"
+          >
+            <Wallet className="size-3.5" aria-hidden strokeWidth={1.8} />
+            مشاهده و تخصیص اعتبار
+          </button>
           <button
             type="button"
             onClick={onEdit}

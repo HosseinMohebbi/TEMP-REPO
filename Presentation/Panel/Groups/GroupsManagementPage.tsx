@@ -9,6 +9,7 @@ import { toPersianDigits } from "@/Application/utils/toPersianDigits";
 import { HttpClient } from "@/Infrastructure/Services/HttpClient";
 import { CreateGroupModal } from "./CreateGroupModal";
 import { EditGroupModal } from "./EditGroupModal";
+import { GroupCreditModal } from "./GroupCredits/GroupCreditModal";
 import GroupsContainerHeader from "./GroupsContainerHeader";
 import GroupsContainerItem from "./GroupsContainerItem";
 
@@ -29,6 +30,8 @@ export function GroupsManagementPage() {
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [editingGroup, setEditingGroup] =
+    useState<GetAllPeopleGroupsItemServiceOutputDTO | null>(null);
+  const [creditingGroup, setCreditingGroup] =
     useState<GetAllPeopleGroupsItemServiceOutputDTO | null>(null);
   const [togglingGroupId, setTogglingGroupId] = useState<number | null>(null);
 
@@ -178,7 +181,7 @@ export function GroupsManagementPage() {
 
       <div className="rounded-2xl border border-border bg-white p-4 shadow-sm sm:p-5">
         <div className="overflow-x-auto rounded-xl border border-border">
-          <div className="w-full min-w-[64rem]">
+          <div className="w-full min-w-[72rem]">
             <GroupsContainerHeader />
             {isLoading ? (
               <p className="px-4 py-8 text-center text-sm text-muted">
@@ -206,6 +209,7 @@ export function GroupsManagementPage() {
                     void handleToggleStatus(group);
                   }}
                   onEdit={() => setEditingGroup(group)}
+                  onViewCredits={() => setCreditingGroup(group)}
                 />
               ))
             )}
@@ -286,6 +290,13 @@ export function GroupsManagementPage() {
         onUpdated={() => {
           void loadGroups(page, pageSize);
         }}
+      />
+
+      <GroupCreditModal
+        isOpen={creditingGroup !== null}
+        groupId={creditingGroup?.Id ?? null}
+        groupName={creditingGroup?.Name ?? ""}
+        onClose={() => setCreditingGroup(null)}
       />
     </div>
   );

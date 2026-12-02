@@ -22,6 +22,7 @@ export class CreateProviderService implements ICreateProviderService {
         isActive: input.IsActive,
         description: input.Description,
         pricingPolicy: input.PricingPolicy,
+        discount: input.Discount,
         maxOrdersCount: input.MaxOrdersCount,
         isPublic: input.IsPublic,
         users: input.Users,

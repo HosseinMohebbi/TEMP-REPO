@@ -27,6 +27,7 @@ export class GetAllStocksService implements IGetAllStocksService {
         Id: item.id,
         Name: item.name,
         Address: item.address,
+        ManagerUserId: item.managerUserId ?? null,
         StoragePositions: (item.storagePositions ?? []).map((position) => ({
           Id: position.id,
           Name: position.name,

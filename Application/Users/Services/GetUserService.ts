@@ -4,6 +4,8 @@ import { Repository } from "@/Infrastructure/Repositories/Repository";
 import type { GetUserServiceOutputDTO } from "../DTOs/Output/GetUserServiceOutputDTO";
 import type { IGetUserService } from "../Interfaces/IGetUserService";
 
+const orEmpty = (value: string | null | undefined) => (value ?? "").trim();
+
 export class GetUserService implements IGetUserService {
   private readonly repo: IRepository;
 
@@ -15,11 +17,18 @@ export class GetUserService implements IGetUserService {
     const response = await this.repo.User.GetById(id);
 
     return {
-      UserName: response.userName,
-      FirstName: response.firstName,
-      LastName: response.lastName,
-      PhoneNumber: response.phoneNumber,
-      NationalId: response.nationalId,
+      UserName: orEmpty(response.userName),
+      FirstName: orEmpty(response.firstName),
+      LastName: orEmpty(response.lastName),
+      PhoneNumber: orEmpty(response.phoneNumber),
+      NationalId: orEmpty(response.nationalId),
+      ProvinceId: response.provinceId ?? 0,
+      ProvinceName: orEmpty(response.provinceName),
+      CityId: response.cityId ?? 0,
+      CityName: orEmpty(response.cityName),
+      Address: orEmpty(response.address),
+      PeopleGroupId: response.peopleGroupId ?? null,
+      PeopleGroupName: response.peopleGroupName ?? null,
     };
   };
 }

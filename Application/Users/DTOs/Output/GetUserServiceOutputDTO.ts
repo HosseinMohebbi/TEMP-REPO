@@ -4,4 +4,11 @@ export interface GetUserServiceOutputDTO {
   LastName: string;
   PhoneNumber: string;
   NationalId: string;
+  ProvinceId: number;
+  ProvinceName: string;
+  CityId: number;
+  CityName: string;
+  Address: string;
+  PeopleGroupId: number | null;
+  PeopleGroupName: string | null;
 }

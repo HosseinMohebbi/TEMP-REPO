@@ -6,7 +6,6 @@ import {
   type Dispatch,
   type SetStateAction,
 } from "react";
-import { GetCategoriesService } from "@/Application/Attributes/Services/GetCategoriesService";
 import { ProductBrandsService } from "@/Application/Attributes/Services/ProductBrandsService";
 import { ProductColorsService } from "@/Application/Attributes/Services/ProductColorsService";
 import { ProductMaterialsService } from "@/Application/Attributes/Services/ProductMaterialsService";
@@ -15,6 +14,7 @@ import { ServiceCostCategoriesService } from "@/Application/Attributes/Services/
 import { ProductAudienceGroup } from "@/Application/Domain/Enums/ProductAudienceGroup";
 import { ProductSizeUnit } from "@/Application/Domain/Enums/ProductSizeUnit";
 import { ProductUnit } from "@/Application/Domain/Enums/ProductUnit";
+import { ProductMainCategoriesService } from "@/Application/Products/Services/ProductMainCategoriesService";
 import { HttpClient } from "@/Infrastructure/Services/HttpClient";
 import type {
   CreateProductFormData,
@@ -162,7 +162,7 @@ const Form = ({ formData, setFormData }: FormProps) => {
     const loadInitialOptions = async () => {
       try {
         const [categories, colors, serviceCosts] = await Promise.all([
-          new GetCategoriesService(http).GetCategories(),
+          new ProductMainCategoriesService(http).GetAll(),
           new ProductColorsService(http).GetAll(),
           new ServiceCostCategoriesService(http).GetAll(),
         ]);

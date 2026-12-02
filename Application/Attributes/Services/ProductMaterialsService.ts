@@ -61,4 +61,27 @@ export class ProductMaterialsService {
       };
     }
   };
+
+  AddAllToSubCategory = async (
+    subCategoryId: number,
+  ): Promise<AttributeMutationServiceOutputDTO & { AddedCount?: number }> => {
+    try {
+      const response =
+        await this.repo.Attributes.AddAllMaterialsToSubCategory(subCategoryId);
+
+      return {
+        Success: true,
+        Message: "تمام جنس‌ها با موفقیت به زیردسته اضافه شدند.",
+        AddedCount: response.addedCount,
+      };
+    } catch (error) {
+      return {
+        Success: false,
+        Message:
+          error instanceof Error
+            ? error.message
+            : "افزودن تمام جنس‌ها به زیردسته ناموفق بود.",
+      };
+    }
+  };
 }

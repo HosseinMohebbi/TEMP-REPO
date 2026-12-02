@@ -388,7 +388,7 @@ export function CreateUserModal({
       PeopleGroupId:
         formState.IsPeopleGroupMember === true
           ? getNumber(formState.PeopleGroupId)
-          : 0,
+          : null,
     });
 
     setIsSubmitting(false);

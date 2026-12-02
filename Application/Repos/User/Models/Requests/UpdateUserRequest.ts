@@ -5,4 +5,8 @@ export interface UpdateUserRequest {
   userName: string;
   nationalId: string;
   email?: string;
+  provinceId: number;
+  cityId: number;
+  address: string;
+  peopleGroupId?: number;
 }

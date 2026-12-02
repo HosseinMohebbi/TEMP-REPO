@@ -1,5 +1,6 @@
 import type { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
 import type { IRepository } from "@/Application/Repos/Interface/IRepositroy";
+import { getErrorMessage } from "@/Application/utils/getApiErrorMessage";
 import { Repository } from "@/Infrastructure/Repositories/Repository";
 import type { DeleteStockStoragePositionServiceOutputDTO } from "../DTOs/Output/DeleteStockStoragePositionServiceOutputDTO";
 import type { IDeleteStockStoragePositionService } from "../Interfaces/IDeleteStockStoragePositionService";
@@ -26,10 +27,7 @@ export class DeleteStockStoragePositionService
     } catch (error) {
       return {
         Success: false,
-        Message:
-          error instanceof Error
-            ? error.message
-            : "حذف موقعیت انبارش ناموفق بود.",
+        Message: getErrorMessage(error, "حذف موقعیت انبارش ناموفق بود."),
       };
     }
   };

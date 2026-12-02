@@ -40,6 +40,7 @@ export class ProductSubCategoriesService {
     Code: string;
     ImageFileId: number;
     ProductCategoryId: number;
+    ImportAllMaterials?: boolean;
   }): Promise<AttributeMutationServiceOutputDTO> => {
     try {
       await this.repo.Attributes.CreateProductSubCategory({
@@ -47,6 +48,7 @@ export class ProductSubCategoriesService {
         code: input.Code,
         imageFileId: input.ImageFileId,
         productCategoryId: input.ProductCategoryId,
+        importAllMaterials: input.ImportAllMaterials ?? false,
       });
       return { Success: true, Message: "زیردسته با موفقیت ثبت شد." };
     } catch (error) {

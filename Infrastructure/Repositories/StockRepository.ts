@@ -40,6 +40,7 @@ import { GetProductAllStocksAndPositionsResponse } from "@/Application/Repos/Sto
 import { ApproveStockOutboundResponse } from "@/Application/Repos/Stock/Models/Responses/ApproveStockOutboundResponse";
 import { GetOutboundReceiptResponse } from "@/Application/Repos/Stock/Models/Responses/GetOutboundReceiptResponse";
 import { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
+import { getApiErrorMessage } from "@/Application/utils/getApiErrorMessage";
 import { backendUrl } from "@/Infrastructure/Config/backendUrl";
 
 export class StockRepository implements IStockRepository {
@@ -56,8 +57,27 @@ export class StockRepository implements IStockRepository {
         body: JSON.stringify(request),
       },
     );
-    const payload: ApiResponse<CreateStockResponse> = await response.json();
-    return payload.data;
+
+    let payload: unknown = null;
+    try {
+      payload = await response.json();
+    } catch {
+      throw new Error("ثبت انبار ناموفق بود.");
+    }
+
+    const record =
+      payload !== null && typeof payload === "object"
+        ? (payload as Record<string, unknown>)
+        : null;
+    const data = (record?.data ?? record?.Data ?? null) as
+      | CreateStockResponse
+      | null;
+
+    if (!response.ok || !data) {
+      throw new Error(getApiErrorMessage(payload, "ثبت انبار ناموفق بود."));
+    }
+
+    return data;
   };
 
   GetAll = async (
@@ -168,9 +188,29 @@ export class StockRepository implements IStockRepository {
         body: JSON.stringify(request),
       },
     );
-    const payload: ApiResponse<CreateStockStoragePositionResponse> =
-      await response.json();
-    return payload.data;
+
+    let payload: unknown = null;
+    try {
+      payload = await response.json();
+    } catch {
+      throw new Error("ثبت موقعیت انبارش ناموفق بود.");
+    }
+
+    const record =
+      payload !== null && typeof payload === "object"
+        ? (payload as Record<string, unknown>)
+        : null;
+    const data = (record?.data ?? record?.Data ?? null) as
+      | CreateStockStoragePositionResponse
+      | null;
+
+    if (!response.ok || !data) {
+      throw new Error(
+        getApiErrorMessage(payload, "ثبت موقعیت انبارش ناموفق بود."),
+      );
+    }
+
+    return data;
   };
 
   UpdateStoragePosition = async (
@@ -185,9 +225,28 @@ export class StockRepository implements IStockRepository {
         body: JSON.stringify(request),
       },
     );
-    const payload: ApiResponse<UpdateStockStoragePositionResponse> =
-      await response.json();
-    return payload.data;
+
+    let payload: unknown = null;
+    try {
+      payload = await response.json();
+    } catch {
+      throw new Error("ویرایش موقعیت انبارش ناموفق بود.");
+    }
+
+    if (!response.ok) {
+      throw new Error(
+        getApiErrorMessage(payload, "ویرایش موقعیت انبارش ناموفق بود."),
+      );
+    }
+
+    const record =
+      payload !== null && typeof payload === "object"
+        ? (payload as Record<string, unknown>)
+        : null;
+
+    return (record?.data ??
+      record?.Data ??
+      {}) as UpdateStockStoragePositionResponse;
   };
 
   GetStoragePositions = async (
@@ -210,9 +269,28 @@ export class StockRepository implements IStockRepository {
         method: "DELETE",
       },
     );
-    const payload: ApiResponse<SoftDeleteStoragePositionResponse> =
-      await response.json();
-    return payload.data;
+
+    let payload: unknown = null;
+    try {
+      payload = await response.json();
+    } catch {
+      throw new Error("حذف موقعیت انبارش ناموفق بود.");
+    }
+
+    if (!response.ok) {
+      throw new Error(
+        getApiErrorMessage(payload, "حذف موقعیت انبارش ناموفق بود."),
+      );
+    }
+
+    const record =
+      payload !== null && typeof payload === "object"
+        ? (payload as Record<string, unknown>)
+        : null;
+
+    return (record?.data ??
+      record?.Data ??
+      {}) as SoftDeleteStoragePositionResponse;
   };
 
   SoftDelete = async (stockId: number): Promise<SoftDeleteStockResponse> => {
@@ -321,12 +399,48 @@ export class StockRepository implements IStockRepository {
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(request),
+        body: JSON.stringify({
+          barcodeCode: request.barcodeCode,
+          receiptId: request.receiptId,
+          count: request.count,
+          storagePositionId: request.storagePositionId,
+        }),
       },
     );
-    const payload: ApiResponse<CheckProductWithBarcodeResponse> =
-      await response.json();
-    return payload.data;
+
+    let payload: unknown = null;
+    try {
+      payload = await response.json();
+    } catch {
+      throw new Error("بررسی محصول با بارکد ناموفق بود.");
+    }
+
+    const record =
+      payload !== null && typeof payload === "object"
+        ? (payload as Record<string, unknown>)
+        : null;
+    const data = (record?.data ?? record?.Data ?? null) as
+      | CheckProductWithBarcodeResponse
+      | null;
+
+    if (!response.ok || !data) {
+      throw new Error(
+        getApiErrorMessage(payload, "بررسی محصول با بارکد ناموفق بود."),
+      );
+    }
+
+    return {
+      receiptItemId: data.receiptItemId,
+      receiptId: data.receiptId,
+      productId: data.productId,
+      productName: data.productName ?? "",
+      productCode: data.productCode ?? null,
+      barcodeCode: data.barcodeCode ?? request.barcodeCode,
+      storagePositionId: data.storagePositionId,
+      count: data.count,
+      isApproved: Boolean(data.isApproved),
+      receiptStatus: data.receiptStatus,
+    };
   };
 
   AddProductToOutbound = async (
