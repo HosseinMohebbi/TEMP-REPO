@@ -7,6 +7,7 @@ export type ProductColorItemDTO = {
   Id: number;
   Name: string;
   MainColor: number;
+  IsActive: boolean;
 };
 
 export class ProductColorsService {
@@ -16,12 +17,13 @@ export class ProductColorsService {
     this.repo = new Repository(http);
   }
 
-  GetAll = async (): Promise<ProductColorItemDTO[]> => {
-    const items = await this.repo.Attributes.GetProductColors();
+  GetAll = async (isActive?: boolean): Promise<ProductColorItemDTO[]> => {
+    const items = await this.repo.Attributes.GetProductColors(isActive);
     return items.map((item) => ({
       Id: item.id,
       Name: item.name ?? "",
       MainColor: item.mainColor,
+      IsActive: Boolean(item.isActive),
     }));
   };
 
@@ -60,6 +62,34 @@ export class ProductColorsService {
         Success: false,
         Message:
           error instanceof Error ? error.message : "ویرایش رنگ ناموفق بود.",
+      };
+    }
+  };
+
+  Active = async (id: number): Promise<AttributeMutationServiceOutputDTO> => {
+    try {
+      await this.repo.Attributes.ActiveProductColor(id);
+      return { Success: true, Message: "رنگ با موفقیت فعال شد." };
+    } catch (error) {
+      return {
+        Success: false,
+        Message:
+          error instanceof Error ? error.message : "فعال‌سازی رنگ ناموفق بود.",
+      };
+    }
+  };
+
+  DeActive = async (id: number): Promise<AttributeMutationServiceOutputDTO> => {
+    try {
+      await this.repo.Attributes.DeActiveProductColor(id);
+      return { Success: true, Message: "رنگ با موفقیت غیرفعال شد." };
+    } catch (error) {
+      return {
+        Success: false,
+        Message:
+          error instanceof Error
+            ? error.message
+            : "غیرفعال‌سازی رنگ ناموفق بود.",
       };
     }
   };

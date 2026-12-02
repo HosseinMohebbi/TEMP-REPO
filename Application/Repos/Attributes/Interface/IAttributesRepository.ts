@@ -13,6 +13,7 @@ import { UpdateProductColorRequest } from "@/Application/Repos/Attributes/Models
 import { UpdateProductMaterialRequest } from "@/Application/Repos/Attributes/Models/Requests/UpdateProductMaterialRequest";
 import { UpdateProductSubCategoryRequest } from "@/Application/Repos/Attributes/Models/Requests/UpdateProductSubCategoryRequest";
 import { AddAllMaterialsToSubCategoryResponse } from "@/Application/Repos/Attributes/Models/Responses/AddAllMaterialsToSubCategoryResponse";
+import { ChangeAttributeStatusResponse } from "@/Application/Repos/Attributes/Models/Responses/ChangeAttributeStatusResponse";
 import { CreateCategoryResponse } from "@/Application/Repos/Attributes/Models/Responses/CreateCategoryResponse";
 import { CreateNewPriceForServiceCostCategoryResponse } from "@/Application/Repos/Attributes/Models/Responses/CreateNewPriceForServiceCostCategoryResponse";
 import { CreateProductMainCategoryResponse } from "@/Application/Repos/Attributes/Models/Responses/CreateProductMainCategoryResponse";
@@ -31,33 +32,55 @@ import { GetServiceCostCategoriesResponse } from "@/Application/Repos/Attributes
 import { GetServiceCostCategoryPriceListResponse } from "@/Application/Repos/Attributes/Models/Responses/GetServiceCostCategoryPriceListResponse";
 
 export interface IAttributesRepository {
-  GetCategories: () => Promise<GetCategoriesResponse[]>;
+  GetCategories: (isActive?: boolean) => Promise<GetCategoriesResponse[]>;
   CreateCategory: (
     request: CreateCategoryRequest,
   ) => Promise<CreateCategoryResponse>;
+  ActiveCategory: (id: number) => Promise<ChangeAttributeStatusResponse>;
+  DeActiveCategory: (id: number) => Promise<ChangeAttributeStatusResponse>;
+
   GetProviderTypes: () => Promise<GetProviderTypesResponse[]>;
 
-  GetProductMainCategories: () => Promise<GetProductMainCategoriesResponse[]>;
+  GetProductMainCategories: (
+    isActive?: boolean,
+  ) => Promise<GetProductMainCategoriesResponse[]>;
   CreateProductMainCategory: (
     request: CreateProductMainCategoryRequest,
   ) => Promise<CreateProductMainCategoryResponse>;
+  ActiveProductMainCategory: (
+    id: number,
+  ) => Promise<ChangeAttributeStatusResponse>;
+  DeActiveProductMainCategory: (
+    id: number,
+  ) => Promise<ChangeAttributeStatusResponse>;
 
-  GetProductUnits: () => Promise<GetProductUnitsResponse[]>;
+  GetProductUnits: (isActive?: boolean) => Promise<GetProductUnitsResponse[]>;
   CreateProductUnit: (
     request: CreateProductUnitRequest,
   ) => Promise<CreateProductUnitResponse>;
+  ActiveProductUnit: (id: number) => Promise<ChangeAttributeStatusResponse>;
+  DeActiveProductUnit: (id: number) => Promise<ChangeAttributeStatusResponse>;
 
-  GetProductColors: () => Promise<GetProductColorsResponse[]>;
+  GetProductColors: (isActive?: boolean) => Promise<GetProductColorsResponse[]>;
   CreateProductColor: (request: CreateProductColorRequest) => Promise<void>;
   UpdateProductColor: (
     id: number,
     request: UpdateProductColorRequest,
   ) => Promise<void>;
+  ActiveProductColor: (id: number) => Promise<ChangeAttributeStatusResponse>;
+  DeActiveProductColor: (id: number) => Promise<ChangeAttributeStatusResponse>;
 
-  GetProductSizeUnits: () => Promise<GetProductSizeUnitsResponse[]>;
+  GetProductSizeUnits: (
+    isActive?: boolean,
+  ) => Promise<GetProductSizeUnitsResponse[]>;
+  ActiveProductSizeUnit: (id: number) => Promise<ChangeAttributeStatusResponse>;
+  DeActiveProductSizeUnit: (
+    id: number,
+  ) => Promise<ChangeAttributeStatusResponse>;
 
   GetProductSubCategories: (
     productCategoryId?: number,
+    isActive?: boolean,
   ) => Promise<GetProductSubCategoriesResponse[]>;
   CreateProductSubCategory: (
     request: CreateProductSubCategoryRequest,
@@ -66,16 +89,28 @@ export interface IAttributesRepository {
     id: number,
     request: UpdateProductSubCategoryRequest,
   ) => Promise<void>;
+  ActiveProductSubCategory: (
+    id: number,
+  ) => Promise<ChangeAttributeStatusResponse>;
+  DeActiveProductSubCategory: (
+    id: number,
+  ) => Promise<ChangeAttributeStatusResponse>;
 
-  GetProductBrands: (subCategoryId: number) => Promise<GetProductBrandsResponse[]>;
+  GetProductBrands: (
+    subCategoryId: number,
+    isActive?: boolean,
+  ) => Promise<GetProductBrandsResponse[]>;
   CreateProductBrand: (request: CreateProductBrandRequest) => Promise<void>;
   UpdateProductBrand: (
     id: number,
     request: UpdateProductBrandRequest,
   ) => Promise<void>;
+  ActiveProductBrand: (id: number) => Promise<ChangeAttributeStatusResponse>;
+  DeActiveProductBrand: (id: number) => Promise<ChangeAttributeStatusResponse>;
 
   GetProductMaterials: (
     subCategoryId: number,
+    isActive?: boolean,
   ) => Promise<GetProductMaterialsResponse[]>;
   CreateProductMaterial: (
     request: CreateProductMaterialRequest,
@@ -87,8 +122,14 @@ export interface IAttributesRepository {
   AddAllMaterialsToSubCategory: (
     subCategoryId: number,
   ) => Promise<AddAllMaterialsToSubCategoryResponse>;
+  ActiveProductMaterial: (id: number) => Promise<ChangeAttributeStatusResponse>;
+  DeActiveProductMaterial: (
+    id: number,
+  ) => Promise<ChangeAttributeStatusResponse>;
 
-  GetServiceCostCategories: () => Promise<GetServiceCostCategoriesResponse[]>;
+  GetServiceCostCategories: (
+    isActive?: boolean,
+  ) => Promise<GetServiceCostCategoriesResponse[]>;
   CreateServiceCostCategory: (
     request: CreateServiceCostCategoryRequest,
   ) => Promise<void>;
@@ -99,4 +140,16 @@ export interface IAttributesRepository {
   GetServiceCostCategoryPriceList: (
     request: GetServiceCostCategoryPriceListRequest,
   ) => Promise<GetServiceCostCategoryPriceListResponse>;
+  ActiveServiceCostCategory: (
+    id: number,
+  ) => Promise<ChangeAttributeStatusResponse>;
+  DeActiveServiceCostCategory: (
+    id: number,
+  ) => Promise<ChangeAttributeStatusResponse>;
+  ActiveServiceCostCategoryCost: (
+    id: number,
+  ) => Promise<ChangeAttributeStatusResponse>;
+  DeActiveServiceCostCategoryCost: (
+    id: number,
+  ) => Promise<ChangeAttributeStatusResponse>;
 }

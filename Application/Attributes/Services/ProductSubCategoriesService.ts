@@ -10,6 +10,7 @@ export type ProductSubCategoryItemDTO = {
   ImageFileId: number;
   ParentId: number;
   ParentName: string;
+  IsActive: boolean;
 };
 
 export class ProductSubCategoriesService {
@@ -21,9 +22,11 @@ export class ProductSubCategoriesService {
 
   GetAll = async (
     productCategoryId?: number,
+    isActive?: boolean,
   ): Promise<ProductSubCategoryItemDTO[]> => {
     const items = await this.repo.Attributes.GetProductSubCategories(
       productCategoryId,
+      isActive,
     );
     return items.map((item) => ({
       Id: item.id,
@@ -32,6 +35,7 @@ export class ProductSubCategoriesService {
       ImageFileId: item.imageFileId ?? 0,
       ParentId: item.parentId,
       ParentName: item.parentName ?? "",
+      IsActive: Boolean(item.isActive),
     }));
   };
 
@@ -80,6 +84,36 @@ export class ProductSubCategoriesService {
         Success: false,
         Message:
           error instanceof Error ? error.message : "ویرایش زیردسته ناموفق بود.",
+      };
+    }
+  };
+
+  Active = async (id: number): Promise<AttributeMutationServiceOutputDTO> => {
+    try {
+      await this.repo.Attributes.ActiveProductSubCategory(id);
+      return { Success: true, Message: "زیردسته با موفقیت فعال شد." };
+    } catch (error) {
+      return {
+        Success: false,
+        Message:
+          error instanceof Error
+            ? error.message
+            : "فعال‌سازی زیردسته ناموفق بود.",
+      };
+    }
+  };
+
+  DeActive = async (id: number): Promise<AttributeMutationServiceOutputDTO> => {
+    try {
+      await this.repo.Attributes.DeActiveProductSubCategory(id);
+      return { Success: true, Message: "زیردسته با موفقیت غیرفعال شد." };
+    } catch (error) {
+      return {
+        Success: false,
+        Message:
+          error instanceof Error
+            ? error.message
+            : "غیرفعال‌سازی زیردسته ناموفق بود.",
       };
     }
   };

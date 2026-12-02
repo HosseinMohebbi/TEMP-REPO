@@ -3,4 +3,5 @@ export interface GetProductMainCategoriesResponse {
   name: string;
   code: string;
   imageFileId: number | null;
+  isActive: boolean;
 }

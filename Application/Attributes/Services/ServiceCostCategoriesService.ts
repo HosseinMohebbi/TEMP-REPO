@@ -6,11 +6,13 @@ import type { AttributeMutationServiceOutputDTO } from "../DTOs/Output/Attribute
 export type ServiceCostCategoryCostItemDTO = {
   Id: number;
   Cost: number;
+  IsActive: boolean;
 };
 
 export type ServiceCostCategoryItemDTO = {
   Id: number;
   Name: string;
+  IsActive: boolean;
   Costs: ServiceCostCategoryCostItemDTO[];
   CurrentCost: number | null;
 };
@@ -35,7 +37,8 @@ function resolveCurrentCost(
     return null;
   }
 
-  return costs[0]?.Cost ?? null;
+  const activeCost = costs.find((cost) => cost.IsActive);
+  return (activeCost ?? costs[0])?.Cost ?? null;
 }
 
 export class ServiceCostCategoriesService {
@@ -45,17 +48,21 @@ export class ServiceCostCategoriesService {
     this.repo = new Repository(http);
   }
 
-  GetAll = async (): Promise<ServiceCostCategoryItemDTO[]> => {
-    const items = await this.repo.Attributes.GetServiceCostCategories();
+  GetAll = async (
+    isActive?: boolean,
+  ): Promise<ServiceCostCategoryItemDTO[]> => {
+    const items = await this.repo.Attributes.GetServiceCostCategories(isActive);
     return items.map((item) => {
       const costs = (item.costs ?? []).map((cost) => ({
         Id: cost.id,
         Cost: cost.cost,
+        IsActive: Boolean(cost.isActive),
       }));
 
       return {
         Id: item.id,
         Name: item.name ?? "",
+        IsActive: Boolean(item.isActive),
         Costs: costs,
         CurrentCost: resolveCurrentCost(costs),
       };
@@ -125,6 +132,70 @@ export class ServiceCostCategoriesService {
           error instanceof Error
             ? error.message
             : "ثبت هزینه جدید تعرفه ناموفق بود.",
+      };
+    }
+  };
+
+  Active = async (id: number): Promise<AttributeMutationServiceOutputDTO> => {
+    try {
+      await this.repo.Attributes.ActiveServiceCostCategory(id);
+      return { Success: true, Message: "تعرفه خدمات با موفقیت فعال شد." };
+    } catch (error) {
+      return {
+        Success: false,
+        Message:
+          error instanceof Error
+            ? error.message
+            : "فعال‌سازی تعرفه خدمات ناموفق بود.",
+      };
+    }
+  };
+
+  DeActive = async (id: number): Promise<AttributeMutationServiceOutputDTO> => {
+    try {
+      await this.repo.Attributes.DeActiveServiceCostCategory(id);
+      return { Success: true, Message: "تعرفه خدمات با موفقیت غیرفعال شد." };
+    } catch (error) {
+      return {
+        Success: false,
+        Message:
+          error instanceof Error
+            ? error.message
+            : "غیرفعال‌سازی تعرفه خدمات ناموفق بود.",
+      };
+    }
+  };
+
+  ActiveCost = async (
+    id: number,
+  ): Promise<AttributeMutationServiceOutputDTO> => {
+    try {
+      await this.repo.Attributes.ActiveServiceCostCategoryCost(id);
+      return { Success: true, Message: "قیمت تعرفه با موفقیت فعال شد." };
+    } catch (error) {
+      return {
+        Success: false,
+        Message:
+          error instanceof Error
+            ? error.message
+            : "فعال‌سازی قیمت تعرفه ناموفق بود.",
+      };
+    }
+  };
+
+  DeActiveCost = async (
+    id: number,
+  ): Promise<AttributeMutationServiceOutputDTO> => {
+    try {
+      await this.repo.Attributes.DeActiveServiceCostCategoryCost(id);
+      return { Success: true, Message: "قیمت تعرفه با موفقیت غیرفعال شد." };
+    } catch (error) {
+      return {
+        Success: false,
+        Message:
+          error instanceof Error
+            ? error.message
+            : "غیرفعال‌سازی قیمت تعرفه ناموفق بود.",
       };
     }
   };

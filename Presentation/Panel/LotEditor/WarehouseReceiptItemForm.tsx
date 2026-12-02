@@ -169,7 +169,9 @@ export function WarehouseReceiptItemForm({
       setIsLoadingColors(true);
 
       try {
-        const result = await new ProductColorsService(new HttpClient()).GetAll();
+        const result = await new ProductColorsService(new HttpClient()).GetAll(
+          true,
+        );
 
         if (cancelled) {
           return;
@@ -208,7 +210,7 @@ export function WarehouseReceiptItemForm({
       try {
         const result = await new ProductSizeUnitsService(
           new HttpClient(),
-        ).GetAll();
+        ).GetAll(true);
 
         if (cancelled) {
           return;

@@ -4,4 +4,5 @@ export interface GetCategoriesServiceOutputDTO {
   Description: string;
   Code: string;
   ImageFileId: number | null;
+  IsActive: boolean;
 }

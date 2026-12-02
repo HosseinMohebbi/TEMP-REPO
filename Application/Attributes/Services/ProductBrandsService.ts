@@ -7,6 +7,7 @@ export type ProductBrandItemDTO = {
   Id: number;
   Name: string;
   SubCategoryId: number;
+  IsActive: boolean;
 };
 
 export class ProductBrandsService {
@@ -16,12 +17,19 @@ export class ProductBrandsService {
     this.repo = new Repository(http);
   }
 
-  GetAll = async (subCategoryId: number): Promise<ProductBrandItemDTO[]> => {
-    const items = await this.repo.Attributes.GetProductBrands(subCategoryId);
+  GetAll = async (
+    subCategoryId: number,
+    isActive?: boolean,
+  ): Promise<ProductBrandItemDTO[]> => {
+    const items = await this.repo.Attributes.GetProductBrands(
+      subCategoryId,
+      isActive,
+    );
     return items.map((item) => ({
       Id: item.id,
       Name: item.name ?? "",
       SubCategoryId: item.subCategoryId,
+      IsActive: Boolean(item.isActive),
     }));
   };
 
@@ -58,6 +66,34 @@ export class ProductBrandsService {
         Success: false,
         Message:
           error instanceof Error ? error.message : "ویرایش برند ناموفق بود.",
+      };
+    }
+  };
+
+  Active = async (id: number): Promise<AttributeMutationServiceOutputDTO> => {
+    try {
+      await this.repo.Attributes.ActiveProductBrand(id);
+      return { Success: true, Message: "برند با موفقیت فعال شد." };
+    } catch (error) {
+      return {
+        Success: false,
+        Message:
+          error instanceof Error ? error.message : "فعال‌سازی برند ناموفق بود.",
+      };
+    }
+  };
+
+  DeActive = async (id: number): Promise<AttributeMutationServiceOutputDTO> => {
+    try {
+      await this.repo.Attributes.DeActiveProductBrand(id);
+      return { Success: true, Message: "برند با موفقیت غیرفعال شد." };
+    } catch (error) {
+      return {
+        Success: false,
+        Message:
+          error instanceof Error
+            ? error.message
+            : "غیرفعال‌سازی برند ناموفق بود.",
       };
     }
   };

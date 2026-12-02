@@ -8,6 +8,7 @@ export type ProductMainCategoryItemDTO = {
   Name: string;
   Code: string;
   ImageFileId: number | null;
+  IsActive: boolean;
 };
 
 export class ProductMainCategoriesService {
@@ -17,13 +18,14 @@ export class ProductMainCategoriesService {
     this.repo = new Repository(http);
   }
 
-  GetAll = async (): Promise<ProductMainCategoryItemDTO[]> => {
-    const items = await this.repo.Attributes.GetProductMainCategories();
+  GetAll = async (isActive?: boolean): Promise<ProductMainCategoryItemDTO[]> => {
+    const items = await this.repo.Attributes.GetProductMainCategories(isActive);
     return items.map((item) => ({
       Id: item.id,
       Name: item.name ?? "",
       Code: item.code ?? "",
       ImageFileId: item.imageFileId ?? null,
+      IsActive: Boolean(item.isActive),
     }));
   };
 
@@ -46,6 +48,36 @@ export class ProductMainCategoriesService {
           error instanceof Error
             ? error.message
             : "ثبت دسته اصلی ناموفق بود.",
+      };
+    }
+  };
+
+  Active = async (id: number): Promise<AttributeMutationServiceOutputDTO> => {
+    try {
+      await this.repo.Attributes.ActiveProductMainCategory(id);
+      return { Success: true, Message: "دسته اصلی با موفقیت فعال شد." };
+    } catch (error) {
+      return {
+        Success: false,
+        Message:
+          error instanceof Error
+            ? error.message
+            : "فعال‌سازی دسته اصلی ناموفق بود.",
+      };
+    }
+  };
+
+  DeActive = async (id: number): Promise<AttributeMutationServiceOutputDTO> => {
+    try {
+      await this.repo.Attributes.DeActiveProductMainCategory(id);
+      return { Success: true, Message: "دسته اصلی با موفقیت غیرفعال شد." };
+    } catch (error) {
+      return {
+        Success: false,
+        Message:
+          error instanceof Error
+            ? error.message
+            : "غیرفعال‌سازی دسته اصلی ناموفق بود.",
       };
     }
   };

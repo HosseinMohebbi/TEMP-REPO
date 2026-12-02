@@ -162,9 +162,9 @@ const Form = ({ formData, setFormData }: FormProps) => {
     const loadInitialOptions = async () => {
       try {
         const [categories, colors, serviceCosts] = await Promise.all([
-          new ProductMainCategoriesService(http).GetAll(),
-          new ProductColorsService(http).GetAll(),
-          new ServiceCostCategoriesService(http).GetAll(),
+          new ProductMainCategoriesService(http).GetAll(true),
+          new ProductColorsService(http).GetAll(true),
+          new ServiceCostCategoriesService(http).GetAll(true),
         ]);
 
         if (cancelled) {
@@ -207,7 +207,7 @@ const Form = ({ formData, setFormData }: FormProps) => {
       try {
         const items = await new ProductSubCategoriesService(
           new HttpClient(),
-        ).GetAll(Number(mainCategoryId));
+        ).GetAll(Number(mainCategoryId), true);
 
         if (!cancelled) {
           setSubCategoryOptions(
@@ -241,8 +241,8 @@ const Form = ({ formData, setFormData }: FormProps) => {
     const loadSubCategoryOptions = async () => {
       try {
         const [brands, materials] = await Promise.all([
-          new ProductBrandsService(http).GetAll(Number(subCategoryId)),
-          new ProductMaterialsService(http).GetAll(Number(subCategoryId)),
+          new ProductBrandsService(http).GetAll(Number(subCategoryId), true),
+          new ProductMaterialsService(http).GetAll(Number(subCategoryId), true),
         ]);
 
         if (!cancelled) {

@@ -7,6 +7,7 @@ export type ProductMaterialItemDTO = {
   Id: number;
   Name: string;
   SubCategoryId: number;
+  IsActive: boolean;
 };
 
 export class ProductMaterialsService {
@@ -16,12 +17,19 @@ export class ProductMaterialsService {
     this.repo = new Repository(http);
   }
 
-  GetAll = async (subCategoryId: number): Promise<ProductMaterialItemDTO[]> => {
-    const items = await this.repo.Attributes.GetProductMaterials(subCategoryId);
+  GetAll = async (
+    subCategoryId: number,
+    isActive?: boolean,
+  ): Promise<ProductMaterialItemDTO[]> => {
+    const items = await this.repo.Attributes.GetProductMaterials(
+      subCategoryId,
+      isActive,
+    );
     return items.map((item) => ({
       Id: item.id,
       Name: item.name ?? "",
       SubCategoryId: item.subCategoryId,
+      IsActive: Boolean(item.isActive),
     }));
   };
 
@@ -81,6 +89,34 @@ export class ProductMaterialsService {
           error instanceof Error
             ? error.message
             : "افزودن تمام جنس‌ها به زیردسته ناموفق بود.",
+      };
+    }
+  };
+
+  Active = async (id: number): Promise<AttributeMutationServiceOutputDTO> => {
+    try {
+      await this.repo.Attributes.ActiveProductMaterial(id);
+      return { Success: true, Message: "جنس با موفقیت فعال شد." };
+    } catch (error) {
+      return {
+        Success: false,
+        Message:
+          error instanceof Error ? error.message : "فعال‌سازی جنس ناموفق بود.",
+      };
+    }
+  };
+
+  DeActive = async (id: number): Promise<AttributeMutationServiceOutputDTO> => {
+    try {
+      await this.repo.Attributes.DeActiveProductMaterial(id);
+      return { Success: true, Message: "جنس با موفقیت غیرفعال شد." };
+    } catch (error) {
+      return {
+        Success: false,
+        Message:
+          error instanceof Error
+            ? error.message
+            : "غیرفعال‌سازی جنس ناموفق بود.",
       };
     }
   };

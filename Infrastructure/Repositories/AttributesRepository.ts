@@ -14,6 +14,7 @@ import { UpdateProductColorRequest } from "@/Application/Repos/Attributes/Models
 import { UpdateProductMaterialRequest } from "@/Application/Repos/Attributes/Models/Requests/UpdateProductMaterialRequest";
 import { UpdateProductSubCategoryRequest } from "@/Application/Repos/Attributes/Models/Requests/UpdateProductSubCategoryRequest";
 import { AddAllMaterialsToSubCategoryResponse } from "@/Application/Repos/Attributes/Models/Responses/AddAllMaterialsToSubCategoryResponse";
+import { ChangeAttributeStatusResponse } from "@/Application/Repos/Attributes/Models/Responses/ChangeAttributeStatusResponse";
 import { CreateCategoryResponse } from "@/Application/Repos/Attributes/Models/Responses/CreateCategoryResponse";
 import { CreateNewPriceForServiceCostCategoryResponse } from "@/Application/Repos/Attributes/Models/Responses/CreateNewPriceForServiceCostCategoryResponse";
 import { CreateProductMainCategoryResponse } from "@/Application/Repos/Attributes/Models/Responses/CreateProductMainCategoryResponse";
@@ -48,9 +49,29 @@ export class AttributesRepository implements IAttributesRepository {
     return payload.data as T;
   }
 
-  GetCategories = async (): Promise<GetCategoriesResponse[]> => {
+  private withIsActive(path: string, isActive?: boolean): string {
+    const url = new URL(backendUrl(path));
+    if (isActive !== undefined) {
+      url.searchParams.set("isActive", String(isActive));
+    }
+    return url.toString();
+  }
+
+  private async putStatus(
+    path: string,
+    fallbackMessage: string,
+  ): Promise<ChangeAttributeStatusResponse> {
+    const response = await this._http.Fetch(`${backendUrl(path)}`, {
+      method: "PUT",
+    });
+    return this.readPayload(response, fallbackMessage);
+  }
+
+  GetCategories = async (
+    isActive?: boolean,
+  ): Promise<GetCategoriesResponse[]> => {
     const response = await this._http.Fetch(
-      `${backendUrl("/api/Attributes/getcategories")}`,
+      this.withIsActive("/api/Attributes/getcategories", isActive),
     );
     const payload: ApiResponse<GetCategoriesResponse[]> = await response.json();
     return payload.data ?? [];
@@ -70,11 +91,29 @@ export class AttributesRepository implements IAttributesRepository {
     return this.readPayload(response, "ثبت دسته‌بندی ناموفق بود.");
   };
 
-  GetProductMainCategories = async (): Promise<
-    GetProductMainCategoriesResponse[]
-  > => {
+  ActiveCategory = async (
+    id: number,
+  ): Promise<ChangeAttributeStatusResponse> => {
+    return this.putStatus(
+      `/api/Attributes/activecategory/${id}`,
+      "فعال‌سازی دسته‌بندی ناموفق بود.",
+    );
+  };
+
+  DeActiveCategory = async (
+    id: number,
+  ): Promise<ChangeAttributeStatusResponse> => {
+    return this.putStatus(
+      `/api/Attributes/deactivecategory/${id}`,
+      "غیرفعال‌سازی دسته‌بندی ناموفق بود.",
+    );
+  };
+
+  GetProductMainCategories = async (
+    isActive?: boolean,
+  ): Promise<GetProductMainCategoriesResponse[]> => {
     const response = await this._http.Fetch(
-      `${backendUrl("/api/Attributes/getproductmaincategories")}`,
+      this.withIsActive("/api/Attributes/getproductmaincategories", isActive),
     );
     return (
       (await this.readPayload(
@@ -98,9 +137,29 @@ export class AttributesRepository implements IAttributesRepository {
     return this.readPayload(response, "ثبت دسته اصلی کالا ناموفق بود.");
   };
 
-  GetProductUnits = async (): Promise<GetProductUnitsResponse[]> => {
+  ActiveProductMainCategory = async (
+    id: number,
+  ): Promise<ChangeAttributeStatusResponse> => {
+    return this.putStatus(
+      `/api/Attributes/activeproductmaincategory/${id}`,
+      "فعال‌سازی دسته اصلی کالا ناموفق بود.",
+    );
+  };
+
+  DeActiveProductMainCategory = async (
+    id: number,
+  ): Promise<ChangeAttributeStatusResponse> => {
+    return this.putStatus(
+      `/api/Attributes/deactiveproductmaincategory/${id}`,
+      "غیرفعال‌سازی دسته اصلی کالا ناموفق بود.",
+    );
+  };
+
+  GetProductUnits = async (
+    isActive?: boolean,
+  ): Promise<GetProductUnitsResponse[]> => {
     const response = await this._http.Fetch(
-      `${backendUrl("/api/Attributes/getproductunits")}`,
+      this.withIsActive("/api/Attributes/getproductunits", isActive),
     );
     return (
       (await this.readPayload(response, "دریافت واحدهای کالا ناموفق بود.")) ??
@@ -122,6 +181,24 @@ export class AttributesRepository implements IAttributesRepository {
     return this.readPayload(response, "ثبت واحد کالا ناموفق بود.");
   };
 
+  ActiveProductUnit = async (
+    id: number,
+  ): Promise<ChangeAttributeStatusResponse> => {
+    return this.putStatus(
+      `/api/Attributes/activeproductunit/${id}`,
+      "فعال‌سازی واحد کالا ناموفق بود.",
+    );
+  };
+
+  DeActiveProductUnit = async (
+    id: number,
+  ): Promise<ChangeAttributeStatusResponse> => {
+    return this.putStatus(
+      `/api/Attributes/deactiveproductunit/${id}`,
+      "غیرفعال‌سازی واحد کالا ناموفق بود.",
+    );
+  };
+
   GetProviderTypes = async (): Promise<GetProviderTypesResponse[]> => {
     const response = await this._http.Fetch(
       `${backendUrl("/api/Attributes/getprovidertypes")}`,
@@ -131,9 +208,11 @@ export class AttributesRepository implements IAttributesRepository {
     return payload.data ?? [];
   };
 
-  GetProductColors = async (): Promise<GetProductColorsResponse[]> => {
+  GetProductColors = async (
+    isActive?: boolean,
+  ): Promise<GetProductColorsResponse[]> => {
     const response = await this._http.Fetch(
-      `${backendUrl("/api/Attributes/getproductcolors")}`,
+      this.withIsActive("/api/Attributes/getproductcolors", isActive),
     );
     return (await this.readPayload(response, "دریافت رنگ‌ها ناموفق بود.")) ?? [];
   };
@@ -167,9 +246,29 @@ export class AttributesRepository implements IAttributesRepository {
     await this.readPayload(response, "ویرایش رنگ ناموفق بود.");
   };
 
-  GetProductSizeUnits = async (): Promise<GetProductSizeUnitsResponse[]> => {
+  ActiveProductColor = async (
+    id: number,
+  ): Promise<ChangeAttributeStatusResponse> => {
+    return this.putStatus(
+      `/api/Attributes/activeproductcolor/${id}`,
+      "فعال‌سازی رنگ ناموفق بود.",
+    );
+  };
+
+  DeActiveProductColor = async (
+    id: number,
+  ): Promise<ChangeAttributeStatusResponse> => {
+    return this.putStatus(
+      `/api/Attributes/deactiveproductcolor/${id}`,
+      "غیرفعال‌سازی رنگ ناموفق بود.",
+    );
+  };
+
+  GetProductSizeUnits = async (
+    isActive?: boolean,
+  ): Promise<GetProductSizeUnitsResponse[]> => {
     const response = await this._http.Fetch(
-      `${backendUrl("/api/Attributes/getproductsizeunits")}`,
+      this.withIsActive("/api/Attributes/getproductsizeunits", isActive),
     );
     return (
       (await this.readPayload(
@@ -179,14 +278,36 @@ export class AttributesRepository implements IAttributesRepository {
     );
   };
 
+  ActiveProductSizeUnit = async (
+    id: number,
+  ): Promise<ChangeAttributeStatusResponse> => {
+    return this.putStatus(
+      `/api/Attributes/activeproductsizeunit/${id}`,
+      "فعال‌سازی سایز ناموفق بود.",
+    );
+  };
+
+  DeActiveProductSizeUnit = async (
+    id: number,
+  ): Promise<ChangeAttributeStatusResponse> => {
+    return this.putStatus(
+      `/api/Attributes/deactiveproductsizeunit/${id}`,
+      "غیرفعال‌سازی سایز ناموفق بود.",
+    );
+  };
+
   GetProductSubCategories = async (
     productCategoryId?: number,
+    isActive?: boolean,
   ): Promise<GetProductSubCategoriesResponse[]> => {
     const url = new URL(
       `${backendUrl("/api/Attributes/getproductsubcategories")}`,
     );
     if (productCategoryId != null) {
       url.searchParams.set("ProductCategoryId", String(productCategoryId));
+    }
+    if (isActive !== undefined) {
+      url.searchParams.set("isActive", String(isActive));
     }
     const response = await this._http.Fetch(url.toString());
     return (
@@ -229,11 +350,33 @@ export class AttributesRepository implements IAttributesRepository {
     await this.readPayload(response, "ویرایش زیردسته ناموفق بود.");
   };
 
+  ActiveProductSubCategory = async (
+    id: number,
+  ): Promise<ChangeAttributeStatusResponse> => {
+    return this.putStatus(
+      `/api/Attributes/activeproductsubcategory/${id}`,
+      "فعال‌سازی زیردسته ناموفق بود.",
+    );
+  };
+
+  DeActiveProductSubCategory = async (
+    id: number,
+  ): Promise<ChangeAttributeStatusResponse> => {
+    return this.putStatus(
+      `/api/Attributes/deactiveproductsubcategory/${id}`,
+      "غیرفعال‌سازی زیردسته ناموفق بود.",
+    );
+  };
+
   GetProductBrands = async (
     subCategoryId: number,
+    isActive?: boolean,
   ): Promise<GetProductBrandsResponse[]> => {
     const url = new URL(`${backendUrl("/api/Attributes/getproductbrands")}`);
     url.searchParams.set("SubCategoryId", String(subCategoryId));
+    if (isActive !== undefined) {
+      url.searchParams.set("isActive", String(isActive));
+    }
     const response = await this._http.Fetch(url.toString());
     return (await this.readPayload(response, "دریافت برندها ناموفق بود.")) ?? [];
   };
@@ -267,11 +410,33 @@ export class AttributesRepository implements IAttributesRepository {
     await this.readPayload(response, "ویرایش برند ناموفق بود.");
   };
 
+  ActiveProductBrand = async (
+    id: number,
+  ): Promise<ChangeAttributeStatusResponse> => {
+    return this.putStatus(
+      `/api/Attributes/activeproductbrand/${id}`,
+      "فعال‌سازی برند ناموفق بود.",
+    );
+  };
+
+  DeActiveProductBrand = async (
+    id: number,
+  ): Promise<ChangeAttributeStatusResponse> => {
+    return this.putStatus(
+      `/api/Attributes/deactiveproductbrand/${id}`,
+      "غیرفعال‌سازی برند ناموفق بود.",
+    );
+  };
+
   GetProductMaterials = async (
     subCategoryId: number,
+    isActive?: boolean,
   ): Promise<GetProductMaterialsResponse[]> => {
     const url = new URL(`${backendUrl("/api/Attributes/getproductmaterials")}`);
     url.searchParams.set("SubCategoryId", String(subCategoryId));
+    if (isActive !== undefined) {
+      url.searchParams.set("isActive", String(isActive));
+    }
     const response = await this._http.Fetch(url.toString());
     return (
       (await this.readPayload(response, "دریافت مواد ناموفق بود.")) ?? []
@@ -325,11 +490,29 @@ export class AttributesRepository implements IAttributesRepository {
     );
   };
 
-  GetServiceCostCategories = async (): Promise<
-    GetServiceCostCategoriesResponse[]
-  > => {
+  ActiveProductMaterial = async (
+    id: number,
+  ): Promise<ChangeAttributeStatusResponse> => {
+    return this.putStatus(
+      `/api/Attributes/activeproductmaterial/${id}`,
+      "فعال‌سازی جنس ناموفق بود.",
+    );
+  };
+
+  DeActiveProductMaterial = async (
+    id: number,
+  ): Promise<ChangeAttributeStatusResponse> => {
+    return this.putStatus(
+      `/api/Attributes/deactiveproductmaterial/${id}`,
+      "غیرفعال‌سازی جنس ناموفق بود.",
+    );
+  };
+
+  GetServiceCostCategories = async (
+    isActive?: boolean,
+  ): Promise<GetServiceCostCategoriesResponse[]> => {
     const response = await this._http.Fetch(
-      `${backendUrl("/api/Attributes/getservicecostcategories")}`,
+      this.withIsActive("/api/Attributes/getservicecostcategories", isActive),
     );
     return (
       (await this.readPayload(
@@ -398,6 +581,42 @@ export class AttributesRepository implements IAttributesRepository {
         serviceCostCategoryName: "",
         prices: [],
       }
+    );
+  };
+
+  ActiveServiceCostCategory = async (
+    id: number,
+  ): Promise<ChangeAttributeStatusResponse> => {
+    return this.putStatus(
+      `/api/Attributes/activeservicecostcategory/${id}`,
+      "فعال‌سازی تعرفه خدمات ناموفق بود.",
+    );
+  };
+
+  DeActiveServiceCostCategory = async (
+    id: number,
+  ): Promise<ChangeAttributeStatusResponse> => {
+    return this.putStatus(
+      `/api/Attributes/deactiveservicecostcategory/${id}`,
+      "غیرفعال‌سازی تعرفه خدمات ناموفق بود.",
+    );
+  };
+
+  ActiveServiceCostCategoryCost = async (
+    id: number,
+  ): Promise<ChangeAttributeStatusResponse> => {
+    return this.putStatus(
+      `/api/Attributes/activeservicecostcategorycost/${id}`,
+      "فعال‌سازی قیمت تعرفه خدمات ناموفق بود.",
+    );
+  };
+
+  DeActiveServiceCostCategoryCost = async (
+    id: number,
+  ): Promise<ChangeAttributeStatusResponse> => {
+    return this.putStatus(
+      `/api/Attributes/deactiveservicecostcategorycost/${id}`,
+      "غیرفعال‌سازی قیمت تعرفه خدمات ناموفق بود.",
     );
   };
 }

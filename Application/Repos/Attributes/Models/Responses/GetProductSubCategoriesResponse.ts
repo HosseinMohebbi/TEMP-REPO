@@ -5,4 +5,5 @@ export interface GetProductSubCategoriesResponse {
   imageFileId: number | null;
   parentId: number;
   parentName: string;
+  isActive: boolean;
 }
