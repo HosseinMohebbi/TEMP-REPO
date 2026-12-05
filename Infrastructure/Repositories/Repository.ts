@@ -3,6 +3,7 @@ import { IAttributesRepository } from "@/Application/Repos/Attributes/Interface/
 import { IAuthRepository } from "@/Application/Repos/Auth/Interface/IAuthRepository";
 import { IGeoRepository } from "@/Application/Repos/Geo/Interface/IGeoRepository";
 import { IGroupCreditRepository } from "@/Application/Repos/GroupCredit/Interface/IGroupCreditRepository";
+import { IInventoryRepository } from "@/Application/Repos/Inventory/Interface/IInventoryRepository";
 import { IRepository } from "@/Application/Repos/Interface/IRepositroy";
 import { IIORepository } from "@/Application/Repos/IO/Interface/IIORepository";
 import { IOrderRepository } from "@/Application/Repos/Order/Interface/IOrderRepository";
@@ -17,6 +18,7 @@ import { AttributesRepository } from "./AttributesRepository";
 import { AuthRepository } from "./AuthRepository";
 import { GeoRepository } from "./GeoRepository";
 import { GroupCreditRepository } from "./GroupCreditRepository";
+import { InventoryRepository } from "./InventoryRepository";
 import { IORepository } from "./IORepository";
 import { OrderRepository } from "./OrderRepository";
 import { PeopleGroupRepository } from "./PeopleGroupRepository";
@@ -37,6 +39,7 @@ export class Repository implements IRepository {
   Provider: IProviderRepository;
   Stock: IStockRepository;
   Order: IOrderRepository;
+  Inventory: IInventoryRepository;
   Geo: IGeoRepository;
 
   constructor(http: IHttpMethod) {
@@ -51,6 +54,7 @@ export class Repository implements IRepository {
     this.Provider = new ProviderRepository(http);
     this.Stock = new StockRepository(http);
     this.Order = new OrderRepository(http);
+    this.Inventory = new InventoryRepository(http);
     this.Geo = new GeoRepository(http);
   }
 }

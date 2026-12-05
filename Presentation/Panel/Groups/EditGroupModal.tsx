@@ -171,6 +171,7 @@ export function EditGroupModal({
               ProviderType: provider.Type,
               ProviderTypeLabel: String(provider.Type),
               IsActive: provider.IsActive,
+              IsPublic: false,
             });
           }
         }

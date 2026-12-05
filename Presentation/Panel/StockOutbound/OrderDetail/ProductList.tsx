@@ -10,7 +10,7 @@ type ProductListProps = {
 const ProductList = ({ items }: ProductListProps) => {
   return (
     <div className="overflow-x-auto rounded-xl border border-border">
-      <div className="min-w-max">
+      <div className="w-full min-w-max">
         <ProductListHeader />
         {items.length > 0 ? (
           items.map((item, index) => (

@@ -77,6 +77,11 @@ const PAGE_TITLES: Record<
     title: "ثبت خروج از انبار",
     description: "مدیریت و پیگیری حواله‌های خروج انبار",
   },
+  "/panel/admin-stock": {
+    title: "موجودی بر مبنای خیر و محل استقرار",
+    description:
+      "موجودی به صورت تجمیعی نمایش داده می‌شود؛ ثبت ورود و خروج بر اساس تأمین‌کننده و موقعیت قفسه انجام می‌گیرد.",
+  },
 };
 
 const DEFAULT_TITLE = {
@@ -107,6 +112,27 @@ function resolveTitle(pathname: string) {
       title: "اسکن بارکد خروج انبار",
       description:
         "بارکد کالا را اسکن کنید و اقلام خروجی سفارش را ثبت نمایید.",
+    };
+  }
+
+  if (
+    pathname.startsWith("/panel/stockoutbound/order/") ||
+    pathname.startsWith("/panel/stockoutbound/detail/")
+  ) {
+    return {
+      title: "جزئیات سفارش",
+      description:
+        "مشاهده اقلام، منابع تأمین، اطلاعات درخواست‌کننده و جزئیات پرداخت",
+    };
+  }
+
+  if (
+    pathname.startsWith("/panel/stockoutboundmanaging/order/") ||
+    pathname.startsWith("/panel/stockoutboundmanaging/detail/")
+  ) {
+    return {
+      title: "جزئیات حواله خروج",
+      description: "مشاهده اقلام خروجی و جزئیات حواله ثبت‌شده",
     };
   }
 

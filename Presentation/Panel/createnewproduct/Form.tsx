@@ -53,11 +53,11 @@ const validateName = (value: string | number) =>
 const getScalarValue = (
   value: CreateProductFormDataValue | undefined,
 ): string | number => {
-  if (value == null || typeof value === "object") {
-    return "";
+  if (typeof value === "string" || typeof value === "number") {
+    return value;
   }
 
-  return value;
+  return "";
 };
 
 const Form = ({ formData, setFormData }: FormProps) => {

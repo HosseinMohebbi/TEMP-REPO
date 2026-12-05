@@ -47,11 +47,11 @@ const getFieldValue = (
     return "";
   }
 
-  if (raw != null && typeof raw === "object") {
-    return "";
+  if (typeof raw === "string" || typeof raw === "number") {
+    return raw;
   }
 
-  return raw ?? "";
+  return "";
 };
 
 const setFieldValue = (
