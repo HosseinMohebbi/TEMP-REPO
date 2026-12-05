@@ -68,7 +68,53 @@ export function UsersManagementPage() {
   };
 
   useEffect(() => {
-    void loadUsers(page, pageSize);
+    let cancelled = false;
+
+    const run = async () => {
+      await Promise.resolve();
+      if (cancelled) {
+        return;
+      }
+
+      setIsLoading(true);
+      setError(null);
+
+      try {
+        const result = await new GetAllUsersService(new HttpClient()).GetAll({
+          Page: page,
+          PageSize: pageSize,
+        });
+
+        if (cancelled) {
+          return;
+        }
+
+        setUsers(result.Items);
+        setPage(result.Page);
+        setTotalPages(Math.max(result.TotalPages, 1));
+        setTotalCount(result.TotalCount);
+      } catch (loadError) {
+        if (cancelled) {
+          return;
+        }
+
+        setError(
+          loadError instanceof Error
+            ? loadError.message
+            : "بارگذاری لیست کاربران ناموفق بود.",
+        );
+      } finally {
+        if (!cancelled) {
+          setIsLoading(false);
+        }
+      }
+    };
+
+    void run();
+
+    return () => {
+      cancelled = true;
+    };
   }, [page, pageSize]);
 
   const pageNumbers = Array.from(

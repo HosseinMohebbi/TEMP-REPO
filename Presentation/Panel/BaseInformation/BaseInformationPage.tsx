@@ -20,6 +20,10 @@ import {
   type ProductMaterialItemDTO,
 } from "@/Application/Attributes/Services/ProductMaterialsService";
 import {
+  ProductSizeUnitsService,
+  type ProductSizeUnitItemDTO,
+} from "@/Application/Attributes/Services/ProductSizeUnitsService";
+import {
   ProductSubCategoriesService,
   type ProductSubCategoryItemDTO,
 } from "@/Application/Attributes/Services/ProductSubCategoriesService";
@@ -128,23 +132,20 @@ export function BaseInformationPage() {
   }, []);
 
   useEffect(() => {
-    setCategoryId("");
-    setSubCategoryId("");
-    setRows([]);
-    setError(null);
-    setStatusMessage(null);
-  }, [fieldId]);
-
-  useEffect(() => {
-    if (!needsCategoryFilter || !categoryId) {
-      setSubCategories([]);
-      setSubCategoryId("");
-      return;
-    }
-
     let cancelled = false;
 
     const loadSubCategories = async () => {
+      await Promise.resolve();
+      if (cancelled) {
+        return;
+      }
+
+      if (!needsCategoryFilter || !categoryId) {
+        setSubCategories([]);
+        setSubCategoryId("");
+        return;
+      }
+
       try {
         const result = await new ProductSubCategoriesService(
           new HttpClient(),
@@ -190,6 +191,23 @@ export function BaseInformationPage() {
               Name: item.Name,
               Code: "",
               MainColor: String(item.MainColor),
+              ProductCategoryId: "",
+              SubCategoryId: "",
+              ImageFileId: "0",
+            },
+          })),
+        );
+      } else if (fieldId === "product-sizeunits") {
+        const items = await new ProductSizeUnitsService(http).GetAll();
+        setRows(
+          items.map((item: ProductSizeUnitItemDTO) => ({
+            Id: item.Id,
+            Title: item.Name,
+            Raw: {
+              Id: item.Id,
+              Name: item.Name,
+              Code: "",
+              MainColor: "",
               ProductCategoryId: "",
               SubCategoryId: "",
               ImageFileId: "0",
@@ -288,7 +306,22 @@ export function BaseInformationPage() {
   };
 
   useEffect(() => {
-    void loadRows();
+    let cancelled = false;
+
+    const run = async () => {
+      await Promise.resolve();
+      if (cancelled) {
+        return;
+      }
+
+      await loadRows();
+    };
+
+    void run();
+
+    return () => {
+      cancelled = true;
+    };
   }, [fieldId, categoryId, subCategoryId, canLoadList]);
 
   const handleCreate = async (values: AttributeValueFormState) => {
@@ -299,6 +332,10 @@ export function BaseInformationPage() {
       result = await new ProductColorsService(http).Create({
         Name: values.Name,
         MainColor: Number(values.MainColor),
+      });
+    } else if (fieldId === "product-sizeunits") {
+      result = await new ProductSizeUnitsService(http).Create({
+        Name: values.Name,
       });
     } else if (fieldId === "product-maincategories") {
       result = await new ProductMainCategoriesService(http).Create({
@@ -352,6 +389,11 @@ export function BaseInformationPage() {
         Id: editingRow.Id,
         Name: values.Name,
         MainColor: Number(values.MainColor),
+      });
+    } else if (fieldId === "product-sizeunits") {
+      result = await new ProductSizeUnitsService(http).Update({
+        Id: editingRow.Id,
+        Name: values.Name,
       });
     } else if (fieldId === "product-subcategories") {
       result = await new ProductSubCategoriesService(http).Update({
@@ -411,9 +453,14 @@ export function BaseInformationPage() {
             انتخاب فیلد اطلاعات پایه
             <select
               value={fieldId}
-              onChange={(event) =>
-                setFieldId(event.target.value as BaseInformationFieldId)
-              }
+              onChange={(event) => {
+                setFieldId(event.target.value as BaseInformationFieldId);
+                setCategoryId("");
+                setSubCategoryId("");
+                setRows([]);
+                setError(null);
+                setStatusMessage(null);
+              }}
               className="mt-1.5 w-full rounded-xl border border-border bg-surface px-3.5 py-2.5 text-sm font-normal text-foreground outline-none transition-colors focus:border-brand focus:bg-white"
             >
               {BaseInformationFields.map((field) => (
