@@ -4,10 +4,20 @@ import type { GetOrderItemOutputDTO } from "@/Application/Orders/DTOs/Outputs/Ge
 import { GetProductAllStocksAndPositionsService } from "@/Application/Stocks/Services/GetProductAllStocksAndPositionsService";
 import type { GetProductAllStocksAndPositionsProductItemServiceOutputDTO } from "@/Application/Stocks/DTOs/Output/GetProductAllStocksAndPositionsServiceOutputDTO";
 import { formatIsoDateFa } from "@/Application/utils/date";
+import { toPersianDigits } from "@/Application/utils/toPersianDigits";
 import { HttpServer } from "@/Infrastructure/Services/HttpServer";
 import type { PrintITemProps } from "@/Presentation/Panel/StockOutbound/PrintITem";
 import PrintITemsContainer from "@/Presentation/Panel/StockOutbound/PrintITemsContainer";
 import PrintPageActions from "@/Presentation/Panel/StockOutbound/PrintPageActions";
+
+const formatStoragePosition = (name: string, count: number) => {
+  const trimmed = name.trim();
+  if (!trimmed) {
+    return "—";
+  }
+
+  return `${trimmed} (${toPersianDigits(count)})`;
+};
 
 export type PrintPageProps = {
   orderId: number;
@@ -109,7 +119,10 @@ function expandOrderItemRows(
         rows.push({
           ...base,
           warehouseName: stock.Name || "—",
-          storagePosition: position.Name || "—",
+          storagePosition: formatStoragePosition(
+            position.Name || "",
+            position.Count,
+          ),
         });
       }
     }

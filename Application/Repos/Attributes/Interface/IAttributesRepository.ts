@@ -4,6 +4,7 @@ import { CreateProductBrandRequest } from "@/Application/Repos/Attributes/Models
 import { CreateProductColorRequest } from "@/Application/Repos/Attributes/Models/Requests/CreateProductColorRequest";
 import { CreateProductMainCategoryRequest } from "@/Application/Repos/Attributes/Models/Requests/CreateProductMainCategoryRequest";
 import { CreateProductMaterialRequest } from "@/Application/Repos/Attributes/Models/Requests/CreateProductMaterialRequest";
+import { CreateProductSizeUnitRequest } from "@/Application/Repos/Attributes/Models/Requests/CreateProductSizeUnitRequest";
 import { CreateProductSubCategoryRequest } from "@/Application/Repos/Attributes/Models/Requests/CreateProductSubCategoryRequest";
 import { CreateProductUnitRequest } from "@/Application/Repos/Attributes/Models/Requests/CreateProductUnitRequest";
 import { CreateServiceCostCategoryRequest } from "@/Application/Repos/Attributes/Models/Requests/CreateServiceCostCategoryRequest";
@@ -11,6 +12,7 @@ import { GetServiceCostCategoryPriceListRequest } from "@/Application/Repos/Attr
 import { UpdateProductBrandRequest } from "@/Application/Repos/Attributes/Models/Requests/UpdateProductBrandRequest";
 import { UpdateProductColorRequest } from "@/Application/Repos/Attributes/Models/Requests/UpdateProductColorRequest";
 import { UpdateProductMaterialRequest } from "@/Application/Repos/Attributes/Models/Requests/UpdateProductMaterialRequest";
+import { UpdateProductSizeUnitRequest } from "@/Application/Repos/Attributes/Models/Requests/UpdateProductSizeUnitRequest";
 import { UpdateProductSubCategoryRequest } from "@/Application/Repos/Attributes/Models/Requests/UpdateProductSubCategoryRequest";
 import { AddAllMaterialsToSubCategoryResponse } from "@/Application/Repos/Attributes/Models/Responses/AddAllMaterialsToSubCategoryResponse";
 import { ChangeAttributeStatusResponse } from "@/Application/Repos/Attributes/Models/Responses/ChangeAttributeStatusResponse";
@@ -18,8 +20,10 @@ import { CreateCategoryResponse } from "@/Application/Repos/Attributes/Models/Re
 import { HardDeleteAttributeResponse } from "@/Application/Repos/Attributes/Models/Responses/HardDeleteAttributeResponse";
 import { CreateNewPriceForServiceCostCategoryResponse } from "@/Application/Repos/Attributes/Models/Responses/CreateNewPriceForServiceCostCategoryResponse";
 import { CreateProductMainCategoryResponse } from "@/Application/Repos/Attributes/Models/Responses/CreateProductMainCategoryResponse";
+import { CreateProductSizeUnitResponse } from "@/Application/Repos/Attributes/Models/Responses/CreateProductSizeUnitResponse";
 import { CreateProductSubCategoryResponse } from "@/Application/Repos/Attributes/Models/Responses/CreateProductSubCategoryResponse";
 import { CreateProductUnitResponse } from "@/Application/Repos/Attributes/Models/Responses/CreateProductUnitResponse";
+import { UpdateProductSizeUnitResponse } from "@/Application/Repos/Attributes/Models/Responses/UpdateProductSizeUnitResponse";
 import { GetCategoriesResponse } from "@/Application/Repos/Attributes/Models/Responses/GetCategoriesResponse";
 import { GetProductBrandsResponse } from "@/Application/Repos/Attributes/Models/Responses/GetProductBrandsResponse";
 import { GetProductColorsResponse } from "@/Application/Repos/Attributes/Models/Responses/GetProductColorsResponse";
@@ -80,6 +84,13 @@ export interface IAttributesRepository {
   GetProductSizeUnits: (
     isActive?: boolean,
   ) => Promise<GetProductSizeUnitsResponse[]>;
+  CreateProductSizeUnit: (
+    request: CreateProductSizeUnitRequest,
+  ) => Promise<CreateProductSizeUnitResponse>;
+  UpdateProductSizeUnit: (
+    id: number,
+    request: UpdateProductSizeUnitRequest,
+  ) => Promise<UpdateProductSizeUnitResponse>;
   ActiveProductSizeUnit: (id: number) => Promise<ChangeAttributeStatusResponse>;
   DeActiveProductSizeUnit: (
     id: number,

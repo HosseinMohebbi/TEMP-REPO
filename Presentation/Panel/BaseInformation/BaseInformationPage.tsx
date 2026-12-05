@@ -1,14 +1,12 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Plus } from "lucide-react";
+import { Pencil, Plus } from "lucide-react";
 import {
   BaseInformationFields,
   MainColorOptions,
   type BaseInformationFieldId,
 } from "@/Application/Attributes/Constants/BaseInformationFields";
-import { ChangeAttributeActiveStatusService } from "@/Application/Attributes/Services/ChangeAttributeActiveStatusService";
-import { DeleteAttributeService } from "@/Application/Attributes/Services/DeleteAttributeService";
 import {
   ProductBrandsService,
   type ProductBrandItemDTO,
@@ -22,6 +20,10 @@ import {
   type ProductMaterialItemDTO,
 } from "@/Application/Attributes/Services/ProductMaterialsService";
 import {
+  ProductSizeUnitsService,
+  type ProductSizeUnitItemDTO,
+} from "@/Application/Attributes/Services/ProductSizeUnitsService";
+import {
   ProductSubCategoriesService,
   type ProductSubCategoryItemDTO,
 } from "@/Application/Attributes/Services/ProductSubCategoriesService";
@@ -31,10 +33,6 @@ import {
 } from "@/Application/Products/Services/ProductMainCategoriesService";
 import { toPersianDigits } from "@/Application/utils/toPersianDigits";
 import { HttpClient } from "@/Infrastructure/Services/HttpClient";
-import DeletButtonForTable from "@/Presentation/Panel/ui/DeletButtonForTable";
-import EditButtonForTable from "@/Presentation/Panel/ui/EditButtonForTable";
-import SwitchButton from "@/Presentation/Panel/ui/SwitchButton";
-import { ConfirmDeleteModal } from "@/Presentation/Panel/Stocks/ConfirmDeleteModal";
 import {
   AttributeValueModal,
   type AttributeValueFormState,
@@ -45,7 +43,6 @@ type TableRow = {
   Title: string;
   Extra?: string;
   ParentName?: string;
-  IsActive: boolean;
   Raw: AttributeValueFormState & { Id: number };
 };
 
@@ -85,10 +82,6 @@ export function BaseInformationPage() {
 
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [editingRow, setEditingRow] = useState<TableRow | null>(null);
-  const [togglingRowId, setTogglingRowId] = useState<number | null>(null);
-  const [deletingRow, setDeletingRow] = useState<TableRow | null>(null);
-  const [isDeleting, setIsDeleting] = useState(false);
-  const [deleteFeedback, setDeleteFeedback] = useState<string | null>(null);
 
   const fieldLabel =
     BaseInformationFields.find((item) => item.Id === fieldId)?.Label ?? "";
@@ -139,26 +132,20 @@ export function BaseInformationPage() {
   }, []);
 
   useEffect(() => {
-    setCategoryId("");
-    setSubCategoryId("");
-    setRows([]);
-    setError(null);
-    setStatusMessage(null);
-    setTogglingRowId(null);
-    setDeletingRow(null);
-    setDeleteFeedback(null);
-  }, [fieldId]);
-
-  useEffect(() => {
-    if (!needsCategoryFilter || !categoryId) {
-      setSubCategories([]);
-      setSubCategoryId("");
-      return;
-    }
-
     let cancelled = false;
 
     const loadSubCategories = async () => {
+      await Promise.resolve();
+      if (cancelled) {
+        return;
+      }
+
+      if (!needsCategoryFilter || !categoryId) {
+        setSubCategories([]);
+        setSubCategoryId("");
+        return;
+      }
+
       try {
         const result = await new ProductSubCategoriesService(
           new HttpClient(),
@@ -199,12 +186,28 @@ export function BaseInformationPage() {
             Id: item.Id,
             Title: item.Name,
             Extra: mainColorLabel(item.MainColor),
-            IsActive: item.IsActive,
             Raw: {
               Id: item.Id,
               Name: item.Name,
               Code: "",
               MainColor: String(item.MainColor),
+              ProductCategoryId: "",
+              SubCategoryId: "",
+              ImageFileId: "0",
+            },
+          })),
+        );
+      } else if (fieldId === "product-sizeunits") {
+        const items = await new ProductSizeUnitsService(http).GetAll();
+        setRows(
+          items.map((item: ProductSizeUnitItemDTO) => ({
+            Id: item.Id,
+            Title: item.Name,
+            Raw: {
+              Id: item.Id,
+              Name: item.Name,
+              Code: "",
+              MainColor: "",
               ProductCategoryId: "",
               SubCategoryId: "",
               ImageFileId: "0",
@@ -219,7 +222,6 @@ export function BaseInformationPage() {
             Id: item.Id,
             Title: item.Name,
             Extra: item.Code || "—",
-            IsActive: item.IsActive,
             Raw: {
               Id: item.Id,
               Name: item.Name,
@@ -241,7 +243,6 @@ export function BaseInformationPage() {
             Title: item.Name,
             ParentName: item.ParentName,
             Extra: item.Code || "—",
-            IsActive: item.IsActive,
             Raw: {
               Id: item.Id,
               Name: item.Name,
@@ -261,7 +262,6 @@ export function BaseInformationPage() {
           items.map((item: ProductBrandItemDTO) => ({
             Id: item.Id,
             Title: item.Name,
-            IsActive: item.IsActive,
             Raw: {
               Id: item.Id,
               Name: item.Name,
@@ -281,7 +281,6 @@ export function BaseInformationPage() {
           items.map((item: ProductMaterialItemDTO) => ({
             Id: item.Id,
             Title: item.Name,
-            IsActive: item.IsActive,
             Raw: {
               Id: item.Id,
               Name: item.Name,
@@ -307,7 +306,22 @@ export function BaseInformationPage() {
   };
 
   useEffect(() => {
-    void loadRows();
+    let cancelled = false;
+
+    const run = async () => {
+      await Promise.resolve();
+      if (cancelled) {
+        return;
+      }
+
+      await loadRows();
+    };
+
+    void run();
+
+    return () => {
+      cancelled = true;
+    };
   }, [fieldId, categoryId, subCategoryId, canLoadList]);
 
   const handleCreate = async (values: AttributeValueFormState) => {
@@ -318,6 +332,10 @@ export function BaseInformationPage() {
       result = await new ProductColorsService(http).Create({
         Name: values.Name,
         MainColor: Number(values.MainColor),
+      });
+    } else if (fieldId === "product-sizeunits") {
+      result = await new ProductSizeUnitsService(http).Create({
+        Name: values.Name,
       });
     } else if (fieldId === "product-maincategories") {
       result = await new ProductMainCategoriesService(http).Create({
@@ -372,6 +390,11 @@ export function BaseInformationPage() {
         Name: values.Name,
         MainColor: Number(values.MainColor),
       });
+    } else if (fieldId === "product-sizeunits") {
+      result = await new ProductSizeUnitsService(http).Update({
+        Id: editingRow.Id,
+        Name: values.Name,
+      });
     } else if (fieldId === "product-subcategories") {
       result = await new ProductSubCategoriesService(http).Update({
         Id: editingRow.Id,
@@ -402,89 +425,6 @@ export function BaseInformationPage() {
     return null;
   };
 
-  const handleToggleStatus = async (row: TableRow) => {
-    setTogglingRowId(row.Id);
-    setStatusMessage(null);
-    setError(null);
-
-    const service = new ChangeAttributeActiveStatusService(new HttpClient());
-    let result;
-
-    if (fieldId === "product-colors") {
-      result = row.IsActive
-        ? await service.DeActiveProductColor(row.Id)
-        : await service.ActiveProductColor(row.Id);
-    } else if (fieldId === "product-maincategories") {
-      result = row.IsActive
-        ? await service.DeActiveProductMainCategory(row.Id)
-        : await service.ActiveProductMainCategory(row.Id);
-    } else if (fieldId === "product-subcategories") {
-      result = row.IsActive
-        ? await service.DeActiveProductSubCategory(row.Id)
-        : await service.ActiveProductSubCategory(row.Id);
-    } else if (fieldId === "product-brands") {
-      result = row.IsActive
-        ? await service.DeActiveProductBrand(row.Id)
-        : await service.ActiveProductBrand(row.Id);
-    } else {
-      result = row.IsActive
-        ? await service.DeActiveProductMaterial(row.Id)
-        : await service.ActiveProductMaterial(row.Id);
-    }
-
-    setTogglingRowId(null);
-
-    if (!result.Success) {
-      setError(result.Message);
-      return;
-    }
-
-    setStatusMessage(result.Message);
-    setRows((prev) =>
-      prev.map((item) =>
-        item.Id === row.Id ? { ...item, IsActive: !item.IsActive } : item,
-      ),
-    );
-  };
-
-  const handleDelete = async () => {
-    if (!deletingRow) {
-      return;
-    }
-
-    setIsDeleting(true);
-    setDeleteFeedback(null);
-    setError(null);
-
-    const service = new DeleteAttributeService(new HttpClient());
-    const input = { Id: deletingRow.Id };
-    let result;
-
-    if (fieldId === "product-colors") {
-      result = await service.DeleteProductColor(input);
-    } else if (fieldId === "product-maincategories") {
-      result = await service.DeleteProductMainCategory(input);
-    } else if (fieldId === "product-subcategories") {
-      result = await service.DeleteProductSubCategory(input);
-    } else if (fieldId === "product-brands") {
-      result = await service.DeleteProductBrand(input);
-    } else {
-      result = await service.DeleteProductMaterial(input);
-    }
-
-    setIsDeleting(false);
-
-    if (!result.Success) {
-      setDeleteFeedback(result.Message);
-      return;
-    }
-
-    setStatusMessage(result.Message);
-    setDeletingRow(null);
-    setDeleteFeedback(null);
-    await loadRows();
-  };
-
   const extraColumnTitle =
     fieldId === "product-colors"
       ? "رنگ اصلی"
@@ -495,19 +435,32 @@ export function BaseInformationPage() {
 
   const showParentColumn = fieldId === "product-subcategories";
   const columnCount =
-    4 + (extraColumnTitle ? 1 : 0) + (showParentColumn ? 1 : 0);
+    3 + (extraColumnTitle ? 1 : 0) + (showParentColumn ? 1 : 0);
 
   return (
     <div className="space-y-4">
+      <section className="rounded-2xl bg-brand px-5 py-6 text-white shadow-sm sm:px-6">
+        <h1 className="text-xl font-bold sm:text-2xl">تعریف اطلاعات پایه</h1>
+        <p className="mt-2 text-sm leading-7 text-white/85">
+          مقادیر قابل انتخاب برای فیلدهای کشویی و اطلاعات پایه سامانه را تعریف و
+          مدیریت کنید.
+        </p>
+      </section>
+
       <div className="rounded-2xl border border-border bg-white p-4 shadow-sm sm:p-5">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
           <label className="block w-full text-sm font-bold text-foreground lg:max-w-md">
             انتخاب فیلد اطلاعات پایه
             <select
               value={fieldId}
-              onChange={(event) =>
-                setFieldId(event.target.value as BaseInformationFieldId)
-              }
+              onChange={(event) => {
+                setFieldId(event.target.value as BaseInformationFieldId);
+                setCategoryId("");
+                setSubCategoryId("");
+                setRows([]);
+                setError(null);
+                setStatusMessage(null);
+              }}
               className="mt-1.5 w-full rounded-xl border border-border bg-surface px-3.5 py-2.5 text-sm font-normal text-foreground outline-none transition-colors focus:border-brand focus:bg-white"
             >
               {BaseInformationFields.map((field) => (
@@ -613,9 +566,6 @@ export function BaseInformationPage() {
                   <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
                     عملیات
                   </th>
-                  <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
-                    وضعیت
-                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -660,29 +610,22 @@ export function BaseInformationPage() {
                         </td>
                       ) : null}
                       <td className="whitespace-nowrap px-3 py-3 sm:px-4">
-                        <div className="inline-flex items-center gap-2">
-                          {canEdit ? (
-                            <EditButtonForTable
-                              onClick={() => setEditingRow(row)}
+                        {canEdit ? (
+                          <button
+                            type="button"
+                            onClick={() => setEditingRow(row)}
+                            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-sky-50 px-3 py-1.5 text-xs font-medium text-sky-700 transition-colors hover:bg-sky-100"
+                          >
+                            <Pencil
+                              className="size-3.5"
+                              aria-hidden
+                              strokeWidth={1.8}
                             />
-                          ) : null}
-                          <DeletButtonForTable
-                            disabled={isDeleting && deletingRow?.Id === row.Id}
-                            onClick={() => {
-                              setDeleteFeedback(null);
-                              setDeletingRow(row);
-                            }}
-                          />
-                        </div>
-                      </td>
-                      <td className="whitespace-nowrap px-3 py-3 sm:px-4">
-                        <SwitchButton
-                          checked={row.IsActive}
-                          disabled={togglingRowId === row.Id}
-                          onChange={() => {
-                            void handleToggleStatus(row);
-                          }}
-                        />
+                            ویرایش
+                          </button>
+                        ) : (
+                          <span className="text-xs text-muted">—</span>
+                        )}
                       </td>
                     </tr>
                   ))
@@ -692,24 +635,6 @@ export function BaseInformationPage() {
           </div>
         </div>
       </div>
-
-      <ConfirmDeleteModal
-        isOpen={deletingRow !== null}
-        title="حذف مقدار"
-        description={`آیا از حذف «${deletingRow?.Title ?? ""}» مطمئن هستید؟`}
-        isSubmitting={isDeleting}
-        feedback={deleteFeedback}
-        onClose={() => {
-          if (isDeleting) {
-            return;
-          }
-          setDeletingRow(null);
-          setDeleteFeedback(null);
-        }}
-        onConfirm={() => {
-          void handleDelete();
-        }}
-      />
 
       <AttributeValueModal
         isOpen={isCreateOpen}
@@ -726,7 +651,9 @@ export function BaseInformationPage() {
         lockedCategoryId={
           fieldId === "product-subcategories" ? categoryId : undefined
         }
-        lockedSubCategoryId={needsSubCategoryFilter ? subCategoryId : undefined}
+        lockedSubCategoryId={
+          needsSubCategoryFilter ? subCategoryId : undefined
+        }
         onClose={() => setIsCreateOpen(false)}
         onSubmit={handleCreate}
       />
@@ -753,7 +680,9 @@ export function BaseInformationPage() {
         lockedCategoryId={
           fieldId === "product-subcategories" ? categoryId : undefined
         }
-        lockedSubCategoryId={needsSubCategoryFilter ? subCategoryId : undefined}
+        lockedSubCategoryId={
+          needsSubCategoryFilter ? subCategoryId : undefined
+        }
         onClose={() => setEditingRow(null)}
         onSubmit={handleUpdate}
       />

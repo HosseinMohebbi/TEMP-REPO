@@ -751,6 +751,10 @@ function readOrderOutboundItemsData(
       !isString(item.provider) ||
       !isString(item.storagePosition) ||
       !isString(item.stock) ||
+      !isFiniteNumber(item.colorId) ||
+      !isString(item.colorName) ||
+      !isFiniteNumber(item.sizeUnitId) ||
+      !isString(item.sizeName) ||
       !isFiniteNumber(item.count)
     ) {
       return null;
@@ -764,6 +768,10 @@ function readOrderOutboundItemsData(
       provider: item.provider,
       storagePosition: item.storagePosition,
       stock: item.stock,
+      colorId: item.colorId,
+      colorName: item.colorName,
+      sizeUnitId: item.sizeUnitId,
+      sizeName: item.sizeName,
       count: item.count,
     });
   }

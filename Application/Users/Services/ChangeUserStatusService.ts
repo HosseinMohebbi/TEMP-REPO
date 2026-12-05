@@ -1,46 +1,30 @@
 import type { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
-import type { IRepository } from "@/Application/Repos/Interface/IRepositroy";
-import { Repository } from "@/Infrastructure/Repositories/Repository";
+import { ActiveUserService } from "./ActiveUserService";
+import { DeActivateUserService } from "./DeActivateUserService";
 import type { IChangeUserStatusService } from "../Interfaces/IChangeUserStatusService";
 
 export class ChangeUserStatusService implements IChangeUserStatusService {
-  private readonly repo: IRepository;
+  private readonly activeService: ActiveUserService;
+  private readonly deActivateService: DeActivateUserService;
 
   constructor(http: IHttpMethod) {
-    this.repo = new Repository(http);
+    this.activeService = new ActiveUserService(http);
+    this.deActivateService = new DeActivateUserService(http);
   }
 
   Activate = async (id: number) => {
-    try {
-      await this.repo.User.Activate(id);
-      return {
-        Success: true,
-        Message: "کاربر فعال شد.",
-      };
-    } catch (error) {
-      return {
-        Success: false,
-        Message:
-          error instanceof Error ? error.message : "فعال‌سازی کاربر ناموفق بود.",
-      };
-    }
+    const result = await this.activeService.Active(id);
+    return {
+      Success: result.Success,
+      Message: result.Message,
+    };
   };
 
   Deactivate = async (id: number) => {
-    try {
-      await this.repo.User.Deactivate(id);
-      return {
-        Success: true,
-        Message: "کاربر غیرفعال شد.",
-      };
-    } catch (error) {
-      return {
-        Success: false,
-        Message:
-          error instanceof Error
-            ? error.message
-            : "غیرفعال‌سازی کاربر ناموفق بود.",
-      };
-    }
+    const result = await this.deActivateService.DeActivate(id);
+    return {
+      Success: result.Success,
+      Message: result.Message,
+    };
   };
 }

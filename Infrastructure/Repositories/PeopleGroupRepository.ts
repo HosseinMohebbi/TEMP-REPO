@@ -7,8 +7,10 @@ import { ChangePeopleGroupStatusResponse } from "@/Application/Repos/PeopleGroup
 import { CreatePeopleGroupResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/CreatePeopleGroupResponse";
 import { GetAllPeopleGroupsResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/GetAllPeopleGroupsResponse";
 import { GetPeopleGroupResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/GetPeopleGroupResponse";
+import { HardDeletePeopleGroupResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/HardDeletePeopleGroupResponse";
 import { UpdatePeopleGroupResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/UpdatePeopleGroupResponse";
 import { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
+import { getApiErrorMessage } from "@/Application/utils/getApiErrorMessage";
 import { backendUrl } from "@/Infrastructure/Config/backendUrl";
 
 export class PeopleGroupRepository implements IPeopleGroupRepository {
@@ -124,13 +126,66 @@ export class PeopleGroupRepository implements IPeopleGroupRepository {
         method: "PUT",
       },
     );
-    const payload: ApiResponse<ChangePeopleGroupStatusResponse> =
-      await response.json();
 
-    if (!response.ok || !payload.data) {
-      throw new Error(payload.errors?.[0] ?? "غیرفعال‌سازی گروه ناموفق بود.");
+    let payload: unknown = null;
+    try {
+      payload = await response.json();
+    } catch {
+      throw new Error("غیرفعال‌سازی گروه ناموفق بود.");
     }
 
-    return payload.data;
+    const record =
+      payload !== null && typeof payload === "object"
+        ? (payload as Record<string, unknown>)
+        : null;
+    const data = (record?.data ?? record?.Data ?? null) as
+      | ChangePeopleGroupStatusResponse
+      | null;
+
+    if (!response.ok || !data) {
+      throw new Error(
+        getApiErrorMessage(payload, "غیرفعال‌سازی گروه ناموفق بود."),
+      );
+    }
+
+    return {
+      groupId: data.groupId,
+      isActive: Boolean(data.isActive),
+    };
+  };
+
+  HardDelete = async (id: number): Promise<HardDeletePeopleGroupResponse> => {
+    const response = await this._http.Fetch(
+      `${backendUrl(`/api/PeopleGroup/harddelete/${id}`)}`,
+      { method: "DELETE" },
+    );
+
+    let payload: unknown = null;
+    try {
+      payload = await response.json();
+    } catch {
+      throw new Error("حذف کامل گروه ناموفق بود.");
+    }
+
+    const record =
+      payload !== null && typeof payload === "object"
+        ? (payload as Record<string, unknown>)
+        : null;
+    const data = (record?.data ?? record?.Data ?? null) as
+      | HardDeletePeopleGroupResponse
+      | null;
+
+    if (!data) {
+      throw new Error(
+        getApiErrorMessage(payload, "حذف کامل گروه ناموفق بود."),
+      );
+    }
+
+    return {
+      status: Boolean(data.status),
+      tableName: data.tableName ?? null,
+      constraintName: data.constraintName ?? null,
+      message: data.message ?? null,
+    };
   };
 }

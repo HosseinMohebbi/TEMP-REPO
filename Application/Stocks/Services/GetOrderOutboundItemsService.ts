@@ -35,6 +35,10 @@ export class GetOrderOutboundItemsService
         Provider: item.provider,
         StoragePosition: item.storagePosition,
         Stock: item.stock,
+        ColorId: item.colorId,
+        ColorName: item.colorName,
+        SizeUnitId: item.sizeUnitId,
+        SizeName: item.sizeName,
         Count: item.count,
       })),
     };

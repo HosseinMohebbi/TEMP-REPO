@@ -178,4 +178,9 @@ body {
     break-inside: avoid;
     page-break-inside: avoid;
   }
+
+  .print-sheet img {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
 }

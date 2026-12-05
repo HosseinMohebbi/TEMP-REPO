@@ -58,16 +58,16 @@ const PrintITem = ({
         className={`${PRINT_TABLE_CELL} flex items-center gap-1.5 px-1.5 text-start print:gap-1`}
       >
         {productImageUrl ? (
-          <div className="flex w-12 shrink-0 flex-col items-center gap-0.5 print:hidden">
-            <div className="flex size-10 items-center justify-center overflow-hidden rounded-md border border-border bg-surface">
+          <div className="flex w-12 shrink-0 flex-col items-center gap-0.5 print:w-10">
+            <div className="flex size-10 items-center justify-center overflow-hidden rounded-md border border-border bg-surface print:size-9 print:rounded-sm">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={productImageUrl}
                 alt={productImageAlt}
-                className="size-full object-cover"
+                className="size-full object-cover print:object-contain"
               />
             </div>
-            <span className="text-[8px] leading-tight text-muted">
+            <span className="text-[8px] leading-tight text-muted print:hidden">
               تصویر کالای ثبت‌ شده
             </span>
           </div>

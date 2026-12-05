@@ -1,5 +1,6 @@
 export type BaseInformationFieldId =
   | "product-colors"
+  | "product-sizeunits"
   | "product-maincategories"
   | "product-subcategories"
   | "product-brands"
@@ -12,6 +13,7 @@ export type BaseInformationFieldOption = {
 
 export const BaseInformationFields: BaseInformationFieldOption[] = [
   { Id: "product-colors", Label: "رنگ‌های کالا" },
+  { Id: "product-sizeunits", Label: "سایزهای کالا" },
   { Id: "product-maincategories", Label: "دسته‌های اصلی کالا" },
   { Id: "product-subcategories", Label: "زیردسته‌های کالا" },
   { Id: "product-brands", Label: "برندهای کالا" },
