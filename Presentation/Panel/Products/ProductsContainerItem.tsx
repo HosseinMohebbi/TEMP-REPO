@@ -9,6 +9,7 @@ import {
 } from "@/Domain/Contents/ProductContent";
 import { toPersianDigits } from "@/Application/utils/toPersianDigits";
 import ImageHandler from "@/Presentation/components/ImageHandler";
+import EditButtonForTable from "@/Presentation/Panel/ui/EditButtonForTable";
 
 export type ProductsContainerItemProps = {
   id: number;
@@ -22,6 +23,7 @@ export type ProductsContainerItemProps = {
   type: string;
   status: ProductStatus | null;
   mainImageFileId: number | null;
+  onEdit: () => void;
 };
 
 function ProductThumbnail({
@@ -62,6 +64,7 @@ const ProductsContainerItem = ({
   type,
   status,
   mainImageFileId,
+  onEdit,
 }: ProductsContainerItemProps) => {
   return (
     <div className="panel-table-row w-full">
@@ -110,13 +113,7 @@ const ProductsContainerItem = ({
       </div>
       <div className="panel-table-col-flex-sm min-w-40">
         <div className="inline-flex flex-col items-center justify-center gap-1">
-          <button
-            type="button"
-            disabled
-            className="cursor-not-allowed text-sm text-muted"
-          >
-            ویرایش
-          </button>
+          <EditButtonForTable onClick={onEdit} />
           <button
             type="button"
             disabled

@@ -8,6 +8,10 @@ export interface GetActiveOrdersForStockHolderResponseOrderItem {
   productCode: string | null;
   providerId: number;
   providerName: string;
+  colorId?: number;
+  colorName?: string | null;
+  sizeUnitId?: number;
+  sizeName?: string | null;
   count: number;
   ourPrice: number | null;
   realPrice: number | null;

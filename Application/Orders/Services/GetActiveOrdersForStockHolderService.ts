@@ -37,6 +37,8 @@ export class GetActiveOrdersForStockHolderService
           ProductCode: item.productCode ?? null,
           ProviderId: item.providerId,
           ProviderName: item.providerName,
+          ColorName: item.colorName?.trim() || null,
+          SizeName: item.sizeName?.trim() || null,
           Count: item.count,
           OurPrice: item.ourPrice,
           RealPrice: item.realPrice,

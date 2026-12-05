@@ -4,20 +4,10 @@ import type { GetOrderItemOutputDTO } from "@/Application/Orders/DTOs/Outputs/Ge
 import { GetProductAllStocksAndPositionsService } from "@/Application/Stocks/Services/GetProductAllStocksAndPositionsService";
 import type { GetProductAllStocksAndPositionsProductItemServiceOutputDTO } from "@/Application/Stocks/DTOs/Output/GetProductAllStocksAndPositionsServiceOutputDTO";
 import { formatIsoDateFa } from "@/Application/utils/date";
-import { toPersianDigits } from "@/Application/utils/toPersianDigits";
 import { HttpServer } from "@/Infrastructure/Services/HttpServer";
 import type { PrintITemProps } from "@/Presentation/Panel/StockOutbound/PrintITem";
 import PrintITemsContainer from "@/Presentation/Panel/StockOutbound/PrintITemsContainer";
 import PrintPageActions from "@/Presentation/Panel/StockOutbound/PrintPageActions";
-
-const formatStoragePosition = (name: string, count: number) => {
-  const trimmed = name.trim();
-  if (!trimmed) {
-    return "—";
-  }
-
-  return `${trimmed} (${toPersianDigits(count)})`;
-};
 
 export type PrintPageProps = {
   orderId: number;
@@ -33,8 +23,7 @@ const detailKey = (
   productCode: string | null | undefined,
   colorName: string | null | undefined,
   sizeName: string | null | undefined,
-) =>
-  `${normalize(productCode)}|${normalize(colorName)}|${normalize(sizeName)}`;
+) => `${normalize(productCode)}|${normalize(colorName)}|${normalize(sizeName)}`;
 
 function matchVariants(
   orderItem: GetOrderItemOutputDTO,
@@ -75,6 +64,7 @@ function expandOrderItemRows(
       technicalDetails: technicalDetails || "—",
       warehouseName: "—",
       storagePosition: "—",
+      positionStockCount: null,
     });
     return rows;
   }
@@ -101,6 +91,7 @@ function expandOrderItemRows(
         ...base,
         warehouseName: "—",
         storagePosition: "—",
+        positionStockCount: null,
       });
       continue;
     }
@@ -111,6 +102,7 @@ function expandOrderItemRows(
           ...base,
           warehouseName: stock.Name || "—",
           storagePosition: "—",
+          positionStockCount: null,
         });
         continue;
       }
@@ -119,10 +111,8 @@ function expandOrderItemRows(
         rows.push({
           ...base,
           warehouseName: stock.Name || "—",
-          storagePosition: formatStoragePosition(
-            position.Name || "",
-            position.Count,
-          ),
+          storagePosition: position.Name?.trim() || "—",
+          positionStockCount: position.Count,
         });
       }
     }
@@ -168,7 +158,11 @@ const PrintPage = async ({
     const technicalByKey = new Map<string, string>();
     for (const detailItem of fullDetail.Items) {
       technicalByKey.set(
-        detailKey(detailItem.ProductCode, detailItem.ColorName, detailItem.Size),
+        detailKey(
+          detailItem.ProductCode,
+          detailItem.ColorName,
+          detailItem.Size,
+        ),
         detailItem.TechnicalDetails?.trim() || "",
       );
     }
@@ -225,7 +219,9 @@ const PrintPage = async ({
     <div className="print-sheet min-h-screen bg-white px-4 py-5 sm:px-6 sm:py-6 print:min-h-0 print:px-0 print:py-0">
       <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-5 print:max-w-none print:gap-3">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between print:hidden">
-          <p className="text-sm font-medium text-muted">{resolvedDocumentCode}</p>
+          <p className="text-sm font-medium text-muted">
+            {resolvedDocumentCode}
+          </p>
           <PrintPageActions backHref={backHref} />
         </div>
 
@@ -234,8 +230,7 @@ const PrintPage = async ({
             {title}
           </h1>
           <p className="text-sm text-foreground print:text-[10px]">
-            درخواست‌کننده:{" "}
-            <span className="font-medium">{requesterName}</span>
+            درخواست‌کننده: <span className="font-medium">{requesterName}</span>
           </p>
           <p className="text-sm text-muted print:text-[10px]">
             تاریخ درخواست: {requestDate}

@@ -20,6 +20,7 @@ export type PrintITemProps = {
   technicalDetails: string;
   warehouseName: string;
   storagePosition: string;
+  positionStockCount: number | null;
 };
 
 const displayValue = (value: string) => {
@@ -42,6 +43,7 @@ const PrintITem = ({
   technicalDetails,
   warehouseName,
   storagePosition,
+  positionStockCount,
 }: PrintITemProps) => {
   return (
     <div className={`${PRINT_TABLE_ROW} bg-white`}>
@@ -117,9 +119,16 @@ const PrintITem = ({
         {displayValue(warehouseName)}
       </div>
       <div
-        className={`${PRINT_TABLE_CELL_LAST} flex items-center justify-center break-all`}
+        className={`${PRINT_TABLE_CELL} flex items-center justify-center break-all`}
       >
         {displayValue(storagePosition)}
+      </div>
+      <div
+        className={`${PRINT_TABLE_CELL_LAST} flex items-center justify-center`}
+      >
+        {positionStockCount == null
+          ? "—"
+          : toPersianDigits(positionStockCount)}
       </div>
     </div>
   );

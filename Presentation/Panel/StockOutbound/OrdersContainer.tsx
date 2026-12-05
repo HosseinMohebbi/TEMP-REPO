@@ -29,12 +29,12 @@ const OrdersContainer = ({
       />
 
       <div className="mt-4 overflow-x-auto rounded-xl border border-border">
-        <div className="min-w-max">
+        <div className="w-full min-w-max">
           <OrdersContainerHeader />
           {items.length > 0 ? (
             items.map((item) => (
               <OrdersContainerItem
-                key={`${item.productCode}-${item.productName}`}
+                key={`${item.productCode}-${item.productName}-${item.colorName}-${item.sizeName}`}
                 {...item}
               />
             ))
@@ -65,7 +65,7 @@ const OrdersContainer = ({
           href={`/panel/stockoutbound/scan/${orderId}`}
           className="inline-flex h-10 items-center justify-center rounded-xl border border-brand bg-brand px-4 text-sm font-bold text-white transition-colors hover:border-brand-dark hover:bg-brand-dark"
         >
-          تأیید خروج قطعی
+          ثبت کالاهای برداشت شده
         </Link>
       </div>
     </div>

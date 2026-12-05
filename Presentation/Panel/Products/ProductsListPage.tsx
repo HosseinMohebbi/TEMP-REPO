@@ -18,6 +18,7 @@ import { toPersianDigits } from "@/Application/utils/toPersianDigits";
 import { HttpClient } from "@/Infrastructure/Services/HttpClient";
 import DropDownField from "@/Presentation/Panel/ui/DropDownField";
 import InputField from "@/Presentation/Panel/ui/InputField";
+import { EditProductModal } from "./EditProductModal";
 import ProductsContainerHeader from "./ProductsContainerHeader";
 import ProductsContainerItem from "./ProductsContainerItem";
 
@@ -75,6 +76,8 @@ export function ProductsListPage() {
   const [totalCount, setTotalCount] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [editingProductId, setEditingProductId] = useState<number | null>(null);
+  const [listVersion, setListVersion] = useState(0);
 
   const mainCategoryId = getOptionalId(filterState.MainCategoryId);
   const subCategoryId = getOptionalId(filterState.SubCategoryId);
@@ -243,6 +246,7 @@ export function ProductsListPage() {
     serviceCostCategoryId,
     page,
     pageSize,
+    listVersion,
   ]);
 
   const pageNumbers = Array.from(
@@ -395,6 +399,7 @@ export function ProductsListPage() {
                   type={product.Type}
                   status={product.Status}
                   mainImageFileId={product.MainImageFileId}
+                  onEdit={() => setEditingProductId(product.Id)}
                 />
               ))
             )}
@@ -457,6 +462,13 @@ export function ProductsListPage() {
           </div>
         </div>
       </div>
+
+      <EditProductModal
+        isOpen={editingProductId !== null}
+        productId={editingProductId}
+        onClose={() => setEditingProductId(null)}
+        onUpdated={() => setListVersion((current) => current + 1)}
+      />
     </div>
   );
 }
