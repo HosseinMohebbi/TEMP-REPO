@@ -5,11 +5,13 @@ import { GetAllProductsRequest } from "@/Application/Repos/Admin/Models/Requests
 import { ApproveProductResponse } from "@/Application/Repos/Admin/Models/Responses/ApproveProductResponse";
 import { ChangePasswordResponse } from "@/Application/Repos/Admin/Models/Responses/ChangePasswordResponse";
 import { GetAllProductsResponse } from "@/Application/Repos/Admin/Models/Responses/GetAllProductsResponse";
+import { GetProductsStatusesResponse } from "@/Application/Repos/Admin/Models/Responses/GetProductsStatusesResponse";
 import { RejectProductResponse } from "@/Application/Repos/Admin/Models/Responses/RejectProductResponse";
 import { SendForReviewProductResponse } from "@/Application/Repos/Admin/Models/Responses/SendForReviewProductResponse";
 import { ChangeOrderStatusResponse } from "@/Application/Repos/Admin/Models/Responses/ChangeOrderStatusResponse";
 import { ApiResponse } from "@/Application/Repos/Models/ApiResponse";
 import { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
+import { getApiErrorMessage } from "@/Application/utils/getApiErrorMessage";
 import { backendUrl } from "@/Infrastructure/Config/backendUrl";
 
 export class AdminRepository implements IAdminRepository {
@@ -63,6 +65,27 @@ export class AdminRepository implements IAdminRepository {
         totalCount: 0,
       }
     );
+  };
+
+  GetProductsStatuses = async (): Promise<GetProductsStatusesResponse> => {
+    const response = await this._http.Fetch(
+      backendUrl("/api/admin/getproductsstatuses"),
+    );
+    const payload: ApiResponse<GetProductsStatusesResponse> =
+      await response.json();
+
+    if (!response.ok || !payload.data) {
+      throw new Error(
+        getApiErrorMessage(payload, "دریافت آمار وضعیت محصولات ناموفق بود."),
+      );
+    }
+
+    return {
+      totalProductsCount: Number(payload.data.totalProductsCount ?? 0),
+      publishedProductsCount: Number(payload.data.publishedProductsCount ?? 0),
+      pendingProductsCount: Number(payload.data.pendingProductsCount ?? 0),
+      mainCategoriesCount: Number(payload.data.mainCategoriesCount ?? 0),
+    };
   };
 
   ApproveProduct = async (

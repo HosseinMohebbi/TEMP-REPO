@@ -2,7 +2,9 @@ import { CreateProductRequest } from "@/Application/Repos/Product/Models/Request
 import { GetAllProductsRequest } from "@/Application/Repos/Product/Models/Requests/GetAllProductsRequest";
 import { GetProductAvailableCountBySizeColorProviderRequest } from "@/Application/Repos/Product/Models/Requests/GetProductAvailableCountBySizeColorProviderRequest";
 import { GetProductsPricesRequest } from "@/Application/Repos/Product/Models/Requests/GetProductsPricesRequest";
+import { UpdateProductRequest } from "@/Application/Repos/Product/Models/Requests/UpdateProductRequest";
 import { CreateProductResponse } from "@/Application/Repos/Product/Models/Responses/CreateProductResponse";
+import { UpdateProductResponse } from "@/Application/Repos/Product/Models/Responses/UpdateProductResponse";
 import { GetAllProductsResponse } from "@/Application/Repos/Product/Models/Responses/GetAllProductsResponse";
 import { GetProductResponse } from "@/Application/Repos/Product/Models/Responses/GetProductResponse";
 import { GetProductAvailableCountBySizeColorProviderResponse } from "@/Application/Repos/Product/Models/Responses/GetProductAvailableCountBySizeColorProviderResponse";
@@ -19,6 +21,10 @@ import { GetProductUnitsListResponse } from "@/Application/Repos/Product/Models/
 
 export interface IProductRepository {
   Create: (request: CreateProductRequest) => Promise<CreateProductResponse>;
+  Update: (
+    id: number,
+    request: UpdateProductRequest,
+  ) => Promise<UpdateProductResponse>;
   GetAll: (request?: GetAllProductsRequest) => Promise<GetAllProductsResponse>;
   GetById: (productId: number) => Promise<GetProductResponse>;
   GetForShop: (productId: number) => Promise<GetProductForShopResponse>;
