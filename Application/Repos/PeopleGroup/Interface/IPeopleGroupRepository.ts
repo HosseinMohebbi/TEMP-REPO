@@ -5,13 +5,22 @@ import { ChangePeopleGroupStatusResponse } from "@/Application/Repos/PeopleGroup
 import { CreatePeopleGroupResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/CreatePeopleGroupResponse";
 import { GetAllPeopleGroupsResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/GetAllPeopleGroupsResponse";
 import { GetPeopleGroupResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/GetPeopleGroupResponse";
+import { HardDeletePeopleGroupResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/HardDeletePeopleGroupResponse";
 import { UpdatePeopleGroupResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/UpdatePeopleGroupResponse";
 
 export interface IPeopleGroupRepository {
-  Create: (request: CreatePeopleGroupRequest) => Promise<CreatePeopleGroupResponse>;
-  Update: (id: number, request: UpdatePeopleGroupRequest) => Promise<UpdatePeopleGroupResponse>;
-  GetAll: (request?: GetAllPeopleGroupsRequest) => Promise<GetAllPeopleGroupsResponse>;
+  Create: (
+    request: CreatePeopleGroupRequest,
+  ) => Promise<CreatePeopleGroupResponse>;
+  Update: (
+    id: number,
+    request: UpdatePeopleGroupRequest,
+  ) => Promise<UpdatePeopleGroupResponse>;
+  GetAll: (
+    request?: GetAllPeopleGroupsRequest,
+  ) => Promise<GetAllPeopleGroupsResponse>;
   Get: (id: number) => Promise<GetPeopleGroupResponse>;
   Active: (id: number) => Promise<ChangePeopleGroupStatusResponse>;
   DeActive: (id: number) => Promise<ChangePeopleGroupStatusResponse>;
+  HardDelete: (id: number) => Promise<HardDeletePeopleGroupResponse>;
 }

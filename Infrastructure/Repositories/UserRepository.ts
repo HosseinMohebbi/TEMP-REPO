@@ -3,9 +3,11 @@ import { IUserRepository } from "@/Application/Repos/User/Interface/IUserReposit
 import { CreateUserRequest } from "@/Application/Repos/User/Models/Requests/CreateUserRequest";
 import { GetAllUsersRequest } from "@/Application/Repos/User/Models/Requests/GetAllUsersRequest";
 import { UpdateUserRequest } from "@/Application/Repos/User/Models/Requests/UpdateUserRequest";
+import { ChangeUserStatusResponse } from "@/Application/Repos/User/Models/Responses/ChangeUserStatusResponse";
 import { CreateUserResponse } from "@/Application/Repos/User/Models/Responses/CreateUserResponse";
 import { GetAllUsersResponse } from "@/Application/Repos/User/Models/Responses/GetAllUsersResponse";
 import { GetUserResponse } from "@/Application/Repos/User/Models/Responses/GetUserResponse";
+import { HardDeleteUserResponse } from "@/Application/Repos/User/Models/Responses/HardDeleteUserResponse";
 import { SoftDeleteUserResponse } from "@/Application/Repos/User/Models/Responses/SoftDeleteUserResponse";
 import { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
 import { getApiErrorMessage } from "@/Application/utils/getApiErrorMessage";
@@ -142,32 +144,74 @@ export class UserRepository implements IUserRepository {
     }
   };
 
-  Activate = async (id: number): Promise<void> => {
+  Activate = async (id: number): Promise<ChangeUserStatusResponse> => {
     const response = await this._http.Fetch(
       `${backendUrl(`/api/User/active/${id}`)}`,
       {
         method: "PUT",
       },
     );
-    const payload: ApiResponse<unknown> = await response.json();
 
-    if (!response.ok) {
-      throw new Error(payload.errors?.[0] ?? "فعال‌سازی کاربر ناموفق بود.");
+    let payload: unknown = null;
+    try {
+      payload = await response.json();
+    } catch {
+      throw new Error("فعال‌سازی کاربر ناموفق بود.");
     }
+
+    const record =
+      payload !== null && typeof payload === "object"
+        ? (payload as Record<string, unknown>)
+        : null;
+    const data = (record?.data ?? record?.Data ?? null) as
+      | ChangeUserStatusResponse
+      | null;
+
+    if (!response.ok || !data) {
+      throw new Error(
+        getApiErrorMessage(payload, "فعال‌سازی کاربر ناموفق بود."),
+      );
+    }
+
+    return {
+      userId: data.userId,
+      isActive: Boolean(data.isActive),
+    };
   };
 
-  Deactivate = async (id: number): Promise<void> => {
+  Deactivate = async (id: number): Promise<ChangeUserStatusResponse> => {
     const response = await this._http.Fetch(
       `${backendUrl(`/api/User/deactive/${id}`)}`,
       {
         method: "PUT",
       },
     );
-    const payload: ApiResponse<unknown> = await response.json();
 
-    if (!response.ok) {
-      throw new Error(payload.errors?.[0] ?? "غیرفعال‌سازی کاربر ناموفق بود.");
+    let payload: unknown = null;
+    try {
+      payload = await response.json();
+    } catch {
+      throw new Error("غیرفعال‌سازی کاربر ناموفق بود.");
     }
+
+    const record =
+      payload !== null && typeof payload === "object"
+        ? (payload as Record<string, unknown>)
+        : null;
+    const data = (record?.data ?? record?.Data ?? null) as
+      | ChangeUserStatusResponse
+      | null;
+
+    if (!response.ok || !data) {
+      throw new Error(
+        getApiErrorMessage(payload, "غیرفعال‌سازی کاربر ناموفق بود."),
+      );
+    }
+
+    return {
+      userId: data.userId,
+      isActive: Boolean(data.isActive),
+    };
   };
 
   SoftDelete = async (id: number): Promise<SoftDeleteUserResponse> => {
@@ -178,9 +222,46 @@ export class UserRepository implements IUserRepository {
     const payload: ApiResponse<SoftDeleteUserResponse> = await response.json();
 
     if (!response.ok || !payload.data) {
-      throw new Error(payload.errors?.[0] ?? "حذف نرم کاربر ناموفق بود.");
+      throw new Error(
+        getApiErrorMessage(payload, "حذف نرم کاربر ناموفق بود."),
+      );
     }
 
     return payload.data;
+  };
+
+  HardDelete = async (id: number): Promise<HardDeleteUserResponse> => {
+    const response = await this._http.Fetch(
+      `${backendUrl(`/api/User/harddelete/${id}`)}`,
+      { method: "DELETE" },
+    );
+
+    let payload: unknown = null;
+    try {
+      payload = await response.json();
+    } catch {
+      throw new Error("حذف کامل کاربر ناموفق بود.");
+    }
+
+    const record =
+      payload !== null && typeof payload === "object"
+        ? (payload as Record<string, unknown>)
+        : null;
+    const data = (record?.data ?? record?.Data ?? null) as
+      | HardDeleteUserResponse
+      | null;
+
+    if (!data) {
+      throw new Error(
+        getApiErrorMessage(payload, "حذف کامل کاربر ناموفق بود."),
+      );
+    }
+
+    return {
+      status: Boolean(data.status),
+      tableName: data.tableName ?? null,
+      constraintName: data.constraintName ?? null,
+      message: data.message ?? null,
+    };
   };
 }

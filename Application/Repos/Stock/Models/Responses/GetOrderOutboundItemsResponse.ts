@@ -6,6 +6,10 @@ export interface GetOrderOutboundItemsResponseOutboundItem {
   provider: string;
   storagePosition: string;
   stock: string;
+  colorId: number;
+  colorName: string;
+  sizeUnitId: number;
+  sizeName: string;
   count: number;
 }
 

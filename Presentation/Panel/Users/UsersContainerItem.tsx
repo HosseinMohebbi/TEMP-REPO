@@ -12,6 +12,7 @@ export type UsersContainerItemProps = {
   onToggleStatus: () => void;
   onEdit: () => void;
   onChangePassword: () => void;
+  onDelete: () => void;
 };
 
 const UsersContainerItem = ({
@@ -25,6 +26,7 @@ const UsersContainerItem = ({
   onToggleStatus,
   onEdit,
   onChangePassword,
+  onDelete,
 }: UsersContainerItemProps) => {
   const fullName = `${firstName} ${lastName}`.trim();
 
@@ -99,8 +101,8 @@ const UsersContainerItem = ({
         </button>
         <button
           type="button"
-          disabled
-          className="inline-flex items-center gap-1.5 rounded-lg bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700 opacity-50"
+          onClick={onDelete}
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700 transition-colors hover:bg-red-100"
         >
           <Trash2 className="size-3.5" aria-hidden strokeWidth={1.8} />
           حذف
@@ -162,8 +164,8 @@ const UsersContainerItem = ({
           </button>
           <button
             type="button"
-            disabled
-            className="inline-flex items-center gap-1.5 rounded-lg bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700 opacity-50"
+            onClick={onDelete}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700 transition-colors hover:bg-red-100"
           >
             <Trash2 className="size-3.5" aria-hidden strokeWidth={1.8} />
             حذف

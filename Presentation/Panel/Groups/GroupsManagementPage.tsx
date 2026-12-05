@@ -3,10 +3,14 @@
 import { useEffect, useState } from "react";
 import { FileSpreadsheet, RefreshCw, UserPlus } from "lucide-react";
 import type { GetAllPeopleGroupsItemServiceOutputDTO } from "@/Application/PeopleGroups/DTOs/Output/GetAllPeopleGroupsServiceOutputDTO";
-import { ChangePeopleGroupStatusService } from "@/Application/PeopleGroups/Services/ChangePeopleGroupStatusService";
+import { ActivePeopleGroupService } from "@/Application/PeopleGroups/Services/ActivePeopleGroupService";
+import { DeActivatePeopleGroupService } from "@/Application/PeopleGroups/Services/DeActivatePeopleGroupService";
 import { GetAllPeopleGroupsService } from "@/Application/PeopleGroups/Services/GetAllPeopleGroupsService";
+import { HardDeletePeopleGroupService } from "@/Application/PeopleGroups/Services/HardDeletePeopleGroupService";
 import { toPersianDigits } from "@/Application/utils/toPersianDigits";
 import { HttpClient } from "@/Infrastructure/Services/HttpClient";
+import { ConfirmDeleteModal } from "@/Presentation/Panel/Stocks/ConfirmDeleteModal";
+import { ConfirmGroupStatusModal } from "./ConfirmGroupStatusModal";
 import { CreateGroupModal } from "./CreateGroupModal";
 import { EditGroupModal } from "./EditGroupModal";
 import { GroupCreditModal } from "./GroupCredits/GroupCreditModal";
@@ -33,7 +37,14 @@ export function GroupsManagementPage() {
     useState<GetAllPeopleGroupsItemServiceOutputDTO | null>(null);
   const [creditingGroup, setCreditingGroup] =
     useState<GetAllPeopleGroupsItemServiceOutputDTO | null>(null);
-  const [togglingGroupId, setTogglingGroupId] = useState<number | null>(null);
+  const [statusTargetGroup, setStatusTargetGroup] =
+    useState<GetAllPeopleGroupsItemServiceOutputDTO | null>(null);
+  const [isStatusSubmitting, setIsStatusSubmitting] = useState(false);
+  const [statusFeedback, setStatusFeedback] = useState<string | null>(null);
+  const [deletingGroup, setDeletingGroup] =
+    useState<GetAllPeopleGroupsItemServiceOutputDTO | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteFeedback, setDeleteFeedback] = useState<string | null>(null);
 
   const loadGroups = async (
     targetPage = page,
@@ -82,23 +93,77 @@ export function GroupsManagementPage() {
     return Math.abs(pageNumber - page) <= 1;
   });
 
-  const handleToggleStatus = async (
+  const getGroupLabel = (group: GetAllPeopleGroupsItemServiceOutputDTO) => {
+    return group.Name?.trim() || group.Code || `گروه #${group.Id}`;
+  };
+
+  const handleRequestToggleStatus = (
     group: GetAllPeopleGroupsItemServiceOutputDTO,
   ) => {
-    setTogglingGroupId(group.Id);
+    setStatusMessage(null);
+    setStatusFeedback(null);
+    setStatusTargetGroup(group);
+  };
+
+  const handleConfirmToggleStatus = async () => {
+    if (!statusTargetGroup) {
+      return;
+    }
+
+    setIsStatusSubmitting(true);
+    setStatusFeedback(null);
     setStatusMessage(null);
 
-    const service = new ChangePeopleGroupStatusService(new HttpClient());
-    const result = group.IsActive
-      ? await service.Deactivate(group.Id)
-      : await service.Activate(group.Id);
+    const http = new HttpClient();
+    const result = statusTargetGroup.IsActive
+      ? await new DeActivatePeopleGroupService(http).DeActivate(
+          statusTargetGroup.Id,
+        )
+      : await new ActivePeopleGroupService(http).Active(statusTargetGroup.Id);
 
-    setTogglingGroupId(null);
-    setStatusMessage(result.Message);
+    setIsStatusSubmitting(false);
 
-    if (result.Success) {
-      await loadGroups(page, pageSize);
+    if (!result.Success) {
+      setStatusFeedback(result.Message);
+      return;
     }
+
+    setStatusTargetGroup(null);
+    setStatusMessage(result.Message);
+    await loadGroups(page, pageSize);
+  };
+
+  const handleRequestDelete = (
+    group: GetAllPeopleGroupsItemServiceOutputDTO,
+  ) => {
+    setStatusMessage(null);
+    setDeleteFeedback(null);
+    setDeletingGroup(group);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deletingGroup) {
+      return;
+    }
+
+    setIsDeleting(true);
+    setDeleteFeedback(null);
+    setStatusMessage(null);
+
+    const result = await new HardDeletePeopleGroupService(
+      new HttpClient(),
+    ).HardDelete(deletingGroup.Id);
+
+    setIsDeleting(false);
+
+    if (!result.Success) {
+      setDeleteFeedback(result.Message);
+      return;
+    }
+
+    setDeletingGroup(null);
+    setStatusMessage(result.Message);
+    await loadGroups(page, pageSize);
   };
 
   return (
@@ -168,7 +233,13 @@ export function GroupsManagementPage() {
       </div>
 
       {statusMessage ? (
-        <p className="rounded-xl bg-brand-soft px-3 py-2 text-sm text-brand">
+        <p
+          className={`rounded-xl px-3 py-2 text-sm ${
+            statusMessage.includes("ناموفق")
+              ? "bg-red-50 text-red-700"
+              : "bg-brand-soft text-brand"
+          }`}
+        >
           {statusMessage}
         </p>
       ) : null}
@@ -204,12 +275,17 @@ export function GroupsManagementPage() {
                     (provider) => provider.Name,
                   ).filter(Boolean)}
                   isActive={group.IsActive}
-                  isToggling={togglingGroupId === group.Id}
+                  isToggling={
+                    isStatusSubmitting && statusTargetGroup?.Id === group.Id
+                  }
                   onToggleStatus={() => {
-                    void handleToggleStatus(group);
+                    handleRequestToggleStatus(group);
                   }}
                   onEdit={() => setEditingGroup(group)}
                   onViewCredits={() => setCreditingGroup(group)}
+                  onDelete={() => {
+                    handleRequestDelete(group);
+                  }}
                 />
               ))
             )}
@@ -297,6 +373,44 @@ export function GroupsManagementPage() {
         groupId={creditingGroup?.Id ?? null}
         groupName={creditingGroup?.Name ?? ""}
         onClose={() => setCreditingGroup(null)}
+      />
+
+      <ConfirmGroupStatusModal
+        isOpen={statusTargetGroup !== null}
+        groupLabel={
+          statusTargetGroup ? getGroupLabel(statusTargetGroup) : ""
+        }
+        nextIsActive={!(statusTargetGroup?.IsActive ?? false)}
+        isSubmitting={isStatusSubmitting}
+        feedback={statusFeedback}
+        onClose={() => {
+          if (isStatusSubmitting) {
+            return;
+          }
+          setStatusTargetGroup(null);
+          setStatusFeedback(null);
+        }}
+        onConfirm={() => {
+          void handleConfirmToggleStatus();
+        }}
+      />
+
+      <ConfirmDeleteModal
+        isOpen={deletingGroup !== null}
+        title="حذف گروه"
+        description={`آیا از حذف کامل گروه «${deletingGroup ? toPersianDigits(getGroupLabel(deletingGroup)) : ""}» مطمئن هستید؟ این عملیات قابل بازگشت نیست.`}
+        isSubmitting={isDeleting}
+        feedback={deleteFeedback}
+        onClose={() => {
+          if (isDeleting) {
+            return;
+          }
+          setDeletingGroup(null);
+          setDeleteFeedback(null);
+        }}
+        onConfirm={() => {
+          void handleConfirmDelete();
+        }}
       />
     </div>
   );
