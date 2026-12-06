@@ -23,20 +23,30 @@ export class GetAllStocksService implements IGetAllStocksService {
     });
 
     return {
-      Items: (response.stocks ?? []).map((item) => ({
-        Id: item.id,
-        Name: item.name,
-        Address: item.address,
-        ManagerUserId: item.managerUserId ?? null,
-        StoragePositions: (item.storagePositions ?? []).map((position) => ({
-          Id: position.id,
-          Name: position.name,
-        })),
-        Managers: (item.keepers ?? item.managers ?? []).map((keeper) => ({
-          Id: keeper.id,
-          Name: keeper.fullName?.trim() || keeper.name?.trim() || "یافت نشد",
-        })),
-      })),
+      Items: (response.stocks ?? []).map((item) => {
+        const manager = item.manager
+          ? {
+              Id: item.manager.id,
+              Name: item.manager.name?.trim() || "یافت نشد",
+            }
+          : null;
+
+        return {
+          Id: item.id,
+          Name: item.name,
+          Address: item.address,
+          ManagerUserId: manager?.Id ?? null,
+          Manager: manager,
+          StoragePositions: (item.storagePositions ?? []).map((position) => ({
+            Id: position.id,
+            Name: position.name,
+          })),
+          Keepers: (item.keepers ?? []).map((keeper) => ({
+            Id: keeper.id,
+            Name: keeper.name?.trim() || "یافت نشد",
+          })),
+        };
+      }),
       Page: response.page,
       TotalPages: Math.max(response.pageCount, 1),
       TotalCount: response.totalCount,
