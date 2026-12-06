@@ -52,6 +52,7 @@ export default function CartPage() {
   const [pendingKeys, setPendingKeys] = useState<Set<string>>(new Set());
   const [successResult, setSuccessResult] =
     useState<CreateOrderOutputDTO | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   useEffect(() => {
     if (items.length === 0) {
@@ -251,6 +252,7 @@ export default function CartPage() {
     }
 
     setPendingKeys((previous) => new Set(previous).add(key));
+    setActionError(null);
 
     try {
       const result =
@@ -270,8 +272,14 @@ export default function CartPage() {
       });
 
       if (item.count + 1 <= result.MaxAvailable) {
-        increaseItemCount(item, 1);
+        await increaseItemCount(item, 1);
       }
+    } catch (error) {
+      setActionError(
+        error instanceof Error
+          ? error.message
+          : "افزایش تعداد آیتم ناموفق بود.",
+      );
     } finally {
       setPendingKeys((previous) => {
         const next = new Set(previous);
@@ -281,12 +289,34 @@ export default function CartPage() {
     }
   };
 
-  const handleDecrease = (item: CreateOrderCartItem) => {
-    if (item.count <= 1) {
-      removeFromCart(item);
+  const handleDecrease = async (item: CreateOrderCartItem) => {
+    const key = itemKey(item);
+    if (pendingKeys.has(key)) {
       return;
     }
-    decreaseItemCount(item, 1);
+
+    setPendingKeys((previous) => new Set(previous).add(key));
+    setActionError(null);
+
+    try {
+      if (item.count <= 1) {
+        await removeFromCart(item);
+        return;
+      }
+      await decreaseItemCount(item, 1);
+    } catch (error) {
+      setActionError(
+        error instanceof Error
+          ? error.message
+          : "کاهش تعداد آیتم ناموفق بود.",
+      );
+    } finally {
+      setPendingKeys((previous) => {
+        const next = new Set(previous);
+        next.delete(key);
+        return next;
+      });
+    }
   };
 
   if (successResult) {
@@ -304,13 +334,22 @@ export default function CartPage() {
 
   return (
     <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(17.5rem,22rem)]">
-      <SelectedItemsList
-        items={displayItems}
-        onIncrease={(item) => {
-          void handleIncrease(item);
-        }}
-        onDecrease={handleDecrease}
-      />
+      <div className="min-w-0 space-y-3">
+        {actionError ? (
+          <p className="rounded-xl bg-red-50 px-3 py-2 text-xs text-red-700">
+            {actionError}
+          </p>
+        ) : null}
+        <SelectedItemsList
+          items={displayItems}
+          onIncrease={(item) => {
+            void handleIncrease(item);
+          }}
+          onDecrease={(item) => {
+            void handleDecrease(item);
+          }}
+        />
+      </div>
 
       <FinancialSection
         className="lg:sticky lg:top-4"

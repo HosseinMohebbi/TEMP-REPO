@@ -1,5 +1,4 @@
 import { ProductAudienceGroup } from "@/Application/Domain/Enums/ProductAudienceGroup";
-import { ProductSizeUnit } from "@/Application/Domain/Enums/ProductSizeUnit";
 import { ProductStatus } from "@/Application/Domain/Enums/ProductStatus";
 import { ProductUnit } from "@/Application/Domain/Enums/ProductUnit";
 
@@ -20,10 +19,10 @@ interface GetAllProductsResponseProductBrandItem {
   name: string;
 }
 
-interface GetAllProductsResponseProductColorItem {
+interface GetAllProductsResponseServiceCostCategoryItem {
   id: number;
   name: string;
-  mainColor: number;
+  price: number | null;
 }
 
 interface GetAllProductsResponseProductItem {
@@ -31,17 +30,21 @@ interface GetAllProductsResponseProductItem {
   productName: string;
   productCode: string | null;
   mainCategory: GetAllProductsResponseMainCategoryItem;
+  /** Derived from Product.SubCategoryType.SubCategory */
   subCategory: GetAllProductsResponseSubCategoryItem;
   audienceGroup: ProductAudienceGroup;
   productUnit: ProductUnit | null;
-  sizeUnits: ProductSizeUnit[];
-  colors: GetAllProductsResponseProductColorItem[];
   productBrand: GetAllProductsResponseProductBrandItem;
+  serviceCostCategory: GetAllProductsResponseServiceCostCategoryItem;
+  /** Derived from Product.SubCategoryType.Name */
   type: string;
   status: ProductStatus;
+  ourPrice: number | null;
+  realPrice: number | null;
   mainImageFileId: number | null;
 }
 
+/** Mirrors Beresan.API.Models.Product.Response.GetAllProductForAdminResponse */
 export interface GetAllProductsResponse {
   products: GetAllProductsResponseProductItem[];
   page: number;

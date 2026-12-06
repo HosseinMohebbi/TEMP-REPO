@@ -26,11 +26,6 @@ export class UpdateProductService implements IUpdateProductService {
         throw new Error("نام کالا الزامی است.");
       }
 
-      const type = input.Type?.trim() ?? "";
-      if (!type) {
-        throw new Error("مدل کالا الزامی است.");
-      }
-
       if (
         !Number.isFinite(input.MainCategoryId) ||
         input.MainCategoryId <= 0
@@ -38,8 +33,11 @@ export class UpdateProductService implements IUpdateProductService {
         throw new Error("دسته اصلی الزامی است.");
       }
 
-      if (!Number.isFinite(input.SubCategoryId) || input.SubCategoryId <= 0) {
-        throw new Error("زیرگروه الزامی است.");
+      if (
+        !Number.isFinite(input.SubCategoryTypeId) ||
+        input.SubCategoryTypeId <= 0
+      ) {
+        throw new Error("نوع زیردسته الزامی است.");
       }
 
       if (!Number.isFinite(input.BrandId) || input.BrandId <= 0) {
@@ -71,10 +69,9 @@ export class UpdateProductService implements IUpdateProductService {
       const response = await this.repo.Product.Update(input.Id, {
         name,
         mainCategoryId: input.MainCategoryId,
-        subCategoryId: input.SubCategoryId,
+        subCategoryTypeId: input.SubCategoryTypeId,
         audienceGroup: input.AudienceGroup,
         brandId: input.BrandId,
-        type,
         materialId: input.MaterialId ?? null,
         details: input.Details?.trim() || null,
         description: input.Description?.trim() || null,

@@ -10,10 +10,9 @@ export interface UpdateProductServiceInputDTO {
   Id: number;
   Name: string;
   MainCategoryId: number;
-  SubCategoryId: number;
+  SubCategoryTypeId: number;
   AudienceGroup: ProductAudienceGroup;
   BrandId: number;
-  Type: string;
   MaterialId?: number | null;
   Details?: string | null;
   Description?: string | null;

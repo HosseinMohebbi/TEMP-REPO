@@ -1,5 +1,4 @@
 import { ProductAudienceGroup } from "@/Application/Domain/Enums/ProductAudienceGroup";
-import { ProductSizeUnit } from "@/Application/Domain/Enums/ProductSizeUnit";
 import { ProductUnit } from "@/Application/Domain/Enums/ProductUnit";
 
 interface CreateProductRequestImageItem {
@@ -7,19 +6,17 @@ interface CreateProductRequestImageItem {
   isMain: boolean;
 }
 
+/** Mirrors Beresan.API.Models.Product.Request.CreateProductRequest */
 export interface CreateProductRequest {
   name: string;
   mainCategoryId: number;
-  subCategoryId: number;
+  subCategoryTypeId: number;
   audienceGroup: ProductAudienceGroup;
-  colorIds: number[];
   brandId: number;
-  type: string;
   materialId?: number | null;
-  details: string;
-  description: string;
+  details?: string | null;
+  description?: string | null;
   serviceCostCategoryId: number;
   productUnit?: ProductUnit | null;
-  sizeUnits: ProductSizeUnit[];
   imageItems: CreateProductRequestImageItem[];
 }

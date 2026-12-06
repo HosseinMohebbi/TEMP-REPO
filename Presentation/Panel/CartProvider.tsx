@@ -4,15 +4,18 @@ import {
   createContext,
   useCallback,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
+import { ValidateOrderService } from "@/Application/Orders/Services/ValidateOrderService";
 import type {
   AddToCartPayload,
   CartContextPayload,
   CartContextValue,
   CreateOrderCartItem,
 } from "@/Domain/CartContext";
+import { HttpClient } from "@/Infrastructure/Services/HttpClient";
 
 const EMPTY_CART: CartContextPayload = {
   providers: [],
@@ -45,57 +48,95 @@ function mergeItem(
   );
 }
 
+async function assertCartValid(items: CreateOrderCartItem[]): Promise<void> {
+  if (items.length === 0) {
+    return;
+  }
+
+  const result = await new ValidateOrderService(
+    new HttpClient(),
+  ).ValidateOrder({
+    Items: items.map((item) => ({
+      ProductId: item.productId,
+      ProviderId: item.providerId,
+      Count: item.count,
+      ColorId: item.colorId,
+      SizeUnitId: item.sizeUnitId,
+    })),
+  });
+
+  if (!result.IsValid) {
+    throw new Error(
+      result.Errors?.[0] ?? "سبد خرید معتبر نیست و تغییر اعمال نشد.",
+    );
+  }
+}
+
 export function CartProvider({ children }: { children: ReactNode }) {
   const [cart, setCart] = useState<CartContextPayload>(EMPTY_CART);
+  const cartRef = useRef(cart);
+  cartRef.current = cart;
 
-  const addToCart = useCallback((payload: AddToCartPayload) => {
-    const nextItems = payload.items ?? [];
-    if (nextItems.length === 0) {
+  const addToCart = useCallback(async (payload: AddToCartPayload) => {
+    const nextItemsPayload = payload.items ?? [];
+    if (nextItemsPayload.length === 0) {
       return;
     }
 
-    setCart((previous) => {
-      let items = previous.items;
-      for (const item of nextItems) {
-        items = mergeItem(items, item);
-      }
-      return { ...previous, items };
-    });
+    const previous = cartRef.current;
+    let items = previous.items;
+    for (const item of nextItemsPayload) {
+      items = mergeItem(items, item);
+    }
+
+    await assertCartValid(items);
+    setCart({ ...previous, items });
   }, []);
 
-  const removeFromCart = useCallback((item: CreateOrderCartItem) => {
-    setCart((previous) => ({
-      ...previous,
-      items: previous.items.filter((entry) => !sameLine(entry, item)),
-    }));
+  const removeFromCart = useCallback(async (item: CreateOrderCartItem) => {
+    const previous = cartRef.current;
+    const items = previous.items.filter((entry) => !sameLine(entry, item));
+
+    await assertCartValid(items);
+    setCart({ ...previous, items });
   }, []);
 
   const increaseItemCount = useCallback(
-    (item: CreateOrderCartItem, count: number) => {
-      setCart((previous) => ({
-        ...previous,
-        items: previous.items.map((entry) =>
-          sameLine(entry, item)
-            ? { ...entry, count: entry.count + count }
-            : entry,
-        ),
-      }));
+    async (item: CreateOrderCartItem, count: number) => {
+      const delta = Math.floor(Number(count));
+      if (!Number.isFinite(delta) || delta <= 0) {
+        return;
+      }
+
+      const previous = cartRef.current;
+      const items = previous.items.map((entry) =>
+        sameLine(entry, item) ? { ...entry, count: entry.count + delta } : entry,
+      );
+
+      await assertCartValid(items);
+      setCart({ ...previous, items });
     },
     [],
   );
 
   const decreaseItemCount = useCallback(
-    (item: CreateOrderCartItem, count: number) => {
-      setCart((previous) => ({
-        ...previous,
-        items: previous.items
-          .map((entry) =>
-            sameLine(entry, item)
-              ? { ...entry, count: entry.count - count }
-              : entry,
-          )
-          .filter((entry) => entry.count > 0),
-      }));
+    async (item: CreateOrderCartItem, count: number) => {
+      const delta = Math.floor(Number(count));
+      if (!Number.isFinite(delta) || delta <= 0) {
+        return;
+      }
+
+      const previous = cartRef.current;
+      const items = previous.items
+        .map((entry) =>
+          sameLine(entry, item)
+            ? { ...entry, count: entry.count - delta }
+            : entry,
+        )
+        .filter((entry) => entry.count > 0);
+
+      await assertCartValid(items);
+      setCart({ ...previous, items });
     },
     [],
   );
@@ -104,7 +145,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setCart(EMPTY_CART);
   }, []);
 
-  const getCart = useCallback(() => cart, [cart]);
+  const getCart = useCallback(() => cartRef.current, []);
 
   const value = useMemo<CartContextValue>(
     () => ({

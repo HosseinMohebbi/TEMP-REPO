@@ -15,6 +15,8 @@ import { GetOrderResponse } from "@/Application/Repos/Order/Models/Responses/Get
 import { GetOutboundedOrdersResponse } from "@/Application/Repos/Order/Models/Responses/GetOutboundedOrdersResponse";
 import { SetOrderPaidResponse } from "@/Application/Repos/Order/Models/Responses/SetOrderPaidResponse";
 import { UpdateOrderResponse } from "@/Application/Repos/Order/Models/Responses/UpdateOrderResponse";
+import { ValidateOrderRequest } from "../Models/Requests/ValidateOrderRequest";
+import { ValidateOrderResponse } from "../Models/Responses/ValidateOrderResponse";
 
 export interface IOrderRepository {
   Create: (request: CreateOrderRequest) => Promise<CreateOrderResponse>;
@@ -36,4 +38,7 @@ export interface IOrderRepository {
   ) => Promise<GetOutboundedOrdersResponse>;
   Get: (orderId: number) => Promise<GetOrderResponse>;
   GetFullDetail: (orderId: number) => Promise<GetOrderFullDetailResponse>;
+  ValidateOrder: (
+    request: ValidateOrderRequest,
+  ) => Promise<ValidateOrderResponse>;
 }
