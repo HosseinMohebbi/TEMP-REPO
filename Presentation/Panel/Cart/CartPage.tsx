@@ -111,17 +111,6 @@ export default function CartPage() {
             }
           }
 
-          for (const color of shop?.Colors ?? []) {
-            if (!colors.has(color.Id)) {
-              colors.set(color.Id, color.Name);
-            }
-          }
-          for (const size of shop?.Sizes ?? []) {
-            if (!sizes.has(size.Id)) {
-              sizes.set(size.Id, size.Name);
-            }
-          }
-
           const providersMap = new Map<number, string>();
           for (const provider of providers?.Providers ?? []) {
             providersMap.set(provider.Id, provider.Name);

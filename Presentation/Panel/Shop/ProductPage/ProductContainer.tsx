@@ -56,19 +56,13 @@ const ProductContainer = async ({
           subCategory={product.SubCategory?.Name}
           productName={product.Name}
           description={product.Description}
-          sizes={product.Sizes.map((item) => ({
-            id: item.Id,
-            name: item.Name,
-          }))}
-          colors={product.Colors.map((item) => ({
-            id: item.Id,
-            name: item.Name,
-          }))}
           brands={product.Brands.map((item) => ({
             id: item.Id,
             name: item.Name,
           }))}
-          type={product.Type}
+          type={
+            product.SubCategoryType?.Name?.trim() || product.Type || ""
+          }
           serviceGroupCost={product.ServiceCostGroup?.Price ?? null}
         />
       </div>

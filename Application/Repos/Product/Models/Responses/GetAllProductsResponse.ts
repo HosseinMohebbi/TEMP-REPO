@@ -1,5 +1,4 @@
 import { ProductAudienceGroup } from "@/Application/Domain/Enums/ProductAudienceGroup";
-import { ProductSizeUnit } from "@/Application/Domain/Enums/ProductSizeUnit";
 import { ProductUnit } from "@/Application/Domain/Enums/ProductUnit";
 
 interface GetAllProductsResponseMainCategoryItem {
@@ -14,15 +13,20 @@ interface GetAllProductsResponseSubCategoryItem {
   code: string;
 }
 
+interface GetAllProductsResponseSubCategoryTypeItem {
+  id: number;
+  name: string;
+}
+
 interface GetAllProductsResponseProductBrandItem {
   id: number;
   name: string;
 }
 
-interface GetAllProductsResponseProductColorItem {
+interface GetAllProductsResponseServiceCostCategoryItem {
   id: number;
   name: string;
-  mainColor: number;
+  price: number | null;
 }
 
 interface GetAllProductsResponseProductItem {
@@ -31,11 +35,13 @@ interface GetAllProductsResponseProductItem {
   productCode: string | null;
   mainCategory: GetAllProductsResponseMainCategoryItem;
   subCategory: GetAllProductsResponseSubCategoryItem;
+  subCategoryType: GetAllProductsResponseSubCategoryTypeItem;
   audienceGroup: ProductAudienceGroup;
   productUnit: ProductUnit | null;
-  sizeUnits: ProductSizeUnit[];
-  colors: GetAllProductsResponseProductColorItem[];
   productBrand: GetAllProductsResponseProductBrandItem | null;
+  serviceCostCategory: GetAllProductsResponseServiceCostCategoryItem;
+  serviceCost: number | null;
+  availableCount: number;
   type: string;
   ourPrice: number | null;
   realPrice: number | null;

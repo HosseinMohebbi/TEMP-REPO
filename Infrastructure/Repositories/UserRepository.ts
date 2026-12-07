@@ -6,6 +6,7 @@ import { UpdateUserRequest } from "@/Application/Repos/User/Models/Requests/Upda
 import { CreateUserResponse } from "@/Application/Repos/User/Models/Responses/CreateUserResponse";
 import { GetAllUsersResponse } from "@/Application/Repos/User/Models/Responses/GetAllUsersResponse";
 import { GetUserResponse } from "@/Application/Repos/User/Models/Responses/GetUserResponse";
+import { HardDeleteUserResponse } from "@/Application/Repos/User/Models/Responses/HardDeleteUserResponse";
 import { SoftDeleteUserResponse } from "@/Application/Repos/User/Models/Responses/SoftDeleteUserResponse";
 import { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
 import { getApiErrorMessage } from "@/Application/utils/getApiErrorMessage";
@@ -179,6 +180,20 @@ export class UserRepository implements IUserRepository {
 
     if (!response.ok || !payload.data) {
       throw new Error(payload.errors?.[0] ?? "حذف نرم کاربر ناموفق بود.");
+    }
+
+    return payload.data;
+  };
+
+  HardDelete = async (id: number): Promise<HardDeleteUserResponse> => {
+    const response = await this._http.Fetch(
+      `${backendUrl(`/api/User/harddelete/${id}`)}`,
+      { method: "DELETE" },
+    );
+    const payload: ApiResponse<HardDeleteUserResponse> = await response.json();
+
+    if (!response.ok || !payload.data) {
+      throw new Error(payload.errors?.[0] ?? "حذف کامل کاربر ناموفق بود.");
     }
 
     return payload.data;

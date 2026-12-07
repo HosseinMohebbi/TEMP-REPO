@@ -1,12 +1,23 @@
 import { ApiResponse } from "@/Application/Repos/Models/ApiResponse";
 import { IPeopleGroupRepository } from "@/Application/Repos/PeopleGroup/Interface/IPeopleGroupRepository";
 import { CreatePeopleGroupRequest } from "@/Application/Repos/PeopleGroup/Models/Requests/CreatePeopleGroupRequest";
+import { CreateWalletAllowedProductsListRequest } from "@/Application/Repos/PeopleGroup/Models/Requests/CreateWalletAllowedProductsListRequest";
+import { DepositToPeopleGroupWalletRequest } from "@/Application/Repos/PeopleGroup/Models/Requests/DepositToPeopleGroupWalletRequest";
 import { GetAllPeopleGroupsRequest } from "@/Application/Repos/PeopleGroup/Models/Requests/GetAllPeopleGroupsRequest";
+import { GetDepositHistoryRequest } from "@/Application/Repos/PeopleGroup/Models/Requests/GetDepositHistoryRequest";
+import { GetWithdrawHistoryRequest } from "@/Application/Repos/PeopleGroup/Models/Requests/GetWithdrawHistoryRequest";
 import { UpdatePeopleGroupRequest } from "@/Application/Repos/PeopleGroup/Models/Requests/UpdatePeopleGroupRequest";
 import { ChangePeopleGroupStatusResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/ChangePeopleGroupStatusResponse";
 import { CreatePeopleGroupResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/CreatePeopleGroupResponse";
+import { CreatePeopleGroupWalletResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/CreatePeopleGroupWalletResponse";
+import { CreateWalletAllowedProductsListResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/CreateWalletAllowedProductsListResponse";
+import { DepositToPeopleGroupWalletResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/DepositToPeopleGroupWalletResponse";
 import { GetAllPeopleGroupsResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/GetAllPeopleGroupsResponse";
+import { GetDepositHistoryResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/GetDepositHistoryResponse";
 import { GetPeopleGroupResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/GetPeopleGroupResponse";
+import { GetPeopleGroupWalletBalanceResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/GetPeopleGroupWalletBalanceResponse";
+import { GetWithdrawHistoryResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/GetWithdrawHistoryResponse";
+import { HardDeletePeopleGroupResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/HardDeletePeopleGroupResponse";
 import { UpdatePeopleGroupResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/UpdatePeopleGroupResponse";
 import { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
 import { backendUrl } from "@/Infrastructure/Config/backendUrl";
@@ -129,6 +140,191 @@ export class PeopleGroupRepository implements IPeopleGroupRepository {
 
     if (!response.ok || !payload.data) {
       throw new Error(payload.errors?.[0] ?? "غیرفعال‌سازی گروه ناموفق بود.");
+    }
+
+    return payload.data;
+  };
+
+  HardDelete = async (id: number): Promise<HardDeletePeopleGroupResponse> => {
+    const response = await this._http.Fetch(
+      `${backendUrl(`/api/PeopleGroup/harddelete/${id}`)}`,
+      {
+        method: "DELETE",
+      },
+    );
+    const payload: ApiResponse<HardDeletePeopleGroupResponse> =
+      await response.json();
+
+    if (!response.ok || !payload.data) {
+      throw new Error(payload.errors?.[0] ?? "حذف کامل گروه ناموفق بود.");
+    }
+
+    return payload.data;
+  };
+
+  CreateWallet = async (
+    peopleGroupId: number,
+    providerId: number,
+  ): Promise<CreatePeopleGroupWalletResponse> => {
+    const response = await this._http.Fetch(
+      `${backendUrl(`/api/PeopleGroup/createwallet/${peopleGroupId}/${providerId}`)}`,
+      {
+        method: "POST",
+      },
+    );
+    const payload: ApiResponse<CreatePeopleGroupWalletResponse> =
+      await response.json();
+
+    if (!response.ok || !payload.data) {
+      throw new Error(payload.errors?.[0] ?? "ایجاد کیف‌پول گروه ناموفق بود.");
+    }
+
+    return payload.data;
+  };
+
+  Deposit = async (
+    peopleGroupId: number,
+    request: DepositToPeopleGroupWalletRequest,
+  ): Promise<DepositToPeopleGroupWalletResponse> => {
+    const response = await this._http.Fetch(
+      `${backendUrl(`/api/PeopleGroup/deposit/${peopleGroupId}`)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(request),
+      },
+    );
+    const payload: ApiResponse<DepositToPeopleGroupWalletResponse> =
+      await response.json();
+
+    if (!response.ok || !payload.data) {
+      throw new Error(payload.errors?.[0] ?? "واریز به کیف‌پول ناموفق بود.");
+    }
+
+    return payload.data;
+  };
+
+  GetWalletBalance = async (
+    peopleGroupId: number,
+    providerId: number,
+  ): Promise<GetPeopleGroupWalletBalanceResponse> => {
+    const response = await this._http.Fetch(
+      `${backendUrl(`/api/PeopleGroup/walletbalance/${peopleGroupId}/${providerId}`)}`,
+    );
+    const payload: ApiResponse<GetPeopleGroupWalletBalanceResponse> =
+      await response.json();
+
+    if (!response.ok || !payload.data) {
+      throw new Error(
+        payload.errors?.[0] ?? "دریافت موجودی کیف‌پول ناموفق بود.",
+      );
+    }
+
+    return payload.data;
+  };
+
+  GetDepositHistory = async (
+    peopleGroupId: number,
+    request: GetDepositHistoryRequest = {},
+  ): Promise<GetDepositHistoryResponse> => {
+    const url = new URL(
+      `${backendUrl(`/api/PeopleGroup/deposithistory/${peopleGroupId}`)}`,
+    );
+
+    if (request.providerId != null) {
+      url.searchParams.set("ProviderId", String(request.providerId));
+    }
+    if (request.startDate != null) {
+      url.searchParams.set("StartDate", request.startDate);
+    }
+    if (request.endDate != null) {
+      url.searchParams.set("EndDate", request.endDate);
+    }
+    if (request.minAmount != null) {
+      url.searchParams.set("MinAmount", String(request.minAmount));
+    }
+    if (request.maxAmount != null) {
+      url.searchParams.set("MaxAmount", String(request.maxAmount));
+    }
+    if (request.page != null) {
+      url.searchParams.set("Page", String(request.page));
+    }
+    if (request.pageSize != null) {
+      url.searchParams.set("PageSize", String(request.pageSize));
+    }
+
+    const response = await this._http.Fetch(url.toString());
+    const payload: ApiResponse<GetDepositHistoryResponse> =
+      await response.json();
+
+    if (!response.ok || !payload.data) {
+      throw new Error(
+        payload.errors?.[0] ?? "دریافت تاریخچه واریز ناموفق بود.",
+      );
+    }
+
+    return payload.data;
+  };
+
+  GetWithdrawHistory = async (
+    peopleGroupId: number,
+    request: GetWithdrawHistoryRequest = {},
+  ): Promise<GetWithdrawHistoryResponse> => {
+    const url = new URL(
+      `${backendUrl(`/api/PeopleGroup/withdrawhistory/${peopleGroupId}`)}`,
+    );
+
+    if (request.startDate != null) {
+      url.searchParams.set("StartDate", request.startDate);
+    }
+    if (request.endDate != null) {
+      url.searchParams.set("EndDate", request.endDate);
+    }
+    if (request.minAmount != null) {
+      url.searchParams.set("MinAmount", String(request.minAmount));
+    }
+    if (request.maxAmount != null) {
+      url.searchParams.set("MaxAmount", String(request.maxAmount));
+    }
+    if (request.pageNumber != null) {
+      url.searchParams.set("PageNumber", String(request.pageNumber));
+    }
+    if (request.pageSize != null) {
+      url.searchParams.set("PageSize", String(request.pageSize));
+    }
+
+    const response = await this._http.Fetch(url.toString());
+    const payload: ApiResponse<GetWithdrawHistoryResponse> =
+      await response.json();
+
+    if (!response.ok || !payload.data) {
+      throw new Error(
+        payload.errors?.[0] ?? "دریافت تاریخچه برداشت ناموفق بود.",
+      );
+    }
+
+    return payload.data;
+  };
+
+  CreateWalletAllowedProducts = async (
+    peopleGroupId: number,
+    request: CreateWalletAllowedProductsListRequest,
+  ): Promise<CreateWalletAllowedProductsListResponse> => {
+    const response = await this._http.Fetch(
+      `${backendUrl(`/api/PeopleGroup/walletallowedproducts/${peopleGroupId}`)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(request),
+      },
+    );
+    const payload: ApiResponse<CreateWalletAllowedProductsListResponse> =
+      await response.json();
+
+    if (!response.ok || !payload.data) {
+      throw new Error(
+        payload.errors?.[0] ?? "ثبت کالاهای مجاز کیف‌پول ناموفق بود.",
+      );
     }
 
     return payload.data;

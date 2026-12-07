@@ -68,11 +68,6 @@ const mapFormDataToRequest = (
     throw new Error("توضیحات محصول الزامی است.");
   }
 
-  const type = getScalar(formData, "Type");
-  if (!type) {
-    throw new Error("مدل کالا الزامی است.");
-  }
-
   const imagesValue = formData.images;
   const images =
     imagesValue != null &&
@@ -104,14 +99,17 @@ const mapFormDataToRequest = (
       "MainCategoryId",
       "دسته اصلی",
     ),
-    subCategoryId: getRequiredNumber(formData, "SubCategoryId", "زیرگروه"),
+    subCategoryTypeId: getRequiredNumber(
+      formData,
+      "SubCategoryTypeId",
+      "نوع/مدل کالا",
+    ),
     audienceGroup: getRequiredNumber(
       formData,
       "AudienceGroup",
       "گروه استفاده‌کننده",
     ) as ProductAudienceGroup,
     brandId: getRequiredNumber(formData, "BrandId", "برند"),
-    type,
     materialId,
     details,
     description,

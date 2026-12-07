@@ -1,7 +1,14 @@
+import { ProductUnit } from "@/Application/Domain/Enums/ProductUnit";
+
 export interface GetProductResponseCategorySubItem {
   id: number;
   name: string;
   code: string;
+}
+
+export interface GetProductResponseSubCategoryTypeItem {
+  id: number;
+  name: string;
 }
 
 export interface GetProductResponseCategoryItem {
@@ -9,6 +16,7 @@ export interface GetProductResponseCategoryItem {
   name: string;
   code: string;
   subCategory: GetProductResponseCategorySubItem | null;
+  subCategoryType: GetProductResponseSubCategoryTypeItem | null;
 }
 
 export interface GetProductResponseNamedItem {
@@ -37,11 +45,12 @@ export interface GetProductResponseImageItem {
 export interface GetProductResponse {
   productName: string;
   productCode: string | null;
-  productDescription: string;
+  productUnit: ProductUnit | null;
+  productDescription: string | null;
   barcodeFileId: number | null;
+  ourPrice: number | null;
+  realPrice: number | null;
   categories: GetProductResponseCategoryItem[];
-  sizes: GetProductResponseNamedItem[];
-  colors: GetProductResponseNamedItem[];
   material: GetProductResponseNamedItem | null;
   serviceCostCategory?: GetProductResponseServiceCostCategoryItem | null;
   peopleGroups: GetProductResponsePeopleGroupItem[];

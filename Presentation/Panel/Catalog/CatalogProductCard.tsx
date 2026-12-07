@@ -36,7 +36,7 @@ export function CatalogProductCard({ product }: CatalogProductCardProps) {
   const discount = getDiscountPercent(product.RealPrice, product.OurPrice);
   const subtitleParts = [
     product.ProductBrand?.Name?.trim() || "",
-    product.Type?.trim() || "",
+    product.SubCategoryType?.Name?.trim() || product.Type?.trim() || "",
   ].filter(Boolean);
   const subtitle = subtitleParts.join(" | ");
 

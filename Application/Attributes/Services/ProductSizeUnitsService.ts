@@ -26,6 +26,41 @@ export class ProductSizeUnitsService {
     }));
   };
 
+  Create = async (input: {
+    Name: string;
+  }): Promise<AttributeMutationServiceOutputDTO> => {
+    try {
+      await this.repo.Attributes.CreateProductSizeUnit({
+        name: input.Name,
+      });
+      return { Success: true, Message: "سایز با موفقیت ثبت شد." };
+    } catch (error) {
+      return {
+        Success: false,
+        Message:
+          error instanceof Error ? error.message : "ثبت سایز ناموفق بود.",
+      };
+    }
+  };
+
+  Update = async (input: {
+    Id: number;
+    Name: string;
+  }): Promise<AttributeMutationServiceOutputDTO> => {
+    try {
+      await this.repo.Attributes.UpdateProductSizeUnit(input.Id, {
+        name: input.Name,
+      });
+      return { Success: true, Message: "سایز با موفقیت به‌روزرسانی شد." };
+    } catch (error) {
+      return {
+        Success: false,
+        Message:
+          error instanceof Error ? error.message : "ویرایش سایز ناموفق بود.",
+      };
+    }
+  };
+
   Active = async (id: number): Promise<AttributeMutationServiceOutputDTO> => {
     try {
       await this.repo.Attributes.ActiveProductSizeUnit(id);

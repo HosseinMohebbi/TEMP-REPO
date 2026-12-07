@@ -1,5 +1,4 @@
 import type { ProductAudienceGroup } from "@/Application/Domain/Enums/ProductAudienceGroup";
-import type { ProductSizeUnit } from "@/Application/Domain/Enums/ProductSizeUnit";
 import type { ProductUnit } from "@/Application/Domain/Enums/ProductUnit";
 
 export type GetCatalogProductsItemServiceOutputDTO = {
@@ -16,18 +15,22 @@ export type GetCatalogProductsItemServiceOutputDTO = {
     Name: string;
     Code: string;
   } | null;
-  AudienceGroup: ProductAudienceGroup | null;
-  ProductUnit: ProductUnit | null;
-  SizeUnits: ProductSizeUnit[];
-  Colors: Array<{
+  SubCategoryType: {
     Id: number;
     Name: string;
-    MainColor: number;
-  }>;
+  } | null;
+  AudienceGroup: ProductAudienceGroup | null;
+  ProductUnit: ProductUnit | null;
   ProductBrand: {
     Id: number;
     Name: string;
   } | null;
+  ServiceCostCategory: {
+    Id: number;
+    Name: string;
+    Price: number | null;
+  } | null;
+  ServiceCost: number | null;
   Type: string;
   OurPrice: number | null;
   RealPrice: number | null;

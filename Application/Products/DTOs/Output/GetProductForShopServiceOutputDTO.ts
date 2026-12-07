@@ -1,3 +1,5 @@
+import type { ProductUnit } from "@/Application/Domain/Enums/ProductUnit";
+
 export type GetProductForShopNamedItemServiceOutputDTO = {
   Id: number;
   Name: string;
@@ -26,11 +28,11 @@ export type GetProductForShopServiceOutputDTO = {
   Description: string;
   Type: string;
   ProductCode: string | null;
+  ProductUnit: ProductUnit | null;
   Category: GetProductForShopCategoryItemServiceOutputDTO | null;
   SubCategory: GetProductForShopCategoryItemServiceOutputDTO | null;
+  SubCategoryType: GetProductForShopNamedItemServiceOutputDTO | null;
   Brands: GetProductForShopNamedItemServiceOutputDTO[];
-  Sizes: GetProductForShopNamedItemServiceOutputDTO[];
-  Colors: GetProductForShopNamedItemServiceOutputDTO[];
   Images: GetProductForShopImageItemServiceOutputDTO[];
   ServiceCostGroup: GetProductForShopServiceCostGroupServiceOutputDTO | null;
 };

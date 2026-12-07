@@ -26,6 +26,9 @@ export interface IDeleteAttributeService {
   DeleteProductSizeUnit: (
     input: DeleteAttributeServiceInputDTO,
   ) => Promise<DeleteAttributeServiceOutputDTO>;
+  DeleteProductType: (
+    input: DeleteAttributeServiceInputDTO,
+  ) => Promise<DeleteAttributeServiceOutputDTO>;
   DeleteServiceCostCategory: (
     input: DeleteAttributeServiceInputDTO,
   ) => Promise<DeleteAttributeServiceOutputDTO>;

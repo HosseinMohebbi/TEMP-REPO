@@ -57,6 +57,13 @@ export interface IChangeAttributeActiveStatusService {
     id: number,
   ) => Promise<ChangeAttributeActiveStatusServiceOutputDTO>;
 
+  ActiveProductType: (
+    id: number,
+  ) => Promise<ChangeAttributeActiveStatusServiceOutputDTO>;
+  DeActiveProductType: (
+    id: number,
+  ) => Promise<ChangeAttributeActiveStatusServiceOutputDTO>;
+
   ActiveServiceCostCategory: (
     id: number,
   ) => Promise<ChangeAttributeActiveStatusServiceOutputDTO>;

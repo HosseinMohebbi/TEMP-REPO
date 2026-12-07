@@ -9,10 +9,9 @@ interface CreateProductRequestImageItem {
 export interface CreateProductRequest {
   name: string;
   mainCategoryId: number;
-  subCategoryId: number;
+  subCategoryTypeId: number;
   audienceGroup: ProductAudienceGroup;
   brandId: number;
-  type: string;
   materialId?: number | null;
   details: string;
   description: string;

@@ -4,6 +4,7 @@ import { UpdateUserRequest } from "@/Application/Repos/User/Models/Requests/Upda
 import { CreateUserResponse } from "@/Application/Repos/User/Models/Responses/CreateUserResponse";
 import { GetAllUsersResponse } from "@/Application/Repos/User/Models/Responses/GetAllUsersResponse";
 import { GetUserResponse } from "@/Application/Repos/User/Models/Responses/GetUserResponse";
+import { HardDeleteUserResponse } from "@/Application/Repos/User/Models/Responses/HardDeleteUserResponse";
 import { SoftDeleteUserResponse } from "@/Application/Repos/User/Models/Responses/SoftDeleteUserResponse";
 
 export interface IUserRepository {
@@ -14,4 +15,5 @@ export interface IUserRepository {
   Activate: (id: number) => Promise<void>;
   Deactivate: (id: number) => Promise<void>;
   SoftDelete: (id: number) => Promise<SoftDeleteUserResponse>;
+  HardDelete: (id: number) => Promise<HardDeleteUserResponse>;
 }

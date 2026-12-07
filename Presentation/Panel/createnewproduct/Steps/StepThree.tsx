@@ -24,7 +24,7 @@ export function buildSuggestedProductName(
   return [
     getScalar(formData.SubCategoryName),
     getScalar(formData.BrandName),
-    getScalar(formData.Type),
+    getScalar(formData.TypeName),
   ]
     .filter(Boolean)
     .join(" ");

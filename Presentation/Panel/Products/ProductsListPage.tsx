@@ -392,7 +392,9 @@ export function ProductsListPage() {
                   audienceGroup={product.AudienceGroup}
                   productUnit={product.ProductUnit}
                   brandName={product.ProductBrand?.Name ?? null}
-                  type={product.Type}
+                  type={
+                    product.SubCategoryType?.Name?.trim() || product.Type || ""
+                  }
                   status={product.Status}
                   mainImageFileId={product.MainImageFileId}
                 />

@@ -1,3 +1,5 @@
+import type { ProductUnit } from "@/Application/Domain/Enums/ProductUnit";
+
 export type GetProductCategoryServiceOutputDTO = {
   Id: number;
   Name: string;
@@ -6,6 +8,10 @@ export type GetProductCategoryServiceOutputDTO = {
     Id: number;
     Name: string;
     Code: string;
+  } | null;
+  SubCategoryType: {
+    Id: number;
+    Name: string;
   } | null;
 };
 
@@ -35,11 +41,12 @@ export type GetProductServiceCostCategoryServiceOutputDTO = {
 export type GetProductServiceOutputDTO = {
   ProductName: string;
   ProductCode: string | null;
+  ProductUnit: ProductUnit | null;
   ProductDescription: string;
   BarcodeFileId: number | null;
+  OurPrice: number | null;
+  RealPrice: number | null;
   Categories: GetProductCategoryServiceOutputDTO[];
-  Sizes: GetProductNamedItemServiceOutputDTO[];
-  Colors: GetProductNamedItemServiceOutputDTO[];
   Material: GetProductNamedItemServiceOutputDTO | null;
   ServiceCostCategory: GetProductServiceCostCategoryServiceOutputDTO | null;
   PeopleGroups: GetProductPeopleGroupServiceOutputDTO[];
