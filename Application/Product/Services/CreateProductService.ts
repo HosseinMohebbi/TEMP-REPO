@@ -59,10 +59,6 @@ const mapFormDataToRequest = (
   }
 
   const details = getScalar(formData, "Details");
-  if (!details) {
-    throw new Error("مشخصات فنی الزامی است.");
-  }
-
   const description = getScalar(formData, "Description");
   if (!description) {
     throw new Error("توضیحات محصول الزامی است.");
@@ -111,8 +107,8 @@ const mapFormDataToRequest = (
     ) as ProductAudienceGroup,
     brandId: getRequiredNumber(formData, "BrandId", "برند"),
     materialId,
-    details,
-    description,
+    details: details || null,
+    description: description || null,
     serviceCostCategoryId: getRequiredNumber(
       formData,
       "ServiceCostCategoryId",

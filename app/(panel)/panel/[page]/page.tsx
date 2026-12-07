@@ -13,7 +13,6 @@ const PAGE_TITLES: Record<string, string> = {
   "shipment-api": "ثبت کد رهگیری مرسوله‌ها",
   cms: "محتوای سایت",
   integrations: "API و رویدادها",
-  "admin-stock": "موجودی و قفسه‌بندی",
   analytics: "گزارش‌های مدیریتی",
   "group-entry": "پروفایل گروه",
   "v3-orders": "پیگیری سفارش‌ها",

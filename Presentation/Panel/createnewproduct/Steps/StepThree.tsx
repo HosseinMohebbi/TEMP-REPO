@@ -24,7 +24,7 @@ export function buildSuggestedProductName(
   return [
     getScalar(formData.SubCategoryName),
     getScalar(formData.BrandName),
-    getScalar(formData.TypeName),
+    getScalar(formData.SubCategoryTypeName),
   ]
     .filter(Boolean)
     .join(" ");
@@ -61,7 +61,7 @@ const StepThree = ({ formData, setFormData }: StepThreeProps) => {
     <div className="rounded-2xl bg-white p-5 shadow-sm sm:p-6">
       <StepTitleBox
         title="نام‌گذاری کالا"
-        description="نام پیشنهادی بر اساس زیرگروه، برند و مدل ساخته شده است. می‌توانید همان را بپذیرید یا نام دلخواه خود را وارد کنید."
+        description="نام پیشنهادی بر اساس زیرگروه، برند و نوع ساخته شده است. می‌توانید همان را بپذیرید یا نام دلخواه خود را وارد کنید."
         icon={<CartIcon className="size-5" />}
       />
 

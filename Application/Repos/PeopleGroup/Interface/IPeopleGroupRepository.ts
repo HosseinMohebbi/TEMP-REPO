@@ -19,9 +19,16 @@ import { HardDeletePeopleGroupResponse } from "@/Application/Repos/PeopleGroup/M
 import { UpdatePeopleGroupResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/UpdatePeopleGroupResponse";
 
 export interface IPeopleGroupRepository {
-  Create: (request: CreatePeopleGroupRequest) => Promise<CreatePeopleGroupResponse>;
-  Update: (id: number, request: UpdatePeopleGroupRequest) => Promise<UpdatePeopleGroupResponse>;
-  GetAll: (request?: GetAllPeopleGroupsRequest) => Promise<GetAllPeopleGroupsResponse>;
+  Create: (
+    request: CreatePeopleGroupRequest,
+  ) => Promise<CreatePeopleGroupResponse>;
+  Update: (
+    id: number,
+    request: UpdatePeopleGroupRequest,
+  ) => Promise<UpdatePeopleGroupResponse>;
+  GetAll: (
+    request?: GetAllPeopleGroupsRequest,
+  ) => Promise<GetAllPeopleGroupsResponse>;
   Get: (id: number) => Promise<GetPeopleGroupResponse>;
   Active: (id: number) => Promise<ChangePeopleGroupStatusResponse>;
   DeActive: (id: number) => Promise<ChangePeopleGroupStatusResponse>;

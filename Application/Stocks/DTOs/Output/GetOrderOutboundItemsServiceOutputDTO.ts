@@ -6,6 +6,10 @@ export type GetOrderOutboundItemsItemServiceOutputDTO = {
   Provider: string;
   StoragePosition: string;
   Stock: string;
+  ColorId: number;
+  ColorName: string;
+  SizeUnitId: number;
+  SizeName: string;
   Count: number;
 };
 

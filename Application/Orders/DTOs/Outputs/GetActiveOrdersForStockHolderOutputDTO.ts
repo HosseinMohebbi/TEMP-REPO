@@ -8,6 +8,8 @@ export type GetActiveOrdersForStockHolderItemOutputDTO = {
   ProductCode: string | null;
   ProviderId: number;
   ProviderName: string;
+  ColorName: string | null;
+  SizeName: string | null;
   Count: number;
   OurPrice: number | null;
   RealPrice: number | null;

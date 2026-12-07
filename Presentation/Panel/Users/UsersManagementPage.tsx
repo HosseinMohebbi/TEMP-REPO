@@ -3,11 +3,15 @@
 import { useEffect, useState } from "react";
 import { Plus } from "lucide-react";
 import type { GetAllUsersItemServiceOutputDTO } from "@/Application/Users/DTOs/Output/GetAllUsersServiceOutputDTO";
-import { ChangeUserStatusService } from "@/Application/Users/Services/ChangeUserStatusService";
+import { ActiveUserService } from "@/Application/Users/Services/ActiveUserService";
+import { DeActivateUserService } from "@/Application/Users/Services/DeActivateUserService";
 import { GetAllUsersService } from "@/Application/Users/Services/GetAllUsersService";
+import { HardDeleteUserService } from "@/Application/Users/Services/HardDeleteUserService";
 import { toPersianDigits } from "@/Application/utils/toPersianDigits";
 import { HttpClient } from "@/Infrastructure/Services/HttpClient";
+import { ConfirmDeleteModal } from "@/Presentation/Panel/Stocks/ConfirmDeleteModal";
 import { ChangeUserPasswordModal } from "./ChangeUserPasswordModal";
+import { ConfirmUserStatusModal } from "./ConfirmUserStatusModal";
 import { CreateUserModal } from "./CreateUserModal";
 import { EditUserModal } from "./EditUserModal";
 import UsersContainerHeader from "./UsersContainerHeader";
@@ -29,7 +33,14 @@ export function UsersManagementPage() {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [editingUserId, setEditingUserId] = useState<number | null>(null);
   const [passwordUserId, setPasswordUserId] = useState<number | null>(null);
-  const [togglingUserId, setTogglingUserId] = useState<number | null>(null);
+  const [statusTargetUser, setStatusTargetUser] =
+    useState<GetAllUsersItemServiceOutputDTO | null>(null);
+  const [isStatusSubmitting, setIsStatusSubmitting] = useState(false);
+  const [statusFeedback, setStatusFeedback] = useState<string | null>(null);
+  const [deletingUser, setDeletingUser] =
+    useState<GetAllUsersItemServiceOutputDTO | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteFeedback, setDeleteFeedback] = useState<string | null>(null);
 
   const loadUsers = async (targetPage = page, targetPageSize = pageSize) => {
     setIsLoading(true);
@@ -57,7 +68,53 @@ export function UsersManagementPage() {
   };
 
   useEffect(() => {
-    void loadUsers(page, pageSize);
+    let cancelled = false;
+
+    const run = async () => {
+      await Promise.resolve();
+      if (cancelled) {
+        return;
+      }
+
+      setIsLoading(true);
+      setError(null);
+
+      try {
+        const result = await new GetAllUsersService(new HttpClient()).GetAll({
+          Page: page,
+          PageSize: pageSize,
+        });
+
+        if (cancelled) {
+          return;
+        }
+
+        setUsers(result.Items);
+        setPage(result.Page);
+        setTotalPages(Math.max(result.TotalPages, 1));
+        setTotalCount(result.TotalCount);
+      } catch (loadError) {
+        if (cancelled) {
+          return;
+        }
+
+        setError(
+          loadError instanceof Error
+            ? loadError.message
+            : "بارگذاری لیست کاربران ناموفق بود.",
+        );
+      } finally {
+        if (!cancelled) {
+          setIsLoading(false);
+        }
+      }
+    };
+
+    void run();
+
+    return () => {
+      cancelled = true;
+    };
   }, [page, pageSize]);
 
   const pageNumbers = Array.from(
@@ -73,21 +130,74 @@ export function UsersManagementPage() {
     return Math.abs(pageNumber - page) <= 1;
   });
 
-  const handleToggleStatus = async (user: GetAllUsersItemServiceOutputDTO) => {
-    setTogglingUserId(user.Id);
+  const getUserLabel = (user: GetAllUsersItemServiceOutputDTO) => {
+    const fullName = `${user.FirstName ?? ""} ${user.LastName ?? ""}`.trim();
+    return fullName || user.UserName || `کاربر #${user.Id}`;
+  };
+
+  const handleRequestToggleStatus = (
+    user: GetAllUsersItemServiceOutputDTO,
+  ) => {
+    setStatusMessage(null);
+    setStatusFeedback(null);
+    setStatusTargetUser(user);
+  };
+
+  const handleConfirmToggleStatus = async () => {
+    if (!statusTargetUser) {
+      return;
+    }
+
+    setIsStatusSubmitting(true);
+    setStatusFeedback(null);
     setStatusMessage(null);
 
-    const service = new ChangeUserStatusService(new HttpClient());
-    const result = user.IsActive
-      ? await service.Deactivate(user.Id)
-      : await service.Activate(user.Id);
+    const http = new HttpClient();
+    const result = statusTargetUser.IsActive
+      ? await new DeActivateUserService(http).DeActivate(statusTargetUser.Id)
+      : await new ActiveUserService(http).Active(statusTargetUser.Id);
 
-    setTogglingUserId(null);
-    setStatusMessage(result.Message);
+    setIsStatusSubmitting(false);
 
-    if (result.Success) {
-      await loadUsers(page, pageSize);
+    if (!result.Success) {
+      setStatusFeedback(result.Message);
+      return;
     }
+
+    setStatusTargetUser(null);
+    setStatusMessage(result.Message);
+    await loadUsers(page, pageSize);
+  };
+
+  const handleRequestDelete = (user: GetAllUsersItemServiceOutputDTO) => {
+    setStatusMessage(null);
+    setDeleteFeedback(null);
+    setDeletingUser(user);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deletingUser) {
+      return;
+    }
+
+    setIsDeleting(true);
+    setDeleteFeedback(null);
+    setStatusMessage(null);
+
+    const result = await new HardDeleteUserService(
+      new HttpClient(),
+    ).HardDelete(deletingUser.Id);
+
+    setIsDeleting(false);
+
+    if (!result.Success) {
+      setDeleteFeedback(result.Message);
+      return;
+    }
+
+    setDeletingUser(null);
+    setStatusMessage(result.Message);
+    await loadUsers(page, pageSize);
   };
 
   return (
@@ -132,7 +242,13 @@ export function UsersManagementPage() {
       </div>
 
       {statusMessage ? (
-        <p className="rounded-xl bg-brand-soft px-3 py-2 text-sm text-brand">
+        <p
+          className={`rounded-xl px-3 py-2 text-sm ${
+            statusMessage.includes("ناموفق")
+              ? "bg-red-50 text-red-700"
+              : "bg-brand-soft text-brand"
+          }`}
+        >
           {statusMessage}
         </p>
       ) : null}
@@ -144,11 +260,8 @@ export function UsersManagementPage() {
       ) : null}
 
       <div className="min-w-0 max-w-full rounded-2xl border border-border bg-white p-4 shadow-sm sm:p-5">
-        <div
-          dir="ltr"
-          className="max-w-full overflow-x-auto rounded-xl border border-border"
-        >
-          <div dir="rtl" className="w-full lg:min-w-[60rem]">
+        <div className="min-w-0 w-full overflow-x-auto rounded-xl border border-border">
+          <div className="w-max min-w-full lg:min-w-[72rem]">
             <UsersContainerHeader />
             {isLoading ? (
               <p className="px-4 py-8 text-center text-sm text-muted">
@@ -168,12 +281,17 @@ export function UsersManagementPage() {
                   phoneNumber={user.PhoneNumber ?? ""}
                   userName={user.UserName ?? ""}
                   isActive={user.IsActive}
-                  isToggling={togglingUserId === user.Id}
+                  isToggling={
+                    isStatusSubmitting && statusTargetUser?.Id === user.Id
+                  }
                   onToggleStatus={() => {
-                    void handleToggleStatus(user);
+                    handleRequestToggleStatus(user);
                   }}
                   onEdit={() => setEditingUserId(user.Id)}
                   onChangePassword={() => setPasswordUserId(user.Id)}
+                  onDelete={() => {
+                    handleRequestDelete(user);
+                  }}
                 />
               ))
             )}
@@ -271,6 +389,44 @@ export function UsersManagementPage() {
         onClose={() => setPasswordUserId(null)}
         onChanged={() => {
           setStatusMessage("رمز عبور کاربر با موفقیت تغییر کرد.");
+        }}
+      />
+
+      <ConfirmUserStatusModal
+        isOpen={statusTargetUser !== null}
+        userLabel={
+          statusTargetUser ? getUserLabel(statusTargetUser) : ""
+        }
+        nextIsActive={!(statusTargetUser?.IsActive ?? false)}
+        isSubmitting={isStatusSubmitting}
+        feedback={statusFeedback}
+        onClose={() => {
+          if (isStatusSubmitting) {
+            return;
+          }
+          setStatusTargetUser(null);
+          setStatusFeedback(null);
+        }}
+        onConfirm={() => {
+          void handleConfirmToggleStatus();
+        }}
+      />
+
+      <ConfirmDeleteModal
+        isOpen={deletingUser !== null}
+        title="حذف کاربر"
+        description={`آیا از حذف کامل کاربر «${deletingUser ? toPersianDigits(getUserLabel(deletingUser)) : ""}» مطمئن هستید؟ این عملیات قابل بازگشت نیست.`}
+        isSubmitting={isDeleting}
+        feedback={deleteFeedback}
+        onClose={() => {
+          if (isDeleting) {
+            return;
+          }
+          setDeletingUser(null);
+          setDeleteFeedback(null);
+        }}
+        onConfirm={() => {
+          void handleConfirmDelete();
         }}
       />
     </div>

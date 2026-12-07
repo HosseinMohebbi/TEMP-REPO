@@ -15,6 +15,7 @@ export interface GetProductResponseCategoryItem {
   id: number;
   name: string;
   code: string;
+  /** Derived from Product.SubCategoryType.SubCategory */
   subCategory: GetProductResponseCategorySubItem | null;
   subCategoryType: GetProductResponseSubCategoryTypeItem | null;
 }
@@ -42,6 +43,7 @@ export interface GetProductResponseImageItem {
   isMain: boolean;
 }
 
+/** Mirrors Beresan.API.Models.Product.Response.GetProductResponse */
 export interface GetProductResponse {
   productName: string;
   productCode: string | null;
@@ -52,7 +54,7 @@ export interface GetProductResponse {
   realPrice: number | null;
   categories: GetProductResponseCategoryItem[];
   material: GetProductResponseNamedItem | null;
-  serviceCostCategory?: GetProductResponseServiceCostCategoryItem | null;
+  serviceCostCategory: GetProductResponseServiceCostCategoryItem;
   peopleGroups: GetProductResponsePeopleGroupItem[];
   images: GetProductResponseImageItem[];
 }

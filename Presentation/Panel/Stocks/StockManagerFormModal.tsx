@@ -22,6 +22,7 @@ type StockManagerFormModalProps = {
   isOpen: boolean;
   mode: "create" | "edit";
   roleLabel: string;
+  replaceExisting?: boolean;
   initialUserId?: number | null;
   initialStartAt?: string | null;
   initialEndAt?: string | null;
@@ -57,6 +58,7 @@ export function StockManagerFormModal({
   isOpen,
   mode,
   roleLabel,
+  replaceExisting = false,
   initialUserId = null,
   initialStartAt = null,
   initialEndAt = null,
@@ -76,7 +78,9 @@ export function StockManagerFormModal({
 
   const title =
     mode === "create"
-      ? `ثبت ${roleLabel} جدید`
+      ? replaceExisting
+        ? `تغییر ${roleLabel}`
+        : `ثبت ${roleLabel} جدید`
       : `ویرایش ${roleLabel}`;
 
   const setFormStateWithErrorClear: Dispatch<
@@ -191,7 +195,9 @@ export function StockManagerFormModal({
     setIsSuccess(true);
     setFeedback(
       mode === "create"
-        ? `${roleLabel} با موفقیت ثبت شد.`
+        ? replaceExisting
+          ? `${roleLabel} با موفقیت تغییر کرد.`
+          : `${roleLabel} با موفقیت ثبت شد.`
         : `اطلاعات ${roleLabel} با موفقیت به‌روزرسانی شد.`,
     );
 
@@ -238,6 +244,13 @@ export function StockManagerFormModal({
           }}
         >
           <div key={formKey} className="space-y-4">
+            {mode === "create" && replaceExisting ? (
+              <p className="rounded-xl bg-amber-50 px-3 py-2 text-xs leading-6 text-amber-800">
+                فقط یک {roleLabel} می‌تواند فعال باشد. با ثبت فرد جدید،{" "}
+                {roleLabel} قبلی حذف و فرد انتخاب‌شده جایگزین می‌شود.
+              </p>
+            ) : null}
+
             {mode === "create" ? (
               <div className="flex w-full flex-col gap-1.5">
                 <UserPickerButton

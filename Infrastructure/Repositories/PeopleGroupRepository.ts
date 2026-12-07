@@ -20,6 +20,7 @@ import { GetWithdrawHistoryResponse } from "@/Application/Repos/PeopleGroup/Mode
 import { HardDeletePeopleGroupResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/HardDeletePeopleGroupResponse";
 import { UpdatePeopleGroupResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/UpdatePeopleGroupResponse";
 import { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
+import { getApiErrorMessage } from "@/Application/utils/getApiErrorMessage";
 import { backendUrl } from "@/Infrastructure/Config/backendUrl";
 
 export class PeopleGroupRepository implements IPeopleGroupRepository {
@@ -135,31 +136,67 @@ export class PeopleGroupRepository implements IPeopleGroupRepository {
         method: "PUT",
       },
     );
-    const payload: ApiResponse<ChangePeopleGroupStatusResponse> =
-      await response.json();
 
-    if (!response.ok || !payload.data) {
-      throw new Error(payload.errors?.[0] ?? "غیرفعال‌سازی گروه ناموفق بود.");
+    let payload: unknown = null;
+    try {
+      payload = await response.json();
+    } catch {
+      throw new Error("غیرفعال‌سازی گروه ناموفق بود.");
     }
 
-    return payload.data;
+    const record =
+      payload !== null && typeof payload === "object"
+        ? (payload as Record<string, unknown>)
+        : null;
+    const data = (record?.data ?? record?.Data ?? null) as
+      | ChangePeopleGroupStatusResponse
+      | null;
+
+    if (!response.ok || !data) {
+      throw new Error(
+        getApiErrorMessage(payload, "غیرفعال‌سازی گروه ناموفق بود."),
+      );
+    }
+
+    return {
+      groupId: data.groupId,
+      isActive: Boolean(data.isActive),
+    };
   };
 
   HardDelete = async (id: number): Promise<HardDeletePeopleGroupResponse> => {
     const response = await this._http.Fetch(
       `${backendUrl(`/api/PeopleGroup/harddelete/${id}`)}`,
-      {
-        method: "DELETE",
-      },
+      { method: "DELETE" },
     );
-    const payload: ApiResponse<HardDeletePeopleGroupResponse> =
-      await response.json();
 
-    if (!response.ok || !payload.data) {
-      throw new Error(payload.errors?.[0] ?? "حذف کامل گروه ناموفق بود.");
+    let payload: unknown = null;
+    try {
+      payload = await response.json();
+    } catch {
+      throw new Error("حذف کامل گروه ناموفق بود.");
     }
 
-    return payload.data;
+    const record =
+      payload !== null && typeof payload === "object"
+        ? (payload as Record<string, unknown>)
+        : null;
+    const data = (record?.data ?? record?.Data ?? null) as
+      | HardDeletePeopleGroupResponse
+      | null;
+
+    if (!data) {
+      throw new Error(
+        getApiErrorMessage(payload, "حذف کامل گروه ناموفق بود."),
+      );
+    }
+
+    return {
+      status: Boolean(data.status),
+      tableName: data.tableName ?? null,
+      constraintName: data.constraintName ?? null,
+      message: data.message ?? null,
+    };
   };
 
   CreateWallet = async (
@@ -168,15 +205,15 @@ export class PeopleGroupRepository implements IPeopleGroupRepository {
   ): Promise<CreatePeopleGroupWalletResponse> => {
     const response = await this._http.Fetch(
       `${backendUrl(`/api/PeopleGroup/createwallet/${peopleGroupId}/${providerId}`)}`,
-      {
-        method: "POST",
-      },
+      { method: "POST" },
     );
     const payload: ApiResponse<CreatePeopleGroupWalletResponse> =
       await response.json();
 
     if (!response.ok || !payload.data) {
-      throw new Error(payload.errors?.[0] ?? "ایجاد کیف‌پول گروه ناموفق بود.");
+      throw new Error(
+        payload.errors?.[0] ?? "ایجاد کیف‌پول گروه ناموفق بود.",
+      );
     }
 
     return payload.data;
@@ -191,14 +228,19 @@ export class PeopleGroupRepository implements IPeopleGroupRepository {
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(request),
+        body: JSON.stringify({
+          providerId: request.providerId,
+          amount: request.amount,
+        }),
       },
     );
     const payload: ApiResponse<DepositToPeopleGroupWalletResponse> =
       await response.json();
 
     if (!response.ok || !payload.data) {
-      throw new Error(payload.errors?.[0] ?? "واریز به کیف‌پول ناموفق بود.");
+      throw new Error(
+        payload.errors?.[0] ?? "واریز به کیف‌پول گروه ناموفق بود.",
+      );
     }
 
     return payload.data;
@@ -315,7 +357,10 @@ export class PeopleGroupRepository implements IPeopleGroupRepository {
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(request),
+        body: JSON.stringify({
+          providerId: request.providerId,
+          productIds: request.productIds ?? [],
+        }),
       },
     );
     const payload: ApiResponse<CreateWalletAllowedProductsListResponse> =
@@ -327,6 +372,12 @@ export class PeopleGroupRepository implements IPeopleGroupRepository {
       );
     }
 
-    return payload.data;
+    return {
+      walletId: Number(payload.data.walletId),
+      addedProductIds: (payload.data.addedProductIds ?? []).map(Number),
+      alreadyAllowedProductIds: (
+        payload.data.alreadyAllowedProductIds ?? []
+      ).map(Number),
+    };
   };
 }

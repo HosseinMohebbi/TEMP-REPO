@@ -93,7 +93,7 @@ const Form = ({ formData, setFormData }: FormProps) => {
           SubCategoryTypeId: "",
           SubCategoryName: "",
           BrandName: "",
-          TypeName: "",
+          SubCategoryTypeName: "",
         };
       }
 
@@ -110,7 +110,7 @@ const Form = ({ formData, setFormData }: FormProps) => {
           SubCategoryTypeId: "",
           SubCategoryName: subCategoryName,
           BrandName: "",
-          TypeName: "",
+          SubCategoryTypeName: "",
         };
       }
 
@@ -132,7 +132,7 @@ const Form = ({ formData, setFormData }: FormProps) => {
 
         next = {
           ...next,
-          TypeName: typeName,
+          SubCategoryTypeName: typeName,
         };
       }
 

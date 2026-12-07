@@ -3,6 +3,7 @@ import { IAttributesRepository } from "@/Application/Repos/Attributes/Interface/
 import { IAuthRepository } from "@/Application/Repos/Auth/Interface/IAuthRepository";
 import { IGeoRepository } from "@/Application/Repos/Geo/Interface/IGeoRepository";
 import { IGroupCreditRepository } from "@/Application/Repos/GroupCredit/Interface/IGroupCreditRepository";
+import { IInventoryRepository } from "@/Application/Repos/Inventory/Interface/IInventoryRepository";
 import { IIORepository } from "@/Application/Repos/IO/Interface/IIORepository";
 import { IOrderRepository } from "@/Application/Repos/Order/Interface/IOrderRepository";
 import { IPeopleGroupRepository } from "@/Application/Repos/PeopleGroup/Interface/IPeopleGroupRepository";
@@ -23,5 +24,6 @@ export interface IRepository {
   Provider: IProviderRepository;
   Stock: IStockRepository;
   Order: IOrderRepository;
+  Inventory: IInventoryRepository;
   Geo: IGeoRepository;
 }

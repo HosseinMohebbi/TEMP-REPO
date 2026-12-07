@@ -2,14 +2,23 @@
 
 import Link from "next/link";
 import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
-import { FileSpreadsheet, Plus } from "lucide-react";
+import {
+  CheckCircle2,
+  Clock3,
+  FileSpreadsheet,
+  Folders,
+  Package,
+  Plus,
+} from "lucide-react";
 import type { ProductSubCategoryItemDTO } from "@/Application/Attributes/Services/ProductSubCategoriesService";
 import { ProductSubCategoriesService } from "@/Application/Attributes/Services/ProductSubCategoriesService";
 import type { ServiceCostCategoryItemDTO } from "@/Application/Attributes/Services/ServiceCostCategoriesService";
 import { ServiceCostCategoriesService } from "@/Application/Attributes/Services/ServiceCostCategoriesService";
 import type { CreateProductFormData } from "@/Application/Product/DTOs/Input/CreateProductServiceInputDTO";
 import type { GetAllProductsItemServiceOutputDTO } from "@/Application/Products/DTOs/Output/GetAllProductsServiceOutputDTO";
+import type { GetProductsStatusesServiceOutputDTO } from "@/Application/Products/DTOs/Output/GetProductsStatusesServiceOutputDTO";
 import { GetAllProductsService } from "@/Application/Products/Services/GetAllProductsService";
+import { GetProductsStatusesService } from "@/Application/Products/Services/GetProductsStatusesService";
 import {
   ProductMainCategoriesService,
   type ProductMainCategoryItemDTO,
@@ -18,8 +27,17 @@ import { toPersianDigits } from "@/Application/utils/toPersianDigits";
 import { HttpClient } from "@/Infrastructure/Services/HttpClient";
 import DropDownField from "@/Presentation/Panel/ui/DropDownField";
 import InputField from "@/Presentation/Panel/ui/InputField";
+import CountCard from "./CountCard";
+import { EditProductModal } from "./EditProductModal";
 import ProductsContainerHeader from "./ProductsContainerHeader";
 import ProductsContainerItem from "./ProductsContainerItem";
+
+const EMPTY_STATUSES: GetProductsStatusesServiceOutputDTO = {
+  TotalProductsCount: 0,
+  PublishedProductsCount: 0,
+  PendingProductsCount: 0,
+  MainCategoriesCount: 0,
+};
 
 const PAGE_SIZE_OPTIONS = [5, 10, 15, 20] as const;
 
@@ -75,6 +93,10 @@ export function ProductsListPage() {
   const [totalCount, setTotalCount] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [editingProductId, setEditingProductId] = useState<number | null>(null);
+  const [listVersion, setListVersion] = useState(0);
+  const [statuses, setStatuses] =
+    useState<GetProductsStatusesServiceOutputDTO>(EMPTY_STATUSES);
 
   const mainCategoryId = getOptionalId(filterState.MainCategoryId);
   const subCategoryId = getOptionalId(filterState.SubCategoryId);
@@ -188,6 +210,32 @@ export function ProductsListPage() {
   useEffect(() => {
     let cancelled = false;
 
+    const loadStatuses = async () => {
+      try {
+        const result = await new GetProductsStatusesService(
+          new HttpClient(),
+        ).GetStatuses();
+
+        if (!cancelled) {
+          setStatuses(result);
+        }
+      } catch {
+        if (!cancelled) {
+          setStatuses(EMPTY_STATUSES);
+        }
+      }
+    };
+
+    void loadStatuses();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [listVersion]);
+
+  useEffect(() => {
+    let cancelled = false;
+
     const loadProducts = async () => {
       setIsLoading(true);
       setError(null);
@@ -243,6 +291,7 @@ export function ProductsListPage() {
     serviceCostCategoryId,
     page,
     pageSize,
+    listVersion,
   ]);
 
   const pageNumbers = Array.from(
@@ -258,8 +307,47 @@ export function ProductsListPage() {
     return Math.abs(pageNumber - page) <= 1;
   });
 
+  const statusCards = [
+    {
+      title: "تعداد کل کالاهای ثبت شده",
+      count: statuses.TotalProductsCount,
+      color: "bg-[#e8f1f8]",
+      icon: <Package className="size-5" strokeWidth={1.8} />,
+    },
+    {
+      title: "تعداد کالاهای منتشر شده",
+      count: statuses.PublishedProductsCount,
+      color: "bg-[#e8f3ef]",
+      icon: <CheckCircle2 className="size-5" strokeWidth={1.8} />,
+    },
+    {
+      title: "تعداد کالاهای در انتظار تایید مدیر",
+      count: statuses.PendingProductsCount,
+      color: "bg-[#f8efe6]",
+      icon: <Clock3 className="size-5" strokeWidth={1.8} />,
+    },
+    {
+      title: "تعداد دسته های اصلی",
+      count: statuses.MainCategoriesCount,
+      color: "bg-[#f3eef8]",
+      icon: <Folders className="size-5" strokeWidth={1.8} />,
+    },
+  ] as const;
+
   return (
     <div className="space-y-4">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {statusCards.map((card) => (
+          <CountCard
+            key={card.title}
+            title={card.title}
+            count={card.count}
+            color={card.color}
+            icon={card.icon}
+          />
+        ))}
+      </div>
+
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <h1 className="text-lg font-bold text-foreground sm:text-xl">
           لیست کالاها
@@ -397,6 +485,7 @@ export function ProductsListPage() {
                   }
                   status={product.Status}
                   mainImageFileId={product.MainImageFileId}
+                  onEdit={() => setEditingProductId(product.Id)}
                 />
               ))
             )}
@@ -459,6 +548,13 @@ export function ProductsListPage() {
           </div>
         </div>
       </div>
+
+      <EditProductModal
+        isOpen={editingProductId !== null}
+        productId={editingProductId}
+        onClose={() => setEditingProductId(null)}
+        onUpdated={() => setListVersion((current) => current + 1)}
+      />
     </div>
   );
 }

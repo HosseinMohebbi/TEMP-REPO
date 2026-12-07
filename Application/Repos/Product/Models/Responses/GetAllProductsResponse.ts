@@ -34,6 +34,7 @@ interface GetAllProductsResponseProductItem {
   productName: string;
   productCode: string | null;
   mainCategory: GetAllProductsResponseMainCategoryItem;
+  /** Derived from Product.SubCategoryType.SubCategory */
   subCategory: GetAllProductsResponseSubCategoryItem;
   subCategoryType: GetAllProductsResponseSubCategoryTypeItem;
   audienceGroup: ProductAudienceGroup;
@@ -42,12 +43,14 @@ interface GetAllProductsResponseProductItem {
   serviceCostCategory: GetAllProductsResponseServiceCostCategoryItem;
   serviceCost: number | null;
   availableCount: number;
+  /** Derived from Product.SubCategoryType.Name */
   type: string;
   ourPrice: number | null;
   realPrice: number | null;
   mainImageFileId: number | null;
 }
 
+/** Mirrors Beresan.API.Models.Product.Response.GetAllProductsResponse */
 export interface GetAllProductsResponse {
   products: GetAllProductsResponseProductItem[];
   page: number;

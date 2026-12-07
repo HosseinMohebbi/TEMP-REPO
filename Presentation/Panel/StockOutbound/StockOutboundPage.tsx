@@ -19,11 +19,6 @@ const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
   [OrderStatus.CANCELLED]: "لغو شده",
 };
 
-const PRICING_POLICY_LABELS: Record<PricingPolicy, string> = {
-  [PricingPolicy.FREE]: "رایگان",
-  [PricingPolicy.DISCOUNT]: "تخفیف‌دار",
-};
-
 export type StockOutboundPageSearchParams = FilterBarSearchParams;
 
 type StockOutboundPageProps = {
@@ -95,11 +90,8 @@ const StockOutboundPage = async ({
         providerName: item.ProviderName || "—",
         requestCount: item.Count,
         unit: "عدد",
-        itemCount: item.Count,
-        pricingPolicyLabel:
-          PRICING_POLICY_LABELS[item.PricingPolicy] ??
-          String(item.PricingPolicy),
-        productValue: item.RealPrice ?? item.OurPrice ?? 0,
+        colorName: item.ColorName || "—",
+        sizeName: item.SizeName || "—",
       })),
     }));
   } catch (error) {

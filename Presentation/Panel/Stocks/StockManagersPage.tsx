@@ -76,25 +76,50 @@ export function StockManagersPage({
     void loadManagers();
   }, [stockId]);
 
+  const activeManagers = managers.filter((manager) => manager.IsActive);
+  const hasActiveManager = activeManagers.length > 0;
+  const createButtonLabel =
+    role === "storekeeper" && hasActiveManager
+      ? `تغییر ${roleLabel}`
+      : `ثبت ${roleLabel} جدید`;
+
   const handleCreate = async (input: {
     UserId: number;
     StartAt: string;
     EndAt: string | null;
   }) => {
-    const result = await new CreateStockManagerService(new HttpClient()).Create(
-      {
-        StockId: stockId,
-        UserId: input.UserId,
-        StartAt: input.StartAt,
-        EndAt: input.EndAt,
-      },
-    );
+    const http = new HttpClient();
+
+    // Only one storekeeper is allowed; remove active keepers before assigning a new one.
+    if (role === "storekeeper" && activeManagers.length > 0) {
+      const deleteService = new DeleteStockManagerService(http);
+      for (const existing of activeManagers) {
+        const deleteResult = await deleteService.Delete(existing.Id);
+        if (!deleteResult.Success) {
+          return (
+            deleteResult.Message ||
+            "حذف انباردار قبلی ناموفق بود. ثبت انباردار جدید انجام نشد."
+          );
+        }
+      }
+    }
+
+    const result = await new CreateStockManagerService(http).Create({
+      StockId: stockId,
+      UserId: input.UserId,
+      StartAt: input.StartAt,
+      EndAt: input.EndAt,
+    });
 
     if (!result.Success) {
       return result.Message;
     }
 
-    setStatusMessage(`${roleLabel} با موفقیت ثبت شد.`);
+    setStatusMessage(
+      role === "storekeeper" && hasActiveManager
+        ? `${roleLabel} با موفقیت تغییر کرد.`
+        : `${roleLabel} با موفقیت ثبت شد.`,
+    );
     await loadManagers();
     onChanged?.();
     return null;
@@ -181,7 +206,7 @@ export function StockManagersPage({
                 className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-brand-dark sm:w-auto"
               >
                 <Plus className="size-4" aria-hidden strokeWidth={2} />
-                ثبت {roleLabel} جدید
+                {createButtonLabel}
               </button>
             </div>
           </>
@@ -192,7 +217,7 @@ export function StockManagersPage({
             className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-brand-dark sm:w-auto"
           >
             <Plus className="size-4" aria-hidden strokeWidth={2} />
-            ثبت {roleLabel} جدید
+            {createButtonLabel}
           </button>
         )}
       </div>
@@ -307,6 +332,7 @@ export function StockManagersPage({
         isOpen={isCreateOpen}
         mode="create"
         roleLabel={roleLabel}
+        replaceExisting={role === "storekeeper" && hasActiveManager}
         onClose={() => setIsCreateOpen(false)}
         onSubmit={handleCreate}
       />

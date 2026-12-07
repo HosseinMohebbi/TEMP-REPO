@@ -1,8 +1,5 @@
+import { KeyRound, Pencil, Trash2 } from "lucide-react";
 import { toPersianDigits } from "@/Application/utils/toPersianDigits";
-import ChangeButtonForTable from "@/Presentation/Panel/ui/ChangeButtonForTable";
-import DeletButtonForTable from "@/Presentation/Panel/ui/DeletButtonForTable";
-import EditButtonForTable from "@/Presentation/Panel/ui/EditButtonForTable";
-import SwitchButton from "@/Presentation/Panel/ui/SwitchButton";
 
 export type UsersContainerItemProps = {
   firstName: string;
@@ -15,6 +12,7 @@ export type UsersContainerItemProps = {
   onToggleStatus: () => void;
   onEdit: () => void;
   onChangePassword: () => void;
+  onDelete: () => void;
 };
 
 const UsersContainerItem = ({
@@ -28,72 +26,153 @@ const UsersContainerItem = ({
   onToggleStatus,
   onEdit,
   onChangePassword,
+  onDelete,
 }: UsersContainerItemProps) => {
   const fullName = `${firstName} ${lastName}`.trim();
 
   return (
     <>
-      <article className="space-y-3 border-b border-border p-3 last:border-b-0 lg:hidden">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0 text-start">
-            <p className="truncate font-medium text-foreground">
-              {toPersianDigits(fullName)}
-            </p>
-            <p className="truncate text-sm text-muted">
-              {toPersianDigits(userName)}
-            </p>
-          </div>
-          <SwitchButton
+    <article className="space-y-3 border-b border-border p-3 last:border-b-0 lg:hidden">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0 text-start">
+          <p className="truncate font-medium text-foreground">
+            {toPersianDigits(fullName)}
+          </p>
+          <p className="truncate text-sm text-muted">
+            {toPersianDigits(userName)}
+          </p>
+        </div>
+        <label className="inline-flex shrink-0 cursor-pointer items-center gap-2">
+          <input
+            type="checkbox"
+            role="switch"
             checked={isActive}
             disabled={isToggling}
             onChange={onToggleStatus}
-            className="shrink-0"
+            className="peer sr-only"
           />
+          <span
+            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
+              isActive ? "bg-brand" : "bg-border"
+            }`}
+          >
+            <span
+              className={`absolute top-1 size-4 rounded-full bg-white transition-all ${
+                isActive ? "start-6" : "start-1"
+              }`}
+            />
+          </span>
+          <span className="text-xs text-muted">
+            {isActive ? "فعال" : "غیرفعال"}
+          </span>
+        </label>
+      </div>
+      <dl className="grid grid-cols-2 gap-3 text-sm">
+        <div className="min-w-0 text-start">
+          <dt className="text-xs text-muted">کد ملی</dt>
+          <dd className="mt-0.5 truncate text-foreground">
+            {toPersianDigits(nationalId)}
+          </dd>
         </div>
-        <dl className="grid grid-cols-2 gap-3 text-sm">
-          <div className="min-w-0 text-start">
-            <dt className="text-xs text-muted">کد ملی</dt>
-            <dd className="mt-0.5 truncate text-foreground">
-              {toPersianDigits(nationalId)}
-            </dd>
-          </div>
-          <div className="min-w-0 text-start">
-            <dt className="text-xs text-muted">شماره تماس</dt>
-            <dd className="mt-0.5 truncate text-foreground">
-              {toPersianDigits(phoneNumber)}
-            </dd>
-          </div>
-        </dl>
-        <div className="flex flex-wrap items-center gap-2">
-          <ChangeButtonForTable onClick={onChangePassword} />
-          <EditButtonForTable onClick={onEdit} />
-          <DeletButtonForTable disabled />
+        <div className="min-w-0 text-start">
+          <dt className="text-xs text-muted">شماره تماس</dt>
+          <dd className="mt-0.5 truncate text-foreground">
+            {toPersianDigits(phoneNumber)}
+          </dd>
         </div>
-      </article>
-      <div className="panel-table-row hidden w-full lg:flex">
-        <div className="panel-table-col-flex font-medium">
-          {toPersianDigits(firstName)}
-        </div>
-        <div className="panel-table-col-flex">{toPersianDigits(lastName)}</div>
-        <div className="panel-table-col w-36">{toPersianDigits(nationalId)}</div>
-        <div className="panel-table-col w-36">{toPersianDigits(phoneNumber)}</div>
-        <div className="panel-table-col-flex">{toPersianDigits(userName)}</div>
-        <div className="panel-table-col w-36">
-          <SwitchButton
+      </dl>
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={onChangePassword}
+          title="تغییر رمز عبور"
+          aria-label="تغییر رمز عبور"
+          className="inline-flex cursor-pointer items-center justify-center rounded-lg bg-amber-50 p-2 text-amber-700 transition-colors hover:bg-amber-100"
+        >
+          <KeyRound className="size-3.5" aria-hidden strokeWidth={1.8} />
+        </button>
+        <button
+          type="button"
+          onClick={onEdit}
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-sky-50 px-3 py-1.5 text-xs font-medium text-sky-700 transition-colors hover:bg-sky-100"
+        >
+          <Pencil className="size-3.5" aria-hidden strokeWidth={1.8} />
+          ویرایش
+        </button>
+        <button
+          type="button"
+          onClick={onDelete}
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700 transition-colors hover:bg-red-100"
+        >
+          <Trash2 className="size-3.5" aria-hidden strokeWidth={1.8} />
+          حذف
+        </button>
+      </div>
+    </article>
+    <div className="panel-table-row hidden w-full lg:flex">
+      <div className="panel-table-col-flex font-medium">
+        {toPersianDigits(firstName)}
+      </div>
+      <div className="panel-table-col-flex">{toPersianDigits(lastName)}</div>
+      <div className="panel-table-col w-36">{toPersianDigits(nationalId)}</div>
+      <div className="panel-table-col w-36">{toPersianDigits(phoneNumber)}</div>
+      <div className="panel-table-col-flex">{toPersianDigits(userName)}</div>
+      <div className="panel-table-col w-36">
+        <label className="inline-flex cursor-pointer items-center justify-center gap-2">
+          <input
+            type="checkbox"
+            role="switch"
             checked={isActive}
             disabled={isToggling}
             onChange={onToggleStatus}
-            className="justify-center"
+            className="peer sr-only"
           />
-        </div>
-        <div className="panel-table-col-flex min-w-64">
-          <div className="inline-flex items-center justify-center gap-2">
-            <ChangeButtonForTable onClick={onChangePassword} />
-            <EditButtonForTable onClick={onEdit} />
-            <DeletButtonForTable disabled />
-          </div>
+          <span
+            className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
+              isActive ? "bg-brand" : "bg-border"
+            }`}
+          >
+            <span
+              className={`absolute top-1 size-4 rounded-full bg-white transition-all ${
+                isActive ? "start-6" : "start-1"
+              }`}
+            />
+          </span>
+          <span className="text-xs text-muted">
+            {isActive ? "فعال" : "غیرفعال"}
+          </span>
+        </label>
+      </div>
+      <div className="panel-table-col-flex min-w-64">
+        <div className="inline-flex items-center justify-center gap-2">
+          <button
+            type="button"
+            onClick={onChangePassword}
+            title="تغییر رمز عبور"
+            aria-label="تغییر رمز عبور"
+            className="inline-flex cursor-pointer items-center justify-center rounded-lg bg-amber-50 p-2 text-amber-700 transition-colors hover:bg-amber-100"
+          >
+            <KeyRound className="size-3.5" aria-hidden strokeWidth={1.8} />
+          </button>
+          <button
+            type="button"
+            onClick={onEdit}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-sky-50 px-3 py-1.5 text-xs font-medium text-sky-700 transition-colors hover:bg-sky-100"
+          >
+            <Pencil className="size-3.5" aria-hidden strokeWidth={1.8} />
+            ویرایش
+          </button>
+          <button
+            type="button"
+            onClick={onDelete}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700 transition-colors hover:bg-red-100"
+          >
+            <Trash2 className="size-3.5" aria-hidden strokeWidth={1.8} />
+            حذف
+          </button>
         </div>
       </div>
+    </div>
     </>
   );
 };

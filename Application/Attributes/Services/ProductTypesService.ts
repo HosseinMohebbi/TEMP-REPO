@@ -22,6 +22,10 @@ export class ProductTypesService {
     subCategoryId: number,
     isActive?: boolean,
   ): Promise<ProductTypeItemDTO[]> => {
+    if (!Number.isFinite(subCategoryId) || subCategoryId <= 0) {
+      return [];
+    }
+
     const items = await this.repo.Attributes.GetProductTypes(
       subCategoryId,
       isActive,
@@ -48,9 +52,7 @@ export class ProductTypesService {
       return {
         Success: false,
         Message:
-          error instanceof Error
-            ? error.message
-            : "ثبت نوع محصول ناموفق بود.",
+          error instanceof Error ? error.message : "ثبت نوع محصول ناموفق بود.",
       };
     }
   };
@@ -71,6 +73,19 @@ export class ProductTypesService {
           error instanceof Error
             ? error.message
             : "ویرایش نوع محصول ناموفق بود.",
+      };
+    }
+  };
+
+  Delete = async (id: number): Promise<AttributeMutationServiceOutputDTO> => {
+    try {
+      await this.repo.Attributes.DeleteProductType(id);
+      return { Success: true, Message: "نوع محصول با موفقیت حذف شد." };
+    } catch (error) {
+      return {
+        Success: false,
+        Message:
+          error instanceof Error ? error.message : "حذف نوع محصول ناموفق بود.",
       };
     }
   };

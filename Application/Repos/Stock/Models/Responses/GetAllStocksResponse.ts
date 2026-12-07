@@ -10,18 +10,16 @@ export interface GetAllStocksResponseStoragePositionItem {
   name: string;
 }
 
-export interface GetAllStocksResponseStockKeeperItem {
+export interface GetAllStocksResponsePersonItem {
   id: number;
-  name?: string;
-  fullName?: string;
+  name: string;
 }
 
 export interface GetAllStocksResponseStockItem {
   id: number;
   name: string;
   address: string;
-  managerUserId?: number | null;
+  manager: GetAllStocksResponsePersonItem | null;
   storagePositions: GetAllStocksResponseStoragePositionItem[];
-  keepers?: GetAllStocksResponseStockKeeperItem[];
-  managers?: GetAllStocksResponseStockKeeperItem[];
+  keepers: GetAllStocksResponsePersonItem[];
 }

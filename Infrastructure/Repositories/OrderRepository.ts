@@ -21,6 +21,8 @@ import { OrderStatus } from "@/Application/Domain/Enums/OrderStatus";
 import { PricingPolicy } from "@/Application/Domain/Enums/PricingPolicy";
 import { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
 import { backendUrl } from "@/Infrastructure/Config/backendUrl";
+import { ValidateOrderResponse } from "@/Application/Repos/Order/Models/Responses/ValidateOrderResponse";
+import { ValidateOrderRequest } from "@/Application/Repos/Order/Models/Requests/ValidateOrderRequest";
 
 function toStatusQueryValue(status: OrderStatus): string {
   return OrderStatus[status] ?? String(status);
@@ -33,7 +35,9 @@ function toPricingPolicyQueryValue(policy: PricingPolicy): string {
 export class OrderRepository implements IOrderRepository {
   constructor(private readonly _http: IHttpMethod) {}
 
-  Create = async (request: CreateOrderRequest): Promise<CreateOrderResponse> => {
+  Create = async (
+    request: CreateOrderRequest,
+  ): Promise<CreateOrderResponse> => {
     const response = await this._http.Fetch(backendUrl("/api/Order/create"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -54,7 +58,10 @@ export class OrderRepository implements IOrderRepository {
       throw new Error(errors?.[0] ?? "ایجاد سفارش ناموفق بود.");
     }
 
-    const data = (payload.data ?? payload.Data ?? {}) as Record<string, unknown>;
+    const data = (payload.data ?? payload.Data ?? {}) as Record<
+      string,
+      unknown
+    >;
     const orderId = Number(data.orderId ?? data.OrderId);
     const status = Number(data.status ?? data.Status);
     const totalCost = Number(data.totalCost ?? data.TotalCost);
@@ -65,7 +72,9 @@ export class OrderRepository implements IOrderRepository {
 
     return {
       orderId,
-      status: (Number.isFinite(status) ? status : OrderStatus.PENDING) as OrderStatus,
+      status: (Number.isFinite(status)
+        ? status
+        : OrderStatus.PENDING) as OrderStatus,
       totalCost: Number.isFinite(totalCost) ? totalCost : 0,
     };
   };
@@ -145,13 +154,20 @@ export class OrderRepository implements IOrderRepository {
       throw new Error(errors?.[0] ?? "دریافت لیست سفارش‌ها ناموفق بود.");
     }
 
-    const data = (payload.data ?? payload.Data ?? {}) as Record<string, unknown>;
-    const rawOrders = (data.orders ?? data.Orders ?? []) as GetAllOrdersResponse["orders"];
+    const data = (payload.data ?? payload.Data ?? {}) as Record<
+      string,
+      unknown
+    >;
+    const rawOrders = (data.orders ??
+      data.Orders ??
+      []) as GetAllOrdersResponse["orders"];
 
     return {
       orders: Array.isArray(rawOrders) ? rawOrders : [],
       page: Number(data.page ?? data.Page ?? request.page ?? 1),
-      pageCount: Number(data.pageCount ?? data.PageCount ?? request.pageCount ?? 10),
+      pageCount: Number(
+        data.pageCount ?? data.PageCount ?? request.pageCount ?? 10,
+      ),
       totalCount: Number(data.totalCount ?? data.TotalCount ?? 0),
     };
   };
@@ -275,5 +291,49 @@ export class OrderRepository implements IOrderRepository {
     }
 
     return payload.data;
+  };
+  ValidateOrder = async (
+    request: ValidateOrderRequest,
+  ): Promise<ValidateOrderResponse> => {
+    const response = await this._http.Fetch(
+      backendUrl("/api/Order/validate"),
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          items: (request.items ?? []).map((item) => ({
+            productId: item.productId,
+            providerId: item.providerId,
+            count: item.count,
+            colorId: item.colorId,
+            sizeUnitId: item.sizeUnitId,
+          })),
+        }),
+      },
+    );
+    const payload = (await response.json()) as Record<string, unknown>;
+
+    if (!response.ok) {
+      const errors = payload.errors as string[] | null | undefined;
+      throw new Error(errors?.[0] ?? "اعتبارسنجی سفارش ناموفق بود.");
+    }
+
+    const data = (payload.data ?? payload.Data ?? {}) as Record<
+      string,
+      unknown
+    >;
+    const isValid = Boolean(data.isValid ?? data.IsValid);
+    const rawErrors = (data.errors ?? data.Errors) as
+      | string[]
+      | null
+      | undefined;
+    const errors =
+      Array.isArray(rawErrors) && rawErrors.length > 0
+        ? rawErrors.map(String)
+        : null;
+
+    return { IsValid: isValid, Errors: errors };
   };
 }

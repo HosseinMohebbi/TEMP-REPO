@@ -4,9 +4,11 @@ import { CreateProductRequest } from "@/Application/Repos/Product/Models/Request
 import { GetAllProductsRequest } from "@/Application/Repos/Product/Models/Requests/GetAllProductsRequest";
 import { GetProductAvailableCountBySizeColorProviderRequest } from "@/Application/Repos/Product/Models/Requests/GetProductAvailableCountBySizeColorProviderRequest";
 import { GetProductsPricesRequest } from "@/Application/Repos/Product/Models/Requests/GetProductsPricesRequest";
+import { UpdateProductRequest } from "@/Application/Repos/Product/Models/Requests/UpdateProductRequest";
 import { CreateProductResponse } from "@/Application/Repos/Product/Models/Responses/CreateProductResponse";
 import { GetAllProductsResponse } from "@/Application/Repos/Product/Models/Responses/GetAllProductsResponse";
 import { GetProductResponse } from "@/Application/Repos/Product/Models/Responses/GetProductResponse";
+import { UpdateProductResponse } from "@/Application/Repos/Product/Models/Responses/UpdateProductResponse";
 import { GetProductAvailableCountBySizeColorProviderResponse } from "@/Application/Repos/Product/Models/Responses/GetProductAvailableCountBySizeColorProviderResponse";
 import { GetProductAvailableCountResponse } from "@/Application/Repos/Product/Models/Responses/GetProductAvailableCountResponse";
 import { GetProductStockCountResponse } from "@/Application/Repos/Product/Models/Responses/GetProductStockCountResponse";
@@ -31,7 +33,22 @@ export class ProductRepository implements IProductRepository {
     const response = await this._http.Fetch(backendUrl("/api/Product/create"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(request),
+      body: JSON.stringify({
+        name: request.name,
+        mainCategoryId: request.mainCategoryId,
+        subCategoryTypeId: request.subCategoryTypeId,
+        audienceGroup: request.audienceGroup,
+        brandId: request.brandId,
+        materialId: request.materialId ?? null,
+        details: request.details ?? null,
+        description: request.description ?? null,
+        serviceCostCategoryId: request.serviceCostCategoryId,
+        productUnit: request.productUnit ?? null,
+        imageItems: (request.imageItems ?? []).map((item) => ({
+          id: item.id,
+          isMain: item.isMain,
+        })),
+      }),
     });
     const payload: ApiResponse<CreateProductResponse> = await response.json();
 
@@ -40,6 +57,60 @@ export class ProductRepository implements IProductRepository {
     }
 
     return payload.data;
+  };
+
+  Update = async (
+    id: number,
+    request: UpdateProductRequest,
+  ): Promise<UpdateProductResponse> => {
+    const response = await this._http.Fetch(
+      backendUrl(`/api/Product/update/${id}`),
+      {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: request.name,
+          mainCategoryId: request.mainCategoryId,
+          subCategoryTypeId: request.subCategoryTypeId,
+          audienceGroup: request.audienceGroup,
+          brandId: request.brandId,
+          materialId: request.materialId ?? null,
+          details: request.details ?? null,
+          description: request.description ?? null,
+          serviceCostCategoryId: request.serviceCostCategoryId,
+          productUnit: request.productUnit ?? null,
+          imageItems: (request.imageItems ?? []).map((item) => ({
+            id: item.id,
+            isMain: item.isMain,
+          })),
+        }),
+      },
+    );
+
+    let payload: unknown = null;
+    try {
+      payload = await response.json();
+    } catch {
+      throw new Error("ویرایش محصول ناموفق بود.");
+    }
+
+    const record =
+      payload !== null && typeof payload === "object"
+        ? (payload as Record<string, unknown>)
+        : null;
+    const data = (record?.data ?? record?.Data ?? null) as
+      | UpdateProductResponse
+      | null;
+
+    if (!response.ok || !data) {
+      throw new Error(getApiErrorMessage(payload, "ویرایش محصول ناموفق بود."));
+    }
+
+    return {
+      id: Number(data.id ?? 0),
+      productCode: data.productCode ?? null,
+      barcodeFileId: Number(data.barcodeFileId ?? 0),
+    };
   };
 
   GetById = async (productId: number): Promise<GetProductResponse> => {

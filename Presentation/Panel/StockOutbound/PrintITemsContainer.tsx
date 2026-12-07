@@ -20,7 +20,7 @@ const PrintITemsContainer = ({
         {items.length > 0 ? (
           items.map((item, index) => (
             <PrintITem
-              key={`${item.productCode}-${item.warehouseName}-${item.storagePosition}-${item.colorName}-${item.sizeName}-${index}`}
+              key={`${item.productCode}-${item.warehouseName}-${item.storagePosition}-${item.positionStockCount}-${item.colorName}-${item.sizeName}-${index}`}
               rowIndex={index + 1}
               {...item}
             />

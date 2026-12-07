@@ -1,8 +1,5 @@
-import { Wallet } from "lucide-react";
+import { Pencil, Trash2, Wallet } from "lucide-react";
 import { toPersianDigits } from "@/Application/utils/toPersianDigits";
-import DeletButtonForTable from "@/Presentation/Panel/ui/DeletButtonForTable";
-import EditButtonForTable from "@/Presentation/Panel/ui/EditButtonForTable";
-import SwitchButton from "@/Presentation/Panel/ui/SwitchButton";
 
 export type GroupsContainerItemProps = {
   name: string;
@@ -16,6 +13,7 @@ export type GroupsContainerItemProps = {
   onToggleStatus: () => void;
   onEdit: () => void;
   onViewCredits: () => void;
+  onDelete: () => void;
 };
 
 const GroupsContainerItem = ({
@@ -30,6 +28,7 @@ const GroupsContainerItem = ({
   onToggleStatus,
   onEdit,
   onViewCredits,
+  onDelete,
 }: GroupsContainerItemProps) => {
   return (
     <div className="panel-table-row w-full">
@@ -54,12 +53,30 @@ const GroupsContainerItem = ({
         </span>
       </div>
       <div className="panel-table-col w-36">
-        <SwitchButton
-          checked={isActive}
-          disabled={isToggling}
-          onChange={onToggleStatus}
-          className="justify-center"
-        />
+        <label className="inline-flex cursor-pointer items-center justify-center gap-2">
+          <input
+            type="checkbox"
+            role="switch"
+            checked={isActive}
+            disabled={isToggling}
+            onChange={onToggleStatus}
+            className="peer sr-only"
+          />
+          <span
+            className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
+              isActive ? "bg-brand" : "bg-border"
+            }`}
+          >
+            <span
+              className={`absolute top-1 size-4 rounded-full bg-white transition-all ${
+                isActive ? "start-6" : "start-1"
+              }`}
+            />
+          </span>
+          <span className="text-xs text-muted">
+            {isActive ? "فعال" : "غیرفعال"}
+          </span>
+        </label>
       </div>
       <div className="panel-table-col-flex-sm min-w-80">
         <div className="inline-flex flex-wrap items-center justify-center gap-2">
@@ -71,8 +88,22 @@ const GroupsContainerItem = ({
             <Wallet className="size-3.5" aria-hidden strokeWidth={1.8} />
             مشاهده و تخصیص اعتبار
           </button>
-          <EditButtonForTable onClick={onEdit} />
-          <DeletButtonForTable disabled />
+          <button
+            type="button"
+            onClick={onEdit}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-sky-50 px-3 py-1.5 text-xs font-medium text-sky-700 transition-colors hover:bg-sky-100"
+          >
+            <Pencil className="size-3.5" aria-hidden strokeWidth={1.8} />
+            ویرایش
+          </button>
+          <button
+            type="button"
+            onClick={onDelete}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700 transition-colors hover:bg-red-100"
+          >
+            <Trash2 className="size-3.5" aria-hidden strokeWidth={1.8} />
+            حذف
+          </button>
         </div>
       </div>
     </div>

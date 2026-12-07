@@ -21,13 +21,13 @@ import { UpdateServiceCostCategoryRequest } from "@/Application/Repos/Attributes
 import { AddAllMaterialsToSubCategoryResponse } from "@/Application/Repos/Attributes/Models/Responses/AddAllMaterialsToSubCategoryResponse";
 import { ChangeAttributeStatusResponse } from "@/Application/Repos/Attributes/Models/Responses/ChangeAttributeStatusResponse";
 import { CreateCategoryResponse } from "@/Application/Repos/Attributes/Models/Responses/CreateCategoryResponse";
-import { HardDeleteAttributeResponse } from "@/Application/Repos/Attributes/Models/Responses/HardDeleteAttributeResponse";
 import { CreateNewPriceForServiceCostCategoryResponse } from "@/Application/Repos/Attributes/Models/Responses/CreateNewPriceForServiceCostCategoryResponse";
 import { CreateProductMainCategoryResponse } from "@/Application/Repos/Attributes/Models/Responses/CreateProductMainCategoryResponse";
 import { CreateProductSizeUnitResponse } from "@/Application/Repos/Attributes/Models/Responses/CreateProductSizeUnitResponse";
 import { CreateProductSubCategoryResponse } from "@/Application/Repos/Attributes/Models/Responses/CreateProductSubCategoryResponse";
 import { CreateProductTypeResponse } from "@/Application/Repos/Attributes/Models/Responses/CreateProductTypeResponse";
 import { CreateProductUnitResponse } from "@/Application/Repos/Attributes/Models/Responses/CreateProductUnitResponse";
+import { HardDeleteAttributeResponse } from "@/Application/Repos/Attributes/Models/Responses/HardDeleteAttributeResponse";
 import { GetCategoriesResponse } from "@/Application/Repos/Attributes/Models/Responses/GetCategoriesResponse";
 import { GetProductBrandsResponse } from "@/Application/Repos/Attributes/Models/Responses/GetProductBrandsResponse";
 import { GetProductColorsResponse } from "@/Application/Repos/Attributes/Models/Responses/GetProductColorsResponse";
@@ -347,7 +347,7 @@ export class AttributesRepository implements IAttributesRepository {
         body: JSON.stringify(request),
       },
     );
-    return this.readPayload(response, "ثبت سایز ناموفق بود.");
+    return this.readPayload(response, "ثبت سایز کالا ناموفق بود.");
   };
 
   UpdateProductSizeUnit = async (
@@ -362,7 +362,7 @@ export class AttributesRepository implements IAttributesRepository {
         body: JSON.stringify(request),
       },
     );
-    return this.readPayload(response, "ویرایش سایز ناموفق بود.");
+    return this.readPayload(response, "ویرایش سایز کالا ناموفق بود.");
   };
 
   ActiveProductSizeUnit = async (

@@ -183,9 +183,9 @@ export function StocksManagementPage() {
               </p>
             ) : (
               stocks.map((stock, index) => {
-                const hasActiveManager = stock.Managers.length > 0;
+                const hasStorekeeper = stock.Keepers.length > 0;
+                const hasManager = stock.Manager != null;
                 const hasPositions = stock.StoragePositions.length > 0;
-                const managerNames = stock.Managers.map((item) => item.Name);
 
                 return (
                   <StocksContainerItem
@@ -196,11 +196,13 @@ export function StocksManagementPage() {
                     storagePositionNames={stock.StoragePositions.map(
                       (item) => item.Name,
                     )}
-                    storekeeperNames={managerNames}
-                    managerNames={managerNames}
+                    storekeeperNames={stock.Keepers.map((item) => item.Name)}
+                    managerNames={
+                      stock.Manager?.Name ? [stock.Manager.Name] : []
+                    }
                     hasPositions={hasPositions}
-                    hasStorekeeper={hasActiveManager}
-                    hasManager={hasActiveManager}
+                    hasStorekeeper={hasStorekeeper}
+                    hasManager={hasManager}
                     onEditPositions={() =>
                       setPositionsTarget({
                         stockId: stock.Id,
@@ -214,13 +216,7 @@ export function StocksManagementPage() {
                         role: "storekeeper",
                       })
                     }
-                    onEditManager={() =>
-                      setManagersTarget({
-                        stockId: stock.Id,
-                        stockName: stock.Name,
-                        role: "manager",
-                      })
-                    }
+                    onEditManager={() => setEditingStock(stock)}
                     onEdit={() => setEditingStock(stock)}
                     onDelete={() => {
                       setDeleteFeedback(null);
@@ -327,7 +323,7 @@ export function StocksManagementPage() {
         isOpen={managersTarget !== null}
         stockId={managersTarget?.stockId ?? null}
         stockName={managersTarget?.stockName ?? ""}
-        role={managersTarget?.role ?? "manager"}
+        role={managersTarget?.role ?? "storekeeper"}
         onClose={() => setManagersTarget(null)}
         onChanged={() => {
           void loadStocks(page, pageSize);

@@ -3,7 +3,7 @@ export interface GetAllStocksStoragePositionItemServiceOutputDTO {
   Name: string;
 }
 
-export interface GetAllStocksManagerItemServiceOutputDTO {
+export interface GetAllStocksPersonItemServiceOutputDTO {
   Id: number;
   Name: string;
 }
@@ -13,8 +13,9 @@ export interface GetAllStocksItemServiceOutputDTO {
   Name: string;
   Address: string;
   ManagerUserId: number | null;
+  Manager: GetAllStocksPersonItemServiceOutputDTO | null;
   StoragePositions: GetAllStocksStoragePositionItemServiceOutputDTO[];
-  Managers: GetAllStocksManagerItemServiceOutputDTO[];
+  Keepers: GetAllStocksPersonItemServiceOutputDTO[];
 }
 
 export interface GetAllStocksServiceOutputDTO {

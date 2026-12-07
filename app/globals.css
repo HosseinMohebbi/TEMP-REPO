@@ -140,6 +140,23 @@ body {
     minmax(0, 0.9fr);
 }
 
+.print-table-row--with-position-stock {
+  grid-template-columns:
+    2.2rem
+    minmax(0, 2.2fr)
+    minmax(0, 0.95fr)
+    minmax(0, 0.7fr)
+    minmax(0, 0.7fr)
+    minmax(0, 0.7fr)
+    minmax(0, 0.5fr)
+    minmax(0, 0.7fr)
+    minmax(0, 0.6fr)
+    minmax(0, 1.1fr)
+    minmax(0, 0.85fr)
+    minmax(0, 0.85fr)
+    minmax(0, 0.7fr);
+}
+
 @media print {
   @page {
     size: A4 landscape;
@@ -177,5 +194,27 @@ body {
       minmax(0, 0.8fr) !important;
     break-inside: avoid;
     page-break-inside: avoid;
+  }
+
+  .print-table-row--with-position-stock {
+    grid-template-columns:
+      1.4rem
+      minmax(0, 2fr)
+      minmax(0, 0.9fr)
+      minmax(0, 0.65fr)
+      minmax(0, 0.65fr)
+      minmax(0, 0.65fr)
+      minmax(0, 0.4fr)
+      minmax(0, 0.65fr)
+      minmax(0, 0.5fr)
+      minmax(0, 1fr)
+      minmax(0, 0.75fr)
+      minmax(0, 0.75fr)
+      minmax(0, 0.6fr) !important;
+  }
+
+  .print-sheet img {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 }
