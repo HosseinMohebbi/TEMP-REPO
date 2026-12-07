@@ -44,14 +44,8 @@ export class GetProductForShopService implements IGetProductForShopService {
         Id: item.id,
         Name: item.name ?? "",
       })),
-      Sizes: (response.sizes ?? []).map((item) => ({
-        Id: item.id,
-        Name: item.name ?? "",
-      })),
-      Colors: (response.colors ?? []).map((item) => ({
-        Id: item.id,
-        Name: item.name ?? "",
-      })),
+      Sizes: [],
+      Colors: [],
       Images: (response.images ?? [])
         .filter((item) => item.fileId && item.fileId > 0)
         .map((item) => ({

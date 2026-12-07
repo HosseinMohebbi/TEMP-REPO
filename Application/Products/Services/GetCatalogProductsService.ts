@@ -59,12 +59,8 @@ export class GetCatalogProductsService {
             : null,
           AudienceGroup: item.audienceGroup ?? null,
           ProductUnit: item.productUnit ?? null,
-          SizeUnits: item.sizeUnits ?? [],
-          Colors: (item.colors ?? []).map((color) => ({
-            Id: color.id,
-            Name: color.name ?? "",
-            MainColor: color.mainColor,
-          })),
+          SizeUnits: [],
+          Colors: [],
           ProductBrand: item.productBrand
             ? {
                 Id: item.productBrand.id,
@@ -84,7 +80,11 @@ export class GetCatalogProductsService {
             item.mainImageFileId && item.mainImageFileId > 0
               ? item.mainImageFileId
               : null,
-          AvailableCount: availableCount,
+          AvailableCount:
+            availableCount ??
+            (item.availableCount != null && Number.isFinite(item.availableCount)
+              ? item.availableCount
+              : null),
         };
       }),
     );

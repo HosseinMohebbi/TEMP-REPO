@@ -6,16 +6,16 @@ interface CreateProductRequestImageItem {
   isMain: boolean;
 }
 
+/** Mirrors Beresan.API.Models.Product.Request.CreateProductRequest */
 export interface CreateProductRequest {
   name: string;
   mainCategoryId: number;
-  subCategoryId: number;
+  subCategoryTypeId: number;
   audienceGroup: ProductAudienceGroup;
   brandId: number;
-  type: string;
   materialId?: number | null;
-  details: string;
-  description: string;
+  details?: string | null;
+  description?: string | null;
   serviceCostCategoryId: number;
   productUnit?: ProductUnit | null;
   imageItems: CreateProductRequestImageItem[];

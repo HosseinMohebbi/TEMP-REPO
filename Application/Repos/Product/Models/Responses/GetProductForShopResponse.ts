@@ -1,3 +1,5 @@
+import { ProductUnit } from "@/Application/Domain/Enums/ProductUnit";
+
 export interface GetProductForShopResponseNamedItem {
   id: number;
   name: string;
@@ -21,16 +23,18 @@ export interface GetProductForShopResponseServiceCostGroupItem {
   price: number;
 }
 
+/** Mirrors Beresan.API.Models.Product.Response.GetProductForShopResponse */
 export interface GetProductForShopResponse {
   name: string;
   description: string;
+  /** Derived from Product.SubCategoryType.Name */
   type: string;
   productCode: string | null;
+  productUnit: ProductUnit | null;
   category: GetProductForShopResponseCategoryItem;
+  /** Derived from Product.SubCategoryType.SubCategory */
   subCategory: GetProductForShopResponseCategoryItem;
   brands: GetProductForShopResponseNamedItem[];
-  sizes: GetProductForShopResponseNamedItem[];
-  colors: GetProductForShopResponseNamedItem[];
   images: GetProductForShopResponseImageItem[];
   serviceCostGroup: GetProductForShopResponseServiceCostGroupItem;
 }

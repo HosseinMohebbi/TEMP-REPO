@@ -51,13 +51,9 @@ export class GetAllProductsService {
             : null,
           AudienceGroup: item.audienceGroup ?? null,
           ProductUnit: item.productUnit ?? null,
-          SizeUnits: item.sizeUnits ?? [],
-          SizeUnit: item.sizeUnits?.[0] ?? null,
-          Colors: (item.colors ?? []).map((color) => ({
-            Id: color.id,
-            Name: color.name ?? "",
-            MainColor: color.mainColor,
-          })),
+          SizeUnits: [],
+          SizeUnit: null,
+          Colors: [],
           ProductBrand: item.productBrand
             ? {
                 Id: item.productBrand.id,
@@ -70,8 +66,14 @@ export class GetAllProductsService {
             item.mainImageFileId && item.mainImageFileId > 0
               ? item.mainImageFileId
               : null,
-          OurPrice: null,
-          RealPrice: null,
+          OurPrice:
+            item.ourPrice != null && Number.isFinite(item.ourPrice)
+              ? item.ourPrice
+              : null,
+          RealPrice:
+            item.realPrice != null && Number.isFinite(item.realPrice)
+              ? item.realPrice
+              : null,
           AvailableCount: null,
         })),
         Page: response.page || 1,
@@ -91,71 +93,54 @@ export class GetAllProductsService {
       pageCount: pageSize,
     });
 
-    const items = await Promise.all(
-      (response.products ?? []).map(async (item) => {
-        let availableCount: number | null = null;
-
-        try {
-          const stock = await this.repo.Product.GetAvailableCount(item.id);
-          availableCount =
-            stock.count != null && Number.isFinite(stock.count)
-              ? stock.count
-              : null;
-        } catch {
-          availableCount = null;
-        }
-
-        return {
-          Id: item.id,
-          ProductName: item.productName ?? "",
-          ProductCode: item.productCode ?? null,
-          MainCategory: item.mainCategory
-            ? {
-                Id: item.mainCategory.id,
-                Name: item.mainCategory.name ?? "",
-                Code: item.mainCategory.code ?? "",
-              }
-            : null,
-          SubCategory: item.subCategory
-            ? {
-                Id: item.subCategory.id,
-                Name: item.subCategory.name ?? "",
-                Code: item.subCategory.code ?? "",
-              }
-            : null,
-          AudienceGroup: item.audienceGroup ?? null,
-          ProductUnit: item.productUnit ?? null,
-          SizeUnits: item.sizeUnits ?? [],
-          SizeUnit: item.sizeUnits?.[0] ?? null,
-          Colors: (item.colors ?? []).map((color) => ({
-            Id: color.id,
-            Name: color.name ?? "",
-            MainColor: color.mainColor,
-          })),
-          ProductBrand: item.productBrand
-            ? {
-                Id: item.productBrand.id,
-                Name: item.productBrand.name ?? "",
-              }
-            : null,
-          Type: item.type ?? "",
-          Status: null,
-          MainImageFileId:
-            item.mainImageFileId && item.mainImageFileId > 0
-              ? item.mainImageFileId
-              : null,
-          OurPrice:
-            item.ourPrice != null && Number.isFinite(item.ourPrice)
-              ? item.ourPrice
-              : null,
-          RealPrice:
-            item.realPrice != null && Number.isFinite(item.realPrice)
-              ? item.realPrice
-              : null,
-          AvailableCount: availableCount,
-        };
-      }),
-    );
+    const items = (response.products ?? []).map((item) => ({
+      Id: item.id,
+      ProductName: item.productName ?? "",
+      ProductCode: item.productCode ?? null,
+      MainCategory: item.mainCategory
+        ? {
+            Id: item.mainCategory.id,
+            Name: item.mainCategory.name ?? "",
+            Code: item.mainCategory.code ?? "",
+          }
+        : null,
+      SubCategory: item.subCategory
+        ? {
+            Id: item.subCategory.id,
+            Name: item.subCategory.name ?? "",
+            Code: item.subCategory.code ?? "",
+          }
+        : null,
+      AudienceGroup: item.audienceGroup ?? null,
+      ProductUnit: item.productUnit ?? null,
+      SizeUnits: [],
+      SizeUnit: null,
+      Colors: [],
+      ProductBrand: item.productBrand
+        ? {
+            Id: item.productBrand.id,
+            Name: item.productBrand.name ?? "",
+          }
+        : null,
+      Type: item.type ?? "",
+      Status: null,
+      MainImageFileId:
+        item.mainImageFileId && item.mainImageFileId > 0
+          ? item.mainImageFileId
+          : null,
+      OurPrice:
+        item.ourPrice != null && Number.isFinite(item.ourPrice)
+          ? item.ourPrice
+          : null,
+      RealPrice:
+        item.realPrice != null && Number.isFinite(item.realPrice)
+          ? item.realPrice
+          : null,
+      AvailableCount:
+        item.availableCount != null && Number.isFinite(item.availableCount)
+          ? item.availableCount
+          : null,
+    }));
 
     return {
       Items: items,

@@ -7,10 +7,13 @@ import {
   type SetStateAction,
 } from "react";
 import { ProductBrandsService } from "@/Application/Attributes/Services/ProductBrandsService";
+import { ProductColorsService } from "@/Application/Attributes/Services/ProductColorsService";
 import { ProductMaterialsService } from "@/Application/Attributes/Services/ProductMaterialsService";
 import { ProductSubCategoriesService } from "@/Application/Attributes/Services/ProductSubCategoriesService";
+import { ProductTypesService } from "@/Application/Attributes/Services/ProductTypesService";
 import { ServiceCostCategoriesService } from "@/Application/Attributes/Services/ServiceCostCategoriesService";
 import { ProductAudienceGroup } from "@/Application/Domain/Enums/ProductAudienceGroup";
+import { ProductSizeUnit } from "@/Application/Domain/Enums/ProductSizeUnit";
 import { ProductUnit } from "@/Application/Domain/Enums/ProductUnit";
 import { ProductMainCategoriesService } from "@/Application/Products/Services/ProductMainCategoriesService";
 import { HttpClient } from "@/Infrastructure/Services/HttpClient";
@@ -19,7 +22,7 @@ import type {
   CreateProductFormDataValue,
 } from "@/Application/Product/DTOs/Input/CreateProductServiceInputDTO";
 import DropDownField from "@/Presentation/Panel/ui/DropDownField";
-import InputField from "@/Presentation/Panel/ui/InputField";
+import MultiSelectDropDown from "@/Presentation/Panel/ui/MultiSelectDropDown";
 import TextAreaField from "@/Presentation/Panel/ui/TextAreaField";
 
 type OptionItem = {
@@ -47,17 +50,39 @@ const productUnitOptions: OptionItem[] = [
   { id: ProductUnit.CARTON, name: "کارتن" },
 ];
 
-const validateName = (value: string | number) =>
-  String(value).trim().length > 0;
+const sizeOptions: OptionItem[] = [
+  { id: ProductSizeUnit.XS, name: "XS" },
+  { id: ProductSizeUnit.S, name: "S" },
+  { id: ProductSizeUnit.M, name: "M" },
+  { id: ProductSizeUnit.L, name: "L" },
+  { id: ProductSizeUnit.XL, name: "XL" },
+  { id: ProductSizeUnit.XXL, name: "XXL" },
+  { id: ProductSizeUnit.XXXL, name: "XXXL" },
+  { id: ProductSizeUnit.Size24, name: "24" },
+  { id: ProductSizeUnit.Size26, name: "26" },
+  { id: ProductSizeUnit.Size28, name: "28" },
+  { id: ProductSizeUnit.Size30, name: "30" },
+  { id: ProductSizeUnit.Size32, name: "32" },
+  { id: ProductSizeUnit.Size34, name: "34" },
+  { id: ProductSizeUnit.Size36, name: "36" },
+  { id: ProductSizeUnit.Size38, name: "38" },
+  { id: ProductSizeUnit.Size40, name: "40" },
+  { id: ProductSizeUnit.Size42, name: "42" },
+  { id: ProductSizeUnit.Size44, name: "44" },
+  { id: ProductSizeUnit.Size46, name: "46" },
+  { id: ProductSizeUnit.Size48, name: "48" },
+  { id: ProductSizeUnit.Size50, name: "50" },
+  { id: ProductSizeUnit.Size52, name: "52" },
+];
 
 const getScalarValue = (
   value: CreateProductFormDataValue | undefined,
 ): string | number => {
-  if (typeof value === "string" || typeof value === "number") {
-    return value;
+  if (value == null || typeof value === "object") {
+    return "";
   }
 
-  return "";
+  return value;
 };
 
 const Form = ({ formData, setFormData }: FormProps) => {
@@ -68,8 +93,11 @@ const Form = ({ formData, setFormData }: FormProps) => {
     [],
   );
   const [subCategoriesFor, setSubCategoriesFor] = useState<string | number>("");
+  const [colorOptions, setColorOptions] = useState<OptionItem[]>([]);
   const [brandOptions, setBrandOptions] = useState<OptionItem[]>([]);
   const [brandsFor, setBrandsFor] = useState<string | number>("");
+  const [typeOptions, setTypeOptions] = useState<OptionItem[]>([]);
+  const [typesFor, setTypesFor] = useState<string | number>("");
   const [materialOptions, setMaterialOptions] = useState<OptionItem[]>([]);
   const [materialsFor, setMaterialsFor] = useState<string | number>("");
   const [serviceCostCategoryOptions, setServiceCostCategoryOptions] = useState<
@@ -89,9 +117,11 @@ const Form = ({ formData, setFormData }: FormProps) => {
         next = {
           ...next,
           SubCategoryId: "",
+          SubCategoryTypeId: "",
           BrandId: "",
           MaterialId: "",
           SubCategoryName: "",
+          SubCategoryTypeName: "",
           BrandName: "",
         };
       }
@@ -104,10 +134,23 @@ const Form = ({ formData, setFormData }: FormProps) => {
 
         next = {
           ...next,
+          SubCategoryTypeId: "",
           BrandId: "",
           MaterialId: "",
           SubCategoryName: subCategoryName,
+          SubCategoryTypeName: "",
           BrandName: "",
+        };
+      }
+
+      if (next.SubCategoryTypeId !== prev.SubCategoryTypeId) {
+        const selectedTypeId = Number(getScalarValue(next.SubCategoryTypeId));
+        const typeName =
+          typeOptions.find((item) => item.id === selectedTypeId)?.name ?? "";
+
+        next = {
+          ...next,
+          SubCategoryTypeName: typeName,
         };
       }
 
@@ -132,8 +175,9 @@ const Form = ({ formData, setFormData }: FormProps) => {
 
     const loadInitialOptions = async () => {
       try {
-        const [categories, serviceCosts] = await Promise.all([
+        const [categories, colors, serviceCosts] = await Promise.all([
           new ProductMainCategoriesService(http).GetAll(true),
+          new ProductColorsService(http).GetAll(true),
           new ServiceCostCategoriesService(http).GetAll(true),
         ]);
 
@@ -144,12 +188,16 @@ const Form = ({ formData, setFormData }: FormProps) => {
         setMainCategoryOptions(
           categories.map((item) => ({ id: item.Id, name: item.Name })),
         );
+        setColorOptions(
+          colors.map((item) => ({ id: item.Id, name: item.Name })),
+        );
         setServiceCostCategoryOptions(
           serviceCosts.map((item) => ({ id: item.Id, name: item.Name })),
         );
       } catch {
         if (!cancelled) {
           setMainCategoryOptions([]);
+          setColorOptions([]);
           setServiceCostCategoryOptions([]);
         }
       }
@@ -206,9 +254,10 @@ const Form = ({ formData, setFormData }: FormProps) => {
 
     const loadSubCategoryOptions = async () => {
       try {
-        const [brands, materials] = await Promise.all([
+        const [brands, materials, types] = await Promise.all([
           new ProductBrandsService(http).GetAll(Number(subCategoryId), true),
           new ProductMaterialsService(http).GetAll(Number(subCategoryId), true),
+          new ProductTypesService(http).GetAll(Number(subCategoryId), true),
         ]);
 
         if (!cancelled) {
@@ -220,6 +269,10 @@ const Form = ({ formData, setFormData }: FormProps) => {
             materials.map((item) => ({ id: item.Id, name: item.Name })),
           );
           setMaterialsFor(subCategoryId);
+          setTypeOptions(
+            types.map((item) => ({ id: item.Id, name: item.Name })),
+          );
+          setTypesFor(subCategoryId);
         }
       } catch {
         if (!cancelled) {
@@ -227,6 +280,8 @@ const Form = ({ formData, setFormData }: FormProps) => {
           setBrandsFor(subCategoryId);
           setMaterialOptions([]);
           setMaterialsFor(subCategoryId);
+          setTypeOptions([]);
+          setTypesFor(subCategoryId);
         }
       }
     };
@@ -242,6 +297,7 @@ const Form = ({ formData, setFormData }: FormProps) => {
     subCategoriesFor === mainCategoryId ? subCategoryOptions : [];
   const visibleBrandOptions =
     brandsFor === subCategoryId ? brandOptions : [];
+  const visibleTypeOptions = typesFor === subCategoryId ? typeOptions : [];
   const visibleMaterialOptions =
     materialsFor === subCategoryId ? materialOptions : [];
 
@@ -285,8 +341,25 @@ const Form = ({ formData, setFormData }: FormProps) => {
           placeholder="انتخاب کنید..."
           options={productUnitOptions}
           state={formData}
-          required
           setter={setFormDataWithCascade}
+        />
+        <MultiSelectDropDown
+          label="سایزها"
+          name="SizeUnits"
+          placeholder="انتخاب کنید..."
+          options={sizeOptions}
+          state={formData}
+          setter={setFormDataWithCascade}
+        />
+        <MultiSelectDropDown
+          label="رنگ / ترکیب رنگ"
+          name="ColorIds"
+          placeholder="انتخاب کنید..."
+          options={colorOptions}
+          state={formData}
+          setter={setFormDataWithCascade}
+          required
+          validationMessage="حداقل یک رنگ را انتخاب کنید"
         />
         <DropDownField
           label="برند"
@@ -299,15 +372,16 @@ const Form = ({ formData, setFormData }: FormProps) => {
           disabled={subCategoryId === ""}
           validationMessage="برند را انتخاب کنید"
         />
-        <InputField
-          label="مدل"
-          name="Type"
-          placeholder="مدل کالا"
+        <DropDownField
+          label="نوع"
+          name="SubCategoryTypeId"
+          placeholder="انتخاب کنید..."
+          options={visibleTypeOptions}
           state={formData}
           setter={setFormDataWithCascade}
           required
-          validationMessage="مدل کالا را وارد کنید"
-          validationFunction={validateName}
+          disabled={subCategoryId === ""}
+          validationMessage="نوع زیردسته را انتخاب کنید"
         />
         <DropDownField
           label="جنس"
@@ -316,7 +390,6 @@ const Form = ({ formData, setFormData }: FormProps) => {
           options={visibleMaterialOptions}
           state={formData}
           setter={setFormDataWithCascade}
-          required
           disabled={subCategoryId === ""}
         />
       </div>
@@ -327,7 +400,6 @@ const Form = ({ formData, setFormData }: FormProps) => {
         placeholder="وزن، ابعاد، جنس جزئی و هر نکته فنی..."
         state={formData}
         setter={setFormDataWithCascade}
-        required
       />
       <TextAreaField
         label="توضیح کامل محصول برای فروشگاه"

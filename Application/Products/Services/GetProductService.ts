@@ -37,14 +37,8 @@ export class GetProductService {
             }
           : null,
       })),
-      Sizes: (response.sizes ?? []).map((item) => ({
-        Id: item.id,
-        Name: item.name ?? "",
-      })),
-      Colors: (response.colors ?? []).map((item) => ({
-        Id: item.id,
-        Name: item.name ?? "",
-      })),
+      Sizes: [],
+      Colors: [],
       Material: response.material
         ? {
             Id: response.material.id,

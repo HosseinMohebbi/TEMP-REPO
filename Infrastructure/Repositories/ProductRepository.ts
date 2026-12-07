@@ -33,7 +33,22 @@ export class ProductRepository implements IProductRepository {
     const response = await this._http.Fetch(backendUrl("/api/Product/create"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(request),
+      body: JSON.stringify({
+        name: request.name,
+        mainCategoryId: request.mainCategoryId,
+        subCategoryTypeId: request.subCategoryTypeId,
+        audienceGroup: request.audienceGroup,
+        brandId: request.brandId,
+        materialId: request.materialId ?? null,
+        details: request.details ?? null,
+        description: request.description ?? null,
+        serviceCostCategoryId: request.serviceCostCategoryId,
+        productUnit: request.productUnit ?? null,
+        imageItems: (request.imageItems ?? []).map((item) => ({
+          id: item.id,
+          isMain: item.isMain,
+        })),
+      }),
     });
     const payload: ApiResponse<CreateProductResponse> = await response.json();
 
@@ -53,7 +68,22 @@ export class ProductRepository implements IProductRepository {
       {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(request),
+        body: JSON.stringify({
+          name: request.name,
+          mainCategoryId: request.mainCategoryId,
+          subCategoryTypeId: request.subCategoryTypeId,
+          audienceGroup: request.audienceGroup,
+          brandId: request.brandId,
+          materialId: request.materialId ?? null,
+          details: request.details ?? null,
+          description: request.description ?? null,
+          serviceCostCategoryId: request.serviceCostCategoryId,
+          productUnit: request.productUnit ?? null,
+          imageItems: (request.imageItems ?? []).map((item) => ({
+            id: item.id,
+            isMain: item.isMain,
+          })),
+        }),
       },
     );
 

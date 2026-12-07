@@ -24,10 +24,16 @@ export type CartContextPayload = {
 
 export type CartContextValue = {
   cart: CartContextPayload;
-  addToCart: (payload: AddToCartPayload) => void;
-  removeFromCart: (item: CreateOrderCartItem) => void;
-  increaseItemCount: (item: CreateOrderCartItem, count: number) => void;
-  decreaseItemCount: (item: CreateOrderCartItem, count: number) => void;
+  addToCart: (payload: AddToCartPayload) => Promise<void>;
+  removeFromCart: (item: CreateOrderCartItem) => Promise<void>;
+  increaseItemCount: (
+    item: CreateOrderCartItem,
+    count: number,
+  ) => Promise<void>;
+  decreaseItemCount: (
+    item: CreateOrderCartItem,
+    count: number,
+  ) => Promise<void>;
   clearCart: () => void;
   getCart: () => CartContextPayload;
 };

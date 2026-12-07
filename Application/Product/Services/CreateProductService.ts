@@ -59,19 +59,7 @@ const mapFormDataToRequest = (
   }
 
   const details = getScalar(formData, "Details");
-  if (!details) {
-    throw new Error("مشخصات فنی الزامی است.");
-  }
-
   const description = getScalar(formData, "Description");
-  if (!description) {
-    throw new Error("توضیحات محصول الزامی است.");
-  }
-
-  const type = getScalar(formData, "Type");
-  if (!type) {
-    throw new Error("مدل کالا الزامی است.");
-  }
 
   const imagesValue = formData.images;
   const images =
@@ -104,17 +92,20 @@ const mapFormDataToRequest = (
       "MainCategoryId",
       "دسته اصلی",
     ),
-    subCategoryId: getRequiredNumber(formData, "SubCategoryId", "زیرگروه"),
+    subCategoryTypeId: getRequiredNumber(
+      formData,
+      "SubCategoryTypeId",
+      "نوع زیردسته",
+    ),
     audienceGroup: getRequiredNumber(
       formData,
       "AudienceGroup",
       "گروه استفاده‌کننده",
     ) as ProductAudienceGroup,
     brandId: getRequiredNumber(formData, "BrandId", "برند"),
-    type,
     materialId,
-    details,
-    description,
+    details: details || null,
+    description: description || null,
     serviceCostCategoryId: getRequiredNumber(
       formData,
       "ServiceCostCategoryId",

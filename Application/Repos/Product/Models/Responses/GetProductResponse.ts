@@ -1,3 +1,5 @@
+import { ProductUnit } from "@/Application/Domain/Enums/ProductUnit";
+
 export interface GetProductResponseCategorySubItem {
   id: number;
   name: string;
@@ -8,6 +10,7 @@ export interface GetProductResponseCategoryItem {
   id: number;
   name: string;
   code: string;
+  /** Derived from Product.SubCategoryType.SubCategory */
   subCategory: GetProductResponseCategorySubItem | null;
 }
 
@@ -34,16 +37,18 @@ export interface GetProductResponseImageItem {
   isMain: boolean;
 }
 
+/** Mirrors Beresan.API.Models.Product.Response.GetProductResponse */
 export interface GetProductResponse {
   productName: string;
   productCode: string | null;
-  productDescription: string;
-  barcodeFileId: number | null;
+  productUnit: ProductUnit | null;
+  productDescription: string | null;
+  barcodeFileId: number;
+  ourPrice: number | null;
+  realPrice: number | null;
   categories: GetProductResponseCategoryItem[];
-  sizes: GetProductResponseNamedItem[];
-  colors: GetProductResponseNamedItem[];
   material: GetProductResponseNamedItem | null;
-  serviceCostCategory?: GetProductResponseServiceCostCategoryItem | null;
+  serviceCostCategory: GetProductResponseServiceCostCategoryItem;
   peopleGroups: GetProductResponsePeopleGroupItem[];
   images: GetProductResponseImageItem[];
 }

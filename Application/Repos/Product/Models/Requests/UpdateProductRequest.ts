@@ -6,13 +6,13 @@ export interface UpdateProductRequestImageItem {
   isMain: boolean;
 }
 
+/** Mirrors Beresan.API.Models.Product.Request.UpdateProductRequest */
 export interface UpdateProductRequest {
   name: string;
   mainCategoryId: number;
-  subCategoryId: number;
+  subCategoryTypeId: number;
   audienceGroup: ProductAudienceGroup;
   brandId: number;
-  type: string;
   materialId?: number | null;
   details?: string | null;
   description?: string | null;
