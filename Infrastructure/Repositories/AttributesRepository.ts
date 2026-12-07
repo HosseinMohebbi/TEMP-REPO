@@ -78,6 +78,16 @@ export class AttributesRepository implements IAttributesRepository {
     return this.readPayload(response, fallbackMessage);
   }
 
+  private async deleteAttribute(
+    path: string,
+    fallbackMessage: string,
+  ): Promise<HardDeleteAttributeResponse> {
+    const response = await this._http.Fetch(`${backendUrl(path)}`, {
+      method: "DELETE",
+    });
+    return this.readPayload(response, fallbackMessage);
+  }
+
   GetCategories = async (
     isActive?: boolean,
   ): Promise<GetCategoriesResponse[]> => {
@@ -117,6 +127,15 @@ export class AttributesRepository implements IAttributesRepository {
     return this.putStatus(
       `/api/Attributes/deactivecategory/${id}`,
       "غیرفعال‌سازی دسته‌بندی ناموفق بود.",
+    );
+  };
+
+  DeleteCategory = async (
+    id: number,
+  ): Promise<HardDeleteAttributeResponse> => {
+    return this.deleteAttribute(
+      `/api/Attributes/deletecategory/${id}`,
+      "حذف دسته‌بندی ناموفق بود.",
     );
   };
 
@@ -166,6 +185,15 @@ export class AttributesRepository implements IAttributesRepository {
     );
   };
 
+  DeleteProductMainCategory = async (
+    id: number,
+  ): Promise<HardDeleteAttributeResponse> => {
+    return this.deleteAttribute(
+      `/api/Attributes/deleteproductmaincategory/${id}`,
+      "حذف دسته اصلی کالا ناموفق بود.",
+    );
+  };
+
   GetProductUnits = async (
     isActive?: boolean,
   ): Promise<GetProductUnitsResponse[]> => {
@@ -207,6 +235,15 @@ export class AttributesRepository implements IAttributesRepository {
     return this.putStatus(
       `/api/Attributes/deactiveproductunit/${id}`,
       "غیرفعال‌سازی واحد کالا ناموفق بود.",
+    );
+  };
+
+  DeleteProductUnit = async (
+    id: number,
+  ): Promise<HardDeleteAttributeResponse> => {
+    return this.deleteAttribute(
+      `/api/Attributes/deleteproductunit/${id}`,
+      "حذف واحد کالا ناموفق بود.",
     );
   };
 
@@ -275,6 +312,15 @@ export class AttributesRepository implements IAttributesRepository {
     );
   };
 
+  DeleteProductColor = async (
+    id: number,
+  ): Promise<HardDeleteAttributeResponse> => {
+    return this.deleteAttribute(
+      `/api/Attributes/deleteproductcolor/${id}`,
+      "حذف رنگ ناموفق بود.",
+    );
+  };
+
   GetProductSizeUnits = async (
     isActive?: boolean,
   ): Promise<GetProductSizeUnitsResponse[]> => {
@@ -333,6 +379,15 @@ export class AttributesRepository implements IAttributesRepository {
     return this.putStatus(
       `/api/Attributes/deactiveproductsizeunit/${id}`,
       "غیرفعال‌سازی سایز ناموفق بود.",
+    );
+  };
+
+  DeleteProductSizeUnit = async (
+    id: number,
+  ): Promise<HardDeleteAttributeResponse> => {
+    return this.deleteAttribute(
+      `/api/Attributes/deleteproductsizeunit/${id}`,
+      "حذف سایز ناموفق بود.",
     );
   };
 
@@ -405,6 +460,15 @@ export class AttributesRepository implements IAttributesRepository {
     return this.putStatus(
       `/api/Attributes/deactiveproductsubcategory/${id}`,
       "غیرفعال‌سازی زیردسته ناموفق بود.",
+    );
+  };
+
+  DeleteProductSubCategory = async (
+    id: number,
+  ): Promise<HardDeleteAttributeResponse> => {
+    return this.deleteAttribute(
+      `/api/Attributes/deleteproductsubcategory/${id}`,
+      "حذف زیردسته ناموفق بود.",
     );
   };
 
@@ -567,6 +631,15 @@ export class AttributesRepository implements IAttributesRepository {
     );
   };
 
+  DeleteProductBrand = async (
+    id: number,
+  ): Promise<HardDeleteAttributeResponse> => {
+    return this.deleteAttribute(
+      `/api/Attributes/deleteproductbrand/${id}`,
+      "حذف برند ناموفق بود.",
+    );
+  };
+
   GetProductMaterials = async (
     subCategoryId: number,
     isActive?: boolean,
@@ -644,6 +717,15 @@ export class AttributesRepository implements IAttributesRepository {
     return this.putStatus(
       `/api/Attributes/deactiveproductmaterial/${id}`,
       "غیرفعال‌سازی جنس ناموفق بود.",
+    );
+  };
+
+  DeleteProductMaterial = async (
+    id: number,
+  ): Promise<HardDeleteAttributeResponse> => {
+    return this.deleteAttribute(
+      `/api/Attributes/deleteproductmaterial/${id}`,
+      "حذف جنس ناموفق بود.",
     );
   };
 
@@ -741,6 +823,15 @@ export class AttributesRepository implements IAttributesRepository {
     );
   };
 
+  DeleteServiceCostCategory = async (
+    id: number,
+  ): Promise<HardDeleteAttributeResponse> => {
+    return this.deleteAttribute(
+      `/api/Attributes/deleteservicecostcategory/${id}`,
+      "حذف تعرفه خدمات ناموفق بود.",
+    );
+  };
+
   ActiveServiceCostCategoryCost = async (
     id: number,
   ): Promise<ChangeAttributeStatusResponse> => {
@@ -756,6 +847,15 @@ export class AttributesRepository implements IAttributesRepository {
     return this.putStatus(
       `/api/Attributes/deactiveservicecostcategorycost/${id}`,
       "غیرفعال‌سازی قیمت تعرفه خدمات ناموفق بود.",
+    );
+  };
+
+  DeleteServiceCostCategoryCost = async (
+    id: number,
+  ): Promise<HardDeleteAttributeResponse> => {
+    return this.deleteAttribute(
+      `/api/Attributes/deleteservicecostcategorycost/${id}`,
+      "حذف قیمت تعرفه خدمات ناموفق بود.",
     );
   };
 }

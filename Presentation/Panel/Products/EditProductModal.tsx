@@ -8,7 +8,13 @@ import {
   type SetStateAction,
 } from "react";
 import { X } from "lucide-react";
-import type { CreateProductFormData } from "@/Application/Product/DTOs/Input/CreateProductServiceInputDTO";
+import { ProductAudienceGroup } from "@/Application/Domain/Enums/ProductAudienceGroup";
+import { ProductUnit } from "@/Application/Domain/Enums/ProductUnit";
+import type {
+  CreateProductFormData,
+  CreateProductFormDataValue,
+} from "@/Application/Product/DTOs/Input/CreateProductServiceInputDTO";
+import type { UpdateProductServiceInputDTO } from "@/Application/Product/DTOs/Input/UpdateProductServiceInputDTO";
 import { UpdateProductService } from "@/Application/Product/Services/UpdateProductService";
 import { GetAllProductsService } from "@/Application/Products/Services/GetAllProductsService";
 import { GetProductService } from "@/Application/Products/Services/GetProductService";
@@ -47,6 +53,81 @@ const EMPTY_FORM: CreateProductFormData = {
 };
 
 const IMAGE_SLOTS = ["image1", "image2", "image3", "image4"] as const;
+
+function readScalar(value: CreateProductFormDataValue | undefined): string {
+  if (value == null || typeof value === "boolean" || typeof value === "object") {
+    return "";
+  }
+
+  return String(value).trim();
+}
+
+function readRequiredNumber(
+  value: CreateProductFormDataValue | undefined,
+): number {
+  const raw = readScalar(value);
+  const parsed = Number(raw);
+  return raw && Number.isFinite(parsed) ? parsed : Number.NaN;
+}
+
+function readOptionalNumber(
+  value: CreateProductFormDataValue | undefined,
+): number | null {
+  const raw = readScalar(value);
+  if (!raw) {
+    return null;
+  }
+
+  const parsed = Number(raw);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+function mapFormToUpdateInput(
+  productId: number,
+  formData: CreateProductFormData,
+): UpdateProductServiceInputDTO {
+  const imagesValue = formData.images;
+  const images =
+    imagesValue != null &&
+    typeof imagesValue === "object" &&
+    !Array.isArray(imagesValue)
+      ? imagesValue
+      : {};
+
+  const imageItems: UpdateProductServiceInputDTO["ImageItems"] = [];
+  for (const slot of IMAGE_SLOTS) {
+    const id = Number(images[slot]);
+    if (!Number.isFinite(id) || id <= 0) {
+      continue;
+    }
+    imageItems.push({ Id: id, IsMain: imageItems.length === 0 });
+  }
+
+  const nameValue = formData.ProductName;
+  const details = readScalar(formData.Details);
+  const description = readScalar(formData.Description);
+  const productUnit = readOptionalNumber(formData.ProductUnit);
+
+  return {
+    Id: productId,
+    Name:
+      typeof nameValue === "string" || typeof nameValue === "number"
+        ? String(nameValue)
+        : "",
+    MainCategoryId: readRequiredNumber(formData.MainCategoryId),
+    SubCategoryTypeId: readRequiredNumber(formData.SubCategoryTypeId),
+    AudienceGroup: readRequiredNumber(
+      formData.AudienceGroup,
+    ) as ProductAudienceGroup,
+    BrandId: readRequiredNumber(formData.BrandId),
+    MaterialId: readOptionalNumber(formData.MaterialId),
+    Details: details || null,
+    Description: description || null,
+    ServiceCostCategoryId: readRequiredNumber(formData.ServiceCostCategoryId),
+    ProductUnit: productUnit as ProductUnit | null,
+    ImageItems: imageItems,
+  };
+}
 
 function buildImagesFormValue(
   images: Array<{ FileId: number; IsMain: boolean }>,
@@ -195,10 +276,9 @@ export function EditProductModal({
     setFeedback(null);
     setIsSuccess(false);
 
-    const result = await new UpdateProductService(new HttpClient()).Update({
-      Id: productId,
-      FormData: formData,
-    });
+    const result = await new UpdateProductService(new HttpClient()).Update(
+      mapFormToUpdateInput(productId, formData),
+    );
 
     setIsSubmitting(false);
 

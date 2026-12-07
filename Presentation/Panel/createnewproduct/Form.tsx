@@ -78,7 +78,11 @@ const sizeOptions: OptionItem[] = [
 const getScalarValue = (
   value: CreateProductFormDataValue | undefined,
 ): string | number => {
-  if (value == null || typeof value === "object") {
+  if (
+    value == null ||
+    typeof value === "boolean" ||
+    typeof value === "object"
+  ) {
     return "";
   }
 
