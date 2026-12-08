@@ -1,8 +1,7 @@
 "use client";
 
-import type { CreateOrderOutputDTO } from "@/Application/Orders/DTOs/Outputs/CreateOrderOutputDTO";
+import { Check } from "lucide-react";
 import BackToShopButton from "@/Presentation/Panel/Cart/BackToShopButton";
-import CreateOrderButton from "@/Presentation/Panel/Cart/CreateOrderButton";
 import FinancialDetails from "@/Presentation/Panel/Cart/FinancialDetails";
 
 export type FinancialSectionProps = {
@@ -12,7 +11,7 @@ export type FinancialSectionProps = {
   serviceTotal: number;
   payableTotal: number;
   confirmDisabled?: boolean;
-  onOrderSuccess?: (result: CreateOrderOutputDTO) => void;
+  onConfirm?: () => void;
   className?: string;
 };
 
@@ -23,7 +22,7 @@ const FinancialSection = ({
   serviceTotal,
   payableTotal,
   confirmDisabled = false,
-  onOrderSuccess,
+  onConfirm,
   className = "",
 }: FinancialSectionProps) => {
   return (
@@ -37,10 +36,15 @@ const FinancialSection = ({
       />
 
       <div className="flex flex-col gap-2">
-        <CreateOrderButton
+        <button
+          type="button"
           disabled={confirmDisabled}
-          onSuccess={onOrderSuccess}
-        />
+          onClick={onConfirm}
+          className="inline-flex h-12 w-full items-center justify-center gap-2 whitespace-nowrap rounded-2xl bg-brand px-4 text-sm font-bold text-white transition-colors hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          <Check className="size-4 shrink-0" strokeWidth={2.2} aria-hidden />
+          <span>نهایی کردن سفارش</span>
+        </button>
         <BackToShopButton />
       </div>
     </aside>

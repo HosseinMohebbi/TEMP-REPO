@@ -11,6 +11,7 @@ export type CreateOrderButtonProps = {
   label?: string;
   disabled?: boolean;
   className?: string;
+  onBeforeSubmit?: () => boolean;
   onSuccess?: (result: CreateOrderOutputDTO) => void;
 };
 
@@ -18,6 +19,7 @@ const CreateOrderButton = ({
   label = "نهایی کردن سفارش",
   disabled = false,
   className = "",
+  onBeforeSubmit,
   onSuccess,
 }: CreateOrderButtonProps) => {
   const { cart, clearCart } = useCart();
@@ -33,6 +35,10 @@ const CreateOrderButton = ({
         disabled={!canSubmit}
         onClick={() => {
           if (!canSubmit) {
+            return;
+          }
+
+          if (onBeforeSubmit && !onBeforeSubmit()) {
             return;
           }
 
