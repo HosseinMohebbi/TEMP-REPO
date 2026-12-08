@@ -79,8 +79,19 @@ export class ProductTypesService {
 
   Delete = async (id: number): Promise<AttributeMutationServiceOutputDTO> => {
     try {
-      await this.repo.Attributes.DeleteProductType(id);
-      return { Success: true, Message: "نوع محصول با موفقیت حذف شد." };
+      const response = await this.repo.Attributes.DeleteProductType(id);
+
+      if (response?.status === false) {
+        return {
+          Success: false,
+          Message: response.message?.trim() || "حذف نوع محصول ناموفق بود.",
+        };
+      }
+
+      return {
+        Success: true,
+        Message: response.message?.trim() || "نوع محصول با موفقیت حذف شد.",
+      };
     } catch (error) {
       return {
         Success: false,
