@@ -44,6 +44,7 @@ import { GetProductSizesAndColorsStoragePositionResponse } from "@/Application/R
 import { GetStockInboundHistoryResponse } from "@/Application/Repos/Stock/Models/Responses/GetStockInboundHistoryResponse";
 import { ApproveStockOutboundResponse } from "@/Application/Repos/Stock/Models/Responses/ApproveStockOutboundResponse";
 import { GetOutboundReceiptResponse } from "@/Application/Repos/Stock/Models/Responses/GetOutboundReceiptResponse";
+import { GetStockOutboundStatusResponse } from "@/Application/Repos/Stock/Models/Responses/GetStockOutboundStatusResponse";
 import { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
 import { getApiErrorMessage } from "@/Application/utils/getApiErrorMessage";
 import { backendUrl } from "@/Infrastructure/Config/backendUrl";
@@ -739,6 +740,24 @@ export class StockRepository implements IStockRepository {
     }
 
     return payload.data;
+  };
+
+  GetStockOutboundStatuses = async (): Promise<
+    GetStockOutboundStatusResponse[]
+  > => {
+    const response = await this._http.Fetch(
+      backendUrl("/api/Stock/getstockoutboundstatuses"),
+    );
+    const payload: ApiResponse<GetStockOutboundStatusResponse[]> =
+      await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        payload.errors?.[0] ?? "دریافت وضعیت‌های خروج انبار ناموفق بود.",
+      );
+    }
+
+    return payload.data ?? [];
   };
 }
 

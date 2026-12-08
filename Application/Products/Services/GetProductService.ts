@@ -20,10 +20,19 @@ export class GetProductService {
     return {
       ProductName: response.productName ?? "",
       ProductCode: response.productCode ?? null,
+      ProductUnit: response.productUnit ?? null,
       ProductDescription: response.productDescription ?? "",
       BarcodeFileId:
         response.barcodeFileId && response.barcodeFileId > 0
           ? response.barcodeFileId
+          : null,
+      OurPrice:
+        response.ourPrice != null && Number.isFinite(response.ourPrice)
+          ? response.ourPrice
+          : null,
+      RealPrice:
+        response.realPrice != null && Number.isFinite(response.realPrice)
+          ? response.realPrice
           : null,
       Categories: (response.categories ?? []).map((category) => ({
         Id: category.id,
@@ -36,9 +45,13 @@ export class GetProductService {
               Code: category.subCategory.code ?? "",
             }
           : null,
+        SubCategoryType: category.subCategoryType
+          ? {
+              Id: category.subCategoryType.id,
+              Name: category.subCategoryType.name ?? "",
+            }
+          : null,
       })),
-      Sizes: [],
-      Colors: [],
       Material: response.material
         ? {
             Id: response.material.id,

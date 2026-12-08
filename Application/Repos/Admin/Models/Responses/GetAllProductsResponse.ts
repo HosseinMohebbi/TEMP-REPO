@@ -14,6 +14,11 @@ interface GetAllProductsResponseSubCategoryItem {
   code: string;
 }
 
+interface GetAllProductsResponseSubCategoryTypeItem {
+  id: number;
+  name: string;
+}
+
 interface GetAllProductsResponseProductBrandItem {
   id: number;
   name: string;
@@ -32,6 +37,7 @@ interface GetAllProductsResponseProductItem {
   mainCategory: GetAllProductsResponseMainCategoryItem;
   /** Derived from Product.SubCategoryType.SubCategory */
   subCategory: GetAllProductsResponseSubCategoryItem;
+  subCategoryType: GetAllProductsResponseSubCategoryTypeItem;
   audienceGroup: ProductAudienceGroup;
   productUnit: ProductUnit | null;
   productBrand: GetAllProductsResponseProductBrandItem;

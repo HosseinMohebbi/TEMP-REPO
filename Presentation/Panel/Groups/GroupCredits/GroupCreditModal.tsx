@@ -1,23 +1,26 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Plus, X } from "lucide-react";
-import type { GetGroupCreditsItemServiceOutputDTO } from "@/Application/GroupCredits/DTOs/Output/GetGroupCreditsServiceOutputDTO";
-import { AllocateGroupCreditService } from "@/Application/GroupCredits/Services/AllocateGroupCreditService";
-import { ChangeGroupCreditStatusService } from "@/Application/GroupCredits/Services/ChangeGroupCreditStatusService";
-import { GetGroupCreditsService } from "@/Application/GroupCredits/Services/GetGroupCreditsService";
+import { X } from "lucide-react";
+import { GetPeopleGroupService } from "@/Application/PeopleGroups/Services/GetPeopleGroupService";
 import { toPersianDigits } from "@/Application/utils/toPersianDigits";
 import { HttpClient } from "@/Infrastructure/Services/HttpClient";
-import {
-  GroupCreditAllocateForm,
-  type GroupCreditAllocateFormValues,
-} from "./GroupCreditAllocateForm";
-import { GroupCreditList } from "./GroupCreditList";
+import type { WalletProviderOption } from "../Wallet/DepositContainer";
+import WalletAllowedProductsButton from "../Wallet/WalletAllowedProductsButton";
+import WalletAllowedProductsModal from "../Wallet/WalletAllowedProductsModal";
+import WalletContainer from "../Wallet/WalletContainer";
+import WalletHistoryTabs from "../Wallet/WalletHistoryTabs";
+
+export type GroupCreditModalProvider = {
+  Id: number;
+  Name: string;
+};
 
 type GroupCreditModalProps = {
   isOpen: boolean;
   groupId: number | null;
   groupName: string;
+  providers?: GroupCreditModalProvider[];
   onClose: () => void;
 };
 
@@ -25,20 +28,20 @@ export function GroupCreditModal({
   isOpen,
   groupId,
   groupName,
+  providers = [],
   onClose,
 }: GroupCreditModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
-  const [credits, setCredits] = useState<GetGroupCreditsItemServiceOutputDTO[]>(
+  const [historyRefreshKey, setHistoryRefreshKey] = useState(0);
+  const [walletProviders, setWalletProviders] = useState<WalletProviderOption[]>(
     [],
   );
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [statusMessage, setStatusMessage] = useState<string | null>(null);
-  const [isAllocateOpen, setIsAllocateOpen] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [allocateFeedback, setAllocateFeedback] = useState<string | null>(null);
-  const [togglingCreditId, setTogglingCreditId] = useState<number | null>(null);
-  const [allocateFormKey, setAllocateFormKey] = useState(0);
+  const [isLoadingProviders, setIsLoadingProviders] = useState(false);
+  const [providersError, setProvidersError] = useState<string | null>(null);
+  const [isAllowedProductsOpen, setIsAllowedProductsOpen] = useState(false);
+  const [allowedProductsMessage, setAllowedProductsMessage] = useState<
+    string | null
+  >(null);
 
   useEffect(() => {
     if (!isOpen) {
@@ -63,105 +66,78 @@ export function GroupCreditModal({
     };
   }, [isOpen, onClose]);
 
-  const loadCredits = async (targetGroupId: number) => {
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      const result = await new GetGroupCreditsService(
-        new HttpClient(),
-      ).GetByGroupId({
-        PeopleGroupId: targetGroupId,
-      });
-
-      setCredits(result.Items);
-    } catch (loadError) {
-      setError(
-        loadError instanceof Error
-          ? loadError.message
-          : "بارگذاری اعتبارهای گروه ناموفق بود.",
-      );
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   useEffect(() => {
     if (!isOpen || groupId == null) {
-      setCredits([]);
-      setError(null);
-      setStatusMessage(null);
-      setIsAllocateOpen(false);
-      setAllocateFeedback(null);
-      setIsSubmitting(false);
-      setTogglingCreditId(null);
+      setHistoryRefreshKey(0);
+      setWalletProviders([]);
+      setProvidersError(null);
+      setIsLoadingProviders(false);
+      setIsAllowedProductsOpen(false);
+      setAllowedProductsMessage(null);
       return;
     }
 
-    setStatusMessage(null);
-    void loadCredits(groupId);
-  }, [isOpen, groupId]);
+    let cancelled = false;
+
+    const loadProviders = async () => {
+      setIsLoadingProviders(true);
+      setProvidersError(null);
+
+      const fallback = providers.map((provider) => ({
+        id: provider.Id,
+        name: provider.Name,
+      }));
+
+      if (fallback.length > 0) {
+        setWalletProviders(fallback);
+      }
+
+      try {
+        const group = await new GetPeopleGroupService(
+          new HttpClient(),
+        ).GetById(groupId);
+
+        if (cancelled) {
+          return;
+        }
+
+        const nextProviders = (group.Providers ?? []).map((provider) => ({
+          id: provider.Id,
+          name: provider.Name,
+        }));
+
+        setWalletProviders(
+          nextProviders.length > 0 ? nextProviders : fallback,
+        );
+      } catch (error) {
+        if (!cancelled) {
+          if (fallback.length === 0) {
+            setProvidersError(
+              error instanceof Error
+                ? error.message
+                : "دریافت تأمین‌کنندگان گروه ناموفق بود.",
+            );
+          }
+        }
+      } finally {
+        if (!cancelled) {
+          setIsLoadingProviders(false);
+        }
+      }
+    };
+
+    void loadProviders();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, groupId, providers]);
 
   if (!isOpen || groupId == null) {
     return null;
   }
 
   const title = `مشاهده و تخصیص اعتبار — ${toPersianDigits(groupName || "گروه")}`;
-
-  const handleAllocate = async (values: GroupCreditAllocateFormValues) => {
-    setIsSubmitting(true);
-    setAllocateFeedback(null);
-    setStatusMessage(null);
-
-    const result = await new AllocateGroupCreditService(
-      new HttpClient(),
-    ).Allocate({
-      PeopleGroupId: groupId,
-      Amount: values.Amount,
-      StartsAt: values.StartsAt,
-      EndsAt: values.EndsAt,
-    });
-
-    setIsSubmitting(false);
-
-    if (!result.Success) {
-      setAllocateFeedback(result.Message);
-      return;
-    }
-
-    setStatusMessage(result.Message);
-    setIsAllocateOpen(false);
-    setAllocateFeedback(null);
-    setAllocateFormKey((current) => current + 1);
-    await loadCredits(groupId);
-  };
-
-  const handleToggleStatus = async (
-    credit: GetGroupCreditsItemServiceOutputDTO,
-  ) => {
-    setTogglingCreditId(credit.Id);
-    setStatusMessage(null);
-
-    const service = new ChangeGroupCreditStatusService(new HttpClient());
-    const result = credit.IsActive
-      ? await service.Deactivate(credit.Id)
-      : await service.Activate(credit.Id);
-
-    setTogglingCreditId(null);
-    setStatusMessage(result.Message);
-
-    if (!result.Success) {
-      return;
-    }
-
-    setCredits((current) =>
-      current.map((item) =>
-        item.Id === credit.Id
-          ? { ...item, IsActive: !credit.IsActive }
-          : item,
-      ),
-    );
-  };
 
   return (
     <div className="fixed inset-0 z-[110] flex items-stretch justify-center overflow-hidden sm:items-center sm:p-4">
@@ -178,7 +154,7 @@ export function GroupCreditModal({
         aria-modal="true"
         aria-label={title}
         tabIndex={-1}
-        className="relative z-10 flex h-[100dvh] w-full max-w-full flex-col overflow-hidden bg-white shadow-xl outline-none sm:h-auto sm:max-h-[90vh] sm:max-w-3xl sm:rounded-2xl"
+        className="relative z-10 flex h-[100dvh] w-full max-w-full flex-col overflow-hidden bg-white shadow-xl outline-none sm:h-auto sm:max-h-[90vh] sm:max-w-4xl sm:rounded-2xl"
       >
         <div className="flex items-start justify-between gap-3 border-b border-border px-4 py-4 sm:px-6">
           <h2 className="text-base font-bold text-foreground sm:text-lg">
@@ -194,60 +170,59 @@ export function GroupCreditModal({
           </button>
         </div>
 
-        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 sm:py-5">
-          {!isAllocateOpen ? (
-            <button
-              type="button"
-              onClick={() => {
-                setIsAllocateOpen(true);
-                setAllocateFeedback(null);
-              }}
-              className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-brand-dark"
-            >
-              <Plus className="size-4" aria-hidden strokeWidth={2} />
-              تخصیص اعتبار
-            </button>
-          ) : (
-            <GroupCreditAllocateForm
-              key={allocateFormKey}
-              isSubmitting={isSubmitting}
-              feedback={allocateFeedback}
-              onCancel={() => {
-                setIsAllocateOpen(false);
-                setAllocateFeedback(null);
-                setAllocateFormKey((current) => current + 1);
-              }}
-              onSubmit={handleAllocate}
-            />
-          )}
-
-          {statusMessage ? (
-            <p className="rounded-xl bg-brand-soft px-3 py-2 text-sm text-brand">
-              {statusMessage}
+        <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 sm:py-5">
+          {isLoadingProviders && walletProviders.length === 0 ? (
+            <p className="py-6 text-center text-sm text-muted">
+              در حال آماده‌سازی کیف‌پول...
             </p>
           ) : null}
 
-          {error ? (
+          {providersError ? (
             <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">
-              {error}
+              {providersError}
             </p>
           ) : null}
 
-          {isLoading ? (
-            <p className="py-10 text-center text-sm text-muted">
-              در حال بارگذاری اعتبارها...
-            </p>
-          ) : (
-            <GroupCreditList
-              credits={credits}
-              togglingCreditId={togglingCreditId}
-              onToggleStatus={(credit) => {
-                void handleToggleStatus(credit);
+          <WalletContainer
+            peopleGroupId={groupId}
+            providers={walletProviders}
+            onDepositSuccess={() => {
+              setHistoryRefreshKey((current) => current + 1);
+            }}
+          />
+
+          <div className="flex flex-wrap gap-2">
+            <WalletAllowedProductsButton
+              disabled={walletProviders.length === 0}
+              onClick={() => {
+                setAllowedProductsMessage(null);
+                setIsAllowedProductsOpen(true);
               }}
             />
-          )}
+          </div>
+
+          {allowedProductsMessage ? (
+            <p className="rounded-xl bg-brand-soft px-3 py-2 text-sm text-brand">
+              {allowedProductsMessage}
+            </p>
+          ) : null}
+
+          <WalletHistoryTabs
+            peopleGroupId={groupId}
+            refreshKey={historyRefreshKey}
+          />
         </div>
       </div>
+
+      <WalletAllowedProductsModal
+        isOpen={isAllowedProductsOpen}
+        peopleGroupId={groupId}
+        providers={walletProviders}
+        onClose={() => setIsAllowedProductsOpen(false)}
+        onSuccess={(message) => {
+          setAllowedProductsMessage(message);
+        }}
+      />
     </div>
   );
 }

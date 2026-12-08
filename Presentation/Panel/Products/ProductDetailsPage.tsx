@@ -6,6 +6,10 @@ import { ArrowRight, ScanBarcode } from "lucide-react";
 import type { GetProductServiceOutputDTO } from "@/Application/Products/DTOs/Output/GetProductServiceOutputDTO";
 import { GetProductService } from "@/Application/Products/Services/GetProductService";
 import { toPersianDigits } from "@/Application/utils/toPersianDigits";
+import {
+  formatMoneyFa,
+  getProductUnitLabel,
+} from "@/Domain/Contents/ProductContent";
 import { HttpClient } from "@/Infrastructure/Services/HttpClient";
 import ImageHandler from "@/Presentation/components/ImageHandler";
 import { BarcodePreviewModal } from "./BarcodePreviewModal";
@@ -93,17 +97,19 @@ export function ProductDetailsPage({ productId }: ProductDetailsPageProps) {
     }
 
     return product.Categories.map((category) => {
-      if (category.SubCategory?.Name) {
-        return `${category.Name}/${category.SubCategory.Name}`;
-      }
-      return category.Name;
+      const parts = [
+        category.Name,
+        category.SubCategory?.Name,
+        category.SubCategoryType?.Name,
+      ].filter(Boolean);
+      return parts.join("/");
     }).filter(Boolean);
   }, [product]);
 
-  const sizesLabel =
-    product?.Sizes.map((item) => item.Name).filter(Boolean).join("، ") || "—";
-  const colorsLabel =
-    product?.Colors.map((item) => item.Name).filter(Boolean).join("، ") || "—";
+  const modelLabel =
+    product?.Categories.map((category) => category.SubCategoryType?.Name)
+      .filter(Boolean)
+      .join("، ") || "—";
   const peopleGroupsLabel =
     product?.PeopleGroups.map((item) => item.Name).filter(Boolean).join("، ") ||
     "—";
@@ -190,11 +196,34 @@ export function ProductDetailsPage({ productId }: ProductDetailsPageProps) {
 
             <dl>
               <DetailRow label="گروه استفاده‌کننده" value={peopleGroupsLabel} />
-              <DetailRow label="سایزها" value={sizesLabel} />
-              <DetailRow label="رنگ‌ها" value={colorsLabel} />
+              <DetailRow
+                label="واحد کالا"
+                value={getProductUnitLabel(product.ProductUnit)}
+              />
+              <DetailRow label="مدل" value={modelLabel} />
               <DetailRow
                 label="جنس"
                 value={product.Material?.Name || "—"}
+              />
+              <DetailRow
+                label="تعرفه خدمات"
+                value={product.ServiceCostCategory?.Name || "—"}
+              />
+              <DetailRow
+                label="قیمت ما"
+                value={
+                  product.OurPrice != null
+                    ? `${formatMoneyFa(product.OurPrice)} تومان`
+                    : "—"
+                }
+              />
+              <DetailRow
+                label="قیمت واقعی"
+                value={
+                  product.RealPrice != null
+                    ? `${formatMoneyFa(product.RealPrice)} تومان`
+                    : "—"
+                }
               />
             </dl>
 

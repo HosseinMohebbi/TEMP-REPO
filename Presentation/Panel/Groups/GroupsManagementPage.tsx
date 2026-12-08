@@ -372,6 +372,7 @@ export function GroupsManagementPage() {
         isOpen={creditingGroup !== null}
         groupId={creditingGroup?.Id ?? null}
         groupName={creditingGroup?.Name ?? ""}
+        providers={creditingGroup?.Providers ?? []}
         onClose={() => setCreditingGroup(null)}
       />
 

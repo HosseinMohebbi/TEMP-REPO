@@ -25,72 +25,72 @@ export class GetCatalogProductsService {
       pageCount: pageSize,
     });
 
-    const items = await Promise.all(
-      (response.products ?? []).map(async (item) => {
-        let availableCount: number | null = null;
-
-        try {
-          const stock = await this.repo.Product.GetAvailableCount(item.id);
-          availableCount =
-            stock.count != null && Number.isFinite(stock.count)
-              ? stock.count
-              : null;
-        } catch {
-          availableCount = null;
-        }
-
-        return {
-          Id: item.id,
-          ProductName: item.productName ?? "",
-          ProductCode: item.productCode ?? null,
-          MainCategory: item.mainCategory
-            ? {
-                Id: item.mainCategory.id,
-                Name: item.mainCategory.name ?? "",
-                Code: item.mainCategory.code ?? "",
-              }
-            : null,
-          SubCategory: item.subCategory
-            ? {
-                Id: item.subCategory.id,
-                Name: item.subCategory.name ?? "",
-                Code: item.subCategory.code ?? "",
-              }
-            : null,
-          AudienceGroup: item.audienceGroup ?? null,
-          ProductUnit: item.productUnit ?? null,
-          SizeUnits: [],
-          Colors: [],
-          ProductBrand: item.productBrand
-            ? {
-                Id: item.productBrand.id,
-                Name: item.productBrand.name ?? "",
-              }
-            : null,
-          Type: item.type ?? "",
-          OurPrice:
-            item.ourPrice != null && Number.isFinite(item.ourPrice)
-              ? item.ourPrice
-              : null,
-          RealPrice:
-            item.realPrice != null && Number.isFinite(item.realPrice)
-              ? item.realPrice
-              : null,
-          MainImageFileId:
-            item.mainImageFileId && item.mainImageFileId > 0
-              ? item.mainImageFileId
-              : null,
-          AvailableCount:
-            availableCount ??
-            (item.availableCount != null && Number.isFinite(item.availableCount)
-              ? item.availableCount
-              : null),
-        };
-      }),
-    );
-
     return {
-      Items: items,
+      Items: (response.products ?? []).map((item) => ({
+        Id: item.id,
+        ProductName: item.productName ?? "",
+        ProductCode: item.productCode ?? null,
+        MainCategory: item.mainCategory
+          ? {
+              Id: item.mainCategory.id,
+              Name: item.mainCategory.name ?? "",
+              Code: item.mainCategory.code ?? "",
+            }
+          : null,
+        SubCategory: item.subCategory
+          ? {
+              Id: item.subCategory.id,
+              Name: item.subCategory.name ?? "",
+              Code: item.subCategory.code ?? "",
+            }
+          : null,
+        SubCategoryType: item.subCategoryType
+          ? {
+              Id: item.subCategoryType.id,
+              Name: item.subCategoryType.name ?? "",
+            }
+          : null,
+        AudienceGroup: item.audienceGroup ?? null,
+        ProductUnit: item.productUnit ?? null,
+        ProductBrand: item.productBrand
+          ? {
+              Id: item.productBrand.id,
+              Name: item.productBrand.name ?? "",
+            }
+          : null,
+        ServiceCostCategory: item.serviceCostCategory
+          ? {
+              Id: item.serviceCostCategory.id,
+              Name: item.serviceCostCategory.name ?? "",
+              Price:
+                item.serviceCostCategory.price != null &&
+                Number.isFinite(item.serviceCostCategory.price)
+                  ? item.serviceCostCategory.price
+                  : null,
+            }
+          : null,
+        ServiceCost:
+          item.serviceCost != null && Number.isFinite(item.serviceCost)
+            ? item.serviceCost
+            : null,
+        Type: item.subCategoryType?.name?.trim() || item.type || "",
+        OurPrice:
+          item.ourPrice != null && Number.isFinite(item.ourPrice)
+            ? item.ourPrice
+            : null,
+        RealPrice:
+          item.realPrice != null && Number.isFinite(item.realPrice)
+            ? item.realPrice
+            : null,
+        MainImageFileId:
+          item.mainImageFileId && item.mainImageFileId > 0
+            ? item.mainImageFileId
+            : null,
+        AvailableCount:
+          item.availableCount != null && Number.isFinite(item.availableCount)
+            ? item.availableCount
+            : null,
+      })),
       Page: response.page || 1,
       TotalPages: Math.max(response.pageCount || 1, 1),
       TotalCount: response.totalCount ?? 0,

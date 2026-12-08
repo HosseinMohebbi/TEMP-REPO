@@ -235,7 +235,6 @@ export class UserRepository implements IUserRepository {
       `${backendUrl(`/api/User/harddelete/${id}`)}`,
       { method: "DELETE" },
     );
-
     let payload: unknown = null;
     try {
       payload = await response.json();

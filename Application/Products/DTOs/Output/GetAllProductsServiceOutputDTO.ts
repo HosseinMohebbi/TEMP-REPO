@@ -1,36 +1,36 @@
 import type { ProductAudienceGroup } from "@/Application/Domain/Enums/ProductAudienceGroup";
-import type { ProductSizeUnit } from "@/Application/Domain/Enums/ProductSizeUnit";
 import type { ProductStatus } from "@/Application/Domain/Enums/ProductStatus";
 import type { ProductUnit } from "@/Application/Domain/Enums/ProductUnit";
+
+export type GetAllProductsNamedItemServiceOutputDTO = {
+  Id: number;
+  Name: string;
+};
+
+export type GetAllProductsCategoryItemServiceOutputDTO = {
+  Id: number;
+  Name: string;
+  Code: string;
+};
+
+export type GetAllProductsServiceCostCategoryServiceOutputDTO = {
+  Id: number;
+  Name: string;
+  Price: number | null;
+};
 
 export type GetAllProductsItemServiceOutputDTO = {
   Id: number;
   ProductName: string;
   ProductCode: string | null;
-  MainCategory: {
-    Id: number;
-    Name: string;
-    Code: string;
-  } | null;
-  SubCategory: {
-    Id: number;
-    Name: string;
-    Code: string;
-  } | null;
+  MainCategory: GetAllProductsCategoryItemServiceOutputDTO | null;
+  SubCategory: GetAllProductsCategoryItemServiceOutputDTO | null;
+  SubCategoryType: GetAllProductsNamedItemServiceOutputDTO | null;
   AudienceGroup: ProductAudienceGroup | null;
   ProductUnit: ProductUnit | null;
-  SizeUnits: ProductSizeUnit[];
-  /** @deprecated use SizeUnits */
-  SizeUnit: ProductSizeUnit | null;
-  Colors: Array<{
-    Id: number;
-    Name: string;
-    MainColor: number;
-  }>;
-  ProductBrand: {
-    Id: number;
-    Name: string;
-  } | null;
+  ProductBrand: GetAllProductsNamedItemServiceOutputDTO | null;
+  ServiceCostCategory: GetAllProductsServiceCostCategoryServiceOutputDTO | null;
+  ServiceCost: number | null;
   Type: string;
   Status: ProductStatus | null;
   MainImageFileId: number | null;

@@ -16,6 +16,7 @@ import { UpdateProductMaterialRequest } from "@/Application/Repos/Attributes/Mod
 import { UpdateProductSizeUnitRequest } from "@/Application/Repos/Attributes/Models/Requests/UpdateProductSizeUnitRequest";
 import { UpdateProductSubCategoryRequest } from "@/Application/Repos/Attributes/Models/Requests/UpdateProductSubCategoryRequest";
 import { UpdateProductTypeRequest } from "@/Application/Repos/Attributes/Models/Requests/UpdateProductTypeRequest";
+import { UpdateServiceCostCategoryRequest } from "@/Application/Repos/Attributes/Models/Requests/UpdateServiceCostCategoryRequest";
 import { AddAllMaterialsToSubCategoryResponse } from "@/Application/Repos/Attributes/Models/Responses/AddAllMaterialsToSubCategoryResponse";
 import { ChangeAttributeStatusResponse } from "@/Application/Repos/Attributes/Models/Responses/ChangeAttributeStatusResponse";
 import { CreateCategoryResponse } from "@/Application/Repos/Attributes/Models/Responses/CreateCategoryResponse";
@@ -26,8 +27,6 @@ import { CreateProductSizeUnitResponse } from "@/Application/Repos/Attributes/Mo
 import { CreateProductSubCategoryResponse } from "@/Application/Repos/Attributes/Models/Responses/CreateProductSubCategoryResponse";
 import { CreateProductTypeResponse } from "@/Application/Repos/Attributes/Models/Responses/CreateProductTypeResponse";
 import { CreateProductUnitResponse } from "@/Application/Repos/Attributes/Models/Responses/CreateProductUnitResponse";
-import { UpdateProductSizeUnitResponse } from "@/Application/Repos/Attributes/Models/Responses/UpdateProductSizeUnitResponse";
-import { UpdateProductTypeResponse } from "@/Application/Repos/Attributes/Models/Responses/UpdateProductTypeResponse";
 import { GetCategoriesResponse } from "@/Application/Repos/Attributes/Models/Responses/GetCategoriesResponse";
 import { GetProductBrandsResponse } from "@/Application/Repos/Attributes/Models/Responses/GetProductBrandsResponse";
 import { GetProductColorsResponse } from "@/Application/Repos/Attributes/Models/Responses/GetProductColorsResponse";
@@ -40,6 +39,9 @@ import { GetProductUnitsResponse } from "@/Application/Repos/Attributes/Models/R
 import { GetProviderTypesResponse } from "@/Application/Repos/Attributes/Models/Responses/GetProviderTypesResponse";
 import { GetServiceCostCategoriesResponse } from "@/Application/Repos/Attributes/Models/Responses/GetServiceCostCategoriesResponse";
 import { GetServiceCostCategoryPriceListResponse } from "@/Application/Repos/Attributes/Models/Responses/GetServiceCostCategoryPriceListResponse";
+import { UpdateProductSizeUnitResponse } from "@/Application/Repos/Attributes/Models/Responses/UpdateProductSizeUnitResponse";
+import { UpdateProductTypeResponse } from "@/Application/Repos/Attributes/Models/Responses/UpdateProductTypeResponse";
+import { UpdateServiceCostCategoryResponse } from "@/Application/Repos/Attributes/Models/Responses/UpdateServiceCostCategoryResponse";
 
 export interface IAttributesRepository {
   GetCategories: (isActive?: boolean) => Promise<GetCategoriesResponse[]>;
@@ -102,6 +104,21 @@ export interface IAttributesRepository {
   ) => Promise<ChangeAttributeStatusResponse>;
   DeleteProductSizeUnit: (id: number) => Promise<HardDeleteAttributeResponse>;
 
+  GetProductTypes: (
+    subCategoryId: number,
+    isActive?: boolean,
+  ) => Promise<GetProductTypesResponse[]>;
+  CreateProductType: (
+    request: CreateProductTypeRequest,
+  ) => Promise<CreateProductTypeResponse>;
+  UpdateProductType: (
+    id: number,
+    request: UpdateProductTypeRequest,
+  ) => Promise<UpdateProductTypeResponse>;
+  ActiveProductType: (id: number) => Promise<ChangeAttributeStatusResponse>;
+  DeActiveProductType: (id: number) => Promise<ChangeAttributeStatusResponse>;
+  DeleteProductType: (id: number) => Promise<HardDeleteAttributeResponse>;
+
   GetProductSubCategories: (
     productCategoryId?: number,
     isActive?: boolean,
@@ -122,21 +139,6 @@ export interface IAttributesRepository {
   DeleteProductSubCategory: (
     id: number,
   ) => Promise<HardDeleteAttributeResponse>;
-
-  GetProductTypes: (
-    subCategoryId: number,
-    isActive?: boolean,
-  ) => Promise<GetProductTypesResponse[]>;
-  CreateProductType: (
-    request: CreateProductTypeRequest,
-  ) => Promise<CreateProductTypeResponse>;
-  UpdateProductType: (
-    id: number,
-    request: UpdateProductTypeRequest,
-  ) => Promise<UpdateProductTypeResponse>;
-  DeleteProductType: (id: number) => Promise<HardDeleteAttributeResponse>;
-  ActiveProductType: (id: number) => Promise<ChangeAttributeStatusResponse>;
-  DeActiveProductType: (id: number) => Promise<ChangeAttributeStatusResponse>;
 
   GetProductBrands: (
     subCategoryId: number,
@@ -177,6 +179,10 @@ export interface IAttributesRepository {
   CreateServiceCostCategory: (
     request: CreateServiceCostCategoryRequest,
   ) => Promise<void>;
+  UpdateServiceCostCategory: (
+    id: number,
+    request: UpdateServiceCostCategoryRequest,
+  ) => Promise<UpdateServiceCostCategoryResponse>;
   CreateNewPriceForServiceCostCategory: (
     id: number,
     request: CreateNewPriceForServiceCostCategoryRequest,

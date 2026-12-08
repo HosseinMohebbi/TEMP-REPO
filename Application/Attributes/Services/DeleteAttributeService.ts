@@ -95,6 +95,13 @@ export class DeleteAttributeService implements IDeleteAttributeService {
       "حذف سایز ناموفق بود.",
     );
 
+  DeleteProductType = (input: DeleteAttributeServiceInputDTO) =>
+    this.delete(
+      () => this.repo.Attributes.DeleteProductType(input.Id),
+      "نوع محصول با موفقیت حذف شد.",
+      "حذف نوع محصول ناموفق بود.",
+    );
+
   DeleteServiceCostCategory = (input: DeleteAttributeServiceInputDTO) =>
     this.delete(
       () => this.repo.Attributes.DeleteServiceCostCategory(input.Id),

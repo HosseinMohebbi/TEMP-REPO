@@ -24,8 +24,10 @@ export class GetProductForShopService implements IGetProductForShopService {
     return {
       Name: response.name ?? "",
       Description: response.description ?? "",
-      Type: response.type ?? "",
+      Type:
+        response.subCategoryType?.name?.trim() || response.type || "",
       ProductCode: response.productCode ?? null,
+      ProductUnit: response.productUnit ?? null,
       Category: response.category
         ? {
             Id: response.category.id,
@@ -40,12 +42,16 @@ export class GetProductForShopService implements IGetProductForShopService {
             Code: response.subCategory.code ?? "",
           }
         : null,
+      SubCategoryType: response.subCategoryType
+        ? {
+            Id: response.subCategoryType.id,
+            Name: response.subCategoryType.name ?? "",
+          }
+        : null,
       Brands: (response.brands ?? []).map((item) => ({
         Id: item.id,
         Name: item.name ?? "",
       })),
-      Sizes: [],
-      Colors: [],
       Images: (response.images ?? [])
         .filter((item) => item.fileId && item.fileId > 0)
         .map((item) => ({

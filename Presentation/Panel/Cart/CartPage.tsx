@@ -10,12 +10,15 @@ import type { CreateOrderCartItem } from "@/Domain/CartContext";
 import { HttpClient } from "@/Infrastructure/Services/HttpClient";
 import type { CreateOrderOutputDTO } from "@/Application/Orders/DTOs/Outputs/CreateOrderOutputDTO";
 import EmptyCart from "@/Presentation/Panel/Cart/EmptyCart";
+import FinalizeOrderStep from "@/Presentation/Panel/Cart/FinalizeOrderStep";
 import FinancialSection from "@/Presentation/Panel/Cart/FinancialSection";
 import SelectedItemsList, {
   type CartItemDisplay,
 } from "@/Presentation/Panel/Cart/SelectedItemsList";
 import SuccessfullResult from "@/Presentation/Panel/Cart/SuccessfullResult";
 import { useCart } from "@/Presentation/Panel/useCart";
+
+type CartStep = "cart" | "finalize";
 
 type ProductMeta = {
   name: string;
@@ -50,6 +53,7 @@ export default function CartPage() {
     Map<string, number>
   >(new Map());
   const [pendingKeys, setPendingKeys] = useState<Set<string>>(new Set());
+  const [step, setStep] = useState<CartStep>("cart");
   const [successResult, setSuccessResult] =
     useState<CreateOrderOutputDTO | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -109,17 +113,6 @@ export default function CartPage() {
               for (const size of color.Sizes ?? []) {
                 sizes.set(size.Id, size.Name);
               }
-            }
-          }
-
-          for (const color of shop?.Colors ?? []) {
-            if (!colors.has(color.Id)) {
-              colors.set(color.Id, color.Name);
-            }
-          }
-          for (const size of shop?.Sizes ?? []) {
-            if (!sizes.has(size.Id)) {
-              sizes.set(size.Id, size.Name);
             }
           }
 
@@ -332,6 +325,21 @@ export default function CartPage() {
     return <EmptyCart />;
   }
 
+  if (step === "finalize") {
+    return (
+      <FinalizeOrderStep
+        items={displayItems}
+        orderTotal={financials.orderTotal}
+        walletTotal={financials.walletTotal}
+        requesterTotal={financials.requesterTotal}
+        serviceTotal={financials.serviceTotal}
+        payableTotal={financials.payableTotal}
+        onBack={() => setStep("cart")}
+        onOrderSuccess={setSuccessResult}
+      />
+    );
+  }
+
   return (
     <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(17.5rem,22rem)]">
       <div className="min-w-0 space-y-3">
@@ -359,7 +367,7 @@ export default function CartPage() {
         serviceTotal={financials.serviceTotal}
         payableTotal={financials.payableTotal}
         confirmDisabled={items.length === 0}
-        onOrderSuccess={setSuccessResult}
+        onConfirm={() => setStep("finalize")}
       />
     </div>
   );

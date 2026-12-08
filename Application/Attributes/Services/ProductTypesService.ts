@@ -2,6 +2,7 @@ import type { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
 import type { IRepository } from "@/Application/Repos/Interface/IRepositroy";
 import { Repository } from "@/Infrastructure/Repositories/Repository";
 import type { AttributeMutationServiceOutputDTO } from "../DTOs/Output/AttributeMutationServiceOutputDTO";
+import { resolveIsActive } from "../Utils/resolveIsActive";
 
 export type ProductTypeItemDTO = {
   Id: number;
@@ -33,7 +34,7 @@ export class ProductTypesService {
       Id: item.id,
       Name: item.name ?? "",
       SubCategoryId: item.subCategoryId,
-      IsActive: Boolean(item.isActive),
+      IsActive: resolveIsActive(item),
     }));
   };
 
@@ -78,8 +79,19 @@ export class ProductTypesService {
 
   Delete = async (id: number): Promise<AttributeMutationServiceOutputDTO> => {
     try {
-      await this.repo.Attributes.DeleteProductType(id);
-      return { Success: true, Message: "نوع محصول با موفقیت حذف شد." };
+      const response = await this.repo.Attributes.DeleteProductType(id);
+
+      if (response?.status === false) {
+        return {
+          Success: false,
+          Message: response.message?.trim() || "حذف نوع محصول ناموفق بود.",
+        };
+      }
+
+      return {
+        Success: true,
+        Message: response.message?.trim() || "نوع محصول با موفقیت حذف شد.",
+      };
     } catch (error) {
       return {
         Success: false,

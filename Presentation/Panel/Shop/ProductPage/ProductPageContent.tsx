@@ -42,7 +42,8 @@ const ProductPageContent = async ({ productId }: ProductPageContentProps) => {
       imageFileId: mainImage?.FileId ?? null,
       unitCount: 1,
       brand: joinNames(product.Brands),
-      model: product.Type?.trim() || "—",
+      model:
+        product.SubCategoryType?.Name?.trim() || product.Type?.trim() || "—",
       material: "—",
     };
   } catch {

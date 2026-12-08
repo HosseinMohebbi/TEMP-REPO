@@ -11,6 +11,11 @@ export interface GetProductForShopResponseCategoryItem {
   code: string;
 }
 
+export interface GetProductForShopResponseSubCategoryTypeItem {
+  id: number;
+  name: string;
+}
+
 export interface GetProductForShopResponseImageItem {
   id: number;
   fileId: number;
@@ -34,6 +39,7 @@ export interface GetProductForShopResponse {
   category: GetProductForShopResponseCategoryItem;
   /** Derived from Product.SubCategoryType.SubCategory */
   subCategory: GetProductForShopResponseCategoryItem;
+  subCategoryType: GetProductForShopResponseSubCategoryTypeItem;
   brands: GetProductForShopResponseNamedItem[];
   images: GetProductForShopResponseImageItem[];
   serviceCostGroup: GetProductForShopResponseServiceCostGroupItem;

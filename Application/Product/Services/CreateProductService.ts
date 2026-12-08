@@ -60,6 +60,9 @@ const mapFormDataToRequest = (
 
   const details = getScalar(formData, "Details");
   const description = getScalar(formData, "Description");
+  if (!description) {
+    throw new Error("توضیحات محصول الزامی است.");
+  }
 
   const imagesValue = formData.images;
   const images =
@@ -95,7 +98,7 @@ const mapFormDataToRequest = (
     subCategoryTypeId: getRequiredNumber(
       formData,
       "SubCategoryTypeId",
-      "نوع زیردسته",
+      "نوع/مدل کالا",
     ),
     audienceGroup: getRequiredNumber(
       formData,

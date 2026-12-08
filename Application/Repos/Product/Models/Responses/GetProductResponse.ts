@@ -6,12 +6,18 @@ export interface GetProductResponseCategorySubItem {
   code: string;
 }
 
+export interface GetProductResponseSubCategoryTypeItem {
+  id: number;
+  name: string;
+}
+
 export interface GetProductResponseCategoryItem {
   id: number;
   name: string;
   code: string;
   /** Derived from Product.SubCategoryType.SubCategory */
   subCategory: GetProductResponseCategorySubItem | null;
+  subCategoryType: GetProductResponseSubCategoryTypeItem | null;
 }
 
 export interface GetProductResponseNamedItem {
@@ -43,7 +49,7 @@ export interface GetProductResponse {
   productCode: string | null;
   productUnit: ProductUnit | null;
   productDescription: string | null;
-  barcodeFileId: number;
+  barcodeFileId: number | null;
   ourPrice: number | null;
   realPrice: number | null;
   categories: GetProductResponseCategoryItem[];

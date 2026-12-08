@@ -152,7 +152,9 @@ export function AttributeValueModal({
     }
 
     if (
-      (fieldId === "product-brands" || fieldId === "product-materials") &&
+      (fieldId === "product-brands" ||
+        fieldId === "product-materials" ||
+        fieldId === "product-types") &&
       !(lockedSubCategoryId || values.SubCategoryId)
     ) {
       setFeedback("انتخاب زیردسته الزامی است.");
@@ -321,7 +323,8 @@ export function AttributeValueModal({
           ) : null}
 
           {(fieldId === "product-brands" ||
-            fieldId === "product-materials") &&
+            fieldId === "product-materials" ||
+            fieldId === "product-types") &&
           !lockedSubCategoryId ? (
             <label className="block text-sm font-bold text-foreground">
               زیردسته <span className="text-red-500">*</span>

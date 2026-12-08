@@ -42,6 +42,7 @@ import { GetProductSizesAndColorsStoragePositionResponse } from "@/Application/R
 import { GetStockInboundHistoryResponse } from "@/Application/Repos/Stock/Models/Responses/GetStockInboundHistoryResponse";
 import { ApproveStockOutboundResponse } from "../Models/Responses/ApproveStockOutboundResponse";
 import { GetOutboundReceiptResponse } from "../Models/Responses/GetOutboundReceiptResponse";
+import { GetStockOutboundStatusResponse } from "../Models/Responses/GetStockOutboundStatusResponse";
 
 export interface IStockRepository {
   Create: (request: CreateStockRequest) => Promise<CreateStockResponse>;
@@ -120,4 +121,5 @@ export interface IStockRepository {
   ApproveOutbound: (
     orderId: number,
   ) => Promise<ApproveStockOutboundResponse>;
+  GetStockOutboundStatuses: () => Promise<GetStockOutboundStatusResponse[]>;
 }

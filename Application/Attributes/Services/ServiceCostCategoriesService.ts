@@ -111,6 +111,26 @@ export class ServiceCostCategoriesService {
     }
   };
 
+  Update = async (input: {
+    Id: number;
+    Name: string;
+  }): Promise<AttributeMutationServiceOutputDTO> => {
+    try {
+      await this.repo.Attributes.UpdateServiceCostCategory(input.Id, {
+        name: input.Name,
+      });
+      return { Success: true, Message: "تعرفه خدمات با موفقیت به‌روزرسانی شد." };
+    } catch (error) {
+      return {
+        Success: false,
+        Message:
+          error instanceof Error
+            ? error.message
+            : "ویرایش تعرفه خدمات ناموفق بود.",
+      };
+    }
+  };
+
   CreateNewPrice = async (input: {
     Id: number;
     Cost: number;

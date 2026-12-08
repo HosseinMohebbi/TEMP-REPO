@@ -110,14 +110,22 @@ const UsersContainerItem = ({
       </div>
     </article>
     <div className="panel-table-row hidden w-full lg:flex">
-      <div className="panel-table-col-flex font-medium">
+      <div className="panel-table-col-flex min-w-28 font-medium">
         {toPersianDigits(firstName)}
       </div>
-      <div className="panel-table-col-flex">{toPersianDigits(lastName)}</div>
-      <div className="panel-table-col w-36">{toPersianDigits(nationalId)}</div>
-      <div className="panel-table-col w-36">{toPersianDigits(phoneNumber)}</div>
-      <div className="panel-table-col-flex">{toPersianDigits(userName)}</div>
-      <div className="panel-table-col w-36">
+      <div className="panel-table-col-flex min-w-32">
+        {toPersianDigits(lastName)}
+      </div>
+      <div className="panel-table-col-flex-sm min-w-32">
+        {toPersianDigits(nationalId)}
+      </div>
+      <div className="panel-table-col-flex-sm min-w-32">
+        {toPersianDigits(phoneNumber)}
+      </div>
+      <div className="panel-table-col-flex min-w-32">
+        {toPersianDigits(userName)}
+      </div>
+      <div className="panel-table-col-flex-sm min-w-28">
         <label className="inline-flex cursor-pointer items-center justify-center gap-2">
           <input
             type="checkbox"
@@ -143,7 +151,7 @@ const UsersContainerItem = ({
           </span>
         </label>
       </div>
-      <div className="panel-table-col-flex min-w-64">
+      <div className="panel-table-col-flex min-w-52">
         <div className="inline-flex items-center justify-center gap-2">
           <button
             type="button"

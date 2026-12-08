@@ -144,6 +144,20 @@ export class ChangeAttributeActiveStatusService
       "غیرفعال‌سازی سایز ناموفق بود.",
     );
 
+  ActiveProductType = (id: number) =>
+    this.changeStatus(
+      () => this.repo.Attributes.ActiveProductType(id),
+      "نوع محصول با موفقیت فعال شد.",
+      "فعال‌سازی نوع محصول ناموفق بود.",
+    );
+
+  DeActiveProductType = (id: number) =>
+    this.changeStatus(
+      () => this.repo.Attributes.DeActiveProductType(id),
+      "نوع محصول با موفقیت غیرفعال شد.",
+      "غیرفعال‌سازی نوع محصول ناموفق بود.",
+    );
+
   ActiveServiceCostCategory = (id: number) =>
     this.changeStatus(
       () => this.repo.Attributes.ActiveServiceCostCategory(id),
