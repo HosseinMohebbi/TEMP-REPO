@@ -35,6 +35,11 @@ import { GetStockReceiptResponse } from "@/Application/Repos/Stock/Models/Respon
 import { RevokeStockReceiptResponse } from "@/Application/Repos/Stock/Models/Responses/RevokeStockReceiptResponse";
 import { SoftDeleteStockOutboundItemResponse } from "@/Application/Repos/Stock/Models/Responses/SoftDeleteStockOutboundItemResponse";
 import { GetProductAllStocksAndPositionsResponse } from "@/Application/Repos/Stock/Models/Responses/GetProductAllStocksAndPositionsResponse";
+import { GetProductSizesAndColorsStoragePositionRequest } from "@/Application/Repos/Stock/Models/Requests/GetProductSizesAndColorsStoragePositionRequest";
+import { GetStockInboundHistoryRequest } from "@/Application/Repos/Stock/Models/Requests/GetStockInboundHistoryRequest";
+import { GetInventoryStatusesResponse } from "@/Application/Repos/Stock/Models/Responses/GetInventoryStatusesResponse";
+import { GetProductSizesAndColorsStoragePositionResponse } from "@/Application/Repos/Stock/Models/Responses/GetProductSizesAndColorsStoragePositionResponse";
+import { GetStockInboundHistoryResponse } from "@/Application/Repos/Stock/Models/Responses/GetStockInboundHistoryResponse";
 import { ApproveStockOutboundResponse } from "../Models/Responses/ApproveStockOutboundResponse";
 import { GetOutboundReceiptResponse } from "../Models/Responses/GetOutboundReceiptResponse";
 
@@ -101,6 +106,14 @@ export interface IStockRepository {
   GetProductAllStocksAndPositions: (
     productId: number,
   ) => Promise<GetProductAllStocksAndPositionsResponse>;
+  GetInboundHistory: (
+    request?: GetStockInboundHistoryRequest,
+  ) => Promise<GetStockInboundHistoryResponse>;
+  GetInventoryStatuses: () => Promise<GetInventoryStatusesResponse>;
+  GetProductSizesAndColorsStoragePositions: (
+    productId: number,
+    request?: GetProductSizesAndColorsStoragePositionRequest,
+  ) => Promise<GetProductSizesAndColorsStoragePositionResponse>;
   GetOutboundReceipt: (
     outboundId: number,
   ) => Promise<GetOutboundReceiptResponse>;

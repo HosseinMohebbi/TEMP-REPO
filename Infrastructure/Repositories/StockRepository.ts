@@ -37,6 +37,11 @@ import { GetStockReceiptResponse } from "@/Application/Repos/Stock/Models/Respon
 import { RevokeStockReceiptResponse } from "@/Application/Repos/Stock/Models/Responses/RevokeStockReceiptResponse";
 import { SoftDeleteStockOutboundItemResponse } from "@/Application/Repos/Stock/Models/Responses/SoftDeleteStockOutboundItemResponse";
 import { GetProductAllStocksAndPositionsResponse } from "@/Application/Repos/Stock/Models/Responses/GetProductAllStocksAndPositionsResponse";
+import { GetProductSizesAndColorsStoragePositionRequest } from "@/Application/Repos/Stock/Models/Requests/GetProductSizesAndColorsStoragePositionRequest";
+import { GetStockInboundHistoryRequest } from "@/Application/Repos/Stock/Models/Requests/GetStockInboundHistoryRequest";
+import { GetInventoryStatusesResponse } from "@/Application/Repos/Stock/Models/Responses/GetInventoryStatusesResponse";
+import { GetProductSizesAndColorsStoragePositionResponse } from "@/Application/Repos/Stock/Models/Responses/GetProductSizesAndColorsStoragePositionResponse";
+import { GetStockInboundHistoryResponse } from "@/Application/Repos/Stock/Models/Responses/GetStockInboundHistoryResponse";
 import { ApproveStockOutboundResponse } from "@/Application/Repos/Stock/Models/Responses/ApproveStockOutboundResponse";
 import { GetOutboundReceiptResponse } from "@/Application/Repos/Stock/Models/Responses/GetOutboundReceiptResponse";
 import { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
@@ -598,6 +603,104 @@ export class StockRepository implements IStockRepository {
 
     return payload.data;
   };
+
+  GetInboundHistory = async (
+    request: GetStockInboundHistoryRequest = {},
+  ): Promise<GetStockInboundHistoryResponse> => {
+    const url = new URL(backendUrl("/api/Stock/inboundhistory"));
+
+    if (request.stockId != null) {
+      url.searchParams.set("StockId", String(request.stockId));
+    }
+    if (request.searchQuery != null && request.searchQuery.trim()) {
+      url.searchParams.set("SearchQuery", request.searchQuery.trim());
+    }
+    if (request.page != null) {
+      url.searchParams.set("Page", String(request.page));
+    }
+    if (request.pageSize != null) {
+      url.searchParams.set("PageSize", String(request.pageSize));
+    }
+
+    const response = await this._http.Fetch(url.toString());
+    const payload: ApiResponse<GetStockInboundHistoryResponse> =
+      await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        payload.errors?.[0] ?? "دریافت تاریخچه ورود انبار ناموفق بود.",
+      );
+    }
+
+    return (
+      payload.data ?? {
+        items: [],
+        page: request.page ?? 1,
+        pageSize: request.pageSize ?? 10,
+        pageCount: 1,
+        totalCount: 0,
+      }
+    );
+  };
+
+  GetInventoryStatuses = async (): Promise<GetInventoryStatusesResponse> => {
+    const response = await this._http.Fetch(
+      backendUrl("/api/Stock/inventorystatuses"),
+    );
+    const payload: ApiResponse<GetInventoryStatusesResponse> =
+      await response.json();
+
+    if (!response.ok || !payload.data) {
+      throw new Error(
+        payload.errors?.[0] ?? "دریافت وضعیت موجودی انبار ناموفق بود.",
+      );
+    }
+
+    return {
+      totalReceiptCount: payload.data.totalReceiptCount ?? 0,
+      totalSendCount: payload.data.totalSendCount ?? 0,
+      totalInStockCount: payload.data.totalInStockCount ?? 0,
+      totalAvailble: payload.data.totalAvailble ?? 0,
+    };
+  };
+
+  GetProductSizesAndColorsStoragePositions = async (
+    productId: number,
+    request: GetProductSizesAndColorsStoragePositionRequest = {},
+  ): Promise<GetProductSizesAndColorsStoragePositionResponse> => {
+    const url = new URL(
+      backendUrl(`/api/Stock/productsizescolorspositions/${productId}`),
+    );
+
+    if (request.page != null) {
+      url.searchParams.set("Page", String(request.page));
+    }
+    if (request.pageSize != null) {
+      url.searchParams.set("PageSize", String(request.pageSize));
+    }
+
+    const response = await this._http.Fetch(url.toString());
+    const payload: ApiResponse<GetProductSizesAndColorsStoragePositionResponse> =
+      await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        payload.errors?.[0] ??
+          "دریافت موجودی سایز/رنگ در موقعیت‌های انبار ناموفق بود.",
+      );
+    }
+
+    return (
+      payload.data ?? {
+        stocks: [],
+        page: request.page ?? 1,
+        pageSize: request.pageSize ?? 10,
+        pageCount: 1,
+        totalCount: 0,
+      }
+    );
+  };
+
   GetOutboundReceipt = async (
     outboundId: number,
   ): Promise<GetOutboundReceiptResponse> => {

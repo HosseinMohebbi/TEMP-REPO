@@ -1,16 +1,19 @@
 import { ApiResponse } from "@/Application/Repos/Models/ApiResponse";
 import { IProductRepository } from "@/Application/Repos/Product/Interface/IProductRepository";
 import { CreateProductRequest } from "@/Application/Repos/Product/Models/Requests/CreateProductRequest";
+import { GetAllProductsCountAndStoragePositionsRequest } from "@/Application/Repos/Product/Models/Requests/GetAllProductsCountAndStoragePositionsRequest";
 import { GetAllProductsRequest } from "@/Application/Repos/Product/Models/Requests/GetAllProductsRequest";
 import { GetProductAvailableCountBySizeColorProviderRequest } from "@/Application/Repos/Product/Models/Requests/GetProductAvailableCountBySizeColorProviderRequest";
 import { GetProductsPricesRequest } from "@/Application/Repos/Product/Models/Requests/GetProductsPricesRequest";
 import { UpdateProductRequest } from "@/Application/Repos/Product/Models/Requests/UpdateProductRequest";
 import { CreateProductResponse } from "@/Application/Repos/Product/Models/Responses/CreateProductResponse";
+import { GetAllProductsCountAndStoragePositionsResponse } from "@/Application/Repos/Product/Models/Responses/GetAllProductsCountAndStoragePositionsResponse";
 import { GetAllProductsResponse } from "@/Application/Repos/Product/Models/Responses/GetAllProductsResponse";
 import { GetProductResponse } from "@/Application/Repos/Product/Models/Responses/GetProductResponse";
 import { UpdateProductResponse } from "@/Application/Repos/Product/Models/Responses/UpdateProductResponse";
 import { GetProductAvailableCountBySizeColorProviderResponse } from "@/Application/Repos/Product/Models/Responses/GetProductAvailableCountBySizeColorProviderResponse";
 import { GetProductAvailableCountResponse } from "@/Application/Repos/Product/Models/Responses/GetProductAvailableCountResponse";
+import { GetProductInventoryResponse } from "@/Application/Repos/Product/Models/Responses/GetProductInventoryResponse";
 import { GetProductStockCountResponse } from "@/Application/Repos/Product/Models/Responses/GetProductStockCountResponse";
 import { GetProductStockStoragePositionsListResponse } from "@/Application/Repos/Product/Models/Responses/GetProductStockStoragePositionsListResponse";
 import { GetProductStocksListResponse } from "@/Application/Repos/Product/Models/Responses/GetProductStocksListResponse";
@@ -417,6 +420,63 @@ export class ProductRepository implements IProductRepository {
 
     if (!response.ok || !payload.data) {
       throw new Error(payload.errors?.[0] ?? "دریافت واحد محصول ناموفق بود.");
+    }
+
+    return payload.data;
+  };
+
+  GetAllCountAndStoragePositions = async (
+    request: GetAllProductsCountAndStoragePositionsRequest = {},
+  ): Promise<GetAllProductsCountAndStoragePositionsResponse> => {
+    const url = new URL(
+      backendUrl("/api/Product/getallcountandstoragepositions"),
+    );
+
+    if (request.pageNumber != null) {
+      url.searchParams.set("PageNumber", String(request.pageNumber));
+    }
+    if (request.pageSize != null) {
+      url.searchParams.set("PageSize", String(request.pageSize));
+    }
+    if (request.searchQuery != null && request.searchQuery.trim()) {
+      url.searchParams.set("SearchQuery", request.searchQuery.trim());
+    }
+
+    const response = await this._http.Fetch(url.toString());
+    const payload: ApiResponse<GetAllProductsCountAndStoragePositionsResponse> =
+      await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        payload.errors?.[0] ??
+          "دریافت لیست موجودی و موقعیت انبار محصولات ناموفق بود.",
+      );
+    }
+
+    return (
+      payload.data ?? {
+        products: [],
+        pageNumber: request.pageNumber ?? 1,
+        pageSize: request.pageSize ?? 10,
+        pageCount: 1,
+        totalCount: 0,
+      }
+    );
+  };
+
+  GetInventory = async (
+    productId: number,
+  ): Promise<GetProductInventoryResponse> => {
+    const response = await this._http.Fetch(
+      backendUrl(`/api/Product/inventory/${productId}`),
+    );
+    const payload: ApiResponse<GetProductInventoryResponse> =
+      await response.json();
+
+    if (!response.ok || !payload.data) {
+      throw new Error(
+        payload.errors?.[0] ?? "دریافت جزئیات موجودی محصول ناموفق بود.",
+      );
     }
 
     return payload.data;
