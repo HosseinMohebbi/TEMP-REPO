@@ -24,6 +24,41 @@ export class CreateOrderService implements ICreateOrderService {
       throw new Error("سبد خرید خالی است.");
     }
 
+    if (!input.AcceptTerms) {
+      throw new Error("پذیرش شرایط و قوانین برای ثبت سفارش الزامی است.");
+    }
+
+    const address = input.Address;
+    if (!address) {
+      throw new Error("آدرس سفارش الزامی است.");
+    }
+
+    const receiverName = address.ReceiverName?.trim() ?? "";
+    const receiverPhoneNumber = address.ReceiverPhoneNumber?.trim() ?? "";
+    const postalCode = address.PostalCode?.trim() ?? "";
+    const addressText = address.Address?.trim() ?? "";
+    const cityId = Number(address.CityId);
+    const provinceId = Number(address.ProvinceId);
+
+    if (!receiverName) {
+      throw new Error("نام گیرنده الزامی است.");
+    }
+    if (!receiverPhoneNumber) {
+      throw new Error("شماره موبایل گیرنده الزامی است.");
+    }
+    if (!Number.isFinite(provinceId) || provinceId <= 0) {
+      throw new Error("شناسه استان نامعتبر است.");
+    }
+    if (!Number.isFinite(cityId) || cityId <= 0) {
+      throw new Error("شناسه شهر نامعتبر است.");
+    }
+    if (!postalCode) {
+      throw new Error("کد پستی الزامی است.");
+    }
+    if (!addressText) {
+      throw new Error("آدرس الزامی است.");
+    }
+
     const items: CreateOrderRequestItem[] = [];
 
     for (const raw of rawItems) {
@@ -45,7 +80,7 @@ export class CreateOrderService implements ICreateOrderService {
       if (!Number.isFinite(colorId) || colorId <= 0) {
         throw new Error(`رنگ برای ${lineLabel(raw)} انتخاب نشده است.`);
       }
-      if (!Number.isFinite(sizeUnitId) || sizeUnitId <= 0) {
+      if (!Number.isFinite(sizeUnitId) || sizeUnitId < 0) {
         throw new Error(`سایز برای ${lineLabel(raw)} انتخاب نشده است.`);
       }
 
@@ -88,7 +123,18 @@ export class CreateOrderService implements ICreateOrderService {
       }
     }
 
-    const response = await this.repo.Order.Create({ items });
+    const response = await this.repo.Order.Create({
+      acceptTerms: true,
+      address: {
+        receiverName,
+        receiverPhoneNumber,
+        cityId,
+        provinceId,
+        postalCode,
+        address: addressText,
+      },
+      items,
+    });
 
     return {
       OrderId: response.orderId,

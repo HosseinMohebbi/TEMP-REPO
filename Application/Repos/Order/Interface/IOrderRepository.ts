@@ -16,6 +16,7 @@ import { GetOutboundedOrdersResponse } from "@/Application/Repos/Order/Models/Re
 import { SetOrderPaidResponse } from "@/Application/Repos/Order/Models/Responses/SetOrderPaidResponse";
 import { UpdateOrderResponse } from "@/Application/Repos/Order/Models/Responses/UpdateOrderResponse";
 import { ValidateOrderRequest } from "../Models/Requests/ValidateOrderRequest";
+import { CalculateOrderPricesResponse } from "../Models/Responses/CalculateOrderPricesResponse";
 import { ValidateOrderResponse } from "../Models/Responses/ValidateOrderResponse";
 
 export interface IOrderRepository {
@@ -41,4 +42,8 @@ export interface IOrderRepository {
   ValidateOrder: (
     request: ValidateOrderRequest,
   ) => Promise<ValidateOrderResponse>;
+  /** Body shape matches ValidateOrderRequest on the API. */
+  CalculatePrices: (
+    request: ValidateOrderRequest,
+  ) => Promise<CalculateOrderPricesResponse>;
 }

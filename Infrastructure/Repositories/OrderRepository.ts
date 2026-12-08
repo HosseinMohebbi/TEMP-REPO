@@ -21,6 +21,7 @@ import { OrderStatus } from "@/Application/Domain/Enums/OrderStatus";
 import { PricingPolicy } from "@/Application/Domain/Enums/PricingPolicy";
 import { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
 import { backendUrl } from "@/Infrastructure/Config/backendUrl";
+import { CalculateOrderPricesResponse } from "@/Application/Repos/Order/Models/Responses/CalculateOrderPricesResponse";
 import { ValidateOrderResponse } from "@/Application/Repos/Order/Models/Responses/ValidateOrderResponse";
 import { ValidateOrderRequest } from "@/Application/Repos/Order/Models/Requests/ValidateOrderRequest";
 
@@ -30,6 +31,31 @@ function toStatusQueryValue(status: OrderStatus): string {
 
 function toPricingPolicyQueryValue(policy: PricingPolicy): string {
   return PricingPolicy[policy] ?? String(policy);
+}
+
+function extractApiError(
+  payload: Record<string, unknown>,
+  fallback: string,
+): string {
+  const list = (payload.errors ?? payload.Errors) as
+    | string[]
+    | null
+    | undefined;
+  if (Array.isArray(list) && list.length > 0 && list[0]) {
+    return String(list[0]);
+  }
+
+  const title = payload.title ?? payload.Title;
+  if (typeof title === "string" && title.trim()) {
+    return title;
+  }
+
+  const detail = payload.detail ?? payload.Detail;
+  if (typeof detail === "string" && detail.trim()) {
+    return detail;
+  }
+
+  return fallback;
 }
 
 export class OrderRepository implements IOrderRepository {
@@ -42,6 +68,15 @@ export class OrderRepository implements IOrderRepository {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
+        acceptTerms: request.acceptTerms,
+        address: {
+          receiverName: request.address.receiverName,
+          receiverPhoneNumber: request.address.receiverPhoneNumber,
+          cityId: request.address.cityId,
+          provinceId: request.address.provinceId,
+          postalCode: request.address.postalCode,
+          address: request.address.address,
+        },
         items: (request.items ?? []).map((item) => ({
           productId: item.productId,
           providerId: item.providerId,
@@ -54,8 +89,7 @@ export class OrderRepository implements IOrderRepository {
     const payload = (await response.json()) as Record<string, unknown>;
 
     if (!response.ok) {
-      const errors = payload.errors as string[] | null | undefined;
-      throw new Error(errors?.[0] ?? "ایجاد سفارش ناموفق بود.");
+      throw new Error(extractApiError(payload, "ایجاد سفارش ناموفق بود."));
     }
 
     const data = (payload.data ?? payload.Data ?? {}) as Record<
@@ -335,5 +369,73 @@ export class OrderRepository implements IOrderRepository {
         : null;
 
     return { IsValid: isValid, Errors: errors };
+  };
+
+  CalculatePrices = async (
+    request: ValidateOrderRequest,
+  ): Promise<CalculateOrderPricesResponse> => {
+    const response = await this._http.Fetch(
+      backendUrl("/api/Order/calculateprices"),
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          items: (request.items ?? []).map((item) => ({
+            productId: item.productId,
+            providerId: item.providerId,
+            count: item.count,
+            colorId: item.colorId,
+            sizeUnitId: item.sizeUnitId,
+          })),
+        }),
+      },
+    );
+    const payload = (await response.json()) as Record<string, unknown>;
+
+    if (!response.ok) {
+      const errors = payload.errors as string[] | null | undefined;
+      throw new Error(errors?.[0] ?? "محاسبه قیمت سفارش ناموفق بود.");
+    }
+
+    const data = (payload.data ?? payload.Data ?? {}) as Record<
+      string,
+      unknown
+    >;
+
+    const totalOrderAmount = Number(
+      data.totalOrderAmount ?? data.TotalOrderAmount ?? 0,
+    );
+    const walletWithdrawableAmount = Number(
+      data.walletWithdrawableAmount ?? data.WalletWithdrawableAmount ?? 0,
+    );
+    const applicantPayableAmount = Number(
+      data.applicantPayableAmount ?? data.ApplicantPayableAmount ?? 0,
+    );
+    const totalServiceCost = Number(
+      data.totalServiceCost ?? data.TotalServiceCost ?? 0,
+    );
+    const finalPayableAmount = Number(
+      data.finalPayableAmount ?? data.FinalPayableAmount ?? 0,
+    );
+
+    return {
+      totalOrderAmount: Number.isFinite(totalOrderAmount)
+        ? totalOrderAmount
+        : 0,
+      walletWithdrawableAmount: Number.isFinite(walletWithdrawableAmount)
+        ? walletWithdrawableAmount
+        : 0,
+      applicantPayableAmount: Number.isFinite(applicantPayableAmount)
+        ? applicantPayableAmount
+        : 0,
+      totalServiceCost: Number.isFinite(totalServiceCost)
+        ? totalServiceCost
+        : 0,
+      finalPayableAmount: Number.isFinite(finalPayableAmount)
+        ? finalPayableAmount
+        : 0,
+    };
   };
 }

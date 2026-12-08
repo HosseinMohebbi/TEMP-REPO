@@ -7,6 +7,17 @@ export interface CreateOrderRequestItem {
   sizeUnitId: number;
 }
 
+export interface CreateOrderRequestAddress {
+  receiverName: string;
+  receiverPhoneNumber: string;
+  cityId: number;
+  provinceId: number;
+  postalCode: string;
+  address: string;
+}
+
 export interface CreateOrderRequest {
+  acceptTerms: boolean;
+  address: CreateOrderRequestAddress;
   items: CreateOrderRequestItem[];
 }

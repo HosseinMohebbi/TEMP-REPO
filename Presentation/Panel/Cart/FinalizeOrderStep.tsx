@@ -126,6 +126,15 @@ const FinalizeOrderStep = ({
 
           <CreateOrderButton
             label="ثبت سفارش"
+            acceptTerms={allCommitmentsAccepted}
+            address={{
+              ReceiverName: "",
+              ReceiverPhoneNumber: "",
+              CityId: 0,
+              ProvinceId: 0,
+              PostalCode: "",
+              Address: "",
+            }}
             onSuccess={onOrderSuccess}
             onBeforeSubmit={() => {
               if (!allCommitmentsAccepted) {

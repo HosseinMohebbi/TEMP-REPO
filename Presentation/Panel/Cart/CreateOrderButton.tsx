@@ -2,12 +2,15 @@
 
 import { useState } from "react";
 import { Check } from "lucide-react";
+import type { CreateOrderAddressInputDTO } from "@/Application/Orders/DTOs/Inputs/CreateOrderInputDTO";
 import type { CreateOrderOutputDTO } from "@/Application/Orders/DTOs/Outputs/CreateOrderOutputDTO";
 import { CreateOrderService } from "@/Application/Orders/Services/CreateOrderService";
 import { HttpClient } from "@/Infrastructure/Services/HttpClient";
 import { useCart } from "@/Presentation/Panel/useCart";
 
 export type CreateOrderButtonProps = {
+  address: CreateOrderAddressInputDTO;
+  acceptTerms: boolean;
   label?: string;
   disabled?: boolean;
   className?: string;
@@ -16,6 +19,8 @@ export type CreateOrderButtonProps = {
 };
 
 const CreateOrderButton = ({
+  address,
+  acceptTerms,
   label = "نهایی کردن سفارش",
   disabled = false,
   className = "",
@@ -51,6 +56,8 @@ const CreateOrderButton = ({
                 new HttpClient(),
               ).Create({
                 Cart: cart,
+                AcceptTerms: acceptTerms,
+                Address: address,
               });
               clearCart();
               onSuccess?.(result);

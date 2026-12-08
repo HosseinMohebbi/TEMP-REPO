@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { GetProductAllColorsAndSizesService } from "@/Application/Products/Services/GetProductAllColorsAndSizesService";
 import { GetProductAvailableCountBySizeColorProviderService } from "@/Application/Products/Services/GetProductAvailableCountBySizeColorProviderService";
 import { GetProductForShopService } from "@/Application/Products/Services/GetProductForShopService";
@@ -8,17 +9,12 @@ import { GetProductProvidersService } from "@/Application/Products/Services/GetP
 import { GetProductsPricesService } from "@/Application/Products/Services/GetProductsPricesService";
 import type { CreateOrderCartItem } from "@/Domain/CartContext";
 import { HttpClient } from "@/Infrastructure/Services/HttpClient";
-import type { CreateOrderOutputDTO } from "@/Application/Orders/DTOs/Outputs/CreateOrderOutputDTO";
 import EmptyCart from "@/Presentation/Panel/Cart/EmptyCart";
-import FinalizeOrderStep from "@/Presentation/Panel/Cart/FinalizeOrderStep";
 import FinancialSection from "@/Presentation/Panel/Cart/FinancialSection";
 import SelectedItemsList, {
   type CartItemDisplay,
 } from "@/Presentation/Panel/Cart/SelectedItemsList";
-import SuccessfullResult from "@/Presentation/Panel/Cart/SuccessfullResult";
 import { useCart } from "@/Presentation/Panel/useCart";
-
-type CartStep = "cart" | "finalize";
 
 type ProductMeta = {
   name: string;
@@ -39,6 +35,7 @@ function itemKey(item: CreateOrderCartItem): string {
 }
 
 export default function CartPage() {
+  const router = useRouter();
   const { cart, increaseItemCount, decreaseItemCount, removeFromCart } =
     useCart();
   const items = cart.items;
@@ -53,9 +50,6 @@ export default function CartPage() {
     Map<string, number>
   >(new Map());
   const [pendingKeys, setPendingKeys] = useState<Set<string>>(new Set());
-  const [step, setStep] = useState<CartStep>("cart");
-  const [successResult, setSuccessResult] =
-    useState<CreateOrderOutputDTO | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -312,32 +306,8 @@ export default function CartPage() {
     }
   };
 
-  if (successResult) {
-    return (
-      <SuccessfullResult
-        orderId={successResult.OrderId}
-        totalCost={successResult.TotalCost}
-      />
-    );
-  }
-
   if (items.length === 0) {
     return <EmptyCart />;
-  }
-
-  if (step === "finalize") {
-    return (
-      <FinalizeOrderStep
-        items={displayItems}
-        orderTotal={financials.orderTotal}
-        walletTotal={financials.walletTotal}
-        requesterTotal={financials.requesterTotal}
-        serviceTotal={financials.serviceTotal}
-        payableTotal={financials.payableTotal}
-        onBack={() => setStep("cart")}
-        onOrderSuccess={setSuccessResult}
-      />
-    );
   }
 
   return (
@@ -367,7 +337,9 @@ export default function CartPage() {
         serviceTotal={financials.serviceTotal}
         payableTotal={financials.payableTotal}
         confirmDisabled={items.length === 0}
-        onConfirm={() => setStep("finalize")}
+        onConfirm={() => {
+          router.push("/panel/cart/review");
+        }}
       />
     </div>
   );
