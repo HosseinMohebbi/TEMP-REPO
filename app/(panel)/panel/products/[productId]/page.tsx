@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { ProductDetailsPage } from "@/Presentation/Panel/Products/ProductDetailsPage";
 
 type ProductDetailsRouteProps = {
@@ -6,7 +7,15 @@ type ProductDetailsRouteProps = {
   }>;
 };
 
-export default async function PanelProductDetailsPage({
+function ProductDetailsFallback() {
+  return (
+    <div className="rounded-2xl border border-border bg-white px-4 py-10 text-center text-sm text-muted shadow-sm">
+      در حال بارگذاری جزئیات کالا...
+    </div>
+  );
+}
+
+async function ProductDetailsContent({
   params,
 }: ProductDetailsRouteProps) {
   const { productId } = await params;
@@ -21,4 +30,14 @@ export default async function PanelProductDetailsPage({
   }
 
   return <ProductDetailsPage productId={parsedProductId} />;
+}
+
+export default function PanelProductDetailsPage({
+  params,
+}: ProductDetailsRouteProps) {
+  return (
+    <Suspense fallback={<ProductDetailsFallback />}>
+      <ProductDetailsContent params={params} />
+    </Suspense>
+  );
 }

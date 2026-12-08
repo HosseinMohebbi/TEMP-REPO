@@ -1,3 +1,10 @@
+export interface GetProductInventoryVariantServiceOutputDTO {
+  Id: number;
+  ColorName: string;
+  SizeName: string;
+  Quantity: number;
+}
+
 export interface GetProductInventoryServiceOutputDTO {
   ProductName: string;
   CategoryName: string;
@@ -5,7 +12,9 @@ export interface GetProductInventoryServiceOutputDTO {
   CategoryTypeName: string;
   ProductCode: string;
   ProductSizeUnit: string;
+  MaterialName: string;
   Sizes: string[];
+  Variants: GetProductInventoryVariantServiceOutputDTO[];
   AudienceTypeName: string;
   BrandName: string;
   CostCategoryGroupName: string;

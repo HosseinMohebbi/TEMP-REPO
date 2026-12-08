@@ -21,20 +21,8 @@ const PageSizeSelect = ({
       <div className="inline-flex overflow-hidden rounded-lg border border-border bg-white">
         {PAGE_SIZE_OPTIONS.map((size) => {
           const params = new URLSearchParams();
-          if (query.productName) {
-            params.set("productName", query.productName);
-          }
-          if (query.productCode) {
-            params.set("productCode", query.productCode);
-          }
-          if (query.providerId) {
-            params.set("providerId", query.providerId);
-          }
-          if (query.storagePositionId) {
-            params.set("storagePositionId", query.storagePositionId);
-          }
-          if (query.pricingPolicy) {
-            params.set("pricingPolicy", query.pricingPolicy);
+          if (query.searchQuery) {
+            params.set("searchQuery", query.searchQuery);
           }
           params.set("pageCount", String(size));
           params.set("page", "1");

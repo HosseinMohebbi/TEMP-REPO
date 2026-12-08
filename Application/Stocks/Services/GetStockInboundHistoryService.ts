@@ -23,10 +23,17 @@ export class GetStockInboundHistoryService
       input.StockId != null && Number.isFinite(input.StockId) && input.StockId > 0
         ? input.StockId
         : null;
+    const productId =
+      input.ProductId != null &&
+      Number.isFinite(input.ProductId) &&
+      input.ProductId > 0
+        ? input.ProductId
+        : null;
     const searchQuery = input.SearchQuery?.trim() || null;
 
     const response = await this.repo.Stock.GetInboundHistory({
       stockId,
+      productId,
       searchQuery,
       page,
       pageSize,

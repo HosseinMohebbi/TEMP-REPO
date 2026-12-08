@@ -613,6 +613,9 @@ export class StockRepository implements IStockRepository {
     if (request.stockId != null) {
       url.searchParams.set("StockId", String(request.stockId));
     }
+    if (request.productId != null) {
+      url.searchParams.set("ProductId", String(request.productId));
+    }
     if (request.searchQuery != null && request.searchQuery.trim()) {
       url.searchParams.set("SearchQuery", request.searchQuery.trim());
     }

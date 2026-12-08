@@ -39,6 +39,7 @@ export const PATH_LABELS: Record<string, string> = {
   "/panel/cart": "سبد خرید",
   "/panel/catalog": "کاتالوگ",
   "/panel/admin-stock": "موجودی و قفسه‌بندی",
+  "/panel/admin-stock/:id": "موجودی و قفسه‌بندی/جزئیات کالا/:id",
   "/panel/analytics": "گزارش‌های مدیریتی",
   "/panel/group-entry": "پروفایل گروه",
   "/panel/v3-orders": "پیگیری سفارش‌ها",

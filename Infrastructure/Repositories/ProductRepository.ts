@@ -470,7 +470,7 @@ export class ProductRepository implements IProductRepository {
     const response = await this._http.Fetch(
       backendUrl(`/api/Product/inventory/${productId}`),
     );
-    const payload: ApiResponse<GetProductInventoryResponse> =
+    const payload: ApiResponse<Record<string, unknown>> =
       await response.json();
 
     if (!response.ok || !payload.data) {
@@ -479,6 +479,55 @@ export class ProductRepository implements IProductRepository {
       );
     }
 
-    return payload.data;
+    const data = payload.data;
+    const rawVariants = data.variants ?? data.Variants;
+    const variants = Array.isArray(rawVariants)
+      ? rawVariants.map((item) => {
+          const variant = (item ?? {}) as Record<string, unknown>;
+          return {
+            id: Number(variant.id ?? variant.Id ?? 0),
+            colorName: String(variant.colorName ?? variant.ColorName ?? ""),
+            sizeName: String(variant.sizeName ?? variant.SizeName ?? ""),
+            quantity: Number(variant.quantity ?? variant.Quantity ?? 0),
+          };
+        })
+      : [];
+
+    const sizesRaw = data.sizes ?? data.Sizes;
+    const sizes = Array.isArray(sizesRaw)
+      ? sizesRaw.map((size) => String(size ?? ""))
+      : [];
+
+    return {
+      productName: String(data.productName ?? data.ProductName ?? ""),
+      categoryName: String(data.categoryName ?? data.CategoryName ?? ""),
+      subCategoryName: String(
+        data.subCategoryName ?? data.SubCategoryName ?? "",
+      ),
+      categoryTypeName: String(
+        data.categoryTypeName ?? data.CategoryTypeName ?? "",
+      ),
+      productCode: String(data.productCode ?? data.ProductCode ?? ""),
+      productSizeUnit: String(
+        data.productSizeUnit ?? data.ProductSizeUnit ?? "",
+      ),
+      materialName: String(data.materialName ?? data.MaterialName ?? ""),
+      sizes,
+      variants,
+      audienceTypeNAme: String(
+        data.audienceTypeNAme ??
+          data.AudienceTypeNAme ??
+          data.audienceTypeName ??
+          "",
+      ),
+      brandName: String(data.brandName ?? data.BrandName ?? ""),
+      costCategoryGroupName: String(
+        data.costCategoryGroupName ?? data.CostCategoryGroupName ?? "",
+      ),
+      description: String(data.description ?? data.Description ?? ""),
+      detail: String(data.detail ?? data.Detail ?? ""),
+      barcodeFileId: Number(data.barcodeFileId ?? data.BarcodeFileId ?? 0),
+      count: Number(data.count ?? data.Count ?? 0),
+    };
   };
 }

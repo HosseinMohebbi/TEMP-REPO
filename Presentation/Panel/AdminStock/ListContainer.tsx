@@ -10,16 +10,25 @@ type ListContainerProps = {
 const ListContainer = ({ items }: ListContainerProps) => {
   return (
     <div className="overflow-x-auto rounded-2xl border border-border bg-white">
-      <div className="min-w-max">
-        <ListHeader />
-        {items.length > 0 ? (
-          items.map((item) => <ListItems key={item.id} {...item} />)
-        ) : (
-          <p className="px-4 py-8 text-center text-sm text-muted">
-            کالایی یافت نشد.
-          </p>
-        )}
-      </div>
+      <table className="min-w-max w-full border-collapse text-sm text-foreground">
+        <thead>
+          <ListHeader />
+        </thead>
+        <tbody>
+          {items.length > 0 ? (
+            items.map((item) => <ListItems key={item.id} {...item} />)
+          ) : (
+            <tr>
+              <td
+                colSpan={8}
+                className="px-4 py-8 text-center text-sm text-muted"
+              >
+                کالایی یافت نشد.
+              </td>
+            </tr>
+          )}
+        </tbody>
+      </table>
     </div>
   );
 };
