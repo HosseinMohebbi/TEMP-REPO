@@ -21,8 +21,8 @@ export class GetPeopleGroupService implements IGetPeopleGroupService {
       Providers: (response.providers ?? []).map((provider) => ({
         Id: provider.id,
         Name: provider.name ?? "",
-        Type: provider.type,
-        IsActive: provider.isActive,
+        Type: provider.type ?? 0,
+        IsActive: provider.isActive ?? true,
       })),
       ManagerUserId: response.managerUserId,
       ProvinceId: response.provinceId ?? 0,

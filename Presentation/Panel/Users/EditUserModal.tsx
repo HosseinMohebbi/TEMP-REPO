@@ -33,7 +33,6 @@ type FieldName =
   | "LastName"
   | "NationalId"
   | "PhoneNumber"
-  | "UserName"
   | "Email"
   | "ProvinceId"
   | "CityId"
@@ -46,7 +45,6 @@ const EMPTY_FORM: CreateProductFormData = {
   LastName: "",
   NationalId: "",
   PhoneNumber: "",
-  UserName: "",
   Email: "",
   ProvinceId: "",
   CityId: "",
@@ -94,14 +92,6 @@ function mapServerErrorToFields(message: string): FieldErrors {
     normalized.includes("phone")
   ) {
     return { PhoneNumber: message };
-  }
-
-  if (
-    message.includes("نام کاربری") ||
-    normalized.includes("username") ||
-    normalized.includes("user name")
-  ) {
-    return { UserName: message };
   }
 
   if (message.includes("استان") || normalized.includes("province")) {
@@ -238,7 +228,6 @@ export function EditUserModal({
           LastName: user.LastName ?? "",
           NationalId: user.NationalId ?? "",
           PhoneNumber: user.PhoneNumber ?? "",
-          UserName: user.UserName ?? "",
           Email: "",
           ProvinceId: user.ProvinceId > 0 ? user.ProvinceId : "",
           CityId: user.CityId > 0 ? user.CityId : "",
@@ -319,7 +308,6 @@ export function EditUserModal({
     const phoneNumber = toEnglishDigits(
       getScalar(formState.PhoneNumber).trim(),
     ).replace(/[\s-]/g, "");
-    const userName = getScalar(formState.UserName).trim();
     const address = getScalar(formState.Address).trim();
     const cityId = getNumber(formState.CityId);
     const errors: FieldErrors = {};
@@ -332,14 +320,13 @@ export function EditUserModal({
     }
     if (!nationalId) {
       errors.NationalId = "این فیلد اجباری می‌باشد";
+    } else if (!/^\d{10}$/.test(nationalId)) {
+      errors.NationalId = "کد ملی باید ۱۰ رقم باشد.";
     }
     if (!phoneNumber) {
       errors.PhoneNumber = "این فیلد اجباری می‌باشد";
     } else if (!isValidIranMobile(phoneNumber)) {
       errors.PhoneNumber = "شماره تلفن وارد شده معتبر نیست.";
-    }
-    if (!userName) {
-      errors.UserName = "این فیلد اجباری می‌باشد";
     }
     if (!Number.isFinite(provinceId) || provinceId <= 0) {
       errors.ProvinceId = "این فیلد اجباری می‌باشد";
@@ -380,12 +367,12 @@ export function EditUserModal({
       PhoneNumber: toEnglishDigits(
         getScalar(formState.PhoneNumber).trim(),
       ).replace(/[\s-]/g, ""),
-      UserName: getScalar(formState.UserName).trim(),
-      Email: getScalar(formState.Email).trim() || undefined,
+      Email: getScalar(formState.Email).trim() || null,
       ProvinceId: provinceId,
       CityId: getNumber(formState.CityId),
       Address: getScalar(formState.Address).trim(),
-      PeopleGroupId: Number.isFinite(peopleGroupId) ? peopleGroupId : 0,
+      PeopleGroupId:
+        Number.isFinite(peopleGroupId) && peopleGroupId > 0 ? peopleGroupId : 0,
     });
 
     setIsSubmitting(false);
@@ -516,22 +503,6 @@ export function EditUserModal({
                 {fieldErrors.PhoneNumber ? (
                   <span className="text-xs text-red-500">
                     {fieldErrors.PhoneNumber}
-                  </span>
-                ) : null}
-              </div>
-              <div className="flex w-full flex-col gap-1.5">
-                <InputField
-                  label="نام کاربری"
-                  name="UserName"
-                  placeholder="نام کاربری"
-                  state={formState}
-                  setter={setFormStateWithErrorClear}
-                  required
-                  validationMessage="این فیلد اجباری می‌باشد"
-                />
-                {fieldErrors.UserName ? (
-                  <span className="text-xs text-red-500">
-                    {fieldErrors.UserName}
                   </span>
                 ) : null}
               </div>

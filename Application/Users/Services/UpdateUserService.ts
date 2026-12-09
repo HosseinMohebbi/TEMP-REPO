@@ -16,28 +16,34 @@ export class UpdateUserService implements IUpdateUserService {
     input: UpdateUserServiceInputDTO,
   ): Promise<UpdateUserServiceOutputDTO> => {
     try {
-      await this.repo.User.Update(input.Id, {
+      const response = await this.repo.User.Update(input.Id, {
         name: input.Name,
         lastName: input.LastName,
         phoneNumber: input.PhoneNumber,
-        userName: input.UserName,
         nationalId: input.NationalId,
-        email: input.Email,
+        email: input.Email?.trim() ? input.Email.trim() : null,
         provinceId: input.ProvinceId,
         cityId: input.CityId,
         address: input.Address,
-        peopleGroupId: input.PeopleGroupId,
+        peopleGroupId:
+          input.PeopleGroupId != null &&
+          Number.isFinite(input.PeopleGroupId) &&
+          input.PeopleGroupId > 0
+            ? input.PeopleGroupId
+            : 0,
       });
 
       return {
         Success: true,
         Message: "اطلاعات کاربر با موفقیت به‌روزرسانی شد.",
+        UserId: response.userId,
       };
     } catch (error) {
       return {
         Success: false,
         Message:
           error instanceof Error ? error.message : "ویرایش کاربر ناموفق بود.",
+        UserId: null,
       };
     }
   };

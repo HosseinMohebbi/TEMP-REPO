@@ -3,17 +3,19 @@
 import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { GetPeopleGroupService } from "@/Application/PeopleGroups/Services/GetPeopleGroupService";
+import { GetAllProvidersService } from "@/Application/Providers/Services/GetAllProvidersService";
 import { toPersianDigits } from "@/Application/utils/toPersianDigits";
 import { HttpClient } from "@/Infrastructure/Services/HttpClient";
 import type { WalletProviderOption } from "../Wallet/DepositContainer";
-import WalletAllowedProductsButton from "../Wallet/WalletAllowedProductsButton";
-import WalletAllowedProductsModal from "../Wallet/WalletAllowedProductsModal";
 import WalletContainer from "../Wallet/WalletContainer";
 import WalletHistoryTabs from "../Wallet/WalletHistoryTabs";
+import { isWalletSupplierProvider } from "../Wallet/walletProviderUtils";
 
 export type GroupCreditModalProvider = {
   Id: number;
   Name: string;
+  Type?: number;
+  IsActive?: boolean;
 };
 
 type GroupCreditModalProps = {
@@ -23,6 +25,28 @@ type GroupCreditModalProps = {
   providers?: GroupCreditModalProvider[];
   onClose: () => void;
 };
+
+const toWalletProviders = (
+  items: Array<{
+    id: number;
+    name: string;
+    type?: number;
+    isActive?: boolean;
+  }>,
+): WalletProviderOption[] =>
+  items
+    .filter(
+      (provider) =>
+        Number.isFinite(provider.id) &&
+        provider.id > 0 &&
+        isWalletSupplierProvider(provider.type) &&
+        provider.isActive !== false,
+    )
+    .map((provider) => ({
+      id: provider.id,
+      name: provider.name?.trim() || `تأمین‌کننده ${provider.id}`,
+      type: provider.type,
+    }));
 
 export function GroupCreditModal({
   isOpen,
@@ -38,10 +62,6 @@ export function GroupCreditModal({
   );
   const [isLoadingProviders, setIsLoadingProviders] = useState(false);
   const [providersError, setProvidersError] = useState<string | null>(null);
-  const [isAllowedProductsOpen, setIsAllowedProductsOpen] = useState(false);
-  const [allowedProductsMessage, setAllowedProductsMessage] = useState<
-    string | null
-  >(null);
 
   useEffect(() => {
     if (!isOpen) {
@@ -72,8 +92,6 @@ export function GroupCreditModal({
       setWalletProviders([]);
       setProvidersError(null);
       setIsLoadingProviders(false);
-      setIsAllowedProductsOpen(false);
-      setAllowedProductsMessage(null);
       return;
     }
 
@@ -83,35 +101,90 @@ export function GroupCreditModal({
       setIsLoadingProviders(true);
       setProvidersError(null);
 
-      const fallback = providers.map((provider) => ({
-        id: provider.Id,
-        name: provider.Name,
-      }));
-
-      if (fallback.length > 0) {
-        setWalletProviders(fallback);
-      }
+      const typeById = new Map<
+        number,
+        { type?: number; isActive?: boolean; name: string }
+      >(
+        providers
+          .filter((provider) => Number.isFinite(provider.Id) && provider.Id > 0)
+          .map((provider) => [
+            provider.Id,
+            {
+              type: provider.Type,
+              isActive: provider.IsActive,
+              name: provider.Name,
+            },
+          ]),
+      );
 
       try {
-        const group = await new GetPeopleGroupService(
-          new HttpClient(),
-        ).GetById(groupId);
+        const http = new HttpClient();
+        const [group, providersCatalog] = await Promise.all([
+          new GetPeopleGroupService(http).GetById(groupId),
+          new GetAllProvidersService(http).GetAll({
+            IsActive: true,
+            Page: 1,
+            PageSize: 500,
+          }),
+        ]);
 
         if (cancelled) {
           return;
         }
 
-        const nextProviders = (group.Providers ?? []).map((provider) => ({
-          id: provider.Id,
-          name: provider.Name,
-        }));
+        for (const item of providersCatalog.Items) {
+          if (!typeById.has(item.Id)) {
+            typeById.set(item.Id, {
+              type: item.ProviderType,
+              isActive: item.IsActive,
+              name: item.Name,
+            });
+          } else {
+            const known = typeById.get(item.Id)!;
+            typeById.set(item.Id, {
+              ...known,
+              type: known.type || item.ProviderType,
+              isActive: known.isActive ?? item.IsActive,
+            });
+          }
+        }
 
-        setWalletProviders(
-          nextProviders.length > 0 ? nextProviders : fallback,
+        const linkedProviders =
+          (group.Providers ?? []).length > 0
+            ? group.Providers
+            : providers.map((provider) => ({
+                Id: provider.Id,
+                Name: provider.Name,
+                Type: provider.Type,
+                IsActive: provider.IsActive,
+              }));
+
+        const nextProviders = toWalletProviders(
+          linkedProviders.map((provider) => {
+            const known = typeById.get(provider.Id);
+            return {
+              id: provider.Id,
+              name: provider.Name || known?.name || "",
+              type: provider.Type || known?.type,
+              isActive: provider.IsActive ?? known?.isActive,
+            };
+          }),
         );
+
+        setWalletProviders(nextProviders);
       } catch (error) {
         if (!cancelled) {
-          if (fallback.length === 0) {
+          const fallback = toWalletProviders(
+            providers.map((provider) => ({
+              id: provider.Id,
+              name: provider.Name,
+              type: provider.Type,
+              isActive: provider.IsActive,
+            })),
+          );
+          if (fallback.length > 0) {
+            setWalletProviders(fallback);
+          } else {
             setProvidersError(
               error instanceof Error
                 ? error.message
@@ -191,38 +264,12 @@ export function GroupCreditModal({
             }}
           />
 
-          <div className="flex flex-wrap gap-2">
-            <WalletAllowedProductsButton
-              disabled={walletProviders.length === 0}
-              onClick={() => {
-                setAllowedProductsMessage(null);
-                setIsAllowedProductsOpen(true);
-              }}
-            />
-          </div>
-
-          {allowedProductsMessage ? (
-            <p className="rounded-xl bg-brand-soft px-3 py-2 text-sm text-brand">
-              {allowedProductsMessage}
-            </p>
-          ) : null}
-
           <WalletHistoryTabs
             peopleGroupId={groupId}
             refreshKey={historyRefreshKey}
           />
         </div>
       </div>
-
-      <WalletAllowedProductsModal
-        isOpen={isAllowedProductsOpen}
-        peopleGroupId={groupId}
-        providers={walletProviders}
-        onClose={() => setIsAllowedProductsOpen(false)}
-        onSuccess={(message) => {
-          setAllowedProductsMessage(message);
-        }}
-      />
     </div>
   );
 }

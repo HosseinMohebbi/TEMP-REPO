@@ -15,6 +15,7 @@ import InputField from "@/Presentation/Panel/ui/InputField";
 export type WalletProviderOption = {
   id: number;
   name: string;
+  type?: number;
 };
 
 type DepositContainerProps = {

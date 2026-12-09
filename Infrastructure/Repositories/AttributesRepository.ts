@@ -45,6 +45,7 @@ import { UpdateProductTypeResponse } from "@/Application/Repos/Attributes/Models
 import { UpdateServiceCostCategoryResponse } from "@/Application/Repos/Attributes/Models/Responses/UpdateServiceCostCategoryResponse";
 import { ApiResponse } from "@/Application/Repos/Models/ApiResponse";
 import { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
+import { getApiErrorMessage } from "@/Application/utils/getApiErrorMessage";
 import { backendUrl } from "@/Infrastructure/Config/backendUrl";
 
 export class AttributesRepository implements IAttributesRepository {
@@ -146,12 +147,45 @@ export class AttributesRepository implements IAttributesRepository {
     const response = await this._http.Fetch(
       this.withIsActive("/api/Attributes/getproductmaincategories", isActive),
     );
-    return (
-      (await this.readPayload(
-        response,
-        "دریافت دسته‌های اصلی کالا ناموفق بود.",
-      )) ?? []
-    );
+
+    let payload: unknown = null;
+    try {
+      payload = await response.json();
+    } catch {
+      throw new Error("دریافت دسته‌های اصلی کالا ناموفق بود.");
+    }
+
+    const record =
+      payload !== null && typeof payload === "object"
+        ? (payload as Record<string, unknown>)
+        : null;
+    const rawData = record?.data ?? record?.Data ?? null;
+
+    if (!response.ok) {
+      throw new Error(
+        getApiErrorMessage(payload, "دریافت دسته‌های اصلی کالا ناموفق بود."),
+      );
+    }
+
+    const rawItems = Array.isArray(rawData) ? rawData : [];
+
+    return rawItems.map((item) => {
+      const row =
+        item !== null && typeof item === "object"
+          ? (item as Record<string, unknown>)
+          : {};
+
+      return {
+        id: Number(row.id ?? row.Id ?? 0),
+        name: String(row.name ?? row.Name ?? ""),
+        code: String(row.code ?? row.Code ?? ""),
+        imageFileId:
+          row.imageFileId != null || row.ImageFileId != null
+            ? Number(row.imageFileId ?? row.ImageFileId)
+            : null,
+        isActive: Boolean(row.isActive ?? row.IsActive ?? true),
+      };
+    });
   };
 
   CreateProductMainCategory = async (
@@ -480,9 +514,47 @@ export class AttributesRepository implements IAttributesRepository {
       url.searchParams.set("isActive", String(isActive));
     }
     const response = await this._http.Fetch(url.toString());
-    return (
-      (await this.readPayload(response, "دریافت زیردسته‌ها ناموفق بود.")) ?? []
-    );
+
+    let payload: unknown = null;
+    try {
+      payload = await response.json();
+    } catch {
+      throw new Error("دریافت زیردسته‌ها ناموفق بود.");
+    }
+
+    const record =
+      payload !== null && typeof payload === "object"
+        ? (payload as Record<string, unknown>)
+        : null;
+    const rawData = record?.data ?? record?.Data ?? null;
+
+    if (!response.ok) {
+      throw new Error(
+        getApiErrorMessage(payload, "دریافت زیردسته‌ها ناموفق بود."),
+      );
+    }
+
+    const rawItems = Array.isArray(rawData) ? rawData : [];
+
+    return rawItems.map((item) => {
+      const row =
+        item !== null && typeof item === "object"
+          ? (item as Record<string, unknown>)
+          : {};
+
+      return {
+        id: Number(row.id ?? row.Id ?? 0),
+        name: String(row.name ?? row.Name ?? ""),
+        code: String(row.code ?? row.Code ?? ""),
+        imageFileId:
+          row.imageFileId != null || row.ImageFileId != null
+            ? Number(row.imageFileId ?? row.ImageFileId)
+            : null,
+        parentId: Number(row.parentId ?? row.ParentId ?? 0),
+        parentName: String(row.parentName ?? row.ParentName ?? ""),
+        isActive: Boolean(row.isActive ?? row.IsActive ?? true),
+      };
+    });
   };
 
   CreateProductSubCategory = async (

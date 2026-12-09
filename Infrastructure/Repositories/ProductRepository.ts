@@ -275,6 +275,11 @@ export class ProductRepository implements IProductRepository {
     const payload: ApiResponse<GetAllProductsResponse> = await response.json();
 
     if (!response.ok) {
+      if (response.status === 401) {
+        throw new Error(
+          payload.errors?.[0] ?? "برای دریافت لیست محصولات باید وارد شوید.",
+        );
+      }
       throw new Error(payload.errors?.[0] ?? "دریافت لیست محصولات ناموفق بود.");
     }
 

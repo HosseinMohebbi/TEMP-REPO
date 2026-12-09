@@ -9,6 +9,7 @@ import { HttpClient } from "@/Infrastructure/Services/HttpClient";
 import DepositContainer, {
   type WalletProviderOption,
 } from "./DepositContainer";
+import WalletAllowedCategories from "./WalletAllowedCategories";
 
 type WalletContainerProps = {
   peopleGroupId: number;
@@ -106,10 +107,6 @@ const WalletContainer = ({
     void loadBalance(selectedProviderId);
   }, [peopleGroupId, selectedProviderId]);
 
-  const selectedProviderName =
-    providerOptions.find((item) => item.id === selectedProviderId)?.name ??
-    "—";
-
   const handleCreateWallet = async () => {
     if (selectedProviderId == null) {
       return;
@@ -145,7 +142,7 @@ const WalletContainer = ({
               موجودی فعلی کیف‌پول
             </h3>
 
-            {providerOptions.length > 1 ? (
+            {providerOptions.length > 0 ? (
               <label className="flex max-w-xs flex-col gap-1.5">
                 <span className="text-xs text-muted">تأمین‌کننده</span>
                 <select
@@ -162,15 +159,11 @@ const WalletContainer = ({
                 >
                   {providerOptions.map((provider) => (
                     <option key={provider.id} value={provider.id}>
-                      {provider.name}
+                      {toPersianDigits(provider.name)}
                     </option>
                   ))}
                 </select>
               </label>
-            ) : providerOptions.length === 1 ? (
-              <p className="text-sm text-muted">
-                تأمین‌کننده: {toPersianDigits(selectedProviderName)}
-              </p>
             ) : null}
 
             {isLoadingBalance ? (
@@ -221,7 +214,8 @@ const WalletContainer = ({
 
       {providerOptions.length === 0 ? (
         <p className="rounded-xl border border-dashed border-border px-4 py-6 text-center text-sm text-muted">
-          برای این گروه تأمین‌کننده‌ای ثبت نشده است.
+          برای این گروه تأمین‌کننده‌ای از نوع شرکت/تولیدکننده یا برسان ثبت نشده
+          است. معرف‌ها در انتخاب کیف‌پول نمایش داده نمی‌شوند.
         </p>
       ) : null}
 
@@ -241,6 +235,14 @@ const WalletContainer = ({
           }}
         />
       ) : null}
+
+      <WalletAllowedCategories
+        peopleGroupId={peopleGroupId}
+        providerId={selectedProviderId}
+        onSuccess={(message) => {
+          setStatusMessage(message);
+        }}
+      />
 
       {statusMessage ? (
         <p className="rounded-xl bg-brand-soft px-3 py-2 text-sm text-brand">

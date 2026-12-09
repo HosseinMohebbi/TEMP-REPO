@@ -1,8 +1,8 @@
 export interface GetPeopleGroupProviderServiceOutputDTO {
   Id: number;
   Name: string;
-  Type: number;
-  IsActive: boolean;
+  Type?: number;
+  IsActive?: boolean;
 }
 
 export interface GetPeopleGroupServiceOutputDTO {

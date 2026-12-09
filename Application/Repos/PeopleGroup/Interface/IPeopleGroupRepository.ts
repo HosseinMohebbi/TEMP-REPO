@@ -1,15 +1,17 @@
 import { CreatePeopleGroupRequest } from "@/Application/Repos/PeopleGroup/Models/Requests/CreatePeopleGroupRequest";
-import { CreateWalletAllowedProductsListRequest } from "@/Application/Repos/PeopleGroup/Models/Requests/CreateWalletAllowedProductsListRequest";
+import { CreateWalletAllowedCategoriesListRequest } from "@/Application/Repos/PeopleGroup/Models/Requests/CreateWalletAllowedCategoriesListRequest";
 import { DepositToPeopleGroupWalletRequest } from "@/Application/Repos/PeopleGroup/Models/Requests/DepositToPeopleGroupWalletRequest";
 import { GetAllPeopleGroupsRequest } from "@/Application/Repos/PeopleGroup/Models/Requests/GetAllPeopleGroupsRequest";
 import { GetDepositHistoryRequest } from "@/Application/Repos/PeopleGroup/Models/Requests/GetDepositHistoryRequest";
 import { GetWithdrawHistoryRequest } from "@/Application/Repos/PeopleGroup/Models/Requests/GetWithdrawHistoryRequest";
 import { UpdatePeopleGroupRequest } from "@/Application/Repos/PeopleGroup/Models/Requests/UpdatePeopleGroupRequest";
+import { UpdateWalletAllowedCategoriesRequest } from "@/Application/Repos/PeopleGroup/Models/Requests/UpdateWalletAllowedCategoriesRequest";
 import { ChangePeopleGroupStatusResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/ChangePeopleGroupStatusResponse";
 import { CreatePeopleGroupResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/CreatePeopleGroupResponse";
 import { CreatePeopleGroupWalletResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/CreatePeopleGroupWalletResponse";
-import { CreateWalletAllowedProductsListResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/CreateWalletAllowedProductsListResponse";
+import { CreateWalletAllowedCategoriesListResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/CreateWalletAllowedCategoriesListResponse";
 import { DepositToPeopleGroupWalletResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/DepositToPeopleGroupWalletResponse";
+import { GetWalletAllowedCategoriesResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/GetWalletAllowedCategoriesResponse";
 import { GetAllPeopleGroupsResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/GetAllPeopleGroupsResponse";
 import { GetDepositHistoryResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/GetDepositHistoryResponse";
 import { GetPeopleGroupResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/GetPeopleGroupResponse";
@@ -17,6 +19,7 @@ import { GetPeopleGroupWalletBalanceResponse } from "@/Application/Repos/PeopleG
 import { GetWithdrawHistoryResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/GetWithdrawHistoryResponse";
 import { HardDeletePeopleGroupResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/HardDeletePeopleGroupResponse";
 import { UpdatePeopleGroupResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/UpdatePeopleGroupResponse";
+import { UpdateWalletAllowedCategoriesResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/UpdateWalletAllowedCategoriesResponse";
 
 export interface IPeopleGroupRepository {
   Create: (
@@ -53,8 +56,16 @@ export interface IPeopleGroupRepository {
     peopleGroupId: number,
     request?: GetWithdrawHistoryRequest,
   ) => Promise<GetWithdrawHistoryResponse>;
-  CreateWalletAllowedProducts: (
+  GetWalletAllowedCategories: (
     peopleGroupId: number,
-    request: CreateWalletAllowedProductsListRequest,
-  ) => Promise<CreateWalletAllowedProductsListResponse>;
+    providerId: number,
+  ) => Promise<GetWalletAllowedCategoriesResponse>;
+  CreateWalletAllowedCategories: (
+    peopleGroupId: number,
+    request: CreateWalletAllowedCategoriesListRequest,
+  ) => Promise<CreateWalletAllowedCategoriesListResponse>;
+  UpdateWalletAllowedCategories: (
+    peopleGroupId: number,
+    request: UpdateWalletAllowedCategoriesRequest,
+  ) => Promise<UpdateWalletAllowedCategoriesResponse>;
 }

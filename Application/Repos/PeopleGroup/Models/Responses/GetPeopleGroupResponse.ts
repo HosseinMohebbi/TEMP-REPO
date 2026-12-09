@@ -1,8 +1,8 @@
 export interface GetPeopleGroupResponseProviderItem {
   id: number;
   name: string;
-  type: number;
-  isActive: boolean;
+  type?: number;
+  isActive?: boolean;
 }
 
 export interface GetPeopleGroupResponse {

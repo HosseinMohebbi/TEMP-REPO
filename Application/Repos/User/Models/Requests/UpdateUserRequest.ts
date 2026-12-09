@@ -1,12 +1,13 @@
+/** Mirrors Beresan.API.Models.Users.Request.UpdateUserRequest */
 export interface UpdateUserRequest {
   name: string;
   lastName: string;
   phoneNumber: string;
-  userName: string;
   nationalId: string;
-  email?: string;
+  email?: string | null;
   provinceId: number;
   cityId: number;
   address: string;
-  peopleGroupId?: number;
+  /** If 0, backend applies the public people group. */
+  peopleGroupId: number;
 }
