@@ -311,7 +311,7 @@ export default function CartPage() {
   }
 
   return (
-    <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(17.5rem,22rem)]">
+    <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(22rem,28rem)]">
       <div className="min-w-0 space-y-3">
         {actionError ? (
           <p className="rounded-xl bg-red-50 px-3 py-2 text-xs text-red-700">

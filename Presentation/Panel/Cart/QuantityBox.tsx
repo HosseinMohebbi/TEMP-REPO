@@ -8,6 +8,7 @@ export type QuantityBoxProps = {
   onIncrease: () => void;
   onDecrease: () => void;
   increaseDisabled?: boolean;
+  disabled?: boolean;
   className?: string;
 };
 
@@ -16,6 +17,7 @@ const QuantityBox = ({
   onIncrease,
   onDecrease,
   increaseDisabled = false,
+  disabled = false,
   className = "",
 }: QuantityBoxProps) => {
   const safeQuantity =
@@ -30,8 +32,9 @@ const QuantityBox = ({
       <button
         type="button"
         aria-label={showTrash ? "حذف از سبد" : "کاهش تعداد"}
+        disabled={disabled}
         onClick={onDecrease}
-        className="flex w-11 items-center justify-center transition-colors hover:bg-surface"
+        className="flex w-11 items-center justify-center transition-colors hover:bg-surface disabled:cursor-not-allowed disabled:opacity-40"
       >
         {showTrash ? (
           <Trash2 className="size-4" strokeWidth={1.8} aria-hidden />
@@ -47,7 +50,7 @@ const QuantityBox = ({
       <button
         type="button"
         aria-label="افزایش تعداد"
-        disabled={increaseDisabled}
+        disabled={disabled || increaseDisabled}
         onClick={onIncrease}
         className="flex w-11 items-center justify-center transition-colors hover:bg-surface disabled:cursor-not-allowed disabled:opacity-40"
       >

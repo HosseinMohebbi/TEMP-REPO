@@ -458,7 +458,7 @@ export function ProductsListPage() {
 
       <div className="rounded-2xl border border-border bg-white p-4 shadow-sm sm:p-5">
         <div className="overflow-x-auto rounded-xl border border-border">
-          <div className="w-full min-w-[72rem]">
+          <div className="w-full lg:min-w-[72rem]">
             <ProductsContainerHeader />
             {isLoading ? (
               <p className="px-4 py-8 text-center text-sm text-muted">

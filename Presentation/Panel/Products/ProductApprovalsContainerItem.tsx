@@ -67,8 +67,8 @@ const ProductApprovalsContainerItem = ({
   onSetPrice,
 }: ProductApprovalsContainerItemProps) => {
   return (
-    <div className="panel-table-row w-full">
-      <div className="panel-table-col-flex-sm min-w-52 !text-start">
+    <div className="grid w-full grid-cols-[minmax(0,1.8fr)_minmax(0,0.85fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,0.7fr)_minmax(0,0.95fr)_minmax(0,0.9fr)_minmax(0,1fr)_minmax(0,1.4fr)] items-center border-b border-border bg-white py-3 text-sm text-foreground">
+      <div className="min-w-0 break-words px-2 text-start">
         <div className="flex w-full items-center justify-start gap-2.5">
           <ProductThumbnail imageFileId={mainImageFileId} name={productName} />
           <span className="min-w-0 flex-1 line-clamp-2 text-start">
@@ -76,29 +76,33 @@ const ProductApprovalsContainerItem = ({
           </span>
         </div>
       </div>
-      <div className="panel-table-col w-32">
+      <div className="min-w-0 break-words px-2 text-center">
         {toPersianDigits(productCode || "—")}
       </div>
-      <div className="panel-table-col-flex-sm">
+      <div className="min-w-0 break-words px-2 text-center">
         {toPersianDigits(mainCategoryName || "—")}
       </div>
-      <div className="panel-table-col-flex-sm">
+      <div className="min-w-0 break-words px-2 text-center">
         {toPersianDigits(subCategoryName || "—")}
       </div>
-      <div className="panel-table-col-flex-sm min-w-40">
+      <div className="min-w-0 break-words px-2 text-center">
         {getAudienceGroupLabel(audienceGroup)}
       </div>
-      <div className="panel-table-col w-28">
+      <div className="min-w-0 break-words px-2 text-center">
         {getProductUnitLabel(productUnit)}
       </div>
-      <div className="panel-table-col-flex-sm">{toPersianDigits(brandName || "—")}</div>
-      <div className="panel-table-col-flex-sm">{toPersianDigits(type || "—")}</div>
-      <div className="panel-table-col w-36">
+      <div className="min-w-0 break-words px-2 text-center">
+        {toPersianDigits(brandName || "—")}
+      </div>
+      <div className="min-w-0 break-words px-2 text-center">
+        {toPersianDigits(type || "—")}
+      </div>
+      <div className="min-w-0 px-2 text-center">
         <span className="inline-flex rounded-lg bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-800">
           {getProductStatusLabel(status)}
         </span>
       </div>
-      <div className="panel-table-col-flex-sm min-w-48">
+      <div className="min-w-0 px-2 text-center">
         <div className="inline-flex flex-col items-center justify-center gap-1.5">
           <button
             type="button"

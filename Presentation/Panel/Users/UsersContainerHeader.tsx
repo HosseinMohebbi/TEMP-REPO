@@ -1,13 +1,13 @@
 const UsersContainerHeader = () => {
   return (
-    <div className="panel-table-header hidden w-full lg:flex">
-      <div className="panel-table-col-flex min-w-28">نام</div>
-      <div className="panel-table-col-flex min-w-32">نام خانوادگی</div>
-      <div className="panel-table-col-flex-sm min-w-32">کد ملی</div>
-      <div className="panel-table-col-flex-sm min-w-32">شماره تماس</div>
-      <div className="panel-table-col-flex min-w-32">نام کاربری</div>
-      <div className="panel-table-col-flex-sm min-w-28">وضعیت</div>
-      <div className="panel-table-col-flex min-w-52">عملیات</div>
+    <div className="hidden w-full grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_minmax(0,0.95fr)_minmax(0,1fr)_minmax(0,1.1fr)_minmax(0,0.9fr)_minmax(0,1.45fr)] items-center bg-[#f2f7f4] py-3 text-sm font-bold text-brand lg:grid">
+      <div className="min-w-0 break-words px-2 text-center">نام</div>
+      <div className="min-w-0 break-words px-2 text-center">نام خانوادگی</div>
+      <div className="min-w-0 break-words px-2 text-center">کد ملی</div>
+      <div className="min-w-0 break-words px-2 text-center">شماره تماس</div>
+      <div className="min-w-0 break-words px-2 text-center">نام کاربری</div>
+      <div className="min-w-0 break-words px-2 text-center">وضعیت</div>
+      <div className="min-w-0 break-words px-2 text-center">عملیات</div>
     </div>
   );
 };
