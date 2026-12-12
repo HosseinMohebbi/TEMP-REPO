@@ -9,6 +9,7 @@ import { GetAllUsersResponse } from "@/Application/Repos/User/Models/Responses/G
 import { GetUserResponse } from "@/Application/Repos/User/Models/Responses/GetUserResponse";
 import { HardDeleteUserResponse } from "@/Application/Repos/User/Models/Responses/HardDeleteUserResponse";
 import { SoftDeleteUserResponse } from "@/Application/Repos/User/Models/Responses/SoftDeleteUserResponse";
+import { UpdateUserResponse } from "@/Application/Repos/User/Models/Responses/UpdateUserResponse";
 import { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
 import { getApiErrorMessage } from "@/Application/utils/getApiErrorMessage";
 import { backendUrl } from "@/Infrastructure/Config/backendUrl";
@@ -126,7 +127,10 @@ export class UserRepository implements IUserRepository {
     return payload.data;
   };
 
-  Update = async (id: number, request: UpdateUserRequest): Promise<void> => {
+  Update = async (
+    id: number,
+    request: UpdateUserRequest,
+  ): Promise<UpdateUserResponse> => {
     const response = await this._http.Fetch(
       `${backendUrl(`/api/User/update/${id}`)}`,
       {
@@ -134,14 +138,30 @@ export class UserRepository implements IUserRepository {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(request),
+        body: JSON.stringify({
+          name: request.name,
+          lastName: request.lastName,
+          phoneNumber: request.phoneNumber,
+          nationalId: request.nationalId,
+          email: request.email ?? null,
+          provinceId: request.provinceId,
+          cityId: request.cityId,
+          address: request.address,
+          peopleGroupId: request.peopleGroupId,
+        }),
       },
     );
-    const payload: ApiResponse<unknown> = await response.json();
+    const payload: ApiResponse<UpdateUserResponse> = await response.json();
 
-    if (!response.ok) {
-      throw new Error(payload.errors?.[0] ?? "ویرایش کاربر ناموفق بود.");
+    if (!response.ok || !payload.data) {
+      throw new Error(
+        getApiErrorMessage(payload, "ویرایش کاربر ناموفق بود."),
+      );
     }
+
+    return {
+      userId: Number(payload.data.userId),
+    };
   };
 
   Activate = async (id: number): Promise<ChangeUserStatusResponse> => {

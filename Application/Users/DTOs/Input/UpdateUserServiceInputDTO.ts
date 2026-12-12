@@ -3,9 +3,8 @@ export interface UpdateUserServiceInputDTO {
   Name: string;
   LastName: string;
   PhoneNumber: string;
-  UserName: string;
   NationalId: string;
-  Email?: string;
+  Email?: string | null;
   ProvinceId: number;
   CityId: number;
   Address: string;

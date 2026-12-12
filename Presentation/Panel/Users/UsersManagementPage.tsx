@@ -261,7 +261,7 @@ export function UsersManagementPage() {
 
       <div className="min-w-0 max-w-full rounded-2xl border border-border bg-white p-4 shadow-sm sm:p-5">
         <div className="min-w-0 w-full overflow-x-auto rounded-xl border border-border">
-          <div className="w-full min-w-[64rem]">
+          <div className="w-full lg:min-w-[64rem]">
             <UsersContainerHeader />
             {isLoading ? (
               <p className="px-4 py-8 text-center text-sm text-muted">

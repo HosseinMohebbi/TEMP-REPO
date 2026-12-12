@@ -177,31 +177,52 @@ export class PeopleGroupWalletService {
     };
   };
 
-  CreateWalletAllowedProducts = async (input: {
+  GetWalletAllowedCategories = async (input: {
     PeopleGroupId: number;
     ProviderId: number;
-    ProductIds: number[];
+  }): Promise<{
+    WalletId: number;
+    SubCategoryIds: number[];
+  }> => {
+    const response = await this.repo.PeopleGroup.GetWalletAllowedCategories(
+      input.PeopleGroupId,
+      input.ProviderId,
+    );
+
+    return {
+      WalletId: response.walletId,
+      SubCategoryIds: (response.subCategoryIds ?? []).filter(
+        (id) => Number.isFinite(id) && id > 0,
+      ),
+    };
+  };
+
+  CreateWalletAllowedCategories = async (input: {
+    PeopleGroupId: number;
+    ProviderId: number;
+    SubCategoryIds: number[];
   }): Promise<
     PeopleGroupWalletMutationResult & {
       WalletId: number | null;
-      AddedProductIds: number[];
-      AlreadyAllowedProductIds: number[];
+      AddedSubCategoryIds: number[];
+      AlreadyAllowedSubCategoryIds: number[];
     }
   > => {
     try {
-      const response = await this.repo.PeopleGroup.CreateWalletAllowedProducts(
+      const response = await this.repo.PeopleGroup.CreateWalletAllowedCategories(
         input.PeopleGroupId,
         {
           providerId: input.ProviderId,
-          productIds: input.ProductIds,
+          subCategoryIds: input.SubCategoryIds,
         },
       );
       return {
         Success: true,
-        Message: "کالاهای مجاز کیف‌پول با موفقیت ثبت شد.",
+        Message: "زیردسته‌های مجاز کیف‌پول با موفقیت ثبت شد.",
         WalletId: response.walletId,
-        AddedProductIds: response.addedProductIds ?? [],
-        AlreadyAllowedProductIds: response.alreadyAllowedProductIds ?? [],
+        AddedSubCategoryIds: response.addedSubCategoryIds ?? [],
+        AlreadyAllowedSubCategoryIds:
+          response.alreadyAllowedSubCategoryIds ?? [],
       };
     } catch (error) {
       return {
@@ -209,10 +230,55 @@ export class PeopleGroupWalletService {
         Message:
           error instanceof Error
             ? error.message
-            : "ثبت کالاهای مجاز کیف‌پول ناموفق بود.",
+            : "ثبت زیردسته‌های مجاز کیف‌پول ناموفق بود.",
         WalletId: null,
-        AddedProductIds: [],
-        AlreadyAllowedProductIds: [],
+        AddedSubCategoryIds: [],
+        AlreadyAllowedSubCategoryIds: [],
+      };
+    }
+  };
+
+  UpdateWalletAllowedCategories = async (input: {
+    PeopleGroupId: number;
+    ProviderId: number;
+    SubCategoryIds: number[];
+  }): Promise<
+    PeopleGroupWalletMutationResult & {
+      WalletId: number | null;
+      SubCategoryIds: number[];
+      AddedSubCategoryIds: number[];
+      RemovedSubCategoryIds: number[];
+    }
+  > => {
+    try {
+      const response = await this.repo.PeopleGroup.UpdateWalletAllowedCategories(
+        input.PeopleGroupId,
+        {
+          providerId: input.ProviderId,
+          subCategoryIds: input.SubCategoryIds,
+        },
+      );
+      return {
+        Success: true,
+        Message: "زیردسته‌های مجاز کیف‌پول با موفقیت به‌روزرسانی شد.",
+        WalletId: response.walletId,
+        SubCategoryIds: (response.subCategoryIds ?? []).filter(
+          (id) => Number.isFinite(id) && id > 0,
+        ),
+        AddedSubCategoryIds: response.addedSubCategoryIds ?? [],
+        RemovedSubCategoryIds: response.removedSubCategoryIds ?? [],
+      };
+    } catch (error) {
+      return {
+        Success: false,
+        Message:
+          error instanceof Error
+            ? error.message
+            : "به‌روزرسانی زیردسته‌های مجاز کیف‌پول ناموفق بود.",
+        WalletId: null,
+        SubCategoryIds: [],
+        AddedSubCategoryIds: [],
+        RemovedSubCategoryIds: [],
       };
     }
   };

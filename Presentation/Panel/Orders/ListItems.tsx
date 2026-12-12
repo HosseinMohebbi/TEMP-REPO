@@ -26,21 +26,31 @@ const ListItems = ({
   );
 
   return (
-    <div className="panel-table-row">
-      <div className="panel-table-col w-32 font-bold">{orderId}</div>
-      <div className="panel-table-col w-32">{toPersianDigits(orderDate)}</div>
-      <div className="panel-table-col w-32">{toPersianDigits(orderQuantity)}</div>
-      <div className="panel-table-col w-32">{orderUnit}</div>
-      <div className="panel-table-col w-32">
+    <div className="grid w-full grid-cols-8 items-center border-b border-border bg-white py-3 text-sm text-foreground">
+      <div className="min-w-0 break-words px-2 text-center font-bold">
+        {orderId}
+      </div>
+      <div className="min-w-0 break-words px-2 text-center">
+        {toPersianDigits(orderDate)}
+      </div>
+      <div className="min-w-0 break-words px-2 text-center">
+        {toPersianDigits(orderQuantity)}
+      </div>
+      <div className="min-w-0 break-words px-2 text-center">{orderUnit}</div>
+      <div className="min-w-0 break-words px-2 text-center">
         {toPersianDigits(orderItemQuantity)}
       </div>
-      <div className="panel-table-col w-32">{formattedAmount} تومان</div>
-      <div className="panel-table-col flex w-32 justify-center">
+      <div className="min-w-0 break-words px-2 text-center">
+        {formattedAmount} تومان
+      </div>
+      <div className="min-w-0 px-2 text-center">
         <span className="inline-flex rounded-full border border-sky-300 bg-sky-50 px-3 py-1 text-xs font-medium text-sky-700">
           {orderStatus}
         </span>
       </div>
-      <div className="panel-table-col w-32">{orderRecipientName}</div>
+      <div className="min-w-0 break-words px-2 text-center">
+        {orderRecipientName}
+      </div>
     </div>
   );
 };

@@ -109,23 +109,23 @@ const UsersContainerItem = ({
         </button>
       </div>
     </article>
-    <div className="panel-table-row hidden w-full lg:flex">
-      <div className="panel-table-col-flex min-w-28 font-medium">
+    <div className="hidden w-full grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_minmax(0,0.95fr)_minmax(0,1fr)_minmax(0,1.1fr)_minmax(0,0.9fr)_minmax(0,1.45fr)] items-center border-b border-border bg-white py-3 text-sm text-foreground lg:grid">
+      <div className="min-w-0 break-words px-2 text-center font-medium">
         {toPersianDigits(firstName)}
       </div>
-      <div className="panel-table-col-flex min-w-32">
+      <div className="min-w-0 break-words px-2 text-center">
         {toPersianDigits(lastName)}
       </div>
-      <div className="panel-table-col-flex-sm min-w-32">
+      <div className="min-w-0 break-words px-2 text-center">
         {toPersianDigits(nationalId)}
       </div>
-      <div className="panel-table-col-flex-sm min-w-32">
+      <div className="min-w-0 break-words px-2 text-center">
         {toPersianDigits(phoneNumber)}
       </div>
-      <div className="panel-table-col-flex min-w-32">
+      <div className="min-w-0 break-words px-2 text-center">
         {toPersianDigits(userName)}
       </div>
-      <div className="panel-table-col-flex-sm min-w-28">
+      <div className="min-w-0 px-2 text-center">
         <label className="inline-flex cursor-pointer items-center justify-center gap-2">
           <input
             type="checkbox"
@@ -151,7 +151,7 @@ const UsersContainerItem = ({
           </span>
         </label>
       </div>
-      <div className="panel-table-col-flex min-w-52">
+      <div className="min-w-0 px-2 text-center">
         <div className="inline-flex items-center justify-center gap-2">
           <button
             type="button"

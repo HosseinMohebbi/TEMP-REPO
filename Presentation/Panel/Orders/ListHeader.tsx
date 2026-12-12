@@ -1,14 +1,14 @@
 const ListHeader = () => {
   return (
-    <div className="panel-table-header">
-      <div className="panel-table-col w-32">شماره سفارش</div>
-      <div className="panel-table-col w-32">تاریخ سفارش</div>
-      <div className="panel-table-col w-32">تعداد سفارش</div>
-      <div className="panel-table-col w-32">واحد</div>
-      <div className="panel-table-col w-32">تعداد اقلام سفارش</div>
-      <div className="panel-table-col w-32">مبلغ پرداختی</div>
-      <div className="panel-table-col w-32">وضعیت</div>
-      <div className="panel-table-col w-32">نام تحویل گیرنده</div>
+    <div className="grid w-full grid-cols-8 items-center bg-[#f2f7f4] py-3 text-sm font-bold text-brand">
+      <div className="min-w-0 break-words px-2 text-center">شماره سفارش</div>
+      <div className="min-w-0 break-words px-2 text-center">تاریخ سفارش</div>
+      <div className="min-w-0 break-words px-2 text-center">تعداد سفارش</div>
+      <div className="min-w-0 break-words px-2 text-center">واحد</div>
+      <div className="min-w-0 break-words px-2 text-center">تعداد اقلام سفارش</div>
+      <div className="min-w-0 break-words px-2 text-center">مبلغ پرداختی</div>
+      <div className="min-w-0 break-words px-2 text-center">وضعیت</div>
+      <div className="min-w-0 break-words px-2 text-center">نام تحویل گیرنده</div>
     </div>
   );
 };

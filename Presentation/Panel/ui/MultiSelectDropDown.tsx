@@ -161,7 +161,7 @@ const MultiSelectDropDown = ({
         left: rect.left,
         width: rect.width,
         maxHeight: availableHeight,
-        zIndex: 300,
+        zIndex: 10000,
         ...(openUpward
           ? {
               top: "auto",

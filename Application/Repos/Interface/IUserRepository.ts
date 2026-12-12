@@ -23,9 +23,12 @@ export type UpdateUserRequest = {
   name: string;
   lastName: string;
   phoneNumber: string;
-  userName: string;
   nationalId: string;
-  email?: string;
+  email?: string | null;
+  provinceId: number;
+  cityId: number;
+  address: string;
+  peopleGroupId: number;
 };
 
 export interface IUserRepository {
