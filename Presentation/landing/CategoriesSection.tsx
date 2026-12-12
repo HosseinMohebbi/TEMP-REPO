@@ -1,15 +1,31 @@
+import { connection } from "next/server";
 import { GetCategoriesServiceOutputDTO } from "@/Application/Attributes/DTOs/Output/GetCategoriesServiceOutputDTO";
 import { GetCategoriesService } from "@/Application/Attributes/Services/GetCategoriesService";
 import { categoriesSectionContent } from "@/Domain/Contents/CategoriesContent";
 import { HttpServer } from "@/Infrastructure/Services/HttpServer";
 
+function isHangingPromiseRejection(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "digest" in error &&
+    (error as { digest?: string }).digest === "HANGING_PROMISE_REJECTION"
+  );
+}
+
 export async function CategoriesSection() {
+  await connection();
+
   let categories: GetCategoriesServiceOutputDTO[] = [];
   let errorMessage: string | null = null;
 
   try {
     categories = await new GetCategoriesService(new HttpServer()).GetCategories();
   } catch (error) {
+    if (isHangingPromiseRejection(error)) {
+      throw error;
+    }
+
     console.error("Failed to load categories:", error);
     errorMessage =
       error instanceof Error

@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { GetProductForShopService } from "@/Application/Products/Services/GetProductForShopService";
 import { HttpServer } from "@/Infrastructure/Services/HttpServer";
 import ProductContainer from "./ProductContainer";
@@ -16,6 +17,8 @@ export type ProductPageContentProps = {
 };
 
 const ProductPageContent = async ({ productId }: ProductPageContentProps) => {
+  await connection();
+
   let serviceGroupCost = 0;
   let productInfo = {
     name: "",

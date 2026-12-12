@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { GetProductForShopService } from "@/Application/Products/Services/GetProductForShopService";
 import { HttpServer } from "@/Infrastructure/Services/HttpServer";
 import ImageContainer from "./ImageContainer";
@@ -9,10 +10,21 @@ export type ProductContainerProps = {
   className?: string;
 };
 
+function isHangingPromiseRejection(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "digest" in error &&
+    (error as { digest?: string }).digest === "HANGING_PROMISE_REJECTION"
+  );
+}
+
 const ProductContainer = async ({
   productId,
   className = "",
 }: ProductContainerProps) => {
+  await connection();
+
   let error: string | null = null;
   let product: Awaited<
     ReturnType<GetProductForShopService["GetForShop"]>
@@ -23,6 +35,10 @@ const ProductContainer = async ({
       ProductId: productId,
     });
   } catch (loadError) {
+    if (isHangingPromiseRejection(loadError)) {
+      throw loadError;
+    }
+
     error =
       loadError instanceof Error
         ? loadError.message

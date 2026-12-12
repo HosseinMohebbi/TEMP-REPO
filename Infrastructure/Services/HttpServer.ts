@@ -57,7 +57,16 @@ export class HttpServer implements IHttpMethod {
 
       return retryResponse;
     } catch (error) {
-      console.error("HTTP request failed:", error);
+      const isHangingPromiseRejection =
+        typeof error === "object" &&
+        error !== null &&
+        "digest" in error &&
+        (error as { digest?: string }).digest === "HANGING_PROMISE_REJECTION";
+
+      if (!isHangingPromiseRejection) {
+        console.error("HTTP request failed:", error);
+      }
+
       throw error;
     }
   };
