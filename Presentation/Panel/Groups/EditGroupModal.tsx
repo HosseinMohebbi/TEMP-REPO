@@ -12,7 +12,7 @@ import { X } from "lucide-react";
 import { GetPeopleGroupService } from "@/Application/PeopleGroups/Services/GetPeopleGroupService";
 import { UpdatePeopleGroupService } from "@/Application/PeopleGroups/Services/UpdatePeopleGroupService";
 import type { CreateProductFormData } from "@/Application/Product/DTOs/Input/CreateProductServiceInputDTO";
-import type { GetAvailableProvidersItemServiceOutputDTO } from "@/Application/Providers/DTOs/Output/GetAvailableProvidersServiceOutputDTO";
+import type { GetAllProvidersItemServiceOutputDTO } from "@/Application/Providers/DTOs/Output/GetAllProvidersServiceOutputDTO";
 import { GetAllProvidersService } from "@/Application/Providers/Services/GetAllProvidersService";
 import { HttpClient } from "@/Infrastructure/Services/HttpClient";
 import InputField from "@/Presentation/Panel/ui/InputField";
@@ -67,7 +67,7 @@ export function EditGroupModal({
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [formKey, setFormKey] = useState(0);
   const [providers, setProviders] = useState<
-    GetAvailableProvidersItemServiceOutputDTO[]
+    GetAllProvidersItemServiceOutputDTO[]
   >([]);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -168,9 +168,9 @@ export function EditGroupModal({
             availableById.set(provider.Id, {
               Id: provider.Id,
               Name: provider.Name,
-              ProviderType: provider.Type,
-              ProviderTypeLabel: String(provider.Type),
-              IsActive: provider.IsActive,
+              ProviderType: provider.Type ?? 0,
+              ProviderTypeLabel: String(provider.Type ?? ""),
+              IsActive: provider.IsActive ?? false,
               IsPublic: false,
             });
           }

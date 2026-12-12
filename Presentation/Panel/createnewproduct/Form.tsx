@@ -50,7 +50,7 @@ const productUnitOptions: OptionItem[] = [
 const getScalarValue = (
   value: CreateProductFormDataValue | undefined,
 ): string | number => {
-  if (value == null || typeof value === "object") {
+  if (value == null || typeof value === "object" || typeof value === "boolean") {
     return "";
   }
 
