@@ -22,11 +22,6 @@ export class GetUserService implements IGetUserService {
       LastName: orEmpty(response.lastName),
       PhoneNumber: orEmpty(response.phoneNumber),
       NationalId: orEmpty(response.nationalId),
-      ProvinceId: response.provinceId ?? 0,
-      ProvinceName: orEmpty(response.provinceName),
-      CityId: response.cityId ?? 0,
-      CityName: orEmpty(response.cityName),
-      Address: orEmpty(response.address),
       PeopleGroupId: response.peopleGroupId ?? null,
       PeopleGroupName: response.peopleGroupName ?? null,
     };

@@ -9,12 +9,17 @@ import {
   type SetStateAction,
 } from "react";
 import { X } from "lucide-react";
+import type { GetCitiesServiceOutputDTO } from "@/Application/Attributes/DTOs/Output/GetCitiesServiceOutputDTO";
+import type { GetProvincesServiceOutputDTO } from "@/Application/Attributes/DTOs/Output/GetProvincesServiceOutputDTO";
+import { GetCitiesService } from "@/Application/Attributes/Services/GetCitiesService";
+import { GetProvincesService } from "@/Application/Attributes/Services/GetProvincesService";
 import { GetPeopleGroupService } from "@/Application/PeopleGroups/Services/GetPeopleGroupService";
 import { UpdatePeopleGroupService } from "@/Application/PeopleGroups/Services/UpdatePeopleGroupService";
 import type { CreateProductFormData } from "@/Application/Product/DTOs/Input/CreateProductServiceInputDTO";
 import type { GetAllProvidersItemServiceOutputDTO } from "@/Application/Providers/DTOs/Output/GetAllProvidersServiceOutputDTO";
 import { GetAllProvidersService } from "@/Application/Providers/Services/GetAllProvidersService";
 import { HttpClient } from "@/Infrastructure/Services/HttpClient";
+import DropDownField from "@/Presentation/Panel/ui/DropDownField";
 import InputField from "@/Presentation/Panel/ui/InputField";
 import MultiSelectDropDown from "@/Presentation/Panel/ui/MultiSelectDropDown";
 import UserPickerButton from "@/Presentation/Panel/ui/UserPicker/UserPickerButton";
@@ -28,11 +33,19 @@ type EditGroupModalProps = {
   onUpdated: () => void;
 };
 
-type FieldName = "Name" | "ProviderIds" | "ManagerUserId";
+type FieldName =
+  | "Name"
+  | "ProvinceId"
+  | "CityId"
+  | "ProviderIds"
+  | "ManagerUserId";
 type FieldErrors = Partial<Record<FieldName, string>>;
 
 const EMPTY_FORM: CreateProductFormData = {
   Name: "",
+  Code: "",
+  ProvinceId: "",
+  CityId: "",
   ProviderIds: [],
   ManagerUserId: [],
 };
@@ -55,6 +68,15 @@ function getSelectedIds(
   return value.filter((item): item is number => typeof item === "number");
 }
 
+function getNumber(value: CreateProductFormData[string] | undefined): number {
+  if (typeof value === "number") {
+    return value;
+  }
+
+  const parsed = Number(getScalar(value));
+  return Number.isFinite(parsed) ? parsed : NaN;
+}
+
 export function EditGroupModal({
   isOpen,
   groupId,
@@ -73,6 +95,13 @@ export function EditGroupModal({
   const [isLoading, setIsLoading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isUserPickerOpen, setIsUserPickerOpen] = useState(false);
+  const [currentIsActive, setCurrentIsActive] = useState(isActive);
+  const [provinces, setProvinces] = useState<GetProvincesServiceOutputDTO[]>(
+    [],
+  );
+  const [cities, setCities] = useState<GetCitiesServiceOutputDTO[]>([]);
+
+  const provinceId = getNumber(formState.ProvinceId);
 
   const handleClose = useCallback(() => {
     setFormState(EMPTY_FORM);
@@ -104,6 +133,16 @@ export function EditGroupModal({
           }
           return updated;
         });
+      }
+
+      if (
+        changedFields.includes("ProvinceId") &&
+        next.ProvinceId !== previous.ProvinceId
+      ) {
+        return {
+          ...next,
+          CityId: "",
+        };
       }
 
       return next;
@@ -151,9 +190,10 @@ export function EditGroupModal({
 
       try {
         const http = new HttpClient();
-        const [group, providersResult] = await Promise.all([
+        const [group, providersResult, provincesResult] = await Promise.all([
           new GetPeopleGroupService(http).GetById(groupId),
           new GetAllProvidersService(http).GetAll(),
+          new GetProvincesService(http).GetProvinces(),
         ]);
 
         if (cancelled) {
@@ -177,10 +217,16 @@ export function EditGroupModal({
         }
 
         setProviders([...availableById.values()]);
+        setProvinces(provincesResult);
+        setCurrentIsActive(group.IsActive);
         setFormState({
           Name: group.Name,
+          Code: group.Code ?? "",
+          ProvinceId: group.ProvinceId > 0 ? group.ProvinceId : "",
+          CityId: group.CityId > 0 ? group.CityId : "",
           ProviderIds: group.Providers.map((provider) => provider.Id),
-          ManagerUserId: [group.ManagerUserId],
+          ManagerUserId:
+            group.ManagerUserId > 0 ? [group.ManagerUserId] : [],
         });
         setFormKey((current) => current + 1);
       } catch (loadError) {
@@ -205,6 +251,44 @@ export function EditGroupModal({
     };
   }, [isOpen, groupId]);
 
+  useEffect(() => {
+    if (!isOpen || !Number.isFinite(provinceId) || provinceId <= 0) {
+      setCities([]);
+      return;
+    }
+
+    let cancelled = false;
+
+    const loadCities = async () => {
+      try {
+        const nextCities = await new GetCitiesService(
+          new HttpClient(),
+        ).GetCities(provinceId);
+
+        if (cancelled) {
+          return;
+        }
+
+        setCities(nextCities);
+      } catch (loadError) {
+        if (!cancelled) {
+          setCities([]);
+          setFeedback(
+            loadError instanceof Error
+              ? loadError.message
+              : "بارگذاری شهرها ناموفق بود.",
+          );
+        }
+      }
+    };
+
+    void loadCities();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, provinceId]);
+
   if (!isOpen || groupId === null) {
     return null;
   }
@@ -212,11 +296,18 @@ export function EditGroupModal({
   const validateForm = (): FieldErrors => {
     const errors: FieldErrors = {};
     const name = getScalar(formState.Name).trim();
+    const cityId = getNumber(formState.CityId);
     const providerIds = getSelectedIds(formState.ProviderIds);
     const managerUserIds = getSelectedIds(formState.ManagerUserId);
 
     if (!name) {
       errors.Name = "این فیلد اجباری می‌باشد";
+    }
+    if (!Number.isFinite(provinceId) || provinceId <= 0) {
+      errors.ProvinceId = "این فیلد اجباری می‌باشد";
+    }
+    if (!Number.isFinite(cityId) || cityId <= 0) {
+      errors.CityId = "این فیلد اجباری می‌باشد";
     }
     if (providerIds.length === 0) {
       errors.ProviderIds = "حداقل یک تأمین‌کننده انتخاب کنید.";
@@ -246,7 +337,9 @@ export function EditGroupModal({
       Name: getScalar(formState.Name).trim(),
       ProviderIds: getSelectedIds(formState.ProviderIds),
       ManagerUserId: getSelectedIds(formState.ManagerUserId)[0]!,
-      IsActive: isActive,
+      ProvinceId: provinceId,
+      CityId: getNumber(formState.CityId),
+      IsActive: currentIsActive,
     });
 
     setIsSubmitting(false);
@@ -316,6 +409,64 @@ export function EditGroupModal({
                 {fieldErrors.Name ? (
                   <span className="text-xs text-red-500">
                     {fieldErrors.Name}
+                  </span>
+                ) : null}
+              </div>
+
+              <div className="flex w-full flex-col gap-1.5 sm:col-span-2">
+                <InputField
+                  label="شناسه گروه"
+                  name="Code"
+                  placeholder="شناسه گروه"
+                  state={formState}
+                  setter={setFormStateWithErrorClear}
+                  disabled
+                />
+              </div>
+
+              <div className="flex w-full flex-col gap-1.5">
+                <DropDownField
+                  label="استان"
+                  name="ProvinceId"
+                  placeholder="انتخاب استان"
+                  options={provinces.map((item) => ({
+                    id: item.Id,
+                    name: item.Name,
+                  }))}
+                  state={formState}
+                  setter={setFormStateWithErrorClear}
+                  required
+                  validationMessage="این فیلد اجباری می‌باشد"
+                />
+                {fieldErrors.ProvinceId ? (
+                  <span className="text-xs text-red-500">
+                    {fieldErrors.ProvinceId}
+                  </span>
+                ) : null}
+              </div>
+
+              <div className="flex w-full flex-col gap-1.5">
+                <DropDownField
+                  label="شهر"
+                  name="CityId"
+                  placeholder={
+                    Number.isFinite(provinceId) && provinceId > 0
+                      ? "انتخاب شهر"
+                      : "ابتدا استان را انتخاب کنید"
+                  }
+                  options={cities.map((item) => ({
+                    id: item.Id,
+                    name: item.Name,
+                  }))}
+                  state={formState}
+                  setter={setFormStateWithErrorClear}
+                  required
+                  disabled={!Number.isFinite(provinceId) || provinceId <= 0}
+                  validationMessage="این فیلد اجباری می‌باشد"
+                />
+                {fieldErrors.CityId ? (
+                  <span className="text-xs text-red-500">
+                    {fieldErrors.CityId}
                   </span>
                 ) : null}
               </div>

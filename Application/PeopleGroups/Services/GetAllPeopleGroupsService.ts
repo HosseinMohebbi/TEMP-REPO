@@ -31,11 +31,11 @@ export class GetAllPeopleGroupsService implements IGetAllPeopleGroupsService {
         ManagerName: item.managerName ?? "",
         ManagerPhoneNumber: item.managerPhoneNumber ?? "",
         ManagerNationalId: item.managerNationalId ?? "",
-        Address: item.address ?? "",
+        CityId: item.cityId ?? 0,
         City: item.city ?? "",
+        ProvinceId: item.provinceId ?? 0,
         Province: item.province ?? "",
         IsActive: item.isActive,
-        IsPublic: item.isPublic ?? false,
         Providers: (item.providers ?? []).map((provider) => ({
           Id: provider.id,
           Name: provider.name ?? "",

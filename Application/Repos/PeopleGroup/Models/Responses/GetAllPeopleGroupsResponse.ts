@@ -19,10 +19,10 @@ export interface GetAllPeopleGroupsResponsePeopleGroupItem {
   managerName: string;
   managerPhoneNumber: string;
   managerNationalId: string;
-  address: string;
+  cityId: number;
   city: string;
+  provinceId: number;
   province: string;
   isActive: boolean;
-  isPublic?: boolean;
   providers?: GetAllPeopleGroupsResponseProviderItem[] | null;
 }

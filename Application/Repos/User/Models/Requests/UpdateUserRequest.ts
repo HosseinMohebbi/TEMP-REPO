@@ -5,9 +5,6 @@ export interface UpdateUserRequest {
   phoneNumber: string;
   nationalId: string;
   email?: string | null;
-  provinceId: number;
-  cityId: number;
-  address: string;
   /** If 0, backend applies the public people group. */
   peopleGroupId: number;
 }

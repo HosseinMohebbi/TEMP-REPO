@@ -23,13 +23,10 @@ export class CreateUserService implements ICreateUserService {
         nationalId: input.NationalId,
         phoneNumber: input.PhoneNumber,
         email: input.Email,
-        provinceId: input.ProvinceId,
-        cityId: input.CityId,
-        address: input.Address,
         peopleGroupId:
           input.PeopleGroupId != null && input.PeopleGroupId > 0
             ? input.PeopleGroupId
-            : null,
+            : 0,
       });
 
       if (response?.id == null) {

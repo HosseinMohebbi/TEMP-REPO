@@ -22,9 +22,6 @@ export class UpdateUserService implements IUpdateUserService {
         phoneNumber: input.PhoneNumber,
         nationalId: input.NationalId,
         email: input.Email?.trim() ? input.Email.trim() : null,
-        provinceId: input.ProvinceId,
-        cityId: input.CityId,
-        address: input.Address,
         peopleGroupId:
           input.PeopleGroupId != null &&
           Number.isFinite(input.PeopleGroupId) &&

@@ -3,5 +3,7 @@ export interface UpdatePeopleGroupServiceInputDTO {
   Name: string;
   ProviderIds: number[];
   ManagerUserId: number;
+  ProvinceId: number;
+  CityId: number;
   IsActive: boolean;
 }

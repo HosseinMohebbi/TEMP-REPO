@@ -21,13 +21,22 @@ export class GetPeopleGroupService implements IGetPeopleGroupService {
       Providers: (response.providers ?? []).map((provider) => ({
         Id: provider.id,
         Name: provider.name ?? "",
-        Type: provider.type ?? 0,
-        IsActive: provider.isActive ?? false,
       })),
       ManagerUserId: response.managerUserId,
+      Manager: response.manager
+        ? {
+            Id: response.manager.id,
+            NationalId: response.manager.nationalId ?? "",
+            FirstName: response.manager.firstName ?? "",
+            LastName: response.manager.lastName ?? "",
+            PhoneNumber: response.manager.phoneNumber ?? "",
+          }
+        : null,
       ProvinceId: response.provinceId ?? 0,
+      ProvinceName: response.provinceName ?? "",
       CityId: response.cityId ?? 0,
-      Address: response.address ?? "",
+      CityName: response.cityName ?? "",
+      IsActive: Boolean(response.isActive),
     };
   };
 }

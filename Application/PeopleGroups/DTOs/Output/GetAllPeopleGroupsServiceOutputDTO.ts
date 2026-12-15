@@ -12,11 +12,11 @@ export interface GetAllPeopleGroupsItemServiceOutputDTO {
   ManagerName: string;
   ManagerPhoneNumber: string;
   ManagerNationalId: string;
-  Address: string;
+  CityId: number;
   City: string;
+  ProvinceId: number;
   Province: string;
   IsActive: boolean;
-  IsPublic: boolean;
   Providers: GetAllPeopleGroupsProviderServiceOutputDTO[];
 }
 

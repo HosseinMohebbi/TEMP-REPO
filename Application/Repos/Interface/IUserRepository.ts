@@ -10,12 +10,12 @@ export type GetAllUsersRequest = {
 };
 
 export type CreateUserRequest = {
-  userName: string;
   firstName: string;
   lastName: string;
   nationalId: string;
   phoneNumber: string;
   email?: string;
+  peopleGroupId: number;
 };
 
 export type UpdateUserRequest = {
@@ -25,9 +25,6 @@ export type UpdateUserRequest = {
   phoneNumber: string;
   nationalId: string;
   email?: string | null;
-  provinceId: number;
-  cityId: number;
-  address: string;
   peopleGroupId: number;
 };
 

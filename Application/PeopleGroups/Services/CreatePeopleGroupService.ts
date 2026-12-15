@@ -20,6 +20,9 @@ export class CreatePeopleGroupService implements ICreatePeopleGroupService {
         name: input.Name,
         providerIds: input.ProviderIds,
         managerUserId: input.ManagerUserId,
+        code: input.Code,
+        provinceId: input.ProvinceId,
+        cityId: input.CityId,
       });
 
       return {

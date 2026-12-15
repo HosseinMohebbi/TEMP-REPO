@@ -1,17 +1,26 @@
 export interface GetPeopleGroupResponseProviderItem {
   id: number;
   name: string;
-  type?: number;
-  isActive?: boolean;
+}
+
+export interface GetPeopleGroupResponseManager {
+  id: number;
+  nationalId: string;
+  firstName: string;
+  lastName: string;
+  phoneNumber: string;
 }
 
 export interface GetPeopleGroupResponse {
   id: number;
   name: string;
   code: string | null;
+  cityId: number;
+  cityName: string;
+  provinceId: number;
+  provinceName: string;
   providers: GetPeopleGroupResponseProviderItem[];
   managerUserId: number;
-  provinceId: number;
-  cityId: number;
-  address: string;
+  manager: GetPeopleGroupResponseManager | null;
+  isActive: boolean;
 }

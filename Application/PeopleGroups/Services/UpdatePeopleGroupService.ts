@@ -20,6 +20,8 @@ export class UpdatePeopleGroupService implements IUpdatePeopleGroupService {
         name: input.Name,
         providerIds: input.ProviderIds,
         managerUserId: input.ManagerUserId,
+        provinceId: input.ProvinceId,
+        cityId: input.CityId,
         isActive: input.IsActive,
       });
 
