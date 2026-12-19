@@ -1,13 +1,13 @@
 import type { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
 import type { IRepository } from "@/Application/Repos/Interface/IRepositroy";
+import type { CartItemDTO } from "@/Application/Carts/DTOs/CartItemDTO";
 import type { CreateOrderRequestItem } from "@/Application/Repos/Order/Models/Requests/CreateOrderRequest";
-import type { CreateOrderCartItem } from "@/Domain/CartContext";
 import { Repository } from "@/Infrastructure/Repositories/Repository";
 import type { CreateOrderInputDTO } from "../DTOs/Inputs/CreateOrderInputDTO";
 import type { CreateOrderOutputDTO } from "../DTOs/Outputs/CreateOrderOutputDTO";
 import type { ICreateOrderService } from "../Interfaces/ICreateOrderService";
 
-function lineLabel(item: CreateOrderCartItem): string {
+function lineLabel(item: CartItemDTO): string {
   return `کالا #${item.productId} / تأمین‌کننده #${item.providerId}`;
 }
 

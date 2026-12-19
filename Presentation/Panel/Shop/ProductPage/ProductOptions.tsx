@@ -1,30 +1,15 @@
-"use client";
-
+import type { GetProductOrderPanelOptionServiceOutputDTO } from "@/Application/Products/DTOs/Output/GetProductOrderPanelServiceOutputDTO";
 import OptionChip from "./OptionChip";
 
-export type ProductOptionItem = {
-  id: number;
-  name: string;
-  count?: number;
-};
-
 export type ProductOptionsProps = {
-  colors: ProductOptionItem[];
-  sizes: ProductOptionItem[];
-  selectedColorId: number;
-  selectedSizeUnitId: number;
-  onColorChange: (colorId: number) => void;
-  onSizeChange: (sizeUnitId: number) => void;
+  colors: GetProductOrderPanelOptionServiceOutputDTO[];
+  sizes: GetProductOrderPanelOptionServiceOutputDTO[];
   className?: string;
 };
 
 const ProductOptions = ({
   colors,
   sizes,
-  selectedColorId,
-  selectedSizeUnitId,
-  onColorChange,
-  onSizeChange,
   className = "",
 }: ProductOptionsProps) => {
   return (
@@ -39,11 +24,11 @@ const ProductOptions = ({
           <div className="flex flex-wrap gap-2">
             {colors.map((color) => (
               <OptionChip
-                key={color.id}
-                label={color.name}
-                count={color.count}
-                selected={selectedColorId === color.id}
-                onClick={() => onColorChange(color.id)}
+                key={color.Id}
+                label={color.Name}
+                count={color.Count}
+                selected={color.Selected}
+                href={color.Href}
               />
             ))}
           </div>
@@ -58,11 +43,11 @@ const ProductOptions = ({
           <div className="flex flex-wrap gap-2">
             {sizes.map((size) => (
               <OptionChip
-                key={size.id}
-                label={size.name}
-                count={size.count}
-                selected={selectedSizeUnitId === size.id}
-                onClick={() => onSizeChange(size.id)}
+                key={size.Id}
+                label={size.Name}
+                count={size.Count}
+                selected={size.Selected}
+                href={size.Href}
               />
             ))}
           </div>

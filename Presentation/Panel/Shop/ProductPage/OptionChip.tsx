@@ -1,12 +1,11 @@
-"use client";
-
+import Link from "next/link";
 import { toPersianDigits } from "@/Application/utils/toPersianDigits";
 
 export type OptionChipProps = {
   label: string;
   count?: number;
   selected?: boolean;
-  onClick?: () => void;
+  href: string;
   className?: string;
 };
 
@@ -14,16 +13,15 @@ const OptionChip = ({
   label,
   count,
   selected = false,
-  onClick,
+  href,
   className = "",
 }: OptionChipProps) => {
   const hasCount = Number.isFinite(count) && (count as number) >= 0;
 
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`rounded-xl border px-3 py-2 text-sm font-medium transition-colors ${
+    <Link
+      href={href}
+      className={`inline-block rounded-xl border px-3 py-2 text-sm font-medium transition-colors ${
         selected
           ? "border-brand bg-brand text-white"
           : "border-border bg-white text-foreground hover:border-brand hover:text-brand"
@@ -37,7 +35,7 @@ const OptionChip = ({
           ({toPersianDigits(`موجودی: ${count}`)})
         </span>
       ) : null}
-    </button>
+    </Link>
   );
 };
 

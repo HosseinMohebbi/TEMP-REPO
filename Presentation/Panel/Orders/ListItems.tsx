@@ -26,7 +26,7 @@ const ListItems = ({
   );
 
   return (
-    <div className="grid w-full grid-cols-8 items-center border-b border-border bg-white py-3 text-sm text-foreground">
+    <div className="grid w-full grid-cols-8 items-center border-b border-border bg-white py-2 text-xs text-foreground">
       <div className="min-w-0 break-words px-2 text-center font-bold">
         {orderId}
       </div>

@@ -9,10 +9,10 @@ import CommitmentsSection, {
 import CreateOrderButton from "@/Presentation/Panel/Cart/CreateOrderButton";
 import DeliveryAddressSection from "@/Presentation/Panel/Cart/DeliveryAddressSection";
 import FinancialDetails from "@/Presentation/Panel/Cart/FinancialDetails";
-import type { CartItemDisplay } from "@/Presentation/Panel/Cart/SelectedItemsList";
+import type { GetCartPageItemServiceOutputDTO } from "@/Application/Carts/DTOs/Output/GetCartPageServiceOutputDTO";
 
 export type FinalizeOrderStepProps = {
-  items: CartItemDisplay[];
+  items: GetCartPageItemServiceOutputDTO[];
   orderTotal: number;
   walletTotal: number;
   requesterTotal: number;
@@ -60,7 +60,7 @@ const FinalizeOrderStep = ({
             <h3 className="mb-3 text-base font-bold text-foreground">
               اقلام انتخاب شده
             </h3>
-            <table className="w-full min-w-[36rem] border-collapse text-sm">
+            <table className="w-full min-w-[32rem] border-collapse text-xs">
               <thead>
                 <tr className="border-b border-border text-muted">
                   <th className="px-2 py-2 text-right font-medium">نام کالا</th>
@@ -75,23 +75,23 @@ const FinalizeOrderStep = ({
               <tbody>
                 {items.map((item) => (
                   <tr
-                    key={`${item.productId}-${item.providerId}-${item.colorId}-${item.sizeUnitId}`}
+                    key={item.CartItemId}
                     className="border-b border-border/70 last:border-b-0"
                   >
                     <td className="px-2 py-3 text-foreground">
-                      {item.productName}
+                      {item.ProductName}
                     </td>
                     <td className="px-2 py-3 text-foreground">
-                      {item.providerName}
+                      {item.ProviderName}
                     </td>
                     <td className="px-2 py-3 text-foreground">
-                      {item.sizeName}
+                      {item.SizeName}
                     </td>
                     <td className="px-2 py-3 text-foreground">
-                      {item.colorName}
+                      {item.ColorName}
                     </td>
                     <td className="px-2 py-3 text-foreground">
-                      {toPersianDigits(String(item.count))}
+                      {toPersianDigits(String(item.Count))}
                     </td>
                   </tr>
                 ))}

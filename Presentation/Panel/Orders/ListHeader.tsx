@@ -1,6 +1,6 @@
 const ListHeader = () => {
   return (
-    <div className="grid w-full grid-cols-8 items-center bg-[#f2f7f4] py-3 text-sm font-bold text-brand">
+    <div className="grid w-full grid-cols-8 items-center bg-[#f2f7f4] py-2 text-xs font-bold text-brand">
       <div className="min-w-0 break-words px-2 text-center">شماره سفارش</div>
       <div className="min-w-0 break-words px-2 text-center">تاریخ سفارش</div>
       <div className="min-w-0 break-words px-2 text-center">تعداد سفارش</div>

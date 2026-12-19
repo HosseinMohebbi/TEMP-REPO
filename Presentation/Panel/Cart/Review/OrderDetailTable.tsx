@@ -1,10 +1,9 @@
+import type { GetCartReviewPageItemServiceOutputDTO } from "@/Application/Carts/DTOs/Output/GetCartReviewPageServiceOutputDTO";
 import OrderDetailTableHeader from "@/Presentation/Panel/Cart/Review/OrderDetailTableHeader";
-import OrderDetailTableItem, {
-  type OrderDetailTableItemProps,
-} from "@/Presentation/Panel/Cart/Review/OrderDetailTableItem";
+import OrderDetailTableItem from "@/Presentation/Panel/Cart/Review/OrderDetailTableItem";
 
 export type OrderDetailTableProps = {
-  items: OrderDetailTableItemProps[];
+  items: GetCartReviewPageItemServiceOutputDTO[];
   emptyMessage?: string;
 };
 
@@ -19,10 +18,7 @@ const OrderDetailTable = ({
 
         {items.length > 0 ? (
           items.map((item) => (
-            <OrderDetailTableItem
-              key={`${item.productId}-${item.providerId}-${item.colorId}-${item.sizeUnitId}`}
-              {...item}
-            />
+            <OrderDetailTableItem key={item.CartItemId} {...item} />
           ))
         ) : (
           <p className="px-4 py-8 text-center text-sm text-muted">

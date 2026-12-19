@@ -9,13 +9,10 @@ import {
   type SetStateAction,
 } from "react";
 import { Check, Copy, X } from "lucide-react";
-import type { GetAllPeopleGroupsItemServiceOutputDTO } from "@/Application/PeopleGroups/DTOs/Output/GetAllPeopleGroupsServiceOutputDTO";
-import { GetAllPeopleGroupsService } from "@/Application/PeopleGroups/Services/GetAllPeopleGroupsService";
 import type { CreateProductFormData } from "@/Application/Product/DTOs/Input/CreateProductServiceInputDTO";
 import { CreateUserService } from "@/Application/Users/Services/CreateUserService";
 import { toEnglishDigits } from "@/Application/utils/toPersianDigits";
 import { HttpClient } from "@/Infrastructure/Services/HttpClient";
-import DropDownField from "@/Presentation/Panel/ui/DropDownField";
 import InputField from "@/Presentation/Panel/ui/InputField";
 
 type CreateUserModalProps = {
@@ -29,9 +26,7 @@ type FieldName =
   | "LastName"
   | "NationalId"
   | "PhoneNumber"
-  | "Email"
-  | "IsPeopleGroupMember"
-  | "PeopleGroupId";
+  | "UserName";
 
 type FieldErrors = Partial<Record<FieldName, string>>;
 
@@ -40,9 +35,7 @@ const EMPTY_FORM: CreateProductFormData = {
   LastName: "",
   NationalId: "",
   PhoneNumber: "",
-  Email: "",
-  IsPeopleGroupMember: false,
-  PeopleGroupId: "",
+  UserName: "",
 };
 
 function getScalar(value: CreateProductFormData[string] | undefined): string {
@@ -51,15 +44,6 @@ function getScalar(value: CreateProductFormData[string] | undefined): string {
   }
 
   return String(value);
-}
-
-function getNumber(value: CreateProductFormData[string] | undefined): number {
-  if (typeof value === "number") {
-    return value;
-  }
-
-  const parsed = Number(getScalar(value));
-  return Number.isFinite(parsed) ? parsed : NaN;
 }
 
 function isValidIranMobile(value: string): boolean {
@@ -88,11 +72,11 @@ function mapServerErrorToFields(message: string): FieldErrors {
   }
 
   if (
-    message.includes("گروه") ||
-    normalized.includes("peoplegroup") ||
-    normalized.includes("people group")
+    message.includes("نام کاربری") ||
+    normalized.includes("username") ||
+    normalized.includes("user name")
   ) {
-    return { PeopleGroupId: message };
+    return { UserName: message };
   }
 
   return {};
@@ -112,11 +96,6 @@ export function CreateUserModal({
   const [createdMessage, setCreatedMessage] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [formKey, setFormKey] = useState(0);
-  const [isLoadingOptions, setIsLoadingOptions] = useState(false);
-
-  const [peopleGroups, setPeopleGroups] = useState<
-    GetAllPeopleGroupsItemServiceOutputDTO[]
-  >([]);
 
   const isPasswordVisible = Boolean(createdPassword);
 
@@ -180,53 +159,6 @@ export function CreateUserModal({
     };
   }, [handleClose, isOpen, isPasswordVisible]);
 
-  useEffect(() => {
-    if (!isOpen) {
-      return;
-    }
-
-    let cancelled = false;
-
-    const loadOptions = async () => {
-      setIsLoadingOptions(true);
-      setFeedback(null);
-
-      try {
-        const groupsResult = await new GetAllPeopleGroupsService(
-          new HttpClient(),
-        ).GetAll({
-          IsActive: true,
-          Page: 1,
-          PageSize: 100,
-        });
-
-        if (cancelled) {
-          return;
-        }
-
-        setPeopleGroups(groupsResult.Items);
-      } catch (loadError) {
-        if (!cancelled) {
-          setFeedback(
-            loadError instanceof Error
-              ? loadError.message
-              : "بارگذاری اطلاعات فرم ناموفق بود.",
-          );
-        }
-      } finally {
-        if (!cancelled) {
-          setIsLoadingOptions(false);
-        }
-      }
-    };
-
-    void loadOptions();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [isOpen]);
-
   if (!isOpen) {
     return null;
   }
@@ -240,29 +172,33 @@ export function CreateUserModal({
     const phoneNumber = toEnglishDigits(
       getScalar(formState.PhoneNumber).trim(),
     ).replace(/[\s-]/g, "");
-    const isPeopleGroupMember = formState.IsPeopleGroupMember === true;
-    const peopleGroupId = getNumber(formState.PeopleGroupId);
+    const userName = getScalar(formState.UserName).trim();
     const errors: FieldErrors = {};
 
     if (!firstName) {
       errors.FirstName = "این فیلد اجباری می‌باشد";
+    } else if (firstName.length > 100) {
+      errors.FirstName = "نام نمی‌تواند بیشتر از ۱۰۰ کاراکتر باشد.";
     }
     if (!lastName) {
       errors.LastName = "این فیلد اجباری می‌باشد";
+    } else if (lastName.length > 100) {
+      errors.LastName = "نام خانوادگی نمی‌تواند بیشتر از ۱۰۰ کاراکتر باشد.";
     }
     if (!nationalId) {
       errors.NationalId = "این فیلد اجباری می‌باشد";
+    } else if (!/^\d{10}$/.test(nationalId)) {
+      errors.NationalId = "کد ملی باید ۱۰ رقم باشد.";
     }
     if (!phoneNumber) {
       errors.PhoneNumber = "این فیلد اجباری می‌باشد";
     } else if (!isValidIranMobile(phoneNumber)) {
       errors.PhoneNumber = "شماره تلفن وارد شده معتبر نیست.";
     }
-    if (
-      isPeopleGroupMember &&
-      (!Number.isFinite(peopleGroupId) || peopleGroupId <= 0)
-    ) {
-      errors.PeopleGroupId = "این فیلد اجباری می‌باشد";
+    if (!userName) {
+      errors.UserName = "این فیلد اجباری می‌باشد";
+    } else if (userName.length > 100) {
+      errors.UserName = "نام کاربری نمی‌تواند بیشتر از ۱۰۰ کاراکتر باشد.";
     }
 
     return errors;
@@ -290,11 +226,7 @@ export function CreateUserModal({
       PhoneNumber: toEnglishDigits(
         getScalar(formState.PhoneNumber).trim(),
       ).replace(/[\s-]/g, ""),
-      Email: getScalar(formState.Email).trim() || undefined,
-      PeopleGroupId:
-        formState.IsPeopleGroupMember === true
-          ? getNumber(formState.PeopleGroupId)
-          : null,
+      UserName: getScalar(formState.UserName).trim(),
     });
 
     setIsSubmitting(false);
@@ -413,10 +345,6 @@ export function CreateUserModal({
               برای بستن این پنجره فقط از دکمه ضربدر استفاده کنید.
             </p>
           </div>
-        ) : isLoadingOptions ? (
-          <p className="py-10 text-center text-sm text-muted">
-            در حال بارگذاری اطلاعات فرم...
-          </p>
         ) : (
           <form
             className="space-y-4"
@@ -500,57 +428,18 @@ export function CreateUserModal({
               </div>
               <div className="flex w-full flex-col gap-1.5 sm:col-span-2">
                 <InputField
-                  label="ایمیل"
-                  name="Email"
-                  placeholder="ایمیل"
+                  label="نام کاربری"
+                  name="UserName"
+                  placeholder="نام کاربری"
                   state={formState}
                   setter={setFormStateWithErrorClear}
+                  required
+                  validationMessage="این فیلد اجباری می‌باشد"
                 />
-                {fieldErrors.Email ? (
+                {fieldErrors.UserName ? (
                   <span className="text-xs text-red-500">
-                    {fieldErrors.Email}
+                    {fieldErrors.UserName}
                   </span>
-                ) : null}
-              </div>
-              <div className="flex w-full flex-col gap-2 sm:col-span-2">
-                <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-foreground">
-                  <input
-                    type="checkbox"
-                    checked={formState.IsPeopleGroupMember === true}
-                    onChange={(event) => {
-                      const checked = event.target.checked;
-                      setFormStateWithErrorClear((prev) => ({
-                        ...prev,
-                        IsPeopleGroupMember: checked,
-                        PeopleGroupId: checked ? prev.PeopleGroupId || "" : "",
-                      }));
-                    }}
-                    className="size-4 accent-brand"
-                  />
-                  کاربر عضو گروه مردمیست
-                </label>
-
-                {formState.IsPeopleGroupMember === true ? (
-                  <>
-                    <DropDownField
-                      label="گروه مردمی"
-                      name="PeopleGroupId"
-                      placeholder="انتخاب گروه مردمی"
-                      options={peopleGroups.map((group) => ({
-                        id: group.Id,
-                        name: group.Name,
-                      }))}
-                      state={formState}
-                      setter={setFormStateWithErrorClear}
-                      required
-                      validationMessage="این فیلد اجباری می‌باشد"
-                    />
-                    {fieldErrors.PeopleGroupId ? (
-                      <span className="text-xs text-red-500">
-                        {fieldErrors.PeopleGroupId}
-                      </span>
-                    ) : null}
-                  </>
                 ) : null}
               </div>
             </div>

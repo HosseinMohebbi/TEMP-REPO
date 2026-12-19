@@ -236,28 +236,28 @@ export function StockManagersPage({
 
       <div className="overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
         <div className="-mx-px overflow-x-auto">
-          <table className="min-w-[48rem] w-full text-sm">
+          <table className="min-w-[40rem] w-full text-xs">
             <thead className="bg-surface text-foreground">
               <tr className="border-b border-border">
-                <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
+                <th className="whitespace-nowrap px-2 py-2 text-start font-bold sm:px-3">
                   ردیف
                 </th>
-                <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
+                <th className="whitespace-nowrap px-2 py-2 text-start font-bold sm:px-3">
                   نام {roleLabel}
                 </th>
-                <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
+                <th className="whitespace-nowrap px-2 py-2 text-start font-bold sm:px-3">
                   نام کاربری
                 </th>
-                <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
+                <th className="whitespace-nowrap px-2 py-2 text-start font-bold sm:px-3">
                   تاریخ شروع
                 </th>
-                <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
+                <th className="whitespace-nowrap px-2 py-2 text-start font-bold sm:px-3">
                   تاریخ پایان
                 </th>
-                <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
+                <th className="whitespace-nowrap px-2 py-2 text-start font-bold sm:px-3">
                   وضعیت
                 </th>
-                <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
+                <th className="whitespace-nowrap px-2 py-2 text-start font-bold sm:px-3">
                   عملیات
                 </th>
               </tr>
@@ -281,22 +281,22 @@ export function StockManagersPage({
                     key={manager.Id}
                     className="border-b border-border last:border-b-0"
                   >
-                    <td className="whitespace-nowrap px-3 py-3 text-foreground sm:px-4">
+                    <td className="whitespace-nowrap px-2 py-2 text-foreground sm:px-3">
                       {toPersianDigits(index + 1)}
                     </td>
-                    <td className="whitespace-nowrap px-3 py-3 text-foreground sm:px-4">
+                    <td className="whitespace-nowrap px-2 py-2 text-foreground sm:px-3">
                       {toPersianDigits(manager.FullName || "—")}
                     </td>
-                    <td className="whitespace-nowrap px-3 py-3 text-foreground sm:px-4">
+                    <td className="whitespace-nowrap px-2 py-2 text-foreground sm:px-3">
                       {toPersianDigits(manager.UserName || "—")}
                     </td>
-                    <td className="whitespace-nowrap px-3 py-3 text-foreground sm:px-4">
+                    <td className="whitespace-nowrap px-2 py-2 text-foreground sm:px-3">
                       {toPersianDigits(formatIsoDateFa(manager.StartAt))}
                     </td>
-                    <td className="whitespace-nowrap px-3 py-3 text-foreground sm:px-4">
+                    <td className="whitespace-nowrap px-2 py-2 text-foreground sm:px-3">
                       {toPersianDigits(formatIsoDateFa(manager.EndAt))}
                     </td>
-                    <td className="whitespace-nowrap px-3 py-3 sm:px-4">
+                    <td className="whitespace-nowrap px-2 py-2 sm:px-3">
                       <span
                         className={`inline-flex rounded-lg px-2.5 py-1 text-xs font-medium ${
                           manager.IsActive
@@ -307,7 +307,7 @@ export function StockManagersPage({
                         {manager.IsActive ? "فعال" : "غیرفعال"}
                       </span>
                     </td>
-                    <td className="whitespace-nowrap px-3 py-3 sm:px-4">
+                    <td className="whitespace-nowrap px-2 py-2 sm:px-3">
                       <div className="flex items-center gap-2">
                         <EditButtonForTable
                           onClick={() => setEditingManager(manager)}

@@ -25,10 +25,10 @@ export default function PanelShell({
   return (
     <div
       dir="rtl"
-      className="relative grid h-screen w-full max-w-full grid-cols-1 overflow-hidden sm:grid-cols-[22.5rem_minmax(0,1fr)]"
+      className="relative grid h-screen w-full max-w-full grid-cols-1 overflow-hidden sm:grid-cols-[19.125rem_minmax(0,1fr)]"
     >
       <div
-        className={`z-40 min-h-0 min-w-0 max-sm:absolute max-sm:inset-y-0 max-sm:start-0 max-sm:w-[min(22.5rem,88vw)] max-sm:transition-transform max-sm:duration-200 max-sm:ease-out sm:static ${
+        className={`z-40 min-h-0 min-w-0 max-sm:absolute max-sm:inset-y-0 max-sm:start-0 max-sm:w-[min(19.125rem,88vw)] max-sm:transition-transform max-sm:duration-200 max-sm:ease-out sm:static ${
           isOpen ? "max-sm:translate-x-0" : "max-sm:translate-x-full"
         }`}
       >

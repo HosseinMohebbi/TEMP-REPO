@@ -644,31 +644,31 @@ export function BaseInformationPage() {
 
         <div className="mt-4 overflow-hidden rounded-2xl border border-border">
           <div className="-mx-px overflow-x-auto">
-            <table className="min-w-[40rem] w-full text-sm">
+            <table className="min-w-[36rem] w-full text-xs">
               <thead className="bg-surface text-foreground">
                 <tr className="border-b border-border">
-                  <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
+                  <th className="whitespace-nowrap px-2 py-2 text-start font-bold sm:px-3">
                     ردیف
                   </th>
-                  <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
+                  <th className="whitespace-nowrap px-2 py-2 text-start font-bold sm:px-3">
                     عنوان مقدار
                   </th>
                   {showParentColumn ? (
-                    <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
+                    <th className="whitespace-nowrap px-2 py-2 text-start font-bold sm:px-3">
                       دسته والد
                     </th>
                   ) : null}
                   {extraColumnTitle ? (
-                    <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
+                    <th className="whitespace-nowrap px-2 py-2 text-start font-bold sm:px-3">
                       {extraColumnTitle}
                     </th>
                   ) : null}
                   {showStatusColumn ? (
-                    <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
+                    <th className="whitespace-nowrap px-2 py-2 text-start font-bold sm:px-3">
                       وضعیت
                     </th>
                   ) : null}
-                  <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
+                  <th className="whitespace-nowrap px-2 py-2 text-start font-bold sm:px-3">
                     عملیات
                   </th>
                 </tr>
@@ -698,24 +698,24 @@ export function BaseInformationPage() {
                       key={row.Id}
                       className="border-b border-border last:border-b-0"
                     >
-                      <td className="whitespace-nowrap px-3 py-3 text-foreground sm:px-4">
+                      <td className="whitespace-nowrap px-2 py-2 text-foreground sm:px-3">
                         {toPersianDigits(index + 1)}
                       </td>
-                      <td className="whitespace-nowrap px-3 py-3 text-foreground sm:px-4">
+                      <td className="whitespace-nowrap px-2 py-2 text-foreground sm:px-3">
                         {toPersianDigits(row.Title || "—")}
                       </td>
                       {showParentColumn ? (
-                        <td className="whitespace-nowrap px-3 py-3 text-foreground sm:px-4">
+                        <td className="whitespace-nowrap px-2 py-2 text-foreground sm:px-3">
                           {toPersianDigits(row.ParentName || "—")}
                         </td>
                       ) : null}
                       {extraColumnTitle ? (
-                        <td className="whitespace-nowrap px-3 py-3 text-foreground sm:px-4">
+                        <td className="whitespace-nowrap px-2 py-2 text-foreground sm:px-3">
                           {toPersianDigits(row.Extra || "—")}
                         </td>
                       ) : null}
                       {showStatusColumn ? (
-                        <td className="whitespace-nowrap px-3 py-3 sm:px-4">
+                        <td className="whitespace-nowrap px-2 py-2 sm:px-3">
                           <SwitchButton
                             checked={Boolean(row.IsActive)}
                             disabled={togglingRowId === row.Id}
@@ -725,7 +725,7 @@ export function BaseInformationPage() {
                           />
                         </td>
                       ) : null}
-                      <td className="whitespace-nowrap px-3 py-3 sm:px-4">
+                      <td className="whitespace-nowrap px-2 py-2 sm:px-3">
                         {canEdit || canDelete ? (
                           <div className="inline-flex flex-wrap items-center gap-2">
                             {canEdit ? (

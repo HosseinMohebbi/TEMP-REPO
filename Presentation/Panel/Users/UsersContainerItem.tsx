@@ -109,7 +109,7 @@ const UsersContainerItem = ({
         </button>
       </div>
     </article>
-    <div className="hidden w-full grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_minmax(0,0.95fr)_minmax(0,1fr)_minmax(0,1.1fr)_minmax(0,0.9fr)_minmax(0,1.45fr)] items-center border-b border-border bg-white py-3 text-sm text-foreground lg:grid">
+    <div className="hidden w-full grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_minmax(0,0.95fr)_minmax(0,1fr)_minmax(0,1.1fr)_minmax(0,0.9fr)_minmax(0,1.45fr)] items-center border-b border-border bg-white py-2 text-xs text-foreground lg:grid">
       <div className="min-w-0 break-words px-2 text-center font-medium">
         {toPersianDigits(firstName)}
       </div>

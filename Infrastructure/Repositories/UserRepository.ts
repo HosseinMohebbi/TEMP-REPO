@@ -27,7 +27,13 @@ export class UserRepository implements IUserRepository {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(request),
+        body: JSON.stringify({
+          firstName: request.firstName,
+          lastName: request.lastName,
+          phoneNumber: request.phoneNumber,
+          nationalId: request.nationalId,
+          userName: request.userName,
+        }),
       },
     );
 
@@ -46,15 +52,19 @@ export class UserRepository implements IUserRepository {
       payload !== null && typeof payload === "object"
         ? (payload as Record<string, unknown>)
         : null;
-    const data = (record?.data ?? record?.Data ?? null) as
-      | CreateUserResponse
-      | null;
+    const data = (record?.data ?? record?.Data ?? null) as Record<
+      string,
+      unknown
+    > | null;
 
     if (!response.ok || !data) {
       throw new Error(getApiErrorMessage(payload, "ایجاد کاربر ناموفق بود."));
     }
 
-    return data;
+    return {
+      id: Number(data.id ?? data.Id ?? 0),
+      password: String(data.password ?? data.Password ?? ""),
+    };
   };
 
   GetAll = async (
@@ -118,13 +128,33 @@ export class UserRepository implements IUserRepository {
     const response = await this._http.Fetch(
       `${backendUrl(`/api/User/get/${id}`)}`,
     );
-    const payload: ApiResponse<GetUserResponse> = await response.json();
+    const payload = (await response.json()) as Record<string, unknown>;
+    const data = (payload.data ?? payload.Data ?? null) as Record<
+      string,
+      unknown
+    > | null;
 
-    if (!response.ok || !payload.data) {
-      throw new Error(payload.errors?.[0] ?? "کاربر یافت نشد.");
+    if (!response.ok || !data) {
+      throw new Error(
+        getApiErrorMessage(payload, "کاربر یافت نشد."),
+      );
     }
 
-    return payload.data;
+    return {
+      userName: String(data.userName ?? data.UserName ?? ""),
+      firstName: String(data.firstName ?? data.FirstName ?? ""),
+      lastName: String(data.lastName ?? data.LastName ?? ""),
+      phoneNumber: String(data.phoneNumber ?? data.PhoneNumber ?? ""),
+      nationalId: String(data.nationalId ?? data.NationalId ?? ""),
+      peopleGroupId:
+        data.peopleGroupId != null || data.PeopleGroupId != null
+          ? Number(data.peopleGroupId ?? data.PeopleGroupId)
+          : null,
+      peopleGroupName:
+        data.peopleGroupName != null || data.PeopleGroupName != null
+          ? String(data.peopleGroupName ?? data.PeopleGroupName)
+          : null,
+    };
   };
 
   Update = async (
@@ -143,21 +173,24 @@ export class UserRepository implements IUserRepository {
           lastName: request.lastName,
           phoneNumber: request.phoneNumber,
           nationalId: request.nationalId,
-          email: request.email ?? null,
-          peopleGroupId: request.peopleGroupId,
+          userName: request.userName,
         }),
       },
     );
-    const payload: ApiResponse<UpdateUserResponse> = await response.json();
+    const payload = (await response.json()) as Record<string, unknown>;
+    const data = (payload.data ?? payload.Data ?? null) as Record<
+      string,
+      unknown
+    > | null;
 
-    if (!response.ok || !payload.data) {
+    if (!response.ok || !data) {
       throw new Error(
         getApiErrorMessage(payload, "ویرایش کاربر ناموفق بود."),
       );
     }
 
     return {
-      userId: Number(payload.data.userId),
+      userId: Number(data.userId ?? data.UserId ?? id),
     };
   };
 

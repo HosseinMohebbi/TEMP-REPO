@@ -2,7 +2,7 @@ const PanelAuthFallback = () => {
   return (
     <div
       dir="rtl"
-      className="grid h-screen w-full max-w-full grid-cols-1 overflow-hidden sm:grid-cols-[22.5rem_minmax(0,1fr)]"
+      className="grid h-screen w-full max-w-full grid-cols-1 overflow-hidden sm:grid-cols-[19.125rem_minmax(0,1fr)]"
     >
       <div className="hidden min-w-0 bg-brand sm:block" />
       <main className="min-h-0 min-w-0 overflow-hidden bg-surface">

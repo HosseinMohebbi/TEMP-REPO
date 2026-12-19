@@ -6,6 +6,10 @@ import { ClearCartResponse } from "@/Application/Repos/Cart/Models/Responses/Cle
 import { CreateCartItemNeedyPersonResponse } from "@/Application/Repos/Cart/Models/Responses/CreateCartItemNeedyPersonResponse";
 import { CreateCartItemResponse } from "@/Application/Repos/Cart/Models/Responses/CreateCartItemResponse";
 import { CreateCartResponse } from "@/Application/Repos/Cart/Models/Responses/CreateCartResponse";
+import { GetCartBillResponse } from "@/Application/Repos/Cart/Models/Responses/GetCartBillResponse";
+import { GetCartItemNeedyPeopleRequest } from "@/Application/Repos/Cart/Models/Requests/GetCartItemNeedyPeopleRequest";
+import { GetCartItemNeedyPeopleResponse } from "@/Application/Repos/Cart/Models/Responses/GetCartItemNeedyPeopleResponse";
+import { GetCartResponse } from "@/Application/Repos/Cart/Models/Responses/GetCartResponse";
 import { DeleteCartItemNeedyPersonResponse } from "@/Application/Repos/Cart/Models/Responses/DeleteCartItemNeedyPersonResponse";
 import { IncreaseCartItemByOneResponse } from "@/Application/Repos/Cart/Models/Responses/IncreaseCartItemByOneResponse";
 import { ReduceCartItemByOneResponse } from "@/Application/Repos/Cart/Models/Responses/ReduceCartItemByOneResponse";
@@ -16,6 +20,8 @@ import { ValidateSingleCartItemResponse } from "@/Application/Repos/Cart/Models/
 
 export interface ICartRepository {
   Create: () => Promise<CreateCartResponse>;
+  Get: () => Promise<GetCartResponse>;
+  GetBill: () => Promise<GetCartBillResponse>;
   CreateItem: (request: CreateCartItemRequest) => Promise<CreateCartItemResponse>;
   Clear: () => Promise<ClearCartResponse>;
   IncreaseItem: (cartItemId: number) => Promise<IncreaseCartItemByOneResponse>;
@@ -25,6 +31,9 @@ export interface ICartRepository {
   ValidateItem: (
     request: ValidateSingleCartItemRequest,
   ) => Promise<ValidateSingleCartItemResponse>;
+  GetItemNeedyPeople: (
+    request: GetCartItemNeedyPeopleRequest,
+  ) => Promise<GetCartItemNeedyPeopleResponse>;
   CreateItemNeedyPerson: (
     request: CreateCartItemNeedyPersonRequest,
   ) => Promise<CreateCartItemNeedyPersonResponse>;

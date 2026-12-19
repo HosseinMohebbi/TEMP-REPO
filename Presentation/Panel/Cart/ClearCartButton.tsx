@@ -1,30 +1,34 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
-import { useCart } from "@/Presentation/Panel/useCart";
+import { ClearCartService } from "@/Application/Carts/Services/ClearCartService";
+import { HttpClient } from "@/Infrastructure/Services/HttpClient";
 
 export type ClearCartButtonProps = {
+  disabled?: boolean;
   label?: string;
   className?: string;
 };
 
 const ClearCartButton = ({
+  disabled = false,
   label = "خالی کردن سبد",
   className = "",
 }: ClearCartButtonProps) => {
-  const { cart, clearCart } = useCart();
+  const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const disabled = cart.items.length === 0 || isSubmitting;
+  const isDisabled = disabled || isSubmitting;
 
   return (
     <div className={`inline-flex flex-col items-end gap-1 ${className}`}>
       <button
         type="button"
-        disabled={disabled}
+        disabled={isDisabled}
         onClick={() => {
-          if (disabled) {
+          if (isDisabled) {
             return;
           }
 
@@ -33,8 +37,16 @@ const ClearCartButton = ({
 
           void (async () => {
             try {
-              await clearCart();
+              await new ClearCartService(new HttpClient()).Clear();
+              router.refresh();
             } catch (submitError) {
+              const message =
+                submitError instanceof Error ? submitError.message : "";
+              if (message.includes("یافت نشد") || message.includes("فعال")) {
+                router.refresh();
+                return;
+              }
+
               setError(
                 submitError instanceof Error
                   ? submitError.message

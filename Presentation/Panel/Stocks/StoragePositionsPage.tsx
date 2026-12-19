@@ -188,16 +188,16 @@ export function StoragePositionsPage({
 
       <div className="overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
         <div className="-mx-px overflow-x-auto">
-          <table className="min-w-[28rem] w-full text-sm">
+          <table className="min-w-[24rem] w-full text-xs">
             <thead className="bg-surface text-foreground">
               <tr className="border-b border-border">
-                <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
+                <th className="whitespace-nowrap px-2 py-2 text-start font-bold sm:px-3">
                   ردیف
                 </th>
-                <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
+                <th className="whitespace-nowrap px-2 py-2 text-start font-bold sm:px-3">
                   موقعیت انبارش
                 </th>
-                <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
+                <th className="whitespace-nowrap px-2 py-2 text-start font-bold sm:px-3">
                   عملیات
                 </th>
               </tr>
@@ -221,13 +221,13 @@ export function StoragePositionsPage({
                     key={position.Id}
                     className="border-b border-border last:border-b-0"
                   >
-                    <td className="whitespace-nowrap px-3 py-3 text-foreground sm:px-4">
+                    <td className="whitespace-nowrap px-2 py-2 text-foreground sm:px-3">
                       {toPersianDigits(index + 1)}
                     </td>
-                    <td className="whitespace-nowrap px-3 py-3 text-foreground sm:px-4">
+                    <td className="whitespace-nowrap px-2 py-2 text-foreground sm:px-3">
                       {toPersianDigits(position.Name)}
                     </td>
-                    <td className="whitespace-nowrap px-3 py-3 sm:px-4">
+                    <td className="whitespace-nowrap px-2 py-2 sm:px-3">
                       <div className="flex items-center gap-2">
                         <EditButtonForTable
                           onClick={() => setEditingPosition(position)}

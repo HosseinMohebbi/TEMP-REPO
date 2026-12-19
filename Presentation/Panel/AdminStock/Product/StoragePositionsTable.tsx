@@ -14,7 +14,7 @@ const StoragePositionsTable = ({
 }: StoragePositionsTableProps) => {
   return (
     <div className="overflow-x-auto rounded-xl border border-border">
-      <table className="min-w-max w-full border-collapse text-sm text-foreground">
+      <table className="min-w-max w-full border-collapse text-xs text-foreground">
         <thead>
           <StoragePositionsTableHeader />
         </thead>

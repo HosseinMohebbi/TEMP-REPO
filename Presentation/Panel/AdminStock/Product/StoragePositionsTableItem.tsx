@@ -62,19 +62,19 @@ const StoragePositionsTableItem = ({
         >
           {row.isFirstStockRow ? (
             <td
-              className="px-3 py-3 text-start font-medium text-foreground"
+              className="px-2 py-2 text-start font-medium text-foreground"
               rowSpan={row.stockRowSpan}
             >
               {toPersianDigits(stockLabel)}
             </td>
           ) : null}
 
-          <td className="px-3 py-3 text-center text-foreground">
+          <td className="px-2 py-2 text-center text-foreground">
             {row.position
               ? toPersianDigits(row.position.name.trim() || "—")
               : "—"}
           </td>
-          <td className="px-3 py-3 text-center font-semibold text-foreground">
+          <td className="px-2 py-2 text-center font-semibold text-foreground">
             {row.position ? (
               <>
                 {formatCount(row.position.count)}

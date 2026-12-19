@@ -138,7 +138,7 @@ const ProductsContainerItem = ({
         </button>
       </div>
     </article>
-    <div className="hidden w-full grid-cols-[minmax(0,1.8fr)_minmax(0,0.85fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,0.7fr)_minmax(0,0.95fr)_minmax(0,0.9fr)_minmax(0,1fr)_minmax(0,1.15fr)] items-center border-b border-border bg-white py-3 text-sm text-foreground lg:grid">
+    <div className="hidden w-full grid-cols-[minmax(0,1.8fr)_minmax(0,0.85fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,0.7fr)_minmax(0,0.95fr)_minmax(0,0.9fr)_minmax(0,1fr)_minmax(0,1.15fr)] items-center border-b border-border bg-white py-2 text-xs text-foreground lg:grid">
       <div className="min-w-0 break-words px-2 text-start">
         <Link
           href={`/panel/products/${id}`}

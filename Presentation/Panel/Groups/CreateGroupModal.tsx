@@ -20,8 +20,7 @@ import { HttpClient } from "@/Infrastructure/Services/HttpClient";
 import DropDownField from "@/Presentation/Panel/ui/DropDownField";
 import InputField from "@/Presentation/Panel/ui/InputField";
 import MultiSelectDropDown from "@/Presentation/Panel/ui/MultiSelectDropDown";
-import UserPickerButton from "@/Presentation/Panel/ui/UserPicker/UserPickerButton";
-import UserPickerModal from "@/Presentation/Panel/ui/UserPicker/UserPickerModal";
+import UserAsyncSelect from "@/Presentation/Panel/ui/UserAsyncSelect";
 
 type CreateGroupModalProps = {
   isOpen: boolean;
@@ -89,7 +88,6 @@ export function CreateGroupModal({
   const [feedback, setFeedback] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isLoadingOptions, setIsLoadingOptions] = useState(false);
-  const [isUserPickerOpen, setIsUserPickerOpen] = useState(false);
   const [provinces, setProvinces] = useState<GetProvincesServiceOutputDTO[]>(
     [],
   );
@@ -162,7 +160,6 @@ export function CreateGroupModal({
       setFormKey((current) => current + 1);
       setFeedback(null);
       setIsSubmitting(false);
-      setIsUserPickerOpen(false);
       return;
     }
 
@@ -456,29 +453,19 @@ export function CreateGroupModal({
               </div>
 
               <div className="flex w-full flex-col gap-1.5 sm:col-span-2">
-                <UserPickerButton
+                <UserAsyncSelect
                   label="مسئول گروه"
-                  count={getSelectedIds(formState.ManagerUserId).length}
+                  value={getSelectedIds(formState.ManagerUserId)[0] ?? null}
                   required
+                  isInvalid={Boolean(fieldErrors.ManagerUserId)}
                   validationMessage="این فیلد اجباری می‌باشد"
-                  showValidation={Boolean(fieldErrors.ManagerUserId)}
-                  onClick={() => setIsUserPickerOpen(true)}
-                />
-                {fieldErrors.ManagerUserId ? (
-                  <span className="text-xs text-red-500">
-                    {fieldErrors.ManagerUserId}
-                  </span>
-                ) : null}
-                <UserPickerModal
-                  isOpen={isUserPickerOpen}
-                  onClose={() => setIsUserPickerOpen(false)}
-                  label="مسئول گروه"
-                  name="ManagerUserId"
-                  state={formState}
-                  setter={setFormStateWithErrorClear}
-                  required
-                  validationMessage="این فیلد اجباری می‌باشد"
-                  single
+                  placeholder="انتخاب یا جستجوی مسئول گروه..."
+                  onChange={(userId) => {
+                    setFormStateWithErrorClear((previous) => ({
+                      ...previous,
+                      ManagerUserId: userId ? [userId] : [],
+                    }));
+                  }}
                 />
               </div>
             </div>

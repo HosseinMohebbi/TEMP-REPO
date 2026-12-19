@@ -1,12 +1,16 @@
 import { ICartRepository } from "@/Application/Repos/Cart/Interface/ICartRepository";
 import { CreateCartItemRequest } from "@/Application/Repos/Cart/Models/Requests/CreateCartItemRequest";
 import { CreateCartItemNeedyPersonRequest } from "@/Application/Repos/Cart/Models/Requests/CreateCartItemNeedyPersonRequest";
+import { GetCartItemNeedyPeopleRequest } from "@/Application/Repos/Cart/Models/Requests/GetCartItemNeedyPeopleRequest";
 import { UpdateCartItemNeedyPersonRequest } from "@/Application/Repos/Cart/Models/Requests/UpdateCartItemNeedyPersonRequest";
 import { ValidateSingleCartItemRequest } from "@/Application/Repos/Cart/Models/Requests/ValidateSingleCartItemRequest";
 import { ClearCartResponse } from "@/Application/Repos/Cart/Models/Responses/ClearCartResponse";
 import { CreateCartItemNeedyPersonResponse } from "@/Application/Repos/Cart/Models/Responses/CreateCartItemNeedyPersonResponse";
 import { CreateCartItemResponse } from "@/Application/Repos/Cart/Models/Responses/CreateCartItemResponse";
 import { CreateCartResponse } from "@/Application/Repos/Cart/Models/Responses/CreateCartResponse";
+import { GetCartBillResponse } from "@/Application/Repos/Cart/Models/Responses/GetCartBillResponse";
+import { GetCartItemNeedyPeopleResponse } from "@/Application/Repos/Cart/Models/Responses/GetCartItemNeedyPeopleResponse";
+import { GetCartResponse } from "@/Application/Repos/Cart/Models/Responses/GetCartResponse";
 import { DeleteCartItemNeedyPersonResponse } from "@/Application/Repos/Cart/Models/Responses/DeleteCartItemNeedyPersonResponse";
 import { IncreaseCartItemByOneResponse } from "@/Application/Repos/Cart/Models/Responses/IncreaseCartItemByOneResponse";
 import { ReduceCartItemByOneResponse } from "@/Application/Repos/Cart/Models/Responses/ReduceCartItemByOneResponse";
@@ -66,6 +70,157 @@ export class CartRepository implements ICartRepository {
     });
     const data = await this.parseJson(response, "ایجاد سبد خرید ناموفق بود.");
     return { cartId: Number(data.cartId ?? data.CartId ?? 0) };
+  };
+
+  Get = async (): Promise<GetCartResponse> => {
+    const response = await this._http.Fetch(backendUrl("/api/Cart"), {
+      method: "GET",
+    });
+    const data = await this.parseJson(response, "دریافت سبد خرید ناموفق بود.");
+    const rawItems = (data.items ?? data.Items) as unknown;
+    const items = Array.isArray(rawItems)
+      ? rawItems
+          .filter((item): item is Record<string, unknown> => {
+            return item != null && typeof item === "object";
+          })
+          .map((item) => {
+            const rawNeedy = (item.needyPersonIds ?? item.NeedyPersonIds) as
+              | unknown
+              | undefined;
+            const rawPeople = (item.needyPeople ??
+              item.NeedyPeople ??
+              item.cartItemNeedyPeople ??
+              item.CartItemNeedyPeople) as unknown;
+            const needyPersonIds = Array.isArray(rawNeedy)
+              ? rawNeedy.map(Number).filter((id) => id > 0)
+              : [];
+            const needyPeople = Array.isArray(rawPeople)
+              ? rawPeople
+                  .filter((person): person is Record<string, unknown> => {
+                    return person != null && typeof person === "object";
+                  })
+                  .map((person) => {
+                    const genderRaw = person.genderName ?? person.GenderName;
+                    const genderValue = Number(person.gender ?? person.Gender);
+                    const genderName =
+                      typeof genderRaw === "string" && genderRaw.trim()
+                        ? genderRaw.trim()
+                        : genderValue === 1
+                          ? "مرد"
+                          : genderValue === 2
+                            ? "زن"
+                            : "";
+                    const linkId = Number(
+                      person.cartItemNeedyPersonId ??
+                        person.CartItemNeedyPersonId ??
+                        0,
+                    );
+
+                    return {
+                      cartItemNeedyPersonId: linkId > 0 ? linkId : null,
+                      needyPersonId: Number(
+                        person.needyPersonId ?? person.NeedyPersonId ?? 0,
+                      ),
+                      firstName: String(person.firstName ?? person.FirstName ?? ""),
+                      lastName: String(person.lastName ?? person.LastName ?? ""),
+                      nationalId: String(
+                        person.nationalId ?? person.NationalId ?? "",
+                      ),
+                      genderName,
+                      phoneNumber: String(
+                        person.phoneNumber ?? person.PhoneNumber ?? "",
+                      ),
+                      provinceName: String(
+                        person.provinceName ?? person.ProvinceName ?? "",
+                      ),
+                      cityName: String(person.cityName ?? person.CityName ?? ""),
+                    };
+                  })
+                  .filter((person) => person.needyPersonId > 0)
+              : needyPersonIds.map((needyPersonId) => ({
+                  cartItemNeedyPersonId: null,
+                  needyPersonId,
+                  firstName: "",
+                  lastName: "",
+                  nationalId: "",
+                  genderName: "",
+                  phoneNumber: "",
+                  provinceName: "",
+                  cityName: "",
+                }));
+
+            return {
+              itemId: Number(item.itemId ?? item.ItemId ?? 0),
+              productId: Number(item.productId ?? item.ProductId ?? 0),
+              providerId: Number(item.providerId ?? item.ProviderId ?? 0),
+              colorId: Number(item.colorId ?? item.ColorId ?? 0),
+              sizeUnitId: Number(item.sizeUnitId ?? item.SizeUnitId ?? 0),
+              count: Number(item.count ?? item.Count ?? 0),
+              needyPersonIds:
+                needyPersonIds.length > 0
+                  ? needyPersonIds
+                  : needyPeople.map((person) => person.needyPersonId),
+              needyPeople,
+            };
+          })
+      : [];
+
+    return {
+      cartId: Number(data.cartId ?? data.CartId ?? 0),
+      items,
+    };
+  };
+
+  GetBill = async (): Promise<GetCartBillResponse> => {
+    const response = await this._http.Fetch(backendUrl("/api/Cart/bill"), {
+      method: "GET",
+    });
+    const data = await this.parseJson(
+      response,
+      "دریافت صورتحساب سبد خرید ناموفق بود.",
+    );
+    const rawProviders = (data.providers ?? data.Providers) as unknown;
+    const providers = Array.isArray(rawProviders)
+      ? rawProviders
+          .filter((item): item is Record<string, unknown> => {
+            return item != null && typeof item === "object";
+          })
+          .map((item) => ({
+            providerId: Number(item.providerId ?? item.ProviderId ?? 0),
+            providerName: String(item.providerName ?? item.ProviderName ?? ""),
+            orderAmount: Number(item.orderAmount ?? item.OrderAmount ?? 0),
+            walletBalance: Number(item.walletBalance ?? item.WalletBalance ?? 0),
+            walletWithdrawableAmount: Number(
+              item.walletWithdrawableAmount ??
+                item.WalletWithdrawableAmount ??
+                0,
+            ),
+            applicantPayableAmount: Number(
+              item.applicantPayableAmount ?? item.ApplicantPayableAmount ?? 0,
+            ),
+            serviceCost: Number(item.serviceCost ?? item.ServiceCost ?? 0),
+          }))
+      : [];
+
+    return {
+      cartId: Number(data.cartId ?? data.CartId ?? 0),
+      totalOrderAmount: Number(
+        data.totalOrderAmount ?? data.TotalOrderAmount ?? 0,
+      ),
+      walletWithdrawableAmount: Number(
+        data.walletWithdrawableAmount ?? data.WalletWithdrawableAmount ?? 0,
+      ),
+      applicantPayableAmount: Number(
+        data.applicantPayableAmount ?? data.ApplicantPayableAmount ?? 0,
+      ),
+      totalServiceCost: Number(
+        data.totalServiceCost ?? data.TotalServiceCost ?? 0,
+      ),
+      bankPayableAmount: Number(
+        data.bankPayableAmount ?? data.BankPayableAmount ?? 0,
+      ),
+      providers,
+    };
   };
 
   CreateItem = async (
@@ -201,6 +356,48 @@ export class CartRepository implements ICartRepository {
     return {
       isValid: Boolean(data.isValid ?? data.IsValid),
       errors: readErrors(data),
+    };
+  };
+
+  GetItemNeedyPeople = async (
+    request: GetCartItemNeedyPeopleRequest,
+  ): Promise<GetCartItemNeedyPeopleResponse> => {
+    const url = new URL(backendUrl("/api/cart/item-needy-people"));
+    url.searchParams.set("cartItemId", String(request.cartItemId));
+
+    const response = await this._http.Fetch(url.toString(), { method: "GET" });
+    const data = await this.parseJson(
+      response,
+      "دریافت نیازمندان آیتم سبد ناموفق بود.",
+    );
+    const rawPeople = (data.needyPeople ?? data.NeedyPeople) as unknown;
+    const needyPeople = Array.isArray(rawPeople)
+      ? rawPeople
+          .filter((person): person is Record<string, unknown> => {
+            return person != null && typeof person === "object";
+          })
+          .map((person) => ({
+            cartItemNeedyPersonId: Number(
+              person.cartItemNeedyPersonId ?? person.CartItemNeedyPersonId ?? 0,
+            ),
+            needyPersonId: Number(
+              person.needyPersonId ?? person.NeedyPersonId ?? 0,
+            ),
+            firstName: String(person.firstName ?? person.FirstName ?? ""),
+            lastName: String(person.lastName ?? person.LastName ?? ""),
+            nationalId: String(person.nationalId ?? person.NationalId ?? ""),
+            gender: Number(
+              person.gender ?? person.Gender ?? 0,
+            ) as GetCartItemNeedyPeopleResponse["needyPeople"][number]["gender"],
+            phoneNumber: String(person.phoneNumber ?? person.PhoneNumber ?? ""),
+          }))
+      : [];
+
+    return {
+      cartItemId: Number(data.cartItemId ?? data.CartItemId ?? request.cartItemId),
+      assignedCount: Number(data.assignedCount ?? data.AssignedCount ?? 0),
+      maxCount: Number(data.maxCount ?? data.MaxCount ?? 0),
+      needyPeople,
     };
   };
 

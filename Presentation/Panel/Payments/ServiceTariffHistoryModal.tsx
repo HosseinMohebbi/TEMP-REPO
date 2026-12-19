@@ -146,16 +146,16 @@ export function ServiceTariffHistoryModal({
 
         <div className="overflow-hidden rounded-2xl border border-border">
           <div className="overflow-x-auto">
-            <table className="min-w-[36rem] w-full text-sm">
+            <table className="min-w-[32rem] w-full text-xs">
               <thead className="bg-brand-soft text-brand">
                 <tr className="border-b border-border">
-                  <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
+                  <th className="whitespace-nowrap px-2 py-2 text-start font-bold sm:px-3">
                     تاریخ
                   </th>
-                  <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
+                  <th className="whitespace-nowrap px-2 py-2 text-start font-bold sm:px-3">
                     هزینه خدمات به ازای هر قلم
                   </th>
-                  <th className="whitespace-nowrap px-3 py-3 text-start font-bold sm:px-4">
+                  <th className="whitespace-nowrap px-2 py-2 text-start font-bold sm:px-3">
                     وضعیت
                   </th>
                 </tr>
@@ -185,13 +185,13 @@ export function ServiceTariffHistoryModal({
                       key={price.Id}
                       className="border-b border-border last:border-b-0"
                     >
-                      <td className="whitespace-nowrap px-3 py-3 text-foreground sm:px-4">
+                      <td className="whitespace-nowrap px-2 py-2 text-foreground sm:px-3">
                         {toPersianDigits(formatIsoDateFa(price.CreatedAt))}
                       </td>
-                      <td className="whitespace-nowrap px-3 py-3 text-foreground sm:px-4">
+                      <td className="whitespace-nowrap px-2 py-2 text-foreground sm:px-3">
                         {toPersianDigits(price.Cost)} تومان
                       </td>
-                      <td className="whitespace-nowrap px-3 py-3 sm:px-4">
+                      <td className="whitespace-nowrap px-2 py-2 sm:px-3">
                         <span
                           className={`inline-flex rounded-lg px-2.5 py-1 text-xs font-medium ${
                             price.IsActive

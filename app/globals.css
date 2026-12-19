@@ -41,23 +41,23 @@ body {
 
 /* Shared panel table + entity typography utilities */
 @utility panel-table-col {
-  @apply shrink-0 px-2 text-center whitespace-nowrap;
+  @apply shrink-0 px-1.5 text-center whitespace-nowrap;
 }
 
 @utility panel-table-col-flex {
-  @apply min-w-40 flex-1 px-2 text-center whitespace-nowrap;
+  @apply min-w-36 flex-1 px-1.5 text-center whitespace-nowrap;
 }
 
 @utility panel-table-col-flex-sm {
-  @apply min-w-36 flex-1 px-2 text-center whitespace-nowrap;
+  @apply min-w-32 flex-1 px-1.5 text-center whitespace-nowrap;
 }
 
 @utility panel-table-header {
-  @apply flex items-center bg-[#f2f7f4] py-3 text-sm font-bold text-brand;
+  @apply flex items-center bg-[#f2f7f4] py-2 text-xs font-bold text-brand;
 }
 
 @utility panel-table-row {
-  @apply flex items-center border-b border-border bg-white py-3 text-sm text-foreground;
+  @apply flex items-center border-b border-border bg-white py-2 text-xs text-foreground;
 }
 
 @utility panel-entity-title {
@@ -66,6 +66,15 @@ body {
 
 @utility panel-entity-subtitle {
   @apply mt-1 text-sm text-muted;
+}
+
+.panel-table-row .rns__control {
+  min-height: 2rem;
+  font-size: 0.75rem;
+}
+
+.panel-table-row .rns__wrapper {
+  font-size: 0.75rem;
 }
 
 .sidebar-scroll {

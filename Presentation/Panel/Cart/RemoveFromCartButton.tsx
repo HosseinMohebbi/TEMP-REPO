@@ -1,22 +1,23 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
-import type { CreateOrderCartItem } from "@/Domain/CartContext";
-import { useCart } from "@/Presentation/Panel/useCart";
+import { RemoveCartItemService } from "@/Application/Carts/Services/RemoveCartItemService";
+import { HttpClient } from "@/Infrastructure/Services/HttpClient";
 
 export type RemoveFromCartButtonProps = {
-  item: CreateOrderCartItem;
+  cartItemId: number;
   label?: string;
   className?: string;
 };
 
 const RemoveFromCartButton = ({
-  item,
+  cartItemId,
   label = "حذف",
   className = "",
 }: RemoveFromCartButtonProps) => {
-  const { removeFromCart } = useCart();
+  const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -31,12 +32,20 @@ const RemoveFromCartButton = ({
             return;
           }
 
+          if (!Number.isFinite(cartItemId) || cartItemId <= 0) {
+            setError("شناسه آیتم سبد نامعتبر است.");
+            return;
+          }
+
           setIsSubmitting(true);
           setError(null);
 
           void (async () => {
             try {
-              await removeFromCart(item);
+              await new RemoveCartItemService(new HttpClient()).Remove(
+                cartItemId,
+              );
+              router.refresh();
             } catch (submitError) {
               setError(
                 submitError instanceof Error
@@ -55,7 +64,7 @@ const RemoveFromCartButton = ({
       </button>
 
       {error ? (
-        <p className="max-w-[12rem] rounded-lg bg-red-50 px-2 py-1 text-[11px] text-red-700">
+        <p className="max-w-48 rounded-lg bg-red-50 px-2 py-1 text-[11px] text-red-700">
           {error}
         </p>
       ) : null}

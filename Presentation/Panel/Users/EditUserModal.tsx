@@ -27,7 +27,7 @@ type FieldName =
   | "LastName"
   | "NationalId"
   | "PhoneNumber"
-  | "Email";
+  | "UserName";
 
 type FieldErrors = Partial<Record<FieldName, string>>;
 
@@ -36,8 +36,7 @@ const EMPTY_FORM: CreateProductFormData = {
   LastName: "",
   NationalId: "",
   PhoneNumber: "",
-  Email: "",
-  PeopleGroupId: "",
+  UserName: "",
 };
 
 function getScalar(value: CreateProductFormData[string] | undefined): string {
@@ -46,15 +45,6 @@ function getScalar(value: CreateProductFormData[string] | undefined): string {
   }
 
   return String(value);
-}
-
-function getNumber(value: CreateProductFormData[string] | undefined): number {
-  if (typeof value === "number") {
-    return value;
-  }
-
-  const parsed = Number(getScalar(value));
-  return Number.isFinite(parsed) ? parsed : NaN;
 }
 
 function isValidIranMobile(value: string): boolean {
@@ -80,6 +70,14 @@ function mapServerErrorToFields(message: string): FieldErrors {
     normalized.includes("phone")
   ) {
     return { PhoneNumber: message };
+  }
+
+  if (
+    message.includes("نام کاربری") ||
+    normalized.includes("username") ||
+    normalized.includes("user name")
+  ) {
+    return { UserName: message };
   }
 
   return {};
@@ -148,17 +146,7 @@ export function EditUserModal({
   }, [isOpen, onClose]);
 
   useEffect(() => {
-    if (!isOpen) {
-      setFormState(EMPTY_FORM);
-      setFieldErrors({});
-      setFeedback(null);
-      setIsLoading(false);
-      setIsSubmitting(false);
-      setFormKey((current) => current + 1);
-      return;
-    }
-
-    if (userId === null) {
+    if (!isOpen || userId === null) {
       return;
     }
 
@@ -183,8 +171,7 @@ export function EditUserModal({
           LastName: user.LastName ?? "",
           NationalId: user.NationalId ?? "",
           PhoneNumber: user.PhoneNumber ?? "",
-          Email: "",
-          PeopleGroupId: user.PeopleGroupId ?? "",
+          UserName: user.UserName ?? "",
         });
         setFormKey((current) => current + 1);
       } catch (error) {
@@ -222,13 +209,18 @@ export function EditUserModal({
     const phoneNumber = toEnglishDigits(
       getScalar(formState.PhoneNumber).trim(),
     ).replace(/[\s-]/g, "");
+    const userName = getScalar(formState.UserName).trim();
     const errors: FieldErrors = {};
 
     if (!firstName) {
       errors.FirstName = "این فیلد اجباری می‌باشد";
+    } else if (firstName.length > 100) {
+      errors.FirstName = "نام نمی‌تواند بیشتر از ۱۰۰ کاراکتر باشد.";
     }
     if (!lastName) {
       errors.LastName = "این فیلد اجباری می‌باشد";
+    } else if (lastName.length > 100) {
+      errors.LastName = "نام خانوادگی نمی‌تواند بیشتر از ۱۰۰ کاراکتر باشد.";
     }
     if (!nationalId) {
       errors.NationalId = "این فیلد اجباری می‌باشد";
@@ -239,6 +231,11 @@ export function EditUserModal({
       errors.PhoneNumber = "این فیلد اجباری می‌باشد";
     } else if (!isValidIranMobile(phoneNumber)) {
       errors.PhoneNumber = "شماره تلفن وارد شده معتبر نیست.";
+    }
+    if (!userName) {
+      errors.UserName = "این فیلد اجباری می‌باشد";
+    } else if (userName.length > 100) {
+      errors.UserName = "نام کاربری نمی‌تواند بیشتر از ۱۰۰ کاراکتر باشد.";
     }
 
     return errors;
@@ -257,8 +254,6 @@ export function EditUserModal({
     setFeedback(null);
     setFieldErrors({});
 
-    const peopleGroupId = getNumber(formState.PeopleGroupId);
-
     const result = await new UpdateUserService(new HttpClient()).Update({
       Id: userId,
       Name: getScalar(formState.FirstName).trim(),
@@ -270,9 +265,7 @@ export function EditUserModal({
       PhoneNumber: toEnglishDigits(
         getScalar(formState.PhoneNumber).trim(),
       ).replace(/[\s-]/g, ""),
-      Email: getScalar(formState.Email).trim() || null,
-      PeopleGroupId:
-        Number.isFinite(peopleGroupId) && peopleGroupId > 0 ? peopleGroupId : 0,
+      UserName: getScalar(formState.UserName).trim(),
     });
 
     setIsSubmitting(false);
@@ -408,15 +401,17 @@ export function EditUserModal({
               </div>
               <div className="flex w-full flex-col gap-1.5 sm:col-span-2">
                 <InputField
-                  label="ایمیل"
-                  name="Email"
-                  placeholder="در صورت عدم تغییر خالی بگذارید"
+                  label="نام کاربری"
+                  name="UserName"
+                  placeholder="نام کاربری"
                   state={formState}
                   setter={setFormStateWithErrorClear}
+                  required
+                  validationMessage="این فیلد اجباری می‌باشد"
                 />
-                {fieldErrors.Email ? (
+                {fieldErrors.UserName ? (
                   <span className="text-xs text-red-500">
-                    {fieldErrors.Email}
+                    {fieldErrors.UserName}
                   </span>
                 ) : null}
               </div>

@@ -2,13 +2,15 @@
 
 import { useState } from "react";
 import { CreditCard } from "lucide-react";
+import { ClearCartService } from "@/Application/Carts/Services/ClearCartService";
+import type { CartItemDTO } from "@/Application/Carts/DTOs/CartItemDTO";
 import type { CreateOrderAddressInputDTO } from "@/Application/Orders/DTOs/Inputs/CreateOrderInputDTO";
 import type { CreateOrderOutputDTO } from "@/Application/Orders/DTOs/Outputs/CreateOrderOutputDTO";
 import { CreateOrderService } from "@/Application/Orders/Services/CreateOrderService";
 import { HttpClient } from "@/Infrastructure/Services/HttpClient";
-import { useCart } from "@/Presentation/Panel/useCart";
 
 export type SubmitOrderButtonProps = {
+  items: CartItemDTO[];
   address: CreateOrderAddressInputDTO;
   acceptTerms: boolean;
   label?: string;
@@ -19,6 +21,7 @@ export type SubmitOrderButtonProps = {
 };
 
 const SubmitOrderButton = ({
+  items,
   address,
   acceptTerms,
   label = "پرداخت و ثبت سفارش",
@@ -27,11 +30,10 @@ const SubmitOrderButton = ({
   onBeforeSubmit,
   onSuccess,
 }: SubmitOrderButtonProps) => {
-  const { cart, clearCart } = useCart();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const canSubmit = !disabled && cart.items.length > 0 && !isSubmitting;
+  const canSubmit = !disabled && items.length > 0 && !isSubmitting;
 
   return (
     <div className={`flex min-w-0 w-full flex-col gap-1.5 ${className}`}>
@@ -52,17 +54,16 @@ const SubmitOrderButton = ({
 
           void (async () => {
             try {
-              const result = await new CreateOrderService(
-                new HttpClient(),
-              ).Create({
-                Cart: cart,
+              const http = new HttpClient();
+              const result = await new CreateOrderService(http).Create({
+                Cart: { items },
                 AcceptTerms: acceptTerms,
                 Address: address,
               });
               try {
-                await clearCart();
+                await new ClearCartService(http).Clear();
               } catch {
-                // Order is already created; local cart is still reset when clear succeeds.
+                // Order is already created; cart clear is best-effort.
               }
               onSuccess?.(result);
             } catch (submitError) {

@@ -1,15 +1,21 @@
 import ProductPageContent from "./ProductPageContent";
 import ProductPageHeader from "./ProductPageHeader";
+import type { ProductOrderPanelSearchParams } from "./ProductOrderPanel";
 
 export type ProductPageBodyProps = {
   params: Promise<{
     id: string;
   }>;
+  searchParams: Promise<ProductOrderPanelSearchParams>;
 };
 
-const ProductPageBody = async ({ params }: ProductPageBodyProps) => {
+const ProductPageBody = async ({
+  params,
+  searchParams,
+}: ProductPageBodyProps) => {
   const { id } = await params;
   const productId = Number(id);
+  const resolvedSearchParams = await searchParams;
 
   if (!Number.isFinite(productId) || productId <= 0) {
     return (
@@ -22,7 +28,12 @@ const ProductPageBody = async ({ params }: ProductPageBodyProps) => {
     );
   }
 
-  return <ProductPageContent productId={productId} />;
+  return (
+    <ProductPageContent
+      productId={productId}
+      searchParams={resolvedSearchParams}
+    />
+  );
 };
 
 export default ProductPageBody;

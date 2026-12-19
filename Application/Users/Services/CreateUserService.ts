@@ -17,16 +17,43 @@ export class CreateUserService implements ICreateUserService {
     input: CreateUserServiceInputDTO,
   ): Promise<CreateUserServiceOutputDTO> => {
     try {
+      const firstName = input.FirstName?.trim() ?? "";
+      const lastName = input.LastName?.trim() ?? "";
+      const phoneNumber = input.PhoneNumber?.trim() ?? "";
+      const nationalId = input.NationalId?.trim() ?? "";
+      const userName = input.UserName?.trim() ?? "";
+
+      if (!firstName) {
+        throw new Error("نام الزامی است.");
+      }
+      if (firstName.length > 100) {
+        throw new Error("نام نمی‌تواند بیشتر از ۱۰۰ کاراکتر باشد.");
+      }
+      if (!lastName) {
+        throw new Error("نام خانوادگی الزامی است.");
+      }
+      if (lastName.length > 100) {
+        throw new Error("نام خانوادگی نمی‌تواند بیشتر از ۱۰۰ کاراکتر باشد.");
+      }
+      if (!/^09\d{9}$/.test(phoneNumber)) {
+        throw new Error("شماره موبایل معتبر نیست.");
+      }
+      if (!/^\d{10}$/.test(nationalId)) {
+        throw new Error("کد ملی باید ۱۰ رقم باشد.");
+      }
+      if (!userName) {
+        throw new Error("نام کاربری الزامی است.");
+      }
+      if (userName.length > 100) {
+        throw new Error("نام کاربری نمی‌تواند بیشتر از ۱۰۰ کاراکتر باشد.");
+      }
+
       const response = await this.repo.User.CreateUser({
-        firstName: input.FirstName,
-        lastName: input.LastName,
-        nationalId: input.NationalId,
-        phoneNumber: input.PhoneNumber,
-        email: input.Email,
-        peopleGroupId:
-          input.PeopleGroupId != null && input.PeopleGroupId > 0
-            ? input.PeopleGroupId
-            : 0,
+        firstName,
+        lastName,
+        phoneNumber,
+        nationalId,
+        userName,
       });
 
       if (response?.id == null) {

@@ -1,5 +1,3 @@
-"use client";
-
 import { formatMoneyFa } from "@/Domain/Contents/ProductContent";
 
 export type PriceChipProps = {

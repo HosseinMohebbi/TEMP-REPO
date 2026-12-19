@@ -1,5 +1,3 @@
-"use client";
-
 import FinancialDetailRow from "@/Presentation/Panel/Cart/FinancialDetailRow";
 import FinancialPayableTotal from "@/Presentation/Panel/Cart/FinancialPayableTotal";
 

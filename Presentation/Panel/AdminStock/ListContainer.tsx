@@ -10,7 +10,7 @@ type ListContainerProps = {
 const ListContainer = ({ items }: ListContainerProps) => {
   return (
     <div className="overflow-x-auto rounded-2xl border border-border bg-white">
-      <table className="min-w-max w-full border-collapse text-sm text-foreground">
+      <table className="min-w-max w-full border-collapse text-xs text-foreground">
         <thead>
           <ListHeader />
         </thead>

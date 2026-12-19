@@ -1,4 +1,4 @@
-import type { CartContextPayload } from "@/Domain/CartContext";
+import type { CartItemDTO } from "@/Application/Carts/DTOs/CartItemDTO";
 
 export interface CreateOrderAddressInputDTO {
   ReceiverName: string;
@@ -10,7 +10,9 @@ export interface CreateOrderAddressInputDTO {
 }
 
 export interface CreateOrderInputDTO {
-  Cart: CartContextPayload;
+  Cart: {
+    items: CartItemDTO[];
+  };
   AcceptTerms: boolean;
   Address: CreateOrderAddressInputDTO;
 }

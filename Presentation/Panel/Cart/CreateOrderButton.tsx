@@ -5,8 +5,8 @@ import { Check } from "lucide-react";
 import type { CreateOrderAddressInputDTO } from "@/Application/Orders/DTOs/Inputs/CreateOrderInputDTO";
 import type { CreateOrderOutputDTO } from "@/Application/Orders/DTOs/Outputs/CreateOrderOutputDTO";
 import { CreateOrderService } from "@/Application/Orders/Services/CreateOrderService";
+import type { CartItemDTO } from "@/Application/Carts/DTOs/CartItemDTO";
 import { HttpClient } from "@/Infrastructure/Services/HttpClient";
-import { useCart } from "@/Presentation/Panel/useCart";
 
 export type CreateOrderButtonProps = {
   address: CreateOrderAddressInputDTO;
@@ -27,7 +27,8 @@ const CreateOrderButton = ({
   onBeforeSubmit,
   onSuccess,
 }: CreateOrderButtonProps) => {
-  const { cart, clearCart } = useCart();
+  const cart = { items: [] as CartItemDTO[] };
+  const clearCart = async () => {};
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

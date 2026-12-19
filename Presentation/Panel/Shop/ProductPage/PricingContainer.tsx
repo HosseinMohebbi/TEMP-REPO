@@ -1,23 +1,16 @@
-import type { CreateOrderCartItem } from "@/Domain/CartContext";
+import type { GetProductOrderPanelServiceOutputDTO } from "@/Application/Products/DTOs/Output/GetProductOrderPanelServiceOutputDTO";
 import { CartIcon } from "@/Presentation/Svgs/CartIcon";
 import AddToCart from "./AddToCart";
-import OrderPricingDetail, {
-  type OrderPricingDetailProps,
-} from "./OrderPricingDetail";
+import OrderPricingDetail from "./OrderPricingDetail";
+import ProductQuantityControls from "./ProductQuantityControls";
 
 export type PricingContainerProps = {
-  pricing: OrderPricingDetailProps;
-  addToCartItem: CreateOrderCartItem;
-  max: number;
-  addToCartDisabled?: boolean;
+  panel: GetProductOrderPanelServiceOutputDTO;
   className?: string;
 };
 
 const PricingContainer = ({
-  pricing,
-  addToCartItem,
-  max,
-  addToCartDisabled = false,
+  panel,
   className = "",
 }: PricingContainerProps) => {
   return (
@@ -33,14 +26,26 @@ const PricingContainer = ({
         </h2>
       </div>
 
-      <OrderPricingDetail {...pricing} />
-
-      <AddToCart
-        className="mt-4"
-        item={addToCartItem}
-        max={max}
-        disabled={addToCartDisabled}
+      <OrderPricingDetail
+        provider={{
+          id: panel.SelectedProviderId,
+          name: panel.SelectedProviderName,
+        }}
+        colorName={panel.SelectedColorName}
+        sizeName={panel.SelectedSizeName}
+        quantity={panel.Quantity}
+        maxAvailable={panel.MaxAvailable}
+        productPrice={panel.ProductPrice}
+        groupWalletBalance={panel.GroupWalletBalance}
+        applicantPayable={panel.ApplicantPayable}
+        serviceGroupCost={panel.ServiceGroupCost}
       />
+
+      <div className="mt-4 flex justify-center">
+        <ProductQuantityControls panel={panel} />
+      </div>
+
+      <AddToCart className="mt-4" panel={panel} />
     </section>
   );
 };

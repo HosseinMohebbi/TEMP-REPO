@@ -1,5 +1,3 @@
-"use client";
-
 import { toPersianDigits } from "@/Application/utils/toPersianDigits";
 
 export type SpecItemProps = {

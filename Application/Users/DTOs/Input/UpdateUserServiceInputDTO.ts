@@ -4,6 +4,5 @@ export interface UpdateUserServiceInputDTO {
   LastName: string;
   PhoneNumber: string;
   NationalId: string;
-  Email?: string | null;
-  PeopleGroupId?: number;
+  UserName: string;
 }

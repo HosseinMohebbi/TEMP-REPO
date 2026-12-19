@@ -8,9 +8,8 @@ import {
 } from "react";
 import { MapPin } from "lucide-react";
 import type { GetCitiesServiceOutputDTO } from "@/Application/Attributes/DTOs/Output/GetCitiesServiceOutputDTO";
-import type { GetProvincesServiceOutputDTO } from "@/Application/Attributes/DTOs/Output/GetProvincesServiceOutputDTO";
+import type { GetCartReviewProvinceServiceOutputDTO } from "@/Application/Carts/DTOs/Output/GetCartReviewPageServiceOutputDTO";
 import { GetCitiesService } from "@/Application/Attributes/Services/GetCitiesService";
-import { GetProvincesService } from "@/Application/Attributes/Services/GetProvincesService";
 import type { CreateProductFormData } from "@/Application/Product/DTOs/Input/CreateProductServiceInputDTO";
 import { toEnglishDigits } from "@/Application/utils/toPersianDigits";
 import { HttpClient } from "@/Infrastructure/Services/HttpClient";
@@ -31,6 +30,8 @@ export const EMPTY_ADDRESS_FORM: CreateProductFormData = {
 type Props = {
   formState: CreateProductFormData;
   setFormState: Dispatch<SetStateAction<CreateProductFormData>>;
+  provinces: GetCartReviewProvinceServiceOutputDTO[];
+  provincesError?: string | null;
   className?: string;
 };
 
@@ -99,12 +100,15 @@ export function validateAddressForm(formState: CreateProductFormData): string | 
   return null;
 }
 
-const AdressSection = ({ formState, setFormState, className = "" }: Props) => {
-  const [provinces, setProvinces] = useState<GetProvincesServiceOutputDTO[]>(
-    [],
-  );
+const AdressSection = ({
+  formState,
+  setFormState,
+  provinces,
+  provincesError = null,
+  className = "",
+}: Props) => {
   const [cities, setCities] = useState<GetCitiesServiceOutputDTO[]>([]);
-  const [loadError, setLoadError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(provincesError);
 
   const provinceId = getNumber(formState.ProvinceId);
   const hasProvince = Number.isFinite(provinceId) && provinceId > 0;
@@ -125,41 +129,6 @@ const AdressSection = ({ formState, setFormState, className = "" }: Props) => {
       return next;
     });
   };
-
-  useEffect(() => {
-    let cancelled = false;
-
-    void (async () => {
-      await Promise.resolve();
-      if (cancelled) {
-        return;
-      }
-
-      try {
-        const result = await new GetProvincesService(
-          new HttpClient(),
-        ).GetProvinces();
-
-        if (!cancelled) {
-          setProvinces(result);
-          setLoadError(null);
-        }
-      } catch (error) {
-        if (!cancelled) {
-          setProvinces([]);
-          setLoadError(
-            error instanceof Error
-              ? error.message
-              : "بارگذاری استان‌ها ناموفق بود.",
-          );
-        }
-      }
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   useEffect(() => {
     let cancelled = false;

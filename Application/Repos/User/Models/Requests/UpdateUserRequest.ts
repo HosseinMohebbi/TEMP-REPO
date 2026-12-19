@@ -4,7 +4,5 @@ export interface UpdateUserRequest {
   lastName: string;
   phoneNumber: string;
   nationalId: string;
-  email?: string | null;
-  /** If 0, backend applies the public people group. */
-  peopleGroupId: number;
+  userName: string;
 }
