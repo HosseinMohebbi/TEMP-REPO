@@ -1,5 +1,7 @@
 export interface GetWithdrawHistoryOrderItem {
   id: number;
+  depositId: number;
+  providerId: number;
   price: number;
   paidFromWallet: number;
   productName: string;

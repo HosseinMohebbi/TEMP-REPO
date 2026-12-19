@@ -185,26 +185,11 @@ const WalletAllowedCategories = ({
     const service = new PeopleGroupWalletService(new HttpClient());
     setIsSubmitting(true);
 
-    let result = await service.UpdateWalletAllowedCategories({
+    const result = await service.UpdateWalletAllowedCategories({
       PeopleGroupId: peopleGroupId,
       ProviderId: providerId,
       SubCategoryIds: selectedIds,
     });
-
-    if (!result.Success) {
-      const createWallet = await service.CreateWallet({
-        PeopleGroupId: peopleGroupId,
-        ProviderId: providerId,
-      });
-
-      if (createWallet.Success) {
-        result = await service.UpdateWalletAllowedCategories({
-          PeopleGroupId: peopleGroupId,
-          ProviderId: providerId,
-          SubCategoryIds: selectedIds,
-        });
-      }
-    }
 
     setIsSubmitting(false);
 

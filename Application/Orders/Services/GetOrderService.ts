@@ -24,6 +24,9 @@ export class GetOrderService implements IGetOrderService {
       ProductsCount: response.productsCount,
       ProductQuantity: response.productQuantity,
       TotalCost: response.totalCost,
+      TotalServiceCost: response.totalServiceCost,
+      WalletPaidAmount: response.walletPaidAmount,
+      BankPaidAmount: response.bankPaidAmount,
       Status: response.status,
       UserId: response.userId,
       UserName: response.userName,
@@ -44,6 +47,17 @@ export class GetOrderService implements IGetOrderService {
         Count: item.count,
         OurPrice: item.ourPrice,
         RealPrice: item.realPrice,
+        ServiceCostCategoryId: item.serviceCostCategoryId,
+        ServiceCost: item.serviceCost,
+      })),
+      WalletPayments: (response.walletPayments ?? []).map((payment) => ({
+        ProviderId: payment.providerId,
+        ProviderName: payment.providerName?.trim() || "یافت نشد",
+        Amount: payment.amount,
+      })),
+      BankPayments: (response.bankPayments ?? []).map((payment) => ({
+        Amount: payment.amount,
+        TransactionId: payment.transactionId,
       })),
     };
   };

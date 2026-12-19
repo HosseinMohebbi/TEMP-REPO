@@ -9,6 +9,7 @@ import RemoveFromCartButton from "@/Presentation/Panel/Cart/RemoveFromCartButton
 import SpecItem from "@/Presentation/Panel/Cart/SpecItem";
 
 export type SingleProductProps = {
+  cartItemId?: number;
   productId: number;
   productName: string;
   imageFileId?: number | null;
@@ -30,6 +31,7 @@ export type SingleProductProps = {
 };
 
 const SingleProduct = ({
+  cartItemId,
   productId,
   productName,
   imageFileId,
@@ -52,6 +54,7 @@ const SingleProduct = ({
   const safeCount = Number.isFinite(count) && count > 0 ? count : 1;
 
   const cartItem: CreateOrderCartItem = {
+    cartItemId,
     productId,
     providerId,
     count: safeCount,
@@ -82,7 +85,7 @@ const SingleProduct = ({
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div className="min-w-0">
-              <h3 className="break-words text-base font-bold leading-7 text-foreground sm:text-lg">
+              <h3 className="wrap-break-word text-base font-bold leading-7 text-foreground sm:text-lg">
                 {toPersianDigits(productName || "کالا")}
               </h3>
               <p className="text-sm text-muted">

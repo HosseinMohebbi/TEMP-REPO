@@ -59,7 +59,11 @@ const SubmitOrderButton = ({
                 AcceptTerms: acceptTerms,
                 Address: address,
               });
-              clearCart();
+              try {
+                await clearCart();
+              } catch {
+                // Order is already created; local cart is still reset when clear succeeds.
+              }
               onSuccess?.(result);
             } catch (submitError) {
               setError(

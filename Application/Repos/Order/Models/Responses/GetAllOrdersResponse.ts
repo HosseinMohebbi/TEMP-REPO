@@ -6,8 +6,13 @@ export interface GetAllOrdersResponseOrderItem {
   itemCount: number;
   productCount: number;
   totalCost: number;
+  totalServiceCost: number;
+  walletPaidAmount: number;
+  bankPaidAmount: number;
   status: OrderStatus;
   userName: string;
+  peopleGroupId: number;
+  peopleGroupName: string;
 }
 
 export interface GetAllOrdersResponse {

@@ -5,6 +5,7 @@ export interface ValidateOrderRequestItem {
   count: number;
   colorId: number;
   sizeUnitId: number;
+  needyPersonIds: number[];
 }
 
 export interface ValidateOrderRequest {

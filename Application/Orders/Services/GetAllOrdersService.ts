@@ -32,8 +32,19 @@ export class GetAllOrdersService implements IGetAllOrdersService {
           ItemCount: Number(raw.itemCount ?? raw.ItemCount ?? 0),
           ProductCount: Number(raw.productCount ?? raw.ProductCount ?? 0),
           TotalCost: Number(raw.totalCost ?? raw.TotalCost ?? 0),
+          TotalServiceCost: Number(
+            raw.totalServiceCost ?? raw.TotalServiceCost ?? 0,
+          ),
+          WalletPaidAmount: Number(
+            raw.walletPaidAmount ?? raw.WalletPaidAmount ?? 0,
+          ),
+          BankPaidAmount: Number(raw.bankPaidAmount ?? raw.BankPaidAmount ?? 0),
           Status: Number(raw.status ?? raw.Status ?? 0) as typeof item.status,
           UserName: String(raw.userName ?? raw.UserName ?? ""),
+          PeopleGroupId: Number(raw.peopleGroupId ?? raw.PeopleGroupId ?? 0),
+          PeopleGroupName: String(
+            raw.peopleGroupName ?? raw.PeopleGroupName ?? "",
+          ),
         };
       }),
       Page: response.page || 1,

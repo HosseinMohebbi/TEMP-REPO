@@ -36,6 +36,9 @@ export class ValidateOrderService implements IValidateOrderService {
       const count = Math.floor(Number(raw.Count));
       const colorId = Number(raw.ColorId);
       const sizeUnitId = Number(raw.SizeUnitId);
+      const needyPersonIds = (raw.NeedyPersonIds ?? [])
+        .map(Number)
+        .filter((id) => Number.isFinite(id) && id > 0);
 
       if (!Number.isFinite(productId) || productId <= 0) {
         throw new Error("شناسه کالا نامعتبر است.");
@@ -59,6 +62,7 @@ export class ValidateOrderService implements IValidateOrderService {
         count,
         colorId,
         sizeUnitId,
+        needyPersonIds,
       });
     }
 

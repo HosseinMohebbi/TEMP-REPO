@@ -10,12 +10,12 @@ import { UpdatePeopleGroupRequest } from "@/Application/Repos/PeopleGroup/Models
 import { UpdateWalletAllowedCategoriesRequest } from "@/Application/Repos/PeopleGroup/Models/Requests/UpdateWalletAllowedCategoriesRequest";
 import { ChangePeopleGroupStatusResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/ChangePeopleGroupStatusResponse";
 import { CreatePeopleGroupResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/CreatePeopleGroupResponse";
-import { CreatePeopleGroupWalletResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/CreatePeopleGroupWalletResponse";
 import { CreateWalletAllowedCategoriesListResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/CreateWalletAllowedCategoriesListResponse";
 import { DepositToPeopleGroupWalletResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/DepositToPeopleGroupWalletResponse";
 import { GetWalletAllowedCategoriesResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/GetWalletAllowedCategoriesResponse";
 import { GetAllPeopleGroupsResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/GetAllPeopleGroupsResponse";
 import { GetDepositHistoryResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/GetDepositHistoryResponse";
+import { GetDepositWalletRemainingResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/GetDepositWalletRemainingResponse";
 import { GetPeopleGroupResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/GetPeopleGroupResponse";
 import { GetPeopleGroupWalletBalanceResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/GetPeopleGroupWalletBalanceResponse";
 import { GetWithdrawHistoryResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/GetWithdrawHistoryResponse";
@@ -202,26 +202,6 @@ export class PeopleGroupRepository implements IPeopleGroupRepository {
     };
   };
 
-  CreateWallet = async (
-    peopleGroupId: number,
-    providerId: number,
-  ): Promise<CreatePeopleGroupWalletResponse> => {
-    const response = await this._http.Fetch(
-      `${backendUrl(`/api/PeopleGroup/createwallet/${peopleGroupId}/${providerId}`)}`,
-      { method: "POST" },
-    );
-    const payload: ApiResponse<CreatePeopleGroupWalletResponse> =
-      await response.json();
-
-    if (!response.ok || !payload.data) {
-      throw new Error(
-        payload.errors?.[0] ?? "ایجاد کیف‌پول گروه ناموفق بود.",
-      );
-    }
-
-    return payload.data;
-  };
-
   Deposit = async (
     peopleGroupId: number,
     request: DepositToPeopleGroupWalletRequest,
@@ -237,16 +217,23 @@ export class PeopleGroupRepository implements IPeopleGroupRepository {
         }),
       },
     );
-    const payload: ApiResponse<DepositToPeopleGroupWalletResponse> =
-      await response.json();
+    const payload = (await response.json()) as Record<string, unknown>;
 
-    if (!response.ok || !payload.data) {
+    if (!response.ok) {
       throw new Error(
-        payload.errors?.[0] ?? "واریز به کیف‌پول گروه ناموفق بود.",
+        getApiErrorMessage(payload, "واریز به کیف‌پول گروه ناموفق بود."),
       );
     }
 
-    return payload.data;
+    const data = (payload.data ?? payload.Data ?? {}) as Record<
+      string,
+      unknown
+    >;
+
+    return {
+      depositId: Number(data.depositId ?? data.DepositId ?? 0),
+      amount: Number(data.amount ?? data.Amount ?? 0),
+    };
   };
 
   GetWalletBalance = async (
@@ -256,16 +243,76 @@ export class PeopleGroupRepository implements IPeopleGroupRepository {
     const response = await this._http.Fetch(
       `${backendUrl(`/api/PeopleGroup/walletbalance/${peopleGroupId}/${providerId}`)}`,
     );
-    const payload: ApiResponse<GetPeopleGroupWalletBalanceResponse> =
-      await response.json();
+    const payload = (await response.json()) as Record<string, unknown>;
 
-    if (!response.ok || !payload.data) {
+    if (!response.ok) {
       throw new Error(
-        payload.errors?.[0] ?? "دریافت موجودی کیف‌پول ناموفق بود.",
+        getApiErrorMessage(payload, "دریافت موجودی کیف‌پول ناموفق بود."),
       );
     }
 
-    return payload.data;
+    const data = (payload.data ?? payload.Data ?? {}) as Record<
+      string,
+      unknown
+    >;
+    const rawDeposits = (data.deposits ?? data.Deposits ?? []) as unknown[];
+
+    return {
+      peopleGroupId: Number(data.peopleGroupId ?? data.PeopleGroupId ?? peopleGroupId),
+      providerId: Number(data.providerId ?? data.ProviderId ?? providerId),
+      balance: Number(data.balance ?? data.Balance ?? 0),
+      deposits: rawDeposits.map((item) => {
+        const deposit = (item ?? {}) as Record<string, unknown>;
+        return {
+          depositId: Number(deposit.depositId ?? deposit.DepositId ?? 0),
+          amount: Number(deposit.amount ?? deposit.Amount ?? 0),
+          withdrawnAmount: Number(
+            deposit.withdrawnAmount ?? deposit.WithdrawnAmount ?? 0,
+          ),
+          remainingAmount: Number(
+            deposit.remainingAmount ?? deposit.RemainingAmount ?? 0,
+          ),
+          isActive: Boolean(deposit.isActive ?? deposit.IsActive ?? false),
+          createdAt: String(deposit.createdAt ?? deposit.CreatedAt ?? ""),
+        };
+      }),
+    };
+  };
+
+  GetDepositRemaining = async (
+    depositId: number,
+  ): Promise<GetDepositWalletRemainingResponse> => {
+    const response = await this._http.Fetch(
+      `${backendUrl(`/api/PeopleGroup/depositremaining/${depositId}`)}`,
+    );
+    const payload = (await response.json()) as Record<string, unknown>;
+
+    if (!response.ok) {
+      throw new Error(
+        getApiErrorMessage(payload, "دریافت مانده واریز ناموفق بود."),
+      );
+    }
+
+    const data = (payload.data ?? payload.Data ?? {}) as Record<
+      string,
+      unknown
+    >;
+
+    return {
+      depositId: Number(data.depositId ?? data.DepositId ?? depositId),
+      peopleGroupId: Number(data.peopleGroupId ?? data.PeopleGroupId ?? 0),
+      providerId: Number(data.providerId ?? data.ProviderId ?? 0),
+      providerName: String(data.providerName ?? data.ProviderName ?? ""),
+      amount: Number(data.amount ?? data.Amount ?? 0),
+      withdrawnAmount: Number(
+        data.withdrawnAmount ?? data.WithdrawnAmount ?? 0,
+      ),
+      remainingAmount: Number(
+        data.remainingAmount ?? data.RemainingAmount ?? 0,
+      ),
+      isActive: Boolean(data.isActive ?? data.IsActive ?? false),
+      createdAt: String(data.createdAt ?? data.CreatedAt ?? ""),
+    };
   };
 
   GetDepositHistory = async (
@@ -299,16 +346,47 @@ export class PeopleGroupRepository implements IPeopleGroupRepository {
     }
 
     const response = await this._http.Fetch(url.toString());
-    const payload: ApiResponse<GetDepositHistoryResponse> =
-      await response.json();
+    const payload = (await response.json()) as Record<string, unknown>;
 
-    if (!response.ok || !payload.data) {
+    if (!response.ok) {
       throw new Error(
-        payload.errors?.[0] ?? "دریافت تاریخچه واریز ناموفق بود.",
+        getApiErrorMessage(payload, "دریافت تاریخچه واریز ناموفق بود."),
       );
     }
 
-    return payload.data;
+    const data = (payload.data ?? payload.Data ?? {}) as Record<
+      string,
+      unknown
+    >;
+    const rawDeposits = (data.deposits ?? data.Deposits ?? []) as unknown[];
+
+    return {
+      deposits: rawDeposits.map((item) => {
+        const deposit = (item ?? {}) as Record<string, unknown>;
+        return {
+          id: Number(deposit.id ?? deposit.Id ?? 0),
+          depositId: Number(
+            deposit.depositId ?? deposit.DepositId ?? deposit.id ?? deposit.Id ?? 0,
+          ),
+          providerId: Number(deposit.providerId ?? deposit.ProviderId ?? 0),
+          providerName: String(
+            deposit.providerName ?? deposit.ProviderName ?? "",
+          ),
+          amount: Number(deposit.amount ?? deposit.Amount ?? 0),
+          withdrawnAmount: Number(
+            deposit.withdrawnAmount ?? deposit.WithdrawnAmount ?? 0,
+          ),
+          remainingAmount: Number(
+            deposit.remainingAmount ?? deposit.RemainingAmount ?? 0,
+          ),
+          isActive: Boolean(deposit.isActive ?? deposit.IsActive ?? false),
+          createdAt: String(deposit.createdAt ?? deposit.CreatedAt ?? ""),
+        };
+      }),
+      page: Number(data.page ?? data.Page ?? request.page ?? 1),
+      pageCount: Number(data.pageCount ?? data.PageCount ?? 1),
+      totalCount: Number(data.totalCount ?? data.TotalCount ?? 0),
+    };
   };
 
   GetWithdrawHistory = async (
@@ -339,16 +417,59 @@ export class PeopleGroupRepository implements IPeopleGroupRepository {
     }
 
     const response = await this._http.Fetch(url.toString());
-    const payload: ApiResponse<GetWithdrawHistoryResponse> =
-      await response.json();
+    const payload = (await response.json()) as Record<string, unknown>;
 
-    if (!response.ok || !payload.data) {
+    if (!response.ok) {
       throw new Error(
-        payload.errors?.[0] ?? "دریافت تاریخچه برداشت ناموفق بود.",
+        getApiErrorMessage(payload, "دریافت تاریخچه برداشت ناموفق بود."),
       );
     }
 
-    return payload.data;
+    const data = (payload.data ?? payload.Data ?? {}) as Record<
+      string,
+      unknown
+    >;
+    const rawOrders = (data.orders ?? data.Orders ?? []) as unknown[];
+
+    return {
+      orders: rawOrders.map((orderItem) => {
+        const order = (orderItem ?? {}) as Record<string, unknown>;
+        const rawItems = (order.items ?? order.Items ?? []) as unknown[];
+        return {
+          orderId: Number(order.orderId ?? order.OrderId ?? 0),
+          peopleGroupId: Number(
+            order.peopleGroupId ?? order.PeopleGroupId ?? peopleGroupId,
+          ),
+          peopleGroupName: String(
+            order.peopleGroupName ?? order.PeopleGroupName ?? "",
+          ),
+          createrUserId: Number(
+            order.createrUserId ?? order.CreaterUserId ?? 0,
+          ),
+          createrUserFullName: String(
+            order.createrUserFullName ?? order.CreaterUserFullName ?? "",
+          ),
+          items: rawItems.map((rawItem) => {
+            const item = (rawItem ?? {}) as Record<string, unknown>;
+            return {
+              id: Number(item.id ?? item.Id ?? 0),
+              depositId: Number(item.depositId ?? item.DepositId ?? 0),
+              providerId: Number(item.providerId ?? item.ProviderId ?? 0),
+              price: Number(item.price ?? item.Price ?? 0),
+              paidFromWallet: Number(
+                item.paidFromWallet ?? item.PaidFromWallet ?? 0,
+              ),
+              productName: String(item.productName ?? item.ProductName ?? ""),
+            };
+          }),
+        };
+      }),
+      pageNumber: Number(
+        data.pageNumber ?? data.PageNumber ?? request.pageNumber ?? 1,
+      ),
+      pageSize: Number(data.pageSize ?? data.PageSize ?? request.pageSize ?? 10),
+      totalCount: Number(data.totalCount ?? data.TotalCount ?? 0),
+    };
   };
 
   GetWalletAllowedCategories = async (
@@ -370,9 +491,16 @@ export class PeopleGroupRepository implements IPeopleGroupRepository {
       );
     }
 
+    const data = payload.data as GetWalletAllowedCategoriesResponse & {
+      DepositId?: number;
+      SubCategoryIds?: number[];
+    };
+
     return {
-      walletId: Number(payload.data.walletId ?? 0),
-      subCategoryIds: (payload.data.subCategoryIds ?? []).map(Number),
+      depositId: Number(data.depositId ?? data.DepositId ?? 0),
+      subCategoryIds: (data.subCategoryIds ?? data.SubCategoryIds ?? []).map(
+        Number,
+      ),
     };
   };
 
@@ -400,11 +528,23 @@ export class PeopleGroupRepository implements IPeopleGroupRepository {
       );
     }
 
+    const data = payload.data as CreateWalletAllowedCategoriesListResponse & {
+      DepositId?: number;
+      AddedSubCategoryIds?: number[];
+      AlreadyAllowedSubCategoryIds?: number[];
+    };
+
     return {
-      walletId: Number(payload.data.walletId),
-      addedSubCategoryIds: (payload.data.addedSubCategoryIds ?? []).map(Number),
+      depositId: Number(data.depositId ?? data.DepositId ?? 0),
+      addedSubCategoryIds: (
+        data.addedSubCategoryIds ??
+        data.AddedSubCategoryIds ??
+        []
+      ).map(Number),
       alreadyAllowedSubCategoryIds: (
-        payload.data.alreadyAllowedSubCategoryIds ?? []
+        data.alreadyAllowedSubCategoryIds ??
+        data.AlreadyAllowedSubCategoryIds ??
+        []
       ).map(Number),
     };
   };
@@ -433,13 +573,28 @@ export class PeopleGroupRepository implements IPeopleGroupRepository {
       );
     }
 
+    const data = payload.data as UpdateWalletAllowedCategoriesResponse & {
+      DepositId?: number;
+      SubCategoryIds?: number[];
+      AddedSubCategoryIds?: number[];
+      RemovedSubCategoryIds?: number[];
+    };
+
     return {
-      walletId: Number(payload.data.walletId ?? 0),
-      subCategoryIds: (payload.data.subCategoryIds ?? []).map(Number),
-      addedSubCategoryIds: (payload.data.addedSubCategoryIds ?? []).map(Number),
-      removedSubCategoryIds: (payload.data.removedSubCategoryIds ?? []).map(
+      depositId: Number(data.depositId ?? data.DepositId ?? 0),
+      subCategoryIds: (data.subCategoryIds ?? data.SubCategoryIds ?? []).map(
         Number,
       ),
+      addedSubCategoryIds: (
+        data.addedSubCategoryIds ??
+        data.AddedSubCategoryIds ??
+        []
+      ).map(Number),
+      removedSubCategoryIds: (
+        data.removedSubCategoryIds ??
+        data.RemovedSubCategoryIds ??
+        []
+      ).map(Number),
     };
   };
 }

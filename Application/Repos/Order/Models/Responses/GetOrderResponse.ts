@@ -14,6 +14,19 @@ export interface GetOrderResponseOrderItem {
   count: number;
   ourPrice: number | null;
   realPrice: number | null;
+  serviceCostCategoryId: number | null;
+  serviceCost: number;
+}
+
+export interface GetOrderResponseWalletPayment {
+  providerId: number;
+  providerName: string;
+  amount: number;
+}
+
+export interface GetOrderResponseBankPayment {
+  amount: number;
+  transactionId: number | null;
 }
 
 export interface GetOrderResponse {
@@ -21,6 +34,9 @@ export interface GetOrderResponse {
   productsCount: number;
   productQuantity: number;
   totalCost: number;
+  totalServiceCost: number;
+  walletPaidAmount: number;
+  bankPaidAmount: number;
   status: OrderStatus;
   userId: number;
   userName: string;
@@ -28,4 +44,6 @@ export interface GetOrderResponse {
   peopleGroupName: string;
   createdAt: string;
   items: GetOrderResponseOrderItem[];
+  walletPayments: GetOrderResponseWalletPayment[];
+  bankPayments: GetOrderResponseBankPayment[];
 }

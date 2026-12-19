@@ -45,6 +45,7 @@ const SelectedItemsList = ({
             key={`${item.productId}-${item.providerId}-${item.colorId}-${item.sizeUnitId}`}
           >
             <SingleProduct
+              cartItemId={item.cartItemId}
               productId={item.productId}
               productName={item.productName}
               imageFileId={item.imageFileId}

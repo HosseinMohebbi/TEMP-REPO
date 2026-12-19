@@ -6,8 +6,13 @@ export type GetAllOrdersItemOutputDTO = {
   ItemCount: number;
   ProductCount: number;
   TotalCost: number;
+  TotalServiceCost: number;
+  WalletPaidAmount: number;
+  BankPaidAmount: number;
   Status: OrderStatus;
   UserName: string;
+  PeopleGroupId: number;
+  PeopleGroupName: string;
 };
 
 export type GetAllOrdersOutputDTO = {

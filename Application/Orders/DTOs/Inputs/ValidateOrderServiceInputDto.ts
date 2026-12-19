@@ -7,4 +7,5 @@ interface OrderItem {
   Count: number;
   ColorId: number;
   SizeUnitId: number;
+  NeedyPersonIds?: number[];
 }

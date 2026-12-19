@@ -122,31 +122,11 @@ const DepositContainer = ({
 
     setIsSubmitting(true);
 
-    let result = await service.Deposit({
+    const result = await service.Deposit({
       PeopleGroupId: peopleGroupId,
       ProviderId: providerId,
       Amount: amount,
     });
-
-    if (!result.Success) {
-      const createResult = await service.CreateWallet({
-        PeopleGroupId: peopleGroupId,
-        ProviderId: providerId,
-      });
-
-      if (createResult.Success) {
-        result = await service.Deposit({
-          PeopleGroupId: peopleGroupId,
-          ProviderId: providerId,
-          Amount: amount,
-        });
-      } else if (!result.Message) {
-        result = {
-          ...result,
-          Message: createResult.Message,
-        };
-      }
-    }
 
     setIsSubmitting(false);
 

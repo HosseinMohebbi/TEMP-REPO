@@ -14,32 +14,6 @@ export class PeopleGroupWalletService {
     this.repo = new Repository(http);
   }
 
-  CreateWallet = async (input: {
-    PeopleGroupId: number;
-    ProviderId: number;
-  }): Promise<PeopleGroupWalletMutationResult & { WalletId: number | null }> => {
-    try {
-      const response = await this.repo.PeopleGroup.CreateWallet(
-        input.PeopleGroupId,
-        input.ProviderId,
-      );
-      return {
-        Success: true,
-        Message: "کیف‌پول گروه با موفقیت ایجاد شد.",
-        WalletId: response.id,
-      };
-    } catch (error) {
-      return {
-        Success: false,
-        Message:
-          error instanceof Error
-            ? error.message
-            : "ایجاد کیف‌پول گروه ناموفق بود.",
-        WalletId: null,
-      };
-    }
-  };
-
   Deposit = async (input: {
     PeopleGroupId: number;
     ProviderId: number;
@@ -47,7 +21,6 @@ export class PeopleGroupWalletService {
   }): Promise<
     PeopleGroupWalletMutationResult & {
       DepositId: number | null;
-      WalletId: number | null;
       Amount: number | null;
     }
   > => {
@@ -60,7 +33,6 @@ export class PeopleGroupWalletService {
         Success: true,
         Message: "واریز به کیف‌پول با موفقیت انجام شد.",
         DepositId: response.depositId,
-        WalletId: response.walletId,
         Amount: response.amount,
       };
     } catch (error) {
@@ -71,7 +43,6 @@ export class PeopleGroupWalletService {
             ? error.message
             : "واریز به کیف‌پول ناموفق بود.",
         DepositId: null,
-        WalletId: null,
         Amount: null,
       };
     }
@@ -89,6 +60,31 @@ export class PeopleGroupWalletService {
       PeopleGroupId: response.peopleGroupId,
       ProviderId: response.providerId,
       Balance: response.balance,
+      Deposits: (response.deposits ?? []).map((item) => ({
+        DepositId: item.depositId,
+        Amount: item.amount,
+        WithdrawnAmount: item.withdrawnAmount,
+        RemainingAmount: item.remainingAmount,
+        IsActive: item.isActive,
+        CreatedAt: item.createdAt,
+      })),
+    };
+  };
+
+  GetDepositRemaining = async (input: { DepositId: number }) => {
+    const response = await this.repo.PeopleGroup.GetDepositRemaining(
+      input.DepositId,
+    );
+    return {
+      DepositId: response.depositId,
+      PeopleGroupId: response.peopleGroupId,
+      ProviderId: response.providerId,
+      ProviderName: response.providerName ?? "",
+      Amount: response.amount,
+      WithdrawnAmount: response.withdrawnAmount,
+      RemainingAmount: response.remainingAmount,
+      IsActive: response.isActive,
+      CreatedAt: response.createdAt,
     };
   };
 
@@ -118,10 +114,12 @@ export class PeopleGroupWalletService {
     return {
       Deposits: (response.deposits ?? []).map((item) => ({
         Id: item.id,
-        WalletId: item.walletId,
+        DepositId: item.depositId,
         ProviderId: item.providerId,
         ProviderName: item.providerName ?? "",
         Amount: item.amount,
+        WithdrawnAmount: item.withdrawnAmount,
+        RemainingAmount: item.remainingAmount,
         IsActive: item.isActive,
         CreatedAt: item.createdAt,
       })),
@@ -165,6 +163,8 @@ export class PeopleGroupWalletService {
         CreaterUserFullName: order.createrUserFullName ?? "",
         Items: (order.items ?? []).map((item) => ({
           Id: item.id,
+          DepositId: item.depositId,
+          ProviderId: item.providerId,
           Price: item.price,
           PaidFromWallet: item.paidFromWallet,
           ProductName: item.productName ?? "",
@@ -181,7 +181,7 @@ export class PeopleGroupWalletService {
     PeopleGroupId: number;
     ProviderId: number;
   }): Promise<{
-    WalletId: number;
+    DepositId: number;
     SubCategoryIds: number[];
   }> => {
     const response = await this.repo.PeopleGroup.GetWalletAllowedCategories(
@@ -190,7 +190,7 @@ export class PeopleGroupWalletService {
     );
 
     return {
-      WalletId: response.walletId,
+      DepositId: response.depositId,
       SubCategoryIds: (response.subCategoryIds ?? []).filter(
         (id) => Number.isFinite(id) && id > 0,
       ),
@@ -203,7 +203,7 @@ export class PeopleGroupWalletService {
     SubCategoryIds: number[];
   }): Promise<
     PeopleGroupWalletMutationResult & {
-      WalletId: number | null;
+      DepositId: number | null;
       AddedSubCategoryIds: number[];
       AlreadyAllowedSubCategoryIds: number[];
     }
@@ -219,7 +219,7 @@ export class PeopleGroupWalletService {
       return {
         Success: true,
         Message: "زیردسته‌های مجاز کیف‌پول با موفقیت ثبت شد.",
-        WalletId: response.walletId,
+        DepositId: response.depositId,
         AddedSubCategoryIds: response.addedSubCategoryIds ?? [],
         AlreadyAllowedSubCategoryIds:
           response.alreadyAllowedSubCategoryIds ?? [],
@@ -231,7 +231,7 @@ export class PeopleGroupWalletService {
           error instanceof Error
             ? error.message
             : "ثبت زیردسته‌های مجاز کیف‌پول ناموفق بود.",
-        WalletId: null,
+        DepositId: null,
         AddedSubCategoryIds: [],
         AlreadyAllowedSubCategoryIds: [],
       };
@@ -244,7 +244,7 @@ export class PeopleGroupWalletService {
     SubCategoryIds: number[];
   }): Promise<
     PeopleGroupWalletMutationResult & {
-      WalletId: number | null;
+      DepositId: number | null;
       SubCategoryIds: number[];
       AddedSubCategoryIds: number[];
       RemovedSubCategoryIds: number[];
@@ -261,7 +261,7 @@ export class PeopleGroupWalletService {
       return {
         Success: true,
         Message: "زیردسته‌های مجاز کیف‌پول با موفقیت به‌روزرسانی شد.",
-        WalletId: response.walletId,
+        DepositId: response.depositId,
         SubCategoryIds: (response.subCategoryIds ?? []).filter(
           (id) => Number.isFinite(id) && id > 0,
         ),
@@ -275,7 +275,7 @@ export class PeopleGroupWalletService {
           error instanceof Error
             ? error.message
             : "به‌روزرسانی زیردسته‌های مجاز کیف‌پول ناموفق بود.",
-        WalletId: null,
+        DepositId: null,
         SubCategoryIds: [],
         AddedSubCategoryIds: [],
         RemovedSubCategoryIds: [],

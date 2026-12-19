@@ -67,6 +67,9 @@ export class CreateOrderService implements ICreateOrderService {
       const count = Math.floor(Number(raw.count));
       const colorId = Number(raw.colorId);
       const sizeUnitId = Number(raw.sizeUnitId);
+      const needyPersonIds = (raw.needyPersonIds ?? [])
+        .map(Number)
+        .filter((id) => Number.isFinite(id) && id > 0);
 
       if (!Number.isFinite(productId) || productId <= 0) {
         throw new Error("شناسه کالا نامعتبر است.");
@@ -90,6 +93,7 @@ export class CreateOrderService implements ICreateOrderService {
         count,
         colorId,
         sizeUnitId,
+        needyPersonIds,
       });
     }
 
@@ -140,6 +144,9 @@ export class CreateOrderService implements ICreateOrderService {
       OrderId: response.orderId,
       Status: response.status,
       TotalCost: response.totalCost,
+      WalletPaidAmount: response.walletPaidAmount,
+      BankPaidAmount: response.bankPaidAmount,
+      TotalServiceCost: response.totalServiceCost,
     };
   };
 }

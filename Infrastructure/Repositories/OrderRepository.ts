@@ -83,6 +83,7 @@ export class OrderRepository implements IOrderRepository {
           count: item.count,
           colorId: item.colorId,
           sizeUnitId: item.sizeUnitId,
+          needyPersonIds: item.needyPersonIds ?? [],
         })),
       }),
     });
@@ -99,6 +100,13 @@ export class OrderRepository implements IOrderRepository {
     const orderId = Number(data.orderId ?? data.OrderId);
     const status = Number(data.status ?? data.Status);
     const totalCost = Number(data.totalCost ?? data.TotalCost);
+    const walletPaidAmount = Number(
+      data.walletPaidAmount ?? data.WalletPaidAmount ?? 0,
+    );
+    const bankPaidAmount = Number(data.bankPaidAmount ?? data.BankPaidAmount ?? 0);
+    const totalServiceCost = Number(
+      data.totalServiceCost ?? data.TotalServiceCost ?? 0,
+    );
 
     if (!Number.isFinite(orderId) || orderId <= 0) {
       throw new Error("ایجاد سفارش ناموفق بود.");
@@ -110,6 +118,9 @@ export class OrderRepository implements IOrderRepository {
         ? status
         : OrderStatus.PENDING) as OrderStatus,
       totalCost: Number.isFinite(totalCost) ? totalCost : 0,
+      walletPaidAmount: Number.isFinite(walletPaidAmount) ? walletPaidAmount : 0,
+      bankPaidAmount: Number.isFinite(bankPaidAmount) ? bankPaidAmount : 0,
+      totalServiceCost: Number.isFinite(totalServiceCost) ? totalServiceCost : 0,
     };
   };
 
@@ -192,12 +203,34 @@ export class OrderRepository implements IOrderRepository {
       string,
       unknown
     >;
-    const rawOrders = (data.orders ??
-      data.Orders ??
-      []) as GetAllOrdersResponse["orders"];
+    const rawOrders = (data.orders ?? data.Orders ?? []) as unknown[];
 
     return {
-      orders: Array.isArray(rawOrders) ? rawOrders : [],
+      orders: (Array.isArray(rawOrders) ? rawOrders : []).map((rawOrder) => {
+        const item = (rawOrder ?? {}) as Record<string, unknown>;
+        return {
+          id: Number(item.id ?? item.Id ?? 0),
+          createdAt: String(item.createdAt ?? item.CreatedAt ?? ""),
+          itemCount: Number(item.itemCount ?? item.ItemCount ?? 0),
+          productCount: Number(item.productCount ?? item.ProductCount ?? 0),
+          totalCost: Number(item.totalCost ?? item.TotalCost ?? 0),
+          totalServiceCost: Number(
+            item.totalServiceCost ?? item.TotalServiceCost ?? 0,
+          ),
+          walletPaidAmount: Number(
+            item.walletPaidAmount ?? item.WalletPaidAmount ?? 0,
+          ),
+          bankPaidAmount: Number(
+            item.bankPaidAmount ?? item.BankPaidAmount ?? 0,
+          ),
+          status: Number(item.status ?? item.Status ?? 0) as OrderStatus,
+          userName: String(item.userName ?? item.UserName ?? ""),
+          peopleGroupId: Number(item.peopleGroupId ?? item.PeopleGroupId ?? 0),
+          peopleGroupName: String(
+            item.peopleGroupName ?? item.PeopleGroupName ?? "",
+          ),
+        };
+      }),
       page: Number(data.page ?? data.Page ?? request.page ?? 1),
       pageCount: Number(
         data.pageCount ?? data.PageCount ?? request.pageCount ?? 10,
@@ -300,13 +333,108 @@ export class OrderRepository implements IOrderRepository {
     const response = await this._http.Fetch(
       backendUrl(`/api/Order/get/${orderId}`),
     );
-    const payload: ApiResponse<GetOrderResponse> = await response.json();
+    const payload = (await response.json()) as Record<string, unknown>;
 
-    if (!response.ok || !payload.data) {
-      throw new Error(payload.errors?.[0] ?? "دریافت جزئیات سفارش ناموفق بود.");
+    if (!response.ok) {
+      throw new Error(
+        extractApiError(payload, "دریافت جزئیات سفارش ناموفق بود."),
+      );
     }
 
-    return payload.data;
+    const data = (payload.data ?? payload.Data ?? null) as Record<
+      string,
+      unknown
+    > | null;
+
+    if (!data) {
+      throw new Error("دریافت جزئیات سفارش ناموفق بود.");
+    }
+
+    const rawItems = (data.items ?? data.Items ?? []) as unknown[];
+    const rawWalletPayments = (data.walletPayments ??
+      data.WalletPayments ??
+      []) as unknown[];
+    const rawBankPayments = (data.bankPayments ??
+      data.BankPayments ??
+      []) as unknown[];
+
+    return {
+      id: Number(data.id ?? data.Id ?? orderId),
+      productsCount: Number(data.productsCount ?? data.ProductsCount ?? 0),
+      productQuantity: Number(data.productQuantity ?? data.ProductQuantity ?? 0),
+      totalCost: Number(data.totalCost ?? data.TotalCost ?? 0),
+      totalServiceCost: Number(
+        data.totalServiceCost ?? data.TotalServiceCost ?? 0,
+      ),
+      walletPaidAmount: Number(
+        data.walletPaidAmount ?? data.WalletPaidAmount ?? 0,
+      ),
+      bankPaidAmount: Number(data.bankPaidAmount ?? data.BankPaidAmount ?? 0),
+      status: Number(data.status ?? data.Status ?? 0) as OrderStatus,
+      userId: Number(data.userId ?? data.UserId ?? 0),
+      userName: String(data.userName ?? data.UserName ?? ""),
+      peopleGroupId: Number(data.peopleGroupId ?? data.PeopleGroupId ?? 0),
+      peopleGroupName: String(data.peopleGroupName ?? data.PeopleGroupName ?? ""),
+      createdAt: String(data.createdAt ?? data.CreatedAt ?? ""),
+      items: rawItems.map((rawItem) => {
+        const item = (rawItem ?? {}) as Record<string, unknown>;
+        const ourPriceRaw = item.ourPrice ?? item.OurPrice;
+        const realPriceRaw = item.realPrice ?? item.RealPrice;
+        const serviceCostCategoryRaw =
+          item.serviceCostCategoryId ?? item.ServiceCostCategoryId;
+        return {
+          id: Number(item.id ?? item.Id ?? 0),
+          productId: Number(item.productId ?? item.ProductId ?? 0),
+          productName: String(item.productName ?? item.ProductName ?? ""),
+          productCode:
+            item.productCode == null && item.ProductCode == null
+              ? null
+              : String(item.productCode ?? item.ProductCode ?? ""),
+          providerId: Number(item.providerId ?? item.ProviderId ?? 0),
+          providerName: String(item.providerName ?? item.ProviderName ?? ""),
+          colorId: Number(item.colorId ?? item.ColorId ?? 0),
+          colorName: String(item.colorName ?? item.ColorName ?? ""),
+          sizeUnitId: Number(item.sizeUnitId ?? item.SizeUnitId ?? 0),
+          sizeName: String(item.sizeName ?? item.SizeName ?? ""),
+          count: Number(item.count ?? item.Count ?? 0),
+          ourPrice:
+            ourPriceRaw == null || ourPriceRaw === ""
+              ? null
+              : Number(ourPriceRaw),
+          realPrice:
+            realPriceRaw == null || realPriceRaw === ""
+              ? null
+              : Number(realPriceRaw),
+          serviceCostCategoryId:
+            serviceCostCategoryRaw == null || serviceCostCategoryRaw === ""
+              ? null
+              : Number(serviceCostCategoryRaw),
+          serviceCost: Number(item.serviceCost ?? item.ServiceCost ?? 0),
+        };
+      }),
+      walletPayments: rawWalletPayments.map((rawPayment) => {
+        const payment = (rawPayment ?? {}) as Record<string, unknown>;
+        return {
+          providerId: Number(payment.providerId ?? payment.ProviderId ?? 0),
+          providerName: String(
+            payment.providerName ?? payment.ProviderName ?? "",
+          ),
+          amount: Number(payment.amount ?? payment.Amount ?? 0),
+        };
+      }),
+      bankPayments: rawBankPayments.map((rawPayment) => {
+        const payment = (rawPayment ?? {}) as Record<string, unknown>;
+        const transactionRaw =
+          payment.transactionId ?? payment.TransactionId ?? null;
+        return {
+          amount: Number(payment.amount ?? payment.Amount ?? 0),
+          transactionId:
+            transactionRaw == null || transactionRaw === ""
+              ? null
+              : Number(transactionRaw),
+        };
+      }),
+    };
   };
 
   GetFullDetail = async (
@@ -343,6 +471,7 @@ export class OrderRepository implements IOrderRepository {
             count: item.count,
             colorId: item.colorId,
             sizeUnitId: item.sizeUnitId,
+            needyPersonIds: item.needyPersonIds ?? [],
           })),
         }),
       },
@@ -388,6 +517,7 @@ export class OrderRepository implements IOrderRepository {
             count: item.count,
             colorId: item.colorId,
             sizeUnitId: item.sizeUnitId,
+            needyPersonIds: item.needyPersonIds ?? [],
           })),
         }),
       },

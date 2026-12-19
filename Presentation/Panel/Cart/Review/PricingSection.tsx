@@ -33,6 +33,7 @@ const PricingSection = ({ items, className = "" }: Props) => {
         Count: item.count,
         ColorId: item.colorId,
         SizeUnitId: item.sizeUnitId,
+        NeedyPersonIds: item.needyPersonIds ?? [],
       })),
     [sourceItems],
   );

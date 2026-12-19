@@ -1,7 +1,9 @@
 import { IAdminRepository } from "@/Application/Repos/Admin/Interface/IAdminRepository";
 import { IAttributesRepository } from "@/Application/Repos/Attributes/Interface/IAttributesRepository";
 import { IAuthRepository } from "@/Application/Repos/Auth/Interface/IAuthRepository";
+import { ICartRepository } from "@/Application/Repos/Cart/Interface/ICartRepository";
 import { IGeoRepository } from "@/Application/Repos/Geo/Interface/IGeoRepository";
+import { INeedyPeopleRepository } from "@/Application/Repos/NeedyPeople/Interface/INeedyPeopleRepository";
 import { IGroupCreditRepository } from "@/Application/Repos/GroupCredit/Interface/IGroupCreditRepository";
 import { IInventoryRepository } from "@/Application/Repos/Inventory/Interface/IInventoryRepository";
 import { IRepository } from "@/Application/Repos/Interface/IRepositroy";
@@ -16,7 +18,9 @@ import { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
 import { AdminRepository } from "./AdminRepository";
 import { AttributesRepository } from "./AttributesRepository";
 import { AuthRepository } from "./AuthRepository";
+import { CartRepository } from "./CartRepository";
 import { GeoRepository } from "./GeoRepository";
+import { NeedyPeopleRepository } from "./NeedyPeopleRepository";
 import { GroupCreditRepository } from "./GroupCreditRepository";
 import { InventoryRepository } from "./InventoryRepository";
 import { IORepository } from "./IORepository";
@@ -41,6 +45,8 @@ export class Repository implements IRepository {
   Order: IOrderRepository;
   Inventory: IInventoryRepository;
   Geo: IGeoRepository;
+  Cart: ICartRepository;
+  NeedyPeople: INeedyPeopleRepository;
 
   constructor(http: IHttpMethod) {
     this.Admin = new AdminRepository(http);
@@ -56,5 +62,7 @@ export class Repository implements IRepository {
     this.Order = new OrderRepository(http);
     this.Inventory = new InventoryRepository(http);
     this.Geo = new GeoRepository(http);
+    this.Cart = new CartRepository(http);
+    this.NeedyPeople = new NeedyPeopleRepository(http);
   }
 }

@@ -14,6 +14,19 @@ export type GetOrderItemOutputDTO = {
   Count: number;
   OurPrice: number | null;
   RealPrice: number | null;
+  ServiceCostCategoryId: number | null;
+  ServiceCost: number;
+};
+
+export type GetOrderWalletPaymentOutputDTO = {
+  ProviderId: number;
+  ProviderName: string;
+  Amount: number;
+};
+
+export type GetOrderBankPaymentOutputDTO = {
+  Amount: number;
+  TransactionId: number | null;
 };
 
 export type GetOrderOutputDTO = {
@@ -21,6 +34,9 @@ export type GetOrderOutputDTO = {
   ProductsCount: number;
   ProductQuantity: number;
   TotalCost: number;
+  TotalServiceCost: number;
+  WalletPaidAmount: number;
+  BankPaidAmount: number;
   Status: OrderStatus;
   UserId: number;
   UserName: string;
@@ -28,4 +44,6 @@ export type GetOrderOutputDTO = {
   PeopleGroupName: string;
   CreatedAt: string;
   Items: GetOrderItemOutputDTO[];
+  WalletPayments: GetOrderWalletPaymentOutputDTO[];
+  BankPayments: GetOrderBankPaymentOutputDTO[];
 };

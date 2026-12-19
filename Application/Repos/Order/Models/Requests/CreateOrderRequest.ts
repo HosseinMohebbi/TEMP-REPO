@@ -5,6 +5,7 @@ export interface CreateOrderRequestItem {
   count: number;
   colorId: number;
   sizeUnitId: number;
+  needyPersonIds: number[];
 }
 
 export interface CreateOrderRequestAddress {

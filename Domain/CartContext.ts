@@ -6,11 +6,13 @@ export type CartProviderEntry = {
 };
 
 export type CreateOrderCartItem = {
+  cartItemId?: number;
   productId: number;
   providerId: number;
   count: number;
   colorId: number;
   sizeUnitId: number;
+  needyPersonIds?: number[];
 };
 
 export type AddToCartPayload = {
@@ -34,6 +36,6 @@ export type CartContextValue = {
     item: CreateOrderCartItem,
     count: number,
   ) => Promise<void>;
-  clearCart: () => void;
+  clearCart: () => Promise<void>;
   getCart: () => CartContextPayload;
 };

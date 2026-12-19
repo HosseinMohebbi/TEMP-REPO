@@ -1,6 +1,6 @@
 /** Mirrors Beresan.API.Models.PeopleGroups.Response.UpdateProviderSubcategoriesAllowedResponse */
 export interface UpdateWalletAllowedCategoriesResponse {
-  walletId: number;
+  depositId: number;
   subCategoryIds: number[];
   addedSubCategoryIds: number[];
   removedSubCategoryIds: number[];

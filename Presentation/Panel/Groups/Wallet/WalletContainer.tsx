@@ -39,8 +39,6 @@ const WalletContainer = ({
   const [balance, setBalance] = useState<number | null>(null);
   const [isLoadingBalance, setIsLoadingBalance] = useState(false);
   const [balanceError, setBalanceError] = useState<string | null>(null);
-  const [hasWallet, setHasWallet] = useState(true);
-  const [isCreatingWallet, setIsCreatingWallet] = useState(false);
   const [isDepositOpen, setIsDepositOpen] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
@@ -72,25 +70,14 @@ const WalletContainer = ({
         PeopleGroupId: peopleGroupId,
         ProviderId: providerId,
       });
-      setHasWallet(true);
       setBalance(result.Balance);
     } catch (error) {
       const message =
         error instanceof Error
           ? error.message
           : "دریافت موجودی کیف‌پول ناموفق بود.";
-      const walletMissing =
-        message.includes("کیف‌پول") || message.toLowerCase().includes("not found");
-
-      if (walletMissing) {
-        setHasWallet(false);
-        setBalance(0);
-        setBalanceError(null);
-      } else {
-        setHasWallet(true);
-        setBalance(null);
-        setBalanceError(message);
-      }
+      setBalance(null);
+      setBalanceError(message);
     } finally {
       setIsLoadingBalance(false);
     }
@@ -100,38 +87,11 @@ const WalletContainer = ({
     if (selectedProviderId == null) {
       setBalance(null);
       setBalanceError(null);
-      setHasWallet(true);
       return;
     }
 
     void loadBalance(selectedProviderId);
   }, [peopleGroupId, selectedProviderId]);
-
-  const handleCreateWallet = async () => {
-    if (selectedProviderId == null) {
-      return;
-    }
-
-    setIsCreatingWallet(true);
-    setStatusMessage(null);
-
-    const result = await new PeopleGroupWalletService(
-      new HttpClient(),
-    ).CreateWallet({
-      PeopleGroupId: peopleGroupId,
-      ProviderId: selectedProviderId,
-    });
-
-    setIsCreatingWallet(false);
-
-    if (!result.Success) {
-      setBalanceError(result.Message);
-      return;
-    }
-
-    setStatusMessage(result.Message);
-    await loadBalance(selectedProviderId);
-  };
 
   return (
     <div className="space-y-4">
@@ -176,23 +136,6 @@ const WalletContainer = ({
               </p>
             )}
 
-            {!hasWallet && selectedProviderId != null ? (
-              <div className="space-y-2">
-                <p className="text-xs text-muted">
-                  برای این تأمین‌کننده هنوز کیف‌پول ساخته نشده است.
-                </p>
-                <button
-                  type="button"
-                  disabled={isCreatingWallet}
-                  onClick={() => {
-                    void handleCreateWallet();
-                  }}
-                  className="inline-flex cursor-pointer items-center justify-center rounded-xl border border-brand/40 bg-white px-3 py-2 text-xs font-medium text-brand transition-colors hover:bg-brand-soft disabled:cursor-not-allowed disabled:opacity-70"
-                >
-                  {isCreatingWallet ? "در حال ایجاد..." : "ایجاد کیف‌پول"}
-                </button>
-              </div>
-            ) : null}
           </div>
 
           {!isDepositOpen ? (

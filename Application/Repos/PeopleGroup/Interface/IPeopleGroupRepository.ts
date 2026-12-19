@@ -8,12 +8,12 @@ import { UpdatePeopleGroupRequest } from "@/Application/Repos/PeopleGroup/Models
 import { UpdateWalletAllowedCategoriesRequest } from "@/Application/Repos/PeopleGroup/Models/Requests/UpdateWalletAllowedCategoriesRequest";
 import { ChangePeopleGroupStatusResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/ChangePeopleGroupStatusResponse";
 import { CreatePeopleGroupResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/CreatePeopleGroupResponse";
-import { CreatePeopleGroupWalletResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/CreatePeopleGroupWalletResponse";
 import { CreateWalletAllowedCategoriesListResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/CreateWalletAllowedCategoriesListResponse";
 import { DepositToPeopleGroupWalletResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/DepositToPeopleGroupWalletResponse";
 import { GetWalletAllowedCategoriesResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/GetWalletAllowedCategoriesResponse";
 import { GetAllPeopleGroupsResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/GetAllPeopleGroupsResponse";
 import { GetDepositHistoryResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/GetDepositHistoryResponse";
+import { GetDepositWalletRemainingResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/GetDepositWalletRemainingResponse";
 import { GetPeopleGroupResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/GetPeopleGroupResponse";
 import { GetPeopleGroupWalletBalanceResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/GetPeopleGroupWalletBalanceResponse";
 import { GetWithdrawHistoryResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/GetWithdrawHistoryResponse";
@@ -36,10 +36,6 @@ export interface IPeopleGroupRepository {
   Active: (id: number) => Promise<ChangePeopleGroupStatusResponse>;
   DeActive: (id: number) => Promise<ChangePeopleGroupStatusResponse>;
   HardDelete: (id: number) => Promise<HardDeletePeopleGroupResponse>;
-  CreateWallet: (
-    peopleGroupId: number,
-    providerId: number,
-  ) => Promise<CreatePeopleGroupWalletResponse>;
   Deposit: (
     peopleGroupId: number,
     request: DepositToPeopleGroupWalletRequest,
@@ -48,6 +44,9 @@ export interface IPeopleGroupRepository {
     peopleGroupId: number,
     providerId: number,
   ) => Promise<GetPeopleGroupWalletBalanceResponse>;
+  GetDepositRemaining: (
+    depositId: number,
+  ) => Promise<GetDepositWalletRemainingResponse>;
   GetDepositHistory: (
     peopleGroupId: number,
     request?: GetDepositHistoryRequest,
