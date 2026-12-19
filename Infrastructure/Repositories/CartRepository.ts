@@ -11,6 +11,7 @@ import { CreateCartResponse } from "@/Application/Repos/Cart/Models/Responses/Cr
 import { GetCartBillResponse } from "@/Application/Repos/Cart/Models/Responses/GetCartBillResponse";
 import { GetCartItemNeedyPeopleResponse } from "@/Application/Repos/Cart/Models/Responses/GetCartItemNeedyPeopleResponse";
 import { GetCartResponse } from "@/Application/Repos/Cart/Models/Responses/GetCartResponse";
+import { GetProductsCountByProvidersResponse } from "@/Application/Repos/Cart/Models/Responses/GetProductsCountByProvidersResponse";
 import { DeleteCartItemNeedyPersonResponse } from "@/Application/Repos/Cart/Models/Responses/DeleteCartItemNeedyPersonResponse";
 import { IncreaseCartItemByOneResponse } from "@/Application/Repos/Cart/Models/Responses/IncreaseCartItemByOneResponse";
 import { ReduceCartItemByOneResponse } from "@/Application/Repos/Cart/Models/Responses/ReduceCartItemByOneResponse";
@@ -222,6 +223,45 @@ export class CartRepository implements ICartRepository {
       providers,
     };
   };
+
+  GetProductsCountByProviders =
+    async (): Promise<GetProductsCountByProvidersResponse> => {
+      const response = await this._http.Fetch(
+        backendUrl("/api/Cart/products-count-by-providers"),
+        {
+          method: "GET",
+        },
+      );
+      const data = await this.parseJson(
+        response,
+        "دریافت تعداد کالاهای سبد به تفکیک تأمین‌کننده ناموفق بود.",
+      );
+      const rawWallets = (data.providerDepositWallets ??
+        data.ProviderDepositWallets) as unknown;
+      const providerDepositWallets = Array.isArray(rawWallets)
+        ? rawWallets
+            .filter((item): item is Record<string, unknown> => {
+              return item != null && typeof item === "object";
+            })
+            .map((item) => ({
+              depositWalletId: Number(
+                item.depositWalletId ?? item.DepositWalletId ?? 0,
+              ),
+              providerId: Number(item.providerId ?? item.ProviderId ?? 0),
+              providerName: String(
+                item.providerName ?? item.ProviderName ?? "",
+              ),
+              minProductCount: Number(
+                item.minProductCount ?? item.MinProductCount ?? 0,
+              ),
+              cartProductCount: Number(
+                item.cartProductCount ?? item.CartProductCount ?? 0,
+              ),
+            }))
+        : [];
+
+      return { providerDepositWallets };
+    };
 
   CreateItem = async (
     request: CreateCartItemRequest,

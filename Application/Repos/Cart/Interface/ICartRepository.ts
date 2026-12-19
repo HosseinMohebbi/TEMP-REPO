@@ -10,6 +10,7 @@ import { GetCartBillResponse } from "@/Application/Repos/Cart/Models/Responses/G
 import { GetCartItemNeedyPeopleRequest } from "@/Application/Repos/Cart/Models/Requests/GetCartItemNeedyPeopleRequest";
 import { GetCartItemNeedyPeopleResponse } from "@/Application/Repos/Cart/Models/Responses/GetCartItemNeedyPeopleResponse";
 import { GetCartResponse } from "@/Application/Repos/Cart/Models/Responses/GetCartResponse";
+import { GetProductsCountByProvidersResponse } from "@/Application/Repos/Cart/Models/Responses/GetProductsCountByProvidersResponse";
 import { DeleteCartItemNeedyPersonResponse } from "@/Application/Repos/Cart/Models/Responses/DeleteCartItemNeedyPersonResponse";
 import { IncreaseCartItemByOneResponse } from "@/Application/Repos/Cart/Models/Responses/IncreaseCartItemByOneResponse";
 import { ReduceCartItemByOneResponse } from "@/Application/Repos/Cart/Models/Responses/ReduceCartItemByOneResponse";
@@ -22,6 +23,7 @@ export interface ICartRepository {
   Create: () => Promise<CreateCartResponse>;
   Get: () => Promise<GetCartResponse>;
   GetBill: () => Promise<GetCartBillResponse>;
+  GetProductsCountByProviders: () => Promise<GetProductsCountByProvidersResponse>;
   CreateItem: (request: CreateCartItemRequest) => Promise<CreateCartItemResponse>;
   Clear: () => Promise<ClearCartResponse>;
   IncreaseItem: (cartItemId: number) => Promise<IncreaseCartItemByOneResponse>;
