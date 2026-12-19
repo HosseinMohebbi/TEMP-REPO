@@ -8,6 +8,8 @@ export type GroupsContainerItemProps = {
   managerPhoneNumber: string;
   managerNationalId: string;
   providerNames: string[];
+  province: string;
+  city: string;
   isActive: boolean;
   isToggling: boolean;
   onToggleStatus: () => void;
@@ -23,6 +25,8 @@ const GroupsContainerItem = ({
   managerPhoneNumber,
   managerNationalId,
   providerNames,
+  province,
+  city,
   isActive,
   isToggling,
   onToggleStatus,
@@ -31,7 +35,7 @@ const GroupsContainerItem = ({
   onDelete,
 }: GroupsContainerItemProps) => {
   return (
-    <div className="panel-table-row w-full">
+    <div className="panel-table-row w-full min-w-max">
       <div className="panel-table-col-flex-sm font-medium">
         {toPersianDigits(name || "—")}
       </div>
@@ -51,6 +55,12 @@ const GroupsContainerItem = ({
             providerNames.length > 0 ? providerNames.join("، ") : "—",
           )}
         </span>
+      </div>
+      <div className="panel-table-col w-40 overflow-hidden truncate">
+        {toPersianDigits(province || "—")}
+      </div>
+      <div className="panel-table-col w-36 overflow-hidden truncate">
+        {toPersianDigits(city || "—")}
       </div>
       <div className="panel-table-col w-36">
         <label className="inline-flex cursor-pointer items-center justify-center gap-2">
