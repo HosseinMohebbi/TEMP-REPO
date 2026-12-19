@@ -167,7 +167,7 @@ export function GroupsManagementPage() {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="min-w-0 max-w-full space-y-4">
       <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
         <h1 className="text-lg font-bold text-foreground sm:text-xl">
           لیست گروه‌ها
@@ -250,9 +250,9 @@ export function GroupsManagementPage() {
         </p>
       ) : null}
 
-      <div className="rounded-2xl border border-border bg-white p-4 shadow-sm sm:p-5">
-        <div className="overflow-x-auto rounded-xl border border-border">
-          <div className="w-full min-w-[72rem]">
+      <div className="min-w-0 max-w-full rounded-2xl border border-border bg-white p-4 shadow-sm sm:p-5">
+        <div className="min-w-0 w-full overflow-x-auto rounded-xl border border-border">
+          <div className="w-full min-w-max">
             <GroupsContainerHeader />
             {isLoading ? (
               <p className="px-4 py-8 text-center text-sm text-muted">
@@ -274,6 +274,8 @@ export function GroupsManagementPage() {
                   providerNames={group.Providers.map(
                     (provider) => provider.Name,
                   ).filter(Boolean)}
+                  province={group.Province}
+                  city={group.City}
                   isActive={group.IsActive}
                   isToggling={
                     isStatusSubmitting && statusTargetGroup?.Id === group.Id
