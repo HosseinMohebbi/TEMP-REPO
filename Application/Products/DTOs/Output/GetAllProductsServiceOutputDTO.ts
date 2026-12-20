@@ -37,6 +37,7 @@ export type GetAllProductsItemServiceOutputDTO = {
   OurPrice: number | null;
   RealPrice: number | null;
   AvailableCount: number | null;
+  IsAvailable: boolean | null;
 };
 
 export type GetAllProductsServiceOutputDTO = {

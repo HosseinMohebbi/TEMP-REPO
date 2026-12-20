@@ -1,13 +1,18 @@
 import { connection } from "next/server";
+import { getJwtPayloadAction } from "@/app/Actions/GetJwtPayloadAction";
+import { JwtService } from "@/Application/Auth/Services/JwtService";
+import { RoleRoutesService } from "@/Application/Auth/Services/RoleRoutesService";
 import { GetAllProductsService } from "@/Application/Products/Services/GetAllProductsService";
 import { ProductMainCategoriesService } from "@/Application/Products/Services/ProductMainCategoriesService";
 import { toPersianDigits } from "@/Application/utils/toPersianDigits";
 import { HttpServer } from "@/Infrastructure/Services/HttpServer";
+import AvailableProductsFilter from "./AvailableProductsFilter";
 import CategoriesBar from "./CategoriesBar";
 import PageNavigation from "./PageNavigation";
 import PaginationOptions from "./PaginationOptions";
 import ProductsContainer from "./ProductsContainer";
 import SearchBar from "./SearchBar";
+import { isAvailableOnlyParam } from "./shopQuery";
 
 const PAGE_SIZE_OPTIONS = [8, 12, 16, 24] as const;
 
@@ -16,6 +21,7 @@ export type ShopSearchParams = {
   categoryId?: string;
   page?: string;
   pageCount?: string;
+  available?: string;
 };
 
 type PageContentProps = {
@@ -43,6 +49,15 @@ const PageContent = async ({ searchParams = {} }: PageContentProps) => {
   const page = Math.max(1, Number(searchParams.page) || 1);
   const pageCount = resolvePageCount(searchParams.pageCount);
 
+  const { Roles: roles } = new JwtService().GetRolesFromPayload({
+    Payload: await getJwtPayloadAction(),
+  });
+  const { SidebarRole: sidebarRole } =
+    new RoleRoutesService().GetSidebarRoleForRoles({ Roles: roles });
+  const showAvailableFilter = sidebarRole === "group";
+  const availableOnly =
+    showAvailableFilter && isAvailableOnlyParam(searchParams.available);
+
   const http = new HttpServer();
 
   let products: Awaited<
@@ -60,6 +75,7 @@ const PageContent = async ({ searchParams = {} }: PageContentProps) => {
       new GetAllProductsService(http).GetAll({
         SearchQuery: search || undefined,
         MainCategoryId: categoryId ?? undefined,
+        IsAvailable: availableOnly ? true : undefined,
         Page: page,
         PageSize: pageCount,
       }),
@@ -86,15 +102,29 @@ const PageContent = async ({ searchParams = {} }: PageContentProps) => {
         search={search}
         categoryId={categoryId}
         pageCount={pageCount}
+        availableOnly={availableOnly}
         placeholder="جستجوی کالا..."
       />
 
-      <CategoriesBar
-        categories={categories}
-        search={search}
-        categoryId={categoryId}
-        pageCount={pageCount}
-      />
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <CategoriesBar
+          categories={categories}
+          search={search}
+          categoryId={categoryId}
+          pageCount={pageCount}
+          availableOnly={availableOnly}
+          className="min-w-0 flex-1"
+        />
+
+        {showAvailableFilter ? (
+          <AvailableProductsFilter
+            search={search}
+            categoryId={categoryId}
+            pageCount={pageCount}
+            availableOnly={availableOnly}
+          />
+        ) : null}
+      </div>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-muted">
@@ -105,6 +135,7 @@ const PageContent = async ({ searchParams = {} }: PageContentProps) => {
           search={search}
           categoryId={categoryId}
           pageCount={pageCount}
+          availableOnly={availableOnly}
         />
       </div>
 
@@ -122,6 +153,7 @@ const PageContent = async ({ searchParams = {} }: PageContentProps) => {
         search={search}
         categoryId={categoryId}
         pageCount={pageCount}
+        availableOnly={availableOnly}
       />
     </div>
   );

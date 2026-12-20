@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { toPersianDigits } from "@/Application/utils/toPersianDigits";
+import { buildShopHref } from "./shopQuery";
 
 const PAGE_SIZE_OPTIONS = [8, 12, 16, 24] as const;
 
@@ -9,37 +10,17 @@ export type PaginationOptionsProps = {
   search?: string;
   categoryId?: number | null;
   pageCount?: number;
+  availableOnly?: boolean;
   options?: readonly number[];
   label?: string;
   className?: string;
 };
 
-function buildHref(input: {
-  search?: string;
-  categoryId?: number | null;
-  pageCount: number;
-}): string {
-  const params = new URLSearchParams();
-  const search = input.search?.trim() ?? "";
-
-  if (search) {
-    params.set("search", search);
-  }
-  if (input.categoryId != null) {
-    params.set("categoryId", String(input.categoryId));
-  }
-  if (input.pageCount !== 8) {
-    params.set("pageCount", String(input.pageCount));
-  }
-
-  const qs = params.toString();
-  return qs ? `/panel/shop?${qs}` : "/panel/shop";
-}
-
 const PaginationOptions = ({
   search = "",
   categoryId = null,
   pageCount = 8,
+  availableOnly = false,
   options = PAGE_SIZE_OPTIONS,
   label = "تعداد نمایش در صفحه",
   className = "",
@@ -56,9 +37,10 @@ const PaginationOptions = ({
           value={pageCount}
           onChange={(event) => {
             router.push(
-              buildHref({
+              buildShopHref({
                 search,
                 categoryId,
+                availableOnly,
                 pageCount: Number(event.target.value),
               }),
             );

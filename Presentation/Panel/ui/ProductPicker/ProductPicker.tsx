@@ -150,6 +150,7 @@ export default function ProductPicker({
             OurPrice: null,
             RealPrice: null,
             AvailableCount: null,
+            IsAvailable: null,
           },
       ),
     [selectedIds, selectedProductsMap],

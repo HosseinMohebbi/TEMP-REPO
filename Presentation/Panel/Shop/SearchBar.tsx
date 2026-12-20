@@ -2,6 +2,7 @@ type SearchBarProps = {
   search?: string;
   categoryId?: number | null;
   pageCount?: number;
+  availableOnly?: boolean;
   placeholder?: string;
   buttonLabel?: string;
   className?: string;
@@ -11,6 +12,7 @@ const SearchBar = ({
   search = "",
   categoryId = null,
   pageCount = 8,
+  availableOnly = false,
   placeholder = "جستجوی کالا...",
   buttonLabel = "جستجو",
   className = "",
@@ -26,6 +28,9 @@ const SearchBar = ({
       ) : null}
       {pageCount !== 8 ? (
         <input type="hidden" name="pageCount" value={pageCount} />
+      ) : null}
+      {availableOnly ? (
+        <input type="hidden" name="available" value="1" />
       ) : null}
 
       <label className="relative min-w-0 flex-1">

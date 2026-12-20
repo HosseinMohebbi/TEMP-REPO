@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { toPersianDigits } from "@/Application/utils/toPersianDigits";
+import { buildShopHref } from "./shopQuery";
 
 export type PageNavigationProps = {
   page: number;
@@ -7,6 +8,7 @@ export type PageNavigationProps = {
   search?: string;
   categoryId?: number | null;
   pageCount?: number;
+  availableOnly?: boolean;
   className?: string;
 };
 
@@ -24,32 +26,6 @@ function getVisiblePages(page: number, totalPages: number): number[] {
   );
 }
 
-function buildHref(input: {
-  search?: string;
-  categoryId?: number | null;
-  pageCount?: number;
-  page: number;
-}): string {
-  const params = new URLSearchParams();
-  const search = input.search?.trim() ?? "";
-
-  if (search) {
-    params.set("search", search);
-  }
-  if (input.categoryId != null) {
-    params.set("categoryId", String(input.categoryId));
-  }
-  if (input.pageCount != null && input.pageCount !== 8) {
-    params.set("pageCount", String(input.pageCount));
-  }
-  if (input.page > 1) {
-    params.set("page", String(input.page));
-  }
-
-  const qs = params.toString();
-  return qs ? `/panel/shop?${qs}` : "/panel/shop";
-}
-
 const navClassName =
   "inline-flex h-10 items-center justify-center rounded-xl border border-border bg-white px-4 text-sm text-foreground transition-colors hover:bg-surface";
 
@@ -59,6 +35,7 @@ const PageNavigation = ({
   search = "",
   categoryId = null,
   pageCount = 8,
+  availableOnly = false,
   className = "",
 }: PageNavigationProps) => {
   const safeTotalPages = Math.max(1, totalPages);
@@ -68,10 +45,11 @@ const PageNavigation = ({
   const canNext = currentPage < safeTotalPages;
 
   const hrefFor = (nextPage: number) =>
-    buildHref({
+    buildShopHref({
       search,
       categoryId,
       pageCount,
+      availableOnly,
       page: nextPage,
     });
 

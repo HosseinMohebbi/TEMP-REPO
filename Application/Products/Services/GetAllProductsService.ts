@@ -100,6 +100,7 @@ export class GetAllProductsService {
             ? item.realPrice
             : null,
         AvailableCount: null,
+        IsAvailable: null,
       }));
 
       return {
@@ -117,6 +118,7 @@ export class GetAllProductsService {
       subCategoryId: input.SubCategoryId,
       serviceCostCategoryId: input.ServiceCostCategoryId,
       searchQuery: input.SearchQuery?.trim() || undefined,
+      isAvailable: input.IsAvailable === true ? true : undefined,
       page: input.Page ?? 1,
       pageCount: pageSize,
     });
@@ -156,6 +158,7 @@ export class GetAllProductsService {
         item.availableCount != null && Number.isFinite(item.availableCount)
           ? item.availableCount
           : null,
+      IsAvailable: Boolean(item.isAvailable),
     }));
 
     return {

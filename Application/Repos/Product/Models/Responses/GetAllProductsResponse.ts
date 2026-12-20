@@ -43,6 +43,7 @@ interface GetAllProductsResponseProductItem {
   serviceCostCategory: GetAllProductsResponseServiceCostCategoryItem;
   serviceCost: number | null;
   availableCount: number;
+  isAvailable: boolean;
   /** Derived from Product.SubCategoryType.Name */
   type: string;
   ourPrice: number | null;

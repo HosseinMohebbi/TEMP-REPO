@@ -7,6 +7,8 @@ export interface GetAllProductsServiceInputDTO {
   SubCategoryId?: number;
   ServiceCostCategoryId?: number;
   SearchQuery?: string;
+  /** When true, Product.GetAll returns only products allowed for the caller's people group. */
+  IsAvailable?: boolean;
   Page?: number;
   PageSize?: number;
   /** Use Admin.GetAllProducts (status-aware). Shop uses Product.GetAll when false/omitted. */

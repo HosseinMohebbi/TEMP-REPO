@@ -9,6 +9,7 @@ export interface GetAllProductsRequest {
   subCategoryId?: number;
   serviceCostCategoryId?: number;
   searchQuery?: string;
+  isAvailable?: boolean;
   page?: number;
   pageCount?: number;
 }

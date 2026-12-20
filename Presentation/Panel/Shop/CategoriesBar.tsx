@@ -1,41 +1,22 @@
 import Link from "next/link";
 import type { ProductMainCategoryItemDTO } from "@/Application/Products/Services/ProductMainCategoriesService";
+import { buildShopHref } from "./shopQuery";
 
 export type CategoriesBarProps = {
   categories: ProductMainCategoryItemDTO[];
   search?: string;
   categoryId?: number | null;
   pageCount?: number;
+  availableOnly?: boolean;
   className?: string;
 };
-
-function buildHref(input: {
-  search?: string;
-  categoryId?: number | null;
-  pageCount?: number;
-}): string {
-  const params = new URLSearchParams();
-  const search = input.search?.trim() ?? "";
-
-  if (search) {
-    params.set("search", search);
-  }
-  if (input.categoryId != null) {
-    params.set("categoryId", String(input.categoryId));
-  }
-  if (input.pageCount != null && input.pageCount !== 8) {
-    params.set("pageCount", String(input.pageCount));
-  }
-
-  const qs = params.toString();
-  return qs ? `/panel/shop?${qs}` : "/panel/shop";
-}
 
 const CategoriesBar = ({
   categories,
   search = "",
   categoryId = null,
   pageCount = 8,
+  availableOnly = false,
   className = "",
 }: CategoriesBarProps) => {
   const chipClass = (isActive: boolean) =>
@@ -49,7 +30,12 @@ const CategoriesBar = ({
     <div className={`space-y-2 ${className}`}>
       <div className="flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <Link
-          href={buildHref({ search, categoryId: null, pageCount })}
+          href={buildShopHref({
+            search,
+            categoryId: null,
+            pageCount,
+            availableOnly,
+          })}
           className={chipClass(categoryId == null)}
         >
           همه
@@ -61,10 +47,11 @@ const CategoriesBar = ({
           return (
             <Link
               key={category.Id}
-              href={buildHref({
+              href={buildShopHref({
                 search,
                 categoryId: category.Id,
                 pageCount,
+                availableOnly,
               })}
               className={chipClass(isActive)}
             >

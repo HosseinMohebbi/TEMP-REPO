@@ -264,6 +264,9 @@ export class ProductRepository implements IProductRepository {
     if (request.searchQuery != null) {
       url.searchParams.set("SearchQuery", request.searchQuery);
     }
+    if (request.isAvailable != null) {
+      url.searchParams.set("IsAvailable", String(request.isAvailable));
+    }
     if (request.page != null) {
       url.searchParams.set("Page", String(request.page));
     }
