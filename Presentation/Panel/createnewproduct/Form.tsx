@@ -30,6 +30,7 @@ type OptionItem = {
 type FormProps = {
   formData: CreateProductFormData;
   setFormData: Dispatch<SetStateAction<CreateProductFormData>>;
+  showErrors?: boolean;
 };
 
 const audienceGroupOptions: OptionItem[] = [
@@ -57,7 +58,7 @@ const getScalarValue = (
   return value;
 };
 
-const Form = ({ formData, setFormData }: FormProps) => {
+const Form = ({ formData, setFormData, showErrors = false }: FormProps) => {
   const [mainCategoryOptions, setMainCategoryOptions] = useState<OptionItem[]>(
     [],
   );
@@ -278,6 +279,7 @@ const Form = ({ formData, setFormData }: FormProps) => {
           state={formData}
           setter={setFormDataWithCascade}
           required
+          showError={showErrors}
           validationMessage="دسته اصلی را انتخاب کنید"
         />
         <DropDownField
@@ -288,6 +290,7 @@ const Form = ({ formData, setFormData }: FormProps) => {
           state={formData}
           setter={setFormDataWithCascade}
           required
+          showError={showErrors}
           disabled={mainCategoryId === ""}
           validationMessage="زیرگروه را انتخاب کنید"
         />
@@ -299,6 +302,7 @@ const Form = ({ formData, setFormData }: FormProps) => {
           state={formData}
           setter={setFormDataWithCascade}
           required
+          showError={showErrors}
           validationMessage="گروه استفاده‌کننده را انتخاب کنید"
         />
         <DropDownField
@@ -308,6 +312,8 @@ const Form = ({ formData, setFormData }: FormProps) => {
           options={productUnitOptions}
           state={formData}
           required
+          showError={showErrors}
+          validationMessage="واحد کالا را انتخاب کنید"
           setter={setFormDataWithCascade}
         />
         <DropDownField
@@ -318,6 +324,7 @@ const Form = ({ formData, setFormData }: FormProps) => {
           state={formData}
           setter={setFormDataWithCascade}
           required
+          showError={showErrors}
           disabled={subCategoryId === ""}
           validationMessage="برند را انتخاب کنید"
         />
@@ -329,6 +336,7 @@ const Form = ({ formData, setFormData }: FormProps) => {
           state={formData}
           setter={setFormDataWithCascade}
           required
+          showError={showErrors}
           disabled={subCategoryId === ""}
           validationMessage="مدل کالا را انتخاب کنید"
         />
@@ -340,7 +348,9 @@ const Form = ({ formData, setFormData }: FormProps) => {
           state={formData}
           setter={setFormDataWithCascade}
           required
+          showError={showErrors}
           disabled={subCategoryId === ""}
+          validationMessage="جنس کالا را انتخاب کنید"
         />
       </div>
 
@@ -351,6 +361,8 @@ const Form = ({ formData, setFormData }: FormProps) => {
         state={formData}
         setter={setFormDataWithCascade}
         required
+        showError={showErrors}
+        validationMessage="مشخصات فنی را وارد کنید"
       />
       <TextAreaField
         label="توضیح کامل محصول برای فروشگاه"
@@ -358,6 +370,9 @@ const Form = ({ formData, setFormData }: FormProps) => {
         placeholder="توضیحی که کاربر نهایی می‌بیند..."
         state={formData}
         setter={setFormDataWithCascade}
+        required
+        showError={showErrors}
+        validationMessage="توضیح محصول را وارد کنید"
       />
 
       <div className="md:w-1/2">
@@ -369,6 +384,7 @@ const Form = ({ formData, setFormData }: FormProps) => {
           state={formData}
           setter={setFormDataWithCascade}
           required
+          showError={showErrors}
           validationMessage="رده هزینه خدمات را انتخاب کنید"
         />
       </div>

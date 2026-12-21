@@ -319,6 +319,7 @@ export function AttributeValueModal({
               }
               disabled={isSubmitting}
               helperText="در صورت نیاز، تصویر مربوط را آپلود کنید."
+              required={true}
             />
           ) : null}
 

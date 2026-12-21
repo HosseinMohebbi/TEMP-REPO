@@ -11,6 +11,45 @@ import StepOne from "./Steps/StepOne";
 import StepThree, { buildSuggestedProductName } from "./Steps/StepThree";
 import StepTwo from "./Steps/StepTwo";
 
+const stepOneRequiredFields = [
+  "MainCategoryId",
+  "SubCategoryId",
+  "AudienceGroup",
+  "ProductUnit",
+  "BrandId",
+  "SubCategoryTypeId",
+  "MaterialId",
+  "Details",
+  "Description",
+  "ServiceCostCategoryId",
+] as const;
+
+const isBlankField = (value: CreateProductFormData[string] | undefined) => {
+  if (value == null || typeof value === "object" || typeof value === "boolean") {
+    return true;
+  }
+
+  return String(value).trim() === "";
+};
+
+const isStepOneComplete = (formData: CreateProductFormData) =>
+  stepOneRequiredFields.every((field) => !isBlankField(formData[field]));
+
+const hasUploadedImage = (formData: CreateProductFormData) => {
+  const images = formData.images;
+  if (images == null || typeof images !== "object" || Array.isArray(images)) {
+    return false;
+  }
+
+  return ["image1", "image2", "image3", "image4"].some((slot) => {
+    const id = Number(images[slot]);
+    return Number.isFinite(id) && id > 0;
+  });
+};
+
+const isProductNameFilled = (formData: CreateProductFormData) =>
+  !isBlankField(formData.ProductName);
+
 const initialCreateProductFormData: CreateProductFormData = {
   ProductName: "",
   MainCategoryId: "",
@@ -44,9 +83,22 @@ const Main = () => {
   const [productCode, setProductCode] = useState<string | null>(null);
   const [barcodeFileId, setBarcodeFileId] = useState<number | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [showStepErrors, setShowStepErrors] = useState(false);
 
   const handleNext = () => {
     setErrorMessage(null);
+
+    if (step === 1 && !isStepOneComplete(formData)) {
+      setShowStepErrors(true);
+      return;
+    }
+
+    if (step === 2 && !hasUploadedImage(formData)) {
+      setShowStepErrors(true);
+      return;
+    }
+
+    setShowStepErrors(false);
 
     if (step === 1) {
       setStep(2);
@@ -65,12 +117,20 @@ const Main = () => {
 
   const handlePrev = () => {
     setErrorMessage(null);
+    setShowStepErrors(false);
     setStep((prev) => Math.max(1, prev - 1));
   };
 
   const handleSubmit = async () => {
+    if (!isProductNameFilled(formData)) {
+      setShowStepErrors(true);
+      setErrorMessage(null);
+      return;
+    }
+
     setIsSubmitting(true);
     setErrorMessage(null);
+    setShowStepErrors(false);
 
     try {
       const result = await new CreateProductService(new HttpClient()).Create({
@@ -101,6 +161,7 @@ const Main = () => {
     setProductCode(null);
     setBarcodeFileId(null);
     setErrorMessage(null);
+    setShowStepErrors(false);
   };
 
   const productName =
@@ -130,11 +191,23 @@ const Main = () => {
       </div>
 
       {step === 1 ? (
-        <StepOne formData={formData} setFormData={setFormData} />
+        <StepOne
+          formData={formData}
+          setFormData={setFormData}
+          showErrors={showStepErrors}
+        />
       ) : step === 2 ? (
-        <StepTwo formData={formData} setFormData={setFormData} />
+        <StepTwo
+          formData={formData}
+          setFormData={setFormData}
+          showErrors={showStepErrors}
+        />
       ) : (
-        <StepThree formData={formData} setFormData={setFormData} />
+        <StepThree
+          formData={formData}
+          setFormData={setFormData}
+          showErrors={showStepErrors}
+        />
       )}
 
       {errorMessage ? (

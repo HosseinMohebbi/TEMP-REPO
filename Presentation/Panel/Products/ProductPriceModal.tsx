@@ -105,28 +105,31 @@ export function ProductPriceModal({
       return;
     }
 
-    const percentValue = Number(getScalar(formState.PricePercent));
-    const realValue = Number(getScalar(formState.RealPrice));
+    const percentRaw = getScalar(formState.PricePercent);
+    const realRaw = getScalar(formState.RealPrice);
+    const percentValue = Number(percentRaw);
+    const realValue = Number(realRaw);
+    const nextOur =
+      percentRaw !== "" &&
+      realRaw !== "" &&
+      Number.isFinite(percentValue) &&
+      Number.isFinite(realValue) &&
+      realValue > 0 &&
+      percentValue >= 0
+        ? String(Math.round((realValue * percentValue) / 100))
+        : "";
 
-    if (
-      !Number.isFinite(percentValue) ||
-      !Number.isFinite(realValue) ||
-      realValue <= 0 ||
-      getScalar(formState.PricePercent) === ""
-    ) {
-      return;
-    }
+    setFormState((prev) => {
+      if (getScalar(prev.OurPrice) === nextOur) {
+        return prev;
+      }
 
-    const nextOur = String(Math.round((realValue * percentValue) / 100));
-    if (getScalar(formState.OurPrice) === nextOur) {
-      return;
-    }
-
-    setFormState((prev) => ({
-      ...prev,
-      OurPrice: nextOur,
-    }));
-  }, [isOpen, formState.PricePercent, formState.RealPrice, formState.OurPrice]);
+      return {
+        ...prev,
+        OurPrice: nextOur,
+      };
+    });
+  }, [isOpen, formState.PricePercent, formState.RealPrice]);
 
   if (!isOpen || productId == null) {
     return null;
@@ -134,17 +137,19 @@ export function ProductPriceModal({
 
   const handleSave = () => {
     const parsedReal = Number(getScalar(formState.RealPrice));
-    const parsedOur = Number(getScalar(formState.OurPrice));
+    const parsedPercent = Number(getScalar(formState.PricePercent));
 
     if (!Number.isFinite(parsedReal) || parsedReal <= 0) {
       setFeedback("ارزش کالا باید عددی بزرگ‌تر از صفر باشد.");
       return;
     }
 
-    if (!Number.isFinite(parsedOur) || parsedOur < 0) {
-      setFeedback("قیمت عرضه معتبر نیست.");
+    if (!Number.isFinite(parsedPercent) || parsedPercent < 0) {
+      setFeedback("درصد ارزش کالا باید عددی بزرگ‌تر یا مساوی صفر باشد.");
       return;
     }
+
+    const parsedOur = Math.round((parsedReal * parsedPercent) / 100);
 
     onSave({
       RealPrice: parsedReal,
@@ -206,22 +211,23 @@ export function ProductPriceModal({
             required
           />
 
-          <div className="grid gap-3 sm:grid-cols-[1fr_7.5rem]">
-            <InputField
-              label="قیمت عرضه"
-              name="OurPrice"
-              placeholder="۰"
-              state={formState}
-              setter={setFormState}
-              required
-            />
-
+          <div className="grid gap-3 sm:grid-cols-[7.5rem_1fr]">
             <InputField
               label="درصد ارزش کالا"
               name="PricePercent"
               placeholder="٪"
               state={formState}
               setter={setFormState}
+              required
+            />
+
+            <InputField
+              label="قیمت عرضه"
+              name="OurPrice"
+              placeholder="۰"
+              state={formState}
+              setter={setFormState}
+              readOnly
             />
           </div>
 

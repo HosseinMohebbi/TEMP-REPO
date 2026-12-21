@@ -36,33 +36,35 @@ const GroupsContainerItem = ({
 }: GroupsContainerItemProps) => {
   return (
     <div className="panel-table-row w-full min-w-max">
-      <div className="panel-table-col-flex-sm font-medium">
+      <div className="panel-table-col w-40 overflow-hidden truncate font-medium">
         {toPersianDigits(name || "—")}
       </div>
-      <div className="panel-table-col w-32">
+      <div className="panel-table-col w-24 overflow-hidden truncate">
         {toPersianDigits(code || "—")}
       </div>
-      <div className="panel-table-col-flex-sm">{toPersianDigits(managerName || "—")}</div>
-      <div className="panel-table-col w-36">
+      <div className="panel-table-col w-40 overflow-hidden truncate">
+        {toPersianDigits(managerName || "—")}
+      </div>
+      <div className="panel-table-col w-32">
         {toPersianDigits(managerPhoneNumber || "—")}
       </div>
-      <div className="panel-table-col w-36">
+      <div className="panel-table-col w-32">
         {toPersianDigits(managerNationalId || "—")}
       </div>
-      <div className="panel-table-col-flex-sm min-w-44">
+      <div className="panel-table-col w-36">
         <span className="line-clamp-2 whitespace-normal leading-6">
           {toPersianDigits(
             providerNames.length > 0 ? providerNames.join("، ") : "—",
           )}
         </span>
       </div>
-      <div className="panel-table-col w-40 overflow-hidden truncate">
+      <div className="panel-table-col w-32 overflow-hidden truncate">
         {toPersianDigits(province || "—")}
       </div>
-      <div className="panel-table-col w-36 overflow-hidden truncate">
+      <div className="panel-table-col w-28 overflow-hidden truncate">
         {toPersianDigits(city || "—")}
       </div>
-      <div className="panel-table-col w-36">
+      <div className="panel-table-col w-32">
         <label className="inline-flex cursor-pointer items-center justify-center gap-2">
           <input
             type="checkbox"

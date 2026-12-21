@@ -9,6 +9,7 @@ import StepTitleBox from "../StepTitleBox";
 type StepThreeProps = {
   formData: CreateProductFormData;
   setFormData: Dispatch<SetStateAction<CreateProductFormData>>;
+  showErrors?: boolean;
 };
 
 const getScalar = (value: CreateProductFormData[string] | undefined): string => {
@@ -33,7 +34,11 @@ export function buildSuggestedProductName(
 const validateName = (value: string | number) =>
   String(value).trim().length > 0;
 
-const StepThree = ({ formData, setFormData }: StepThreeProps) => {
+const StepThree = ({
+  formData,
+  setFormData,
+  showErrors = false,
+}: StepThreeProps) => {
   const suggestedName = useMemo(
     () => buildSuggestedProductName(formData),
     [formData],
@@ -94,6 +99,7 @@ const StepThree = ({ formData, setFormData }: StepThreeProps) => {
           state={formData}
           setter={setFormData}
           required
+          showError={showErrors}
           validationMessage="نام کالا را وارد کنید"
           validationFunction={validateName}
         />

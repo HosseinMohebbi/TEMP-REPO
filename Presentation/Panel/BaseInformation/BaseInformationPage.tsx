@@ -71,7 +71,7 @@ function mainColorLabel(value: number) {
 
 export function BaseInformationPage() {
   const [fieldId, setFieldId] =
-    useState<BaseInformationFieldId>("product-colors");
+    useState<BaseInformationFieldId>("product-maincategories");
   const [categoryId, setCategoryId] = useState("");
   const [subCategoryId, setSubCategoryId] = useState("");
 
@@ -537,14 +537,6 @@ export function BaseInformationPage() {
 
   return (
     <div className="space-y-4">
-      <section className="rounded-2xl bg-brand px-5 py-6 text-white shadow-sm sm:px-6">
-        <h1 className="text-xl font-bold sm:text-2xl">تعریف اطلاعات پایه</h1>
-        <p className="mt-2 text-sm leading-7 text-white/85">
-          مقادیر قابل انتخاب برای فیلدهای کشویی و اطلاعات پایه سامانه را تعریف و
-          مدیریت کنید.
-        </p>
-      </section>
-
       <div className="rounded-2xl border border-border bg-white p-4 shadow-sm sm:p-5">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
           <label className="block w-full text-sm font-bold text-foreground lg:max-w-md">
@@ -806,9 +798,7 @@ export function BaseInformationPage() {
         lockedCategoryId={
           fieldId === "product-subcategories" ? categoryId : undefined
         }
-        lockedSubCategoryId={
-          needsSubCategoryFilter ? subCategoryId : undefined
-        }
+        lockedSubCategoryId={needsSubCategoryFilter ? subCategoryId : undefined}
         onClose={() => setIsCreateOpen(false)}
         onSubmit={handleCreate}
       />
@@ -835,9 +825,7 @@ export function BaseInformationPage() {
         lockedCategoryId={
           fieldId === "product-subcategories" ? categoryId : undefined
         }
-        lockedSubCategoryId={
-          needsSubCategoryFilter ? subCategoryId : undefined
-        }
+        lockedSubCategoryId={needsSubCategoryFilter ? subCategoryId : undefined}
         onClose={() => setEditingRow(null)}
         onSubmit={handleUpdate}
       />

@@ -16,40 +16,40 @@ export function WarehouseReceiptItemsTable({
   return (
     <section className="overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
       <div className="-mx-px overflow-x-auto">
-        <table className="min-w-[56rem] w-full text-xs">
+        <table className="min-w-[56rem] w-full text-center text-xs">
           <thead className="bg-surface text-foreground">
             <tr className="border-b border-border">
-              <th className="whitespace-nowrap px-2 py-2 text-start font-bold sm:px-3">
+              <th className="whitespace-nowrap px-2 py-2 font-bold sm:px-3">
                 نام کالا
               </th>
-              <th className="whitespace-nowrap px-2 py-2 text-start font-bold sm:px-3">
+              <th className="whitespace-nowrap px-2 py-2 font-bold sm:px-3">
                 کد کالا
               </th>
-              <th className="whitespace-nowrap px-2 py-2 text-start font-bold sm:px-3">
+              <th className="whitespace-nowrap px-2 py-2 font-bold sm:px-3">
                 نام انبار
               </th>
-              <th className="whitespace-nowrap px-2 py-2 text-start font-bold sm:px-3">
+              <th className="whitespace-nowrap px-2 py-2 font-bold sm:px-3">
                 موقعیت انبارش
               </th>
-              <th className="whitespace-nowrap px-2 py-2 text-start font-bold sm:px-3">
+              <th className="whitespace-nowrap px-2 py-2 font-bold sm:px-3">
                 تعداد
               </th>
-              <th className="whitespace-nowrap px-2 py-2 text-start font-bold sm:px-3">
+              <th className="whitespace-nowrap px-2 py-2 font-bold sm:px-3">
                 رنگ
               </th>
-              <th className="whitespace-nowrap px-2 py-2 text-start font-bold sm:px-3">
+              <th className="whitespace-nowrap px-2 py-2 font-bold sm:px-3">
                 سایز
               </th>
-              <th className="whitespace-nowrap px-2 py-2 text-start font-bold sm:px-3">
+              <th className="whitespace-nowrap px-2 py-2 font-bold sm:px-3">
                 واحد
               </th>
-              <th className="whitespace-nowrap px-2 py-2 text-start font-bold sm:px-3">
+              <th className="whitespace-nowrap px-2 py-2 font-bold sm:px-3">
                 سقف تعداد در هر سفارش
               </th>
-              <th className="whitespace-nowrap px-2 py-2 text-start font-bold sm:px-3">
+              <th className="whitespace-nowrap px-2 py-2 font-bold sm:px-3">
                 توضیحات
               </th>
-              <th className="whitespace-nowrap px-2 py-2 text-start font-bold sm:px-3">
+              <th className="whitespace-nowrap px-2 py-2 font-bold sm:px-3">
                 عملیات
               </th>
             </tr>

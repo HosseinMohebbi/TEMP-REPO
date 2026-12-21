@@ -23,6 +23,7 @@ type DropDownFieldProps = {
   required?: boolean;
   disabled?: boolean;
   validationMessage?: string;
+  showError?: boolean;
 };
 
 const isNestedRecord = (
@@ -83,12 +84,13 @@ const DropDownField = ({
   required = false,
   disabled = false,
   validationMessage,
+  showError = false,
 }: DropDownFieldProps) => {
   const [touched, setTouched] = useState(false);
   const value = getFieldValue(state, name, secondName);
   const isEmpty = value === "" || value === null || value === undefined;
   const isInvalid = required && isEmpty;
-  const showValidation = touched && isInvalid;
+  const showValidation = (touched || showError) && isInvalid;
 
   return (
     <label className={`flex w-full flex-col gap-1.5 ${className ?? ""}`}>

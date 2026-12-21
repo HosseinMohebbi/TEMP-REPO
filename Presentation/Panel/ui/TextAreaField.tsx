@@ -17,6 +17,7 @@ type TextAreaFieldProps = {
   required?: boolean;
   disabled?: boolean;
   validationMessage?: string;
+  showError?: boolean;
   min?: number;
   max?: number;
 };
@@ -59,6 +60,7 @@ const TextAreaField = ({
   required = false,
   disabled = false,
   validationMessage,
+  showError = false,
   min,
   max,
 }: TextAreaFieldProps) => {
@@ -70,7 +72,7 @@ const TextAreaField = ({
   const isMinInvalid = min != null && !isEmpty && length < min;
   const isMaxInvalid = max != null && length > max;
   const isInvalid = isRequiredInvalid || isMinInvalid || isMaxInvalid;
-  const showValidation = touched && isInvalid;
+  const showValidation = (touched || showError) && isInvalid;
 
   return (
     <label className={`flex w-full flex-col gap-1.5 ${className ?? ""}`}>

@@ -3,7 +3,7 @@ import { PlaceholderPage } from "@/Presentation/Panel/PlaceholderPage";
 
 const PAGE_TITLES: Record<string, string> = {
   dashboard: "داشبورد",
-  donations: "پیشنهادهای اهدایی",
+  // donations: "پیشنهادهای اهدایی",
   barcode: "بارکد و لیبل",
   createnewproduct: "تعریف کالای جدید",
   stockoutbound: "ثبت حواله خروج انبار",
@@ -12,8 +12,8 @@ const PAGE_TITLES: Record<string, string> = {
   dispatch: "رهگیری سفارش‌ها",
   "shipment-api": "ثبت کد رهگیری مرسوله‌ها",
   cms: "محتوای سایت",
-  integrations: "API و رویدادها",
-  analytics: "گزارش‌های مدیریتی",
+  // integrations: "API و رویدادها",
+  // analytics: "گزارش‌های مدیریتی",
   "group-entry": "پروفایل گروه",
   "v3-orders": "پیگیری سفارش‌ها",
   distribution: "گزارش توزیع",
@@ -22,7 +22,7 @@ const PAGE_TITLES: Record<string, string> = {
   "b5-donor-distributions": "توزیع به گروه‌ها",
   "b5-donor-beneficiaries": "دریافت‌کنندگان نهایی",
   donate: "ثبت اهدای کالا",
-  impact: "گزارش اثرگذاری",
+  // impact: "گزارش اثرگذاری",
   profile: "اطلاعات حساب",
   sponsororders: "توزیع و سفارش‌ها",
 };

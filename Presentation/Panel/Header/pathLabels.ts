@@ -5,7 +5,7 @@
  */
 export const PATH_LABELS: Record<string, string> = {
   "/panel": "داشبورد",
-  "/panel/donations": "پیشنهادهای اهدایی",
+  // "/panel/donations": "پیشنهادهای اهدایی",
   "/panel/product-approvals": "تأیید و انتشار کالا",
   "/panel/barcode": "بارکد و لیبل",
   "/panel/createnewproduct": "تعریف کالای جدید",
@@ -31,7 +31,7 @@ export const PATH_LABELS: Record<string, string> = {
   "/panel/payments": "ثبت تعرفه خدمات",
   "/panel/base-information": "تعریف اطلاعات پایه",
   "/panel/cms": "محتوای سایت",
-  "/panel/integrations": "API و رویدادها",
+  // "/panel/integrations": "API و رویدادها",
   "/panel/products": "لیست کالاها",
   "/panel/products/:productId": "جزئیات کالا/:productId",
   "/panel/shop": "فروشگاه کالاها",
@@ -41,13 +41,13 @@ export const PATH_LABELS: Record<string, string> = {
   "/panel/catalog": "کاتالوگ",
   "/panel/admin-stock": "موجودی و قفسه‌بندی",
   "/panel/admin-stock/:id": "موجودی و قفسه‌بندی/جزئیات کالا/:id",
-  "/panel/analytics": "گزارش‌های مدیریتی",
+  // "/panel/analytics": "گزارش‌های مدیریتی",
   "/panel/group-entry": "پروفایل گروه",
   "/panel/v3-orders": "پیگیری سفارش‌ها",
   "/panel/distribution": "گزارش توزیع",
   "/panel/support": "پشتیبانی",
   "/panel/donate": "ثبت اهدای کالا",
-  "/panel/impact": "گزارش اثرگذاری",
+  // "/panel/impact": "گزارش اثرگذاری",
   "/panel/profile": "اطلاعات حساب",
   "/panel/sponsororders": "توزیع و سفارش‌ها",
 };

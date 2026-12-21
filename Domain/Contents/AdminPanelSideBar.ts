@@ -43,12 +43,12 @@ export const adminNavItems: AdminNavItem[] = [
     icon: LayoutDashboard,
     roles: [...STAFF_ROLES],
   },
-  {
-    label: "پیشنهادهای اهدایی",
-    href: "/admin/donation-suggestions",
-    icon: Gift,
-    roles: [...ADMIN_ROLES],
-  },
+  // {
+  //   label: "پیشنهادهای اهدایی",
+  //   href: "/admin/donation-suggestions",
+  //   icon: Gift,
+  //   roles: [...ADMIN_ROLES],
+  // },
   {
     label: "ورود به انبار",
     icon: PackagePlus,
@@ -148,11 +148,11 @@ export const adminNavItems: AdminNavItem[] = [
         href: "/admin/settings/site-content",
         roles: [...ADMIN_ROLES],
       },
-      {
-        label: "API و رویدادها",
-        href: "/admin/settings/api-events",
-        roles: [...ADMIN_ROLES],
-      },
+      // {
+      //   label: "API و رویدادها",
+      //   href: "/admin/settings/api-events",
+      //   roles: [...ADMIN_ROLES],
+      // },
     ],
   },
   {
@@ -167,12 +167,12 @@ export const adminNavItems: AdminNavItem[] = [
     icon: Boxes,
     roles: [...STAFF_ROLES],
   },
-  {
-    label: "گزارش‌های مدیریتی",
-    href: "/admin/reports",
-    icon: BarChart3,
-    roles: [...ADMIN_ROLES],
-  },
+  // {
+  //   label: "گزارش‌های مدیریتی",
+  //   href: "/admin/reports",
+  //   icon: BarChart3,
+  //   roles: [...ADMIN_ROLES],
+  // },
 ];
 
 function canAccessNavRoles(

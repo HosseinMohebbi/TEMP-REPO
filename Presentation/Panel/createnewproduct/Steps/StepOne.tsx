@@ -7,16 +7,21 @@ import StepTitleBox from "../StepTitleBox";
 type StepOneProps = {
   formData: CreateProductFormData;
   setFormData: Dispatch<SetStateAction<CreateProductFormData>>;
+  showErrors?: boolean;
 };
 
-const StepOne = ({ formData, setFormData }: StepOneProps) => {
+const StepOne = ({ formData, setFormData, showErrors = false }: StepOneProps) => {
   return (
     <div className="rounded-2xl bg-white p-5 shadow-sm sm:p-6">
       <StepTitleBox
         title="ثبت اطلاعات کالا"
         icon={<CartIcon className="size-5" />}
       />
-      <Form formData={formData} setFormData={setFormData} />
+      <Form
+        formData={formData}
+        setFormData={setFormData}
+        showErrors={showErrors}
+      />
     </div>
   );
 };

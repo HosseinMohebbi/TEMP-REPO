@@ -66,13 +66,13 @@ const staffSidebarItems: PanelSidebarItem[] = [
     path: "/panel",
     roles: [...STAFF_ROLES],
   },
-  {
-    id: "donations",
-    title: "پیشنهادهای اهدایی",
-    icon: "gift",
-    path: "/panel/donations",
-    roles: [...ADMIN_ROLES],
-  },
+  // {
+  //   id: "donations",
+  //   title: "پیشنهادهای اهدایی",
+  //   icon: "gift",
+  //   path: "/panel/donations",
+  //   roles: [...ADMIN_ROLES],
+  // },
   {
     id: "inbound",
     title: "ورود به انبار",
@@ -207,13 +207,13 @@ const staffSidebarItems: PanelSidebarItem[] = [
         path: "/panel/cms",
         roles: [...ADMIN_ROLES],
       },
-      {
-        id: "integrations",
-        title: "API و رویدادها",
-        icon: "settings",
-        path: "/panel/integrations",
-        roles: [...ADMIN_ROLES],
-      },
+      // {
+      //   id: "integrations",
+      //   title: "API و رویدادها",
+      //   icon: "settings",
+      //   path: "/panel/integrations",
+      //   roles: [...ADMIN_ROLES],
+      // },
     ],
   },
   {
@@ -251,13 +251,13 @@ const staffSidebarItems: PanelSidebarItem[] = [
     path: "/panel/inventory",
     roles: [...WAREHOUSE_ROLES],
   },
-  {
-    id: "analytics",
-    title: "گزارش‌های مدیریتی",
-    icon: "chart",
-    path: "/panel/analytics",
-    roles: [...ADMIN_ROLES],
-  },
+  // {
+  //   id: "analytics",
+  //   title: "گزارش‌های مدیریتی",
+  //   icon: "chart",
+  //   path: "/panel/analytics",
+  //   roles: [...ADMIN_ROLES],
+  // },
 ];
 
 const groupSidebarItems: PanelSidebarItem[] = [

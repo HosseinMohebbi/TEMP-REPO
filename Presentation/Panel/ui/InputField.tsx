@@ -18,6 +18,8 @@ type InputFieldProps = {
   disabled?: boolean;
   validationMessage?: string;
   validationFunction?: (value: string | number) => boolean;
+  showError?: boolean;
+  readOnly?: boolean;
 };
 
 const isNestedRecord = (
@@ -62,6 +64,8 @@ const InputField = ({
   disabled = false,
   validationMessage,
   validationFunction,
+  showError = false,
+  readOnly = false,
 }: InputFieldProps) => {
   const [touched, setTouched] = useState(false);
   const value = getFieldValue(state, name, secondName);
@@ -72,7 +76,7 @@ const InputField = ({
       ? !validationFunction(value)
       : false;
   const isInvalid = isRequiredInvalid || isCustomInvalid;
-  const showValidation = touched && isInvalid;
+  const showValidation = (touched || showError) && isInvalid;
 
   return (
     <label className={`flex w-full flex-col gap-1.5 ${className ?? ""}`}>
@@ -87,11 +91,19 @@ const InputField = ({
         value={value}
         required={required}
         disabled={disabled}
+        readOnly={readOnly}
         aria-invalid={showValidation}
+        aria-readonly={readOnly}
         onBlur={() => {
-          setTouched(true);
+          if (!readOnly) {
+            setTouched(true);
+          }
         }}
         onChange={(event) => {
+          if (readOnly) {
+            return;
+          }
+
           const nextValue = event.target.value;
 
           setter((prev) => {
@@ -114,7 +126,9 @@ const InputField = ({
             };
           });
         }}
-        className="w-full rounded-lg border border-border bg-white px-3.5 py-2.5 text-sm text-foreground outline-none transition-colors placeholder:text-muted/70 focus:border-brand disabled:cursor-not-allowed disabled:bg-surface disabled:opacity-70"
+        className={`w-full rounded-lg border border-border px-3.5 py-2.5 text-sm text-foreground outline-none transition-colors placeholder:text-muted/70 focus:border-brand disabled:cursor-not-allowed disabled:bg-surface disabled:opacity-70 ${
+          readOnly ? "cursor-default bg-surface" : "bg-white"
+        }`}
       />
       {showValidation && validationMessage ? (
         <span className="text-xs text-red-500">{validationMessage}</span>
