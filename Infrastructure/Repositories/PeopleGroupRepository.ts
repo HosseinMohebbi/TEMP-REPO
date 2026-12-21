@@ -16,6 +16,7 @@ import { GetWalletAllowedCategoriesResponse } from "@/Application/Repos/PeopleGr
 import { GetAllPeopleGroupsResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/GetAllPeopleGroupsResponse";
 import { GetDepositHistoryResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/GetDepositHistoryResponse";
 import { GetDepositWalletRemainingResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/GetDepositWalletRemainingResponse";
+import { GetPeopleGroupProfileResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/GetPeopleGroupProfileResponse";
 import { GetPeopleGroupResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/GetPeopleGroupResponse";
 import { GetPeopleGroupWalletBalanceResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/GetPeopleGroupWalletBalanceResponse";
 import { GetWithdrawHistoryResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/GetWithdrawHistoryResponse";
@@ -110,6 +111,22 @@ export class PeopleGroupRepository implements IPeopleGroupRepository {
 
     if (!response.ok || !payload.data) {
       throw new Error(payload.errors?.[0] ?? "گروه یافت نشد.");
+    }
+
+    return payload.data;
+  };
+
+  GetProfile = async (): Promise<GetPeopleGroupProfileResponse> => {
+    const response = await this._http.Fetch(
+      backendUrl("/api/PeopleGroup/profile"),
+    );
+    const payload: ApiResponse<GetPeopleGroupProfileResponse> =
+      await response.json();
+
+    if (!response.ok || !payload.data) {
+      throw new Error(
+        payload.errors?.[0] ?? "دریافت پروفایل گروه ناموفق بود.",
+      );
     }
 
     return payload.data;

@@ -49,6 +49,10 @@ const PAGE_TITLES: Record<
     title: "مدیریت گروه‌ها",
     description: "ایجاد، ویرایش و مدیریت وضعیت گروه‌های مردمی سامانه",
   },
+  "/panel/group-entry": {
+    title: "پروفایل گروه",
+    description: "مشخصات گروه و اطلاعات مسئول گروه",
+  },
   "/panel/payments": {
     title: "ثبت تعرفه خدمات",
     description: "تعریف و مدیریت هزینه پردازش خدمات به ازای هر قلم",

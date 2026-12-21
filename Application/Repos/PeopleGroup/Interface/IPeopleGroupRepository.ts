@@ -14,6 +14,7 @@ import { GetWalletAllowedCategoriesResponse } from "@/Application/Repos/PeopleGr
 import { GetAllPeopleGroupsResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/GetAllPeopleGroupsResponse";
 import { GetDepositHistoryResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/GetDepositHistoryResponse";
 import { GetDepositWalletRemainingResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/GetDepositWalletRemainingResponse";
+import { GetPeopleGroupProfileResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/GetPeopleGroupProfileResponse";
 import { GetPeopleGroupResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/GetPeopleGroupResponse";
 import { GetPeopleGroupWalletBalanceResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/GetPeopleGroupWalletBalanceResponse";
 import { GetWithdrawHistoryResponse } from "@/Application/Repos/PeopleGroup/Models/Responses/GetWithdrawHistoryResponse";
@@ -33,6 +34,7 @@ export interface IPeopleGroupRepository {
     request?: GetAllPeopleGroupsRequest,
   ) => Promise<GetAllPeopleGroupsResponse>;
   Get: (id: number) => Promise<GetPeopleGroupResponse>;
+  GetProfile: () => Promise<GetPeopleGroupProfileResponse>;
   Active: (id: number) => Promise<ChangePeopleGroupStatusResponse>;
   DeActive: (id: number) => Promise<ChangePeopleGroupStatusResponse>;
   HardDelete: (id: number) => Promise<HardDeletePeopleGroupResponse>;
