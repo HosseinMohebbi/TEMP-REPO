@@ -4,6 +4,7 @@ import { GetProductOrderPanelService } from "@/Application/Products/Services/Get
 import { HttpServer } from "@/Infrastructure/Services/HttpServer";
 import PricingContainer from "./PricingContainer";
 import ProductOptions from "./ProductOptions";
+import ProductPageHeader from "./ProductPageHeader";
 import ProvidersContainer from "./ProvidersContainer";
 
 export type ProductOrderPanelSearchParams = {
@@ -57,6 +58,7 @@ const ProductOrderPanel = async ({
               ? error.message
               : "بارگذاری اطلاعات سفارش ناموفق بود."}
           </p>
+          <ProductPageHeader />
         </div>
       </div>
     );

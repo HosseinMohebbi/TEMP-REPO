@@ -2,6 +2,7 @@ import type { GetProductOrderPanelServiceOutputDTO } from "@/Application/Product
 import { CartIcon } from "@/Presentation/Svgs/CartIcon";
 import AddToCart from "./AddToCart";
 import OrderPricingDetail from "./OrderPricingDetail";
+import ProductPageHeader from "./ProductPageHeader";
 import ProductQuantityControls from "./ProductQuantityControls";
 
 export type PricingContainerProps = {
@@ -46,6 +47,9 @@ const PricingContainer = ({
       </div>
 
       <AddToCart className="mt-4" panel={panel} />
+      <div className="mt-3">
+        <ProductPageHeader />
+      </div>
     </section>
   );
 };

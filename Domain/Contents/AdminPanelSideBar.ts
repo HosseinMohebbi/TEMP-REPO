@@ -60,11 +60,6 @@ export const adminNavItems: AdminNavItem[] = [
         roles: [...ADMIN_ROLES],
       },
       {
-        label: "بارکد و لیبل",
-        href: "/admin/inbound/barcode",
-        roles: [...ADMIN_ROLES],
-      },
-      {
         label: "تعریف کالای جدید",
         href: "/admin/inbound/new-item",
         roles: [...STAFF_ROLES],

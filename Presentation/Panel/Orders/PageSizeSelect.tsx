@@ -27,6 +27,15 @@ const PageSizeSelect = ({
           if (query.status) {
             params.set("status", query.status);
           }
+          if (query.orderCodeQuery) {
+            params.set("orderCodeQuery", query.orderCodeQuery);
+          }
+          if (query.phoneQuery) {
+            params.set("phoneQuery", query.phoneQuery);
+          }
+          if (query.peopleGroupId) {
+            params.set("peopleGroupId", query.peopleGroupId);
+          }
           params.set("pageCount", String(size));
           params.set("page", "1");
 

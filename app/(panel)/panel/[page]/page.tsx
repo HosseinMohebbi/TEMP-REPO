@@ -4,13 +4,11 @@ import { PlaceholderPage } from "@/Presentation/Panel/PlaceholderPage";
 const PAGE_TITLES: Record<string, string> = {
   dashboard: "داشبورد",
   // donations: "پیشنهادهای اهدایی",
-  barcode: "بارکد و لیبل",
   createnewproduct: "تعریف کالای جدید",
   stockoutbound: "ثبت حواله خروج انبار",
   stockoutboundmanaging: "ثبت خروج از انبار",
   "pick-queue": "ثبت خروج از انبار",
   dispatch: "رهگیری سفارش‌ها",
-  "shipment-api": "ثبت کد رهگیری مرسوله‌ها",
   cms: "محتوای سایت",
   // integrations: "API و رویدادها",
   // analytics: "گزارش‌های مدیریتی",

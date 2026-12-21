@@ -16,7 +16,7 @@ const NeedyPeopleSection = ({ rows, className = "" }: Props) => {
     >
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <StepTitleBox
-          title="افراد نیازمند"
+          title="دریافت کنندگان"
           description="برای هر واحد تحویل، یک فرد نیازمند انتخاب کنید."
           icon={<Users className="size-5" />}
         />

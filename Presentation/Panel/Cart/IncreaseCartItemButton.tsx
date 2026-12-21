@@ -15,6 +15,7 @@ export type IncreaseCartItemButtonProps = {
   sizeUnitId: number;
   count: number;
   increaseDisabled?: boolean;
+  disabled?: boolean;
   className?: string;
 };
 
@@ -26,12 +27,13 @@ const IncreaseCartItemButton = ({
   sizeUnitId,
   count,
   increaseDisabled = false,
+  disabled = false,
   className = "",
 }: IncreaseCartItemButtonProps) => {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const isDisabled = increaseDisabled || isSubmitting;
+  const isDisabled = disabled || increaseDisabled || isSubmitting;
 
   return (
     <div className={`relative ${className}`}>

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type { GetCartReviewPageServiceOutputDTO } from "@/Application/Carts/DTOs/Output/GetCartReviewPageServiceOutputDTO";
 import { GetCartReviewPageService } from "@/Application/Carts/Services/GetCartReviewPageService";
 import { HttpServer } from "@/Infrastructure/Services/HttpServer";
@@ -29,18 +28,6 @@ export default async function ReviewPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-base font-bold text-foreground sm:text-lg">
-          نهایی کردن سفارش
-        </h2>
-        <Link
-          href="/panel/cart"
-          className="inline-flex h-10 items-center justify-center rounded-2xl bg-brand-soft px-4 text-sm font-bold text-brand transition-colors hover:bg-brand-soft/80"
-        >
-          بازگشت به سبد خرید
-        </Link>
-      </div>
-
       <ReviewCheckoutForm
         review={review}
         orderDetail={<OrderDetail items={review.Items} />}

@@ -4,18 +4,23 @@ import { CreateOrderRequest } from "@/Application/Repos/Order/Models/Requests/Cr
 import { GetActiveOrdersForStockHolderRequest } from "@/Application/Repos/Order/Models/Requests/GetActiveOrdersForStockHolderRequest";
 import { GetAllOrdersCountRequest } from "@/Application/Repos/Order/Models/Requests/GetAllOrdersCountRequest";
 import { GetAllOrdersRequest } from "@/Application/Repos/Order/Models/Requests/GetAllOrdersRequest";
+import { GetApprovedOrdersRequest } from "@/Application/Repos/Order/Models/Requests/GetApprovedOrdersRequest";
 import { GetOutboundedOrdersRequest } from "@/Application/Repos/Order/Models/Requests/GetOutboundedOrdersRequest";
 import { SetOrderPaidRequest } from "@/Application/Repos/Order/Models/Requests/SetOrderPaidRequest";
+import { SetOrderPostCodeRequest } from "@/Application/Repos/Order/Models/Requests/SetOrderPostCodeRequest";
 import { UpdateOrderRequest } from "@/Application/Repos/Order/Models/Requests/UpdateOrderRequest";
 import { CancelOrderResponse } from "@/Application/Repos/Order/Models/Responses/CancelOrderResponse";
 import { CreateOrderResponse } from "@/Application/Repos/Order/Models/Responses/CreateOrderResponse";
 import { GetActiveOrdersForStockHolderResponse } from "@/Application/Repos/Order/Models/Responses/GetActiveOrdersForStockHolderResponse";
 import { GetAllOrdersCountResponse } from "@/Application/Repos/Order/Models/Responses/GetAllOrdersCountResponse";
 import { GetAllOrdersResponse } from "@/Application/Repos/Order/Models/Responses/GetAllOrdersResponse";
+import { GetApprovedOrdersResponse } from "@/Application/Repos/Order/Models/Responses/GetApprovedOrdersResponse";
 import { GetOrderFullDetailResponse } from "@/Application/Repos/Order/Models/Responses/GetOrderFullDetailResponse";
+import { GetOrderReceiverInfoResponse } from "@/Application/Repos/Order/Models/Responses/GetOrderReceiverInfoResponse";
 import { GetOrderResponse } from "@/Application/Repos/Order/Models/Responses/GetOrderResponse";
 import { GetOutboundedOrdersResponse } from "@/Application/Repos/Order/Models/Responses/GetOutboundedOrdersResponse";
 import { SetOrderPaidResponse } from "@/Application/Repos/Order/Models/Responses/SetOrderPaidResponse";
+import { SetOrderPostCodeResponse } from "@/Application/Repos/Order/Models/Responses/SetOrderPostCodeResponse";
 import { UpdateOrderResponse } from "@/Application/Repos/Order/Models/Responses/UpdateOrderResponse";
 import { OrderStatus } from "@/Application/Domain/Enums/OrderStatus";
 import { PricingPolicy } from "@/Application/Domain/Enums/PricingPolicy";
@@ -327,6 +332,131 @@ export class OrderRepository implements IOrderRepository {
     }
 
     return payload.data ?? { orders: [] };
+  };
+
+  GetApprovedOrders = async (
+    request: GetApprovedOrdersRequest = {},
+  ): Promise<GetApprovedOrdersResponse> => {
+    const url = new URL(backendUrl("/api/Order/getapprovedorders"));
+
+    if (request.peopleGroupId != null) {
+      url.searchParams.set("PeopleGroupId", String(request.peopleGroupId));
+    }
+    if (request.phoneQuery) {
+      url.searchParams.set("PhoneQuery", request.phoneQuery);
+    }
+    if (request.orderCodeQuery) {
+      url.searchParams.set("OrderCodeQuery", request.orderCodeQuery);
+    }
+    if (request.page != null) {
+      url.searchParams.set("Page", String(request.page));
+    }
+    if (request.pageCount != null) {
+      url.searchParams.set("PageCount", String(request.pageCount));
+    }
+
+    const response = await this._http.Fetch(url.toString());
+    const payload = (await response.json()) as Record<string, unknown>;
+
+    if (!response.ok) {
+      throw new Error(
+        extractApiError(payload, "دریافت سفارش‌های تأییدشده ناموفق بود."),
+      );
+    }
+
+    const data = (payload.data ?? payload.Data ?? {}) as Record<
+      string,
+      unknown
+    >;
+    const rawOrders = (data.orders ?? data.Orders ?? []) as unknown[];
+
+    return {
+      orders: (Array.isArray(rawOrders) ? rawOrders : []).map((rawOrder) => {
+        const item = (rawOrder ?? {}) as Record<string, unknown>;
+        return {
+          id: Number(item.id ?? item.Id ?? 0),
+          receiverName: String(item.receiverName ?? item.ReceiverName ?? ""),
+          receiverPhoneNumber: String(
+            item.receiverPhoneNumber ?? item.ReceiverPhoneNumber ?? "",
+          ),
+          cityName: String(item.cityName ?? item.CityName ?? ""),
+          provinceName: String(item.provinceName ?? item.ProvinceName ?? ""),
+          address: String(item.address ?? item.Address ?? ""),
+          status: Number(item.status ?? item.Status ?? 0) as OrderStatus,
+        };
+      }),
+      page: Number(data.page ?? data.Page ?? request.page ?? 1),
+      pageCount: Number(data.pageCount ?? data.PageCount ?? 0),
+      totalCount: Number(data.totalCount ?? data.TotalCount ?? 0),
+    };
+  };
+
+  SetPostCode = async (
+    orderId: number,
+    request: SetOrderPostCodeRequest,
+  ): Promise<SetOrderPostCodeResponse> => {
+    const response = await this._http.Fetch(
+      backendUrl(`/api/Order/setpostcode/${orderId}`),
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ postCode: request.postCode }),
+      },
+    );
+    const payload = (await response.json()) as Record<string, unknown>;
+
+    if (!response.ok) {
+      throw new Error(
+        extractApiError(payload, "ثبت کد رهگیری مرسوله ناموفق بود."),
+      );
+    }
+
+    const data = (payload.data ?? payload.Data ?? {}) as Record<
+      string,
+      unknown
+    >;
+
+    return {
+      orderId: Number(data.orderId ?? data.OrderId ?? orderId),
+      postCode: String(data.postCode ?? data.PostCode ?? request.postCode),
+      status: Number(data.status ?? data.Status ?? 0) as OrderStatus,
+    };
+  };
+
+  GetReceiverInfo = async (
+    orderId: number,
+  ): Promise<GetOrderReceiverInfoResponse> => {
+    const response = await this._http.Fetch(
+      backendUrl(`/api/Order/getreceiverinfo/${orderId}`),
+    );
+    const payload = (await response.json()) as Record<string, unknown>;
+
+    if (!response.ok) {
+      throw new Error(
+        extractApiError(payload, "دریافت اطلاعات تحویل‌گیرنده ناموفق بود."),
+      );
+    }
+
+    const data = (payload.data ?? payload.Data ?? null) as Record<
+      string,
+      unknown
+    > | null;
+
+    if (!data) {
+      throw new Error("دریافت اطلاعات تحویل‌گیرنده ناموفق بود.");
+    }
+
+    return {
+      orderCode: Number(data.orderCode ?? data.OrderCode ?? orderId),
+      requesterName: String(data.requesterName ?? data.RequesterName ?? ""),
+      receiverName: String(data.receiverName ?? data.ReceiverName ?? ""),
+      receiverPhoneNumber: String(
+        data.receiverPhoneNumber ?? data.ReceiverPhoneNumber ?? "",
+      ),
+      cityName: String(data.cityName ?? data.CityName ?? ""),
+      provinceName: String(data.provinceName ?? data.ProvinceName ?? ""),
+      address: String(data.address ?? data.Address ?? ""),
+    };
   };
 
   Get = async (orderId: number): Promise<GetOrderResponse> => {

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import TitleBox from "@/Presentation/Panel/Header/TitleBox";
 import { BagIcon } from "@/Presentation/Svgs/BagIcon";
@@ -86,6 +87,10 @@ const PAGE_TITLES: Record<
     title: "ثبت خروج از انبار",
     description: "مدیریت و پیگیری حواله‌های خروج انبار",
   },
+  "/panel/shipment-api": {
+    title: "ثبت کد رهگیری مرسوله‌ها",
+    description: "مشاهده سفارش‌های آماده ارسال و ثبت کد رهگیری مرسوله",
+  },
   "/panel/admin-stock": {
     title: "موجودی بر مبنای خیر و محل استقرار",
     description:
@@ -145,22 +150,53 @@ function resolveTitle(pathname: string) {
     };
   }
 
+  if (pathname.startsWith("/panel/shipment-api/")) {
+    return {
+      title: "آماده‌سازی مرسوله برای ارسال",
+      description: "اطلاعات ارسال و رهگیری مرسوله ثبت‌شده",
+    };
+  }
+
   return PAGE_TITLES[pathname] ?? DEFAULT_TITLE;
 }
 
 export default function PanelTitleBox() {
   const pathname = usePathname();
   const content = resolveTitle(pathname);
+  const showBackToCart = pathname === "/panel/cart/review";
+  const showBackToShipments = pathname.startsWith("/panel/shipment-api/");
 
   return (
-    <TitleBox
-      title={content.title}
-      description={content.description}
-      icon={
-        content.showBagIcon ? (
-          <BagIcon className="size-8 text-white" />
-        ) : undefined
-      }
-    />
+    <div className="flex flex-col gap-3">
+      {showBackToCart ? (
+        <div className="flex justify-end">
+          <Link
+            href="/panel/cart"
+            className="inline-flex h-10 items-center justify-center rounded-2xl bg-brand-soft px-4 text-sm font-bold text-brand transition-colors hover:bg-brand-soft/80"
+          >
+            بازگشت به سبد خرید
+          </Link>
+        </div>
+      ) : null}
+      {showBackToShipments ? (
+        <div className="flex justify-end">
+          <Link
+            href="/panel/shipment-api"
+            className="inline-flex h-10 items-center justify-center rounded-2xl bg-brand-soft px-4 text-sm font-bold text-brand transition-colors hover:bg-brand-soft/80"
+          >
+            بازگشت به لیست ارسالی‌ها
+          </Link>
+        </div>
+      ) : null}
+      <TitleBox
+        title={content.title}
+        description={content.description}
+        icon={
+          content.showBagIcon ? (
+            <BagIcon className="size-8 text-white" />
+          ) : undefined
+        }
+      />
+    </div>
   );
 }

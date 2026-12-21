@@ -133,7 +133,7 @@ export class NeedyPeopleRepository implements INeedyPeopleRepository {
     const response = await this._http.Fetch(url.toString(), { method: "GET" });
     const data = await this.parseJson(
       response,
-      "دریافت لیست افراد نیازمند ناموفق بود.",
+      "دریافت لیست ادریافت کنندگان ناموفق بود.",
     );
     const rawItems = (data.data ?? data.Data) as unknown;
     const items = Array.isArray(rawItems)

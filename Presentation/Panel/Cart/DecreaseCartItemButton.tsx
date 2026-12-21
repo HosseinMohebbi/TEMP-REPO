@@ -10,27 +10,30 @@ import { HttpClient } from "@/Infrastructure/Services/HttpClient";
 export type DecreaseCartItemButtonProps = {
   cartItemId: number;
   count: number;
+  disabled?: boolean;
   className?: string;
 };
 
 const DecreaseCartItemButton = ({
   cartItemId,
   count,
+  disabled = false,
   className = "",
 }: DecreaseCartItemButtonProps) => {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const showTrash = count <= 1;
+  const isDisabled = disabled || isSubmitting;
 
   return (
     <div className={`relative ${className}`}>
       <button
         type="button"
         aria-label={showTrash ? "حذف از سبد" : "کاهش تعداد"}
-        disabled={isSubmitting}
+        disabled={isDisabled}
         onClick={() => {
-          if (isSubmitting || cartItemId <= 0) {
+          if (isDisabled || cartItemId <= 0) {
             return;
           }
 

@@ -5,6 +5,9 @@ export type OrdersPaginationQuery = {
   orderNumber?: string;
   status?: string;
   pageCount?: string;
+  orderCodeQuery?: string;
+  phoneQuery?: string;
+  peopleGroupId?: string;
 };
 
 type PaginationProps = {
@@ -28,6 +31,15 @@ function buildHref(
   }
   if (query.status) {
     params.set("status", query.status);
+  }
+  if (query.orderCodeQuery) {
+    params.set("orderCodeQuery", query.orderCodeQuery);
+  }
+  if (query.phoneQuery) {
+    params.set("phoneQuery", query.phoneQuery);
+  }
+  if (query.peopleGroupId) {
+    params.set("peopleGroupId", query.peopleGroupId);
   }
   params.set("pageCount", String(pageCount));
   params.set("page", String(page));

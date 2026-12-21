@@ -34,7 +34,7 @@ export const NeedyPeopleListSection = ({
 
           {isLoading ? (
             <p className="px-4 py-8 text-center text-sm text-muted">
-              در حال بارگذاری افراد نیازمند...
+              در حال بارگذاری دریافت‌کنندگان...
             </p>
           ) : error ? (
             <p className="px-4 py-8 text-center text-sm text-red-700">{error}</p>

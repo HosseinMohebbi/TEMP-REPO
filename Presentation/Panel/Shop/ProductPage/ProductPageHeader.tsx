@@ -2,10 +2,10 @@ import Link from "next/link";
 
 const ProductPageHeader = () => {
   return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex w-full flex-col gap-3">
       <Link
         href="/panel/shop"
-        className="inline-flex h-10 shrink-0 items-center justify-center rounded-xl bg-brand px-4 text-sm font-bold text-white transition-colors hover:bg-brand-dark"
+        className="inline-flex h-12 w-full items-center justify-center rounded-2xl bg-brand px-4 text-sm font-bold text-white transition-colors hover:bg-brand-dark"
       >
         بازگشت به فروشگاه
       </Link>

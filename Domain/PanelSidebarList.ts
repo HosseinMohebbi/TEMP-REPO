@@ -87,13 +87,6 @@ const staffSidebarItems: PanelSidebarItem[] = [
         roles: [...ADMIN_ROLES],
       },
       {
-        id: "barcode",
-        title: "بارکد و لیبل",
-        icon: "scan",
-        path: "/panel/barcode",
-        roles: [...ADMIN_ROLES],
-      },
-      {
         id: "createnewproduct",
         title: "تعریف کالای جدید",
         icon: "plus",
