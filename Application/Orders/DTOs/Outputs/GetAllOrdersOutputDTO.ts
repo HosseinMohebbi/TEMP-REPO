@@ -13,6 +13,7 @@ export type GetAllOrdersItemOutputDTO = {
   UserName: string;
   PeopleGroupId: number;
   PeopleGroupName: string;
+  PostCode: string;
 };
 
 export type GetAllOrdersOutputDTO = {

@@ -18,6 +18,9 @@ export class GetAllOrdersService implements IGetAllOrdersService {
     const pageSize = input.PageSize ?? 10;
     const response = await this.repo.Order.GetAll({
       status: input.Status,
+      fromDate: input.FromDate,
+      toDate: input.ToDate,
+      searchQuery: input.SearchQuery,
       page: input.Page ?? 1,
       pageCount: pageSize,
     });
@@ -45,6 +48,7 @@ export class GetAllOrdersService implements IGetAllOrdersService {
           PeopleGroupName: String(
             raw.peopleGroupName ?? raw.PeopleGroupName ?? "",
           ),
+          PostCode: String(raw.postCode ?? raw.PostCode ?? ""),
         };
       }),
       Page: response.page || 1,

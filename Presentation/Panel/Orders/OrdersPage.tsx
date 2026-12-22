@@ -15,17 +15,17 @@ const COUNT_CARDS = [
     icon: <DocumentIcon className="size-5" />,
   },
   {
-    title: "تعداد سفارش های در انتظار تایید مدیر",
+    title: "تعداد سفارش های در انتظار مدیر انبار",
     count: 3,
     color: "bg-[#f3eef8]",
     subText: "نیازمند تایید حواله",
     icon: <ShieldIcon className="size-5" />,
   },
   {
-    title: "تعداد سفارش های در صف انبار",
+    title: "تعداد سفارش های در انتظار انباردار",
     count: 3,
     color: "bg-[#f8efe6]",
-    subText: "در انتظار رسیدگی",
+    subText: "در انتظار ثبت حواله خروج",
     icon: <Package className="size-5" strokeWidth={1.8} />,
   },
   {
@@ -40,8 +40,11 @@ const COUNT_CARDS = [
 export type OrdersPageSearchParams = {
   page?: string;
   pageCount?: string;
+  searchQuery?: string;
   orderNumber?: string;
   status?: string;
+  fromDate?: string;
+  toDate?: string;
 };
 
 type OrdersPageProps = {

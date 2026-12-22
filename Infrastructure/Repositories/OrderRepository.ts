@@ -187,7 +187,16 @@ export class OrderRepository implements IOrderRepository {
     const url = new URL(backendUrl("/api/Order/getall"));
 
     if (request.status != null) {
-      url.searchParams.set("Status", toStatusQueryValue(request.status));
+      url.searchParams.set("Status", String(request.status));
+    }
+    if (request.fromDate) {
+      url.searchParams.set("FromDate", request.fromDate);
+    }
+    if (request.toDate) {
+      url.searchParams.set("ToDate", request.toDate);
+    }
+    if (request.searchQuery) {
+      url.searchParams.set("SearchQuery", request.searchQuery);
     }
     if (request.page != null) {
       url.searchParams.set("Page", String(request.page));
@@ -234,6 +243,7 @@ export class OrderRepository implements IOrderRepository {
           peopleGroupName: String(
             item.peopleGroupName ?? item.PeopleGroupName ?? "",
           ),
+          postCode: String(item.postCode ?? item.PostCode ?? ""),
         };
       }),
       page: Number(data.page ?? data.Page ?? request.page ?? 1),
@@ -573,16 +583,81 @@ export class OrderRepository implements IOrderRepository {
     const response = await this._http.Fetch(
       backendUrl(`/api/Order/getfulldetail/${orderId}`),
     );
-    const payload: ApiResponse<GetOrderFullDetailResponse> =
-      await response.json();
+    const payload = (await response.json()) as Record<string, unknown>;
 
-    if (!response.ok || !payload.data) {
+    if (!response.ok) {
+      const errors = payload.errors as string[] | null | undefined;
       throw new Error(
-        payload.errors?.[0] ?? "دریافت جزئیات کامل سفارش ناموفق بود.",
+        errors?.[0] ?? "دریافت جزئیات کامل سفارش ناموفق بود.",
       );
     }
 
-    return payload.data;
+    const data = (payload.data ?? payload.Data ?? {}) as Record<
+      string,
+      unknown
+    >;
+    const rawItems = (data.items ?? data.Items ?? []) as unknown[];
+    const rawRecipients = (data.recipients ?? data.Recipients ?? []) as unknown[];
+    const rawReceiver = (data.receiver ?? data.Receiver ?? {}) as Record<
+      string,
+      unknown
+    >;
+
+    return {
+      items: (Array.isArray(rawItems) ? rawItems : []).map((rawItem) => {
+        const item = (rawItem ?? {}) as Record<string, unknown>;
+        return {
+          productName: String(item.productName ?? item.ProductName ?? ""),
+          providerName: String(item.providerName ?? item.ProviderName ?? ""),
+          count: String(item.count ?? item.Count ?? ""),
+          unitName: String(item.unitName ?? item.UnitName ?? ""),
+          colorName: String(item.colorName ?? item.ColorName ?? ""),
+          sizeName: String(item.sizeName ?? item.SizeName ?? ""),
+        };
+      }),
+      recipients: (Array.isArray(rawRecipients) ? rawRecipients : []).map(
+        (rawRecipient) => {
+          const recipient = (rawRecipient ?? {}) as Record<string, unknown>;
+          return {
+            productName: String(
+              recipient.productName ?? recipient.ProductName ?? "",
+            ),
+            deliveryDate: String(
+              recipient.deliveryDate ?? recipient.DeliveryDate ?? "",
+            ),
+            deliveryCount: String(
+              recipient.deliveryCount ?? recipient.DeliveryCount ?? "",
+            ),
+            sizeName: String(recipient.sizeName ?? recipient.SizeName ?? ""),
+            colorName: String(recipient.colorName ?? recipient.ColorName ?? ""),
+            firstName: String(recipient.firstName ?? recipient.FirstName ?? ""),
+            lastName: String(recipient.lastName ?? recipient.LastName ?? ""),
+            phoneNumber: String(
+              recipient.phoneNumber ?? recipient.PhoneNumber ?? "",
+            ),
+            provinceName: String(
+              recipient.provinceName ?? recipient.ProvinceName ?? "",
+            ),
+            cityName: String(recipient.cityName ?? recipient.CityName ?? ""),
+          };
+        },
+      ),
+      receiver: {
+        firstName: String(rawReceiver.firstName ?? rawReceiver.FirstName ?? ""),
+        lastName: String(rawReceiver.lastName ?? rawReceiver.LastName ?? ""),
+        phoneNumber: String(
+          rawReceiver.phoneNumber ?? rawReceiver.PhoneNumber ?? "",
+        ),
+        provinceName: String(
+          rawReceiver.provinceName ?? rawReceiver.ProvinceName ?? "",
+        ),
+        cityName: String(rawReceiver.cityName ?? rawReceiver.CityName ?? ""),
+        postalCode: String(
+          rawReceiver.postalCode ?? rawReceiver.PostalCode ?? "",
+        ),
+        address: String(rawReceiver.address ?? rawReceiver.Address ?? ""),
+      },
+    };
   };
   ValidateOrder = async (
     request: ValidateOrderRequest,

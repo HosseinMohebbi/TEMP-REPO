@@ -10,7 +10,7 @@ type ListContainerProps = {
 const ListContainer = ({ orders }: ListContainerProps) => {
   return (
     <div className="overflow-x-auto rounded-2xl border border-border bg-white">
-      <div className="w-full min-w-[48rem]">
+      <div className="w-full min-w-[72rem]">
         <ListHeader />
         {orders.length > 0 ? (
           orders.map((order) => <ListItems key={order.orderId} {...order} />)

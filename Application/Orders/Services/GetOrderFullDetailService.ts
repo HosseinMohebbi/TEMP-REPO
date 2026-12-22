@@ -5,6 +5,15 @@ import type { GetOrderFullDetailServiceInputDTO } from "../DTOs/Inputs/GetOrderF
 import type { GetOrderFullDetailServiceOutputDTO } from "../DTOs/Outputs/GetOrderFullDetailServiceOutputDTO";
 import type { IGetOrderFullDetailService } from "../Interfaces/IGetOrderFullDetailService";
 
+function displayText(value: string | null | undefined): string {
+  const trimmed = (value ?? "").trim();
+  return trimmed.length > 0 ? trimmed : "—";
+}
+
+function fullName(firstName: string, lastName: string): string {
+  return `${firstName} ${lastName}`.trim() || "—";
+}
+
 export class GetOrderFullDetailService implements IGetOrderFullDetailService {
   private readonly repo: IRepository;
 
@@ -20,33 +29,47 @@ export class GetOrderFullDetailService implements IGetOrderFullDetailService {
     }
 
     const response = await this.repo.Order.GetFullDetail(input.OrderId);
-    const userDetail = response.userDetail;
+    const receiver = response.receiver;
 
     return {
       Items: (response.items ?? []).map((item) => ({
-        OrderItemId: item.orderItemId,
-        ProductName: item.productName?.trim() || "یافت نشد",
-        ProductCode: item.productCode?.trim() || null,
-        ProviderName: item.providerName?.trim() || "یافت نشد",
-        Count: item.count,
-        Unit: item.unit?.trim() || null,
-        ColorName: item.colorName?.trim() || "یافت نشد",
-        Size: item.size?.trim() || "یافت نشد",
-        TechnicalDetails: item.technicalDetails?.trim() || null,
+        ProductName: displayText(item.productName),
+        ProviderName: displayText(item.providerName),
+        Count: displayText(item.count),
+        UnitName: displayText(item.unitName),
+        ColorName: displayText(item.colorName),
+        SizeName: displayText(item.sizeName),
       })),
-      UserDetail: {
-        PeopleGroupName: userDetail.peopleGroupName?.trim() || "یافت نشد",
-        PeopleGroupCode: userDetail.peopleGroupCode?.trim() || null,
-        UserFirstName: userDetail.userFirstName?.trim() || "یافت نشد",
-        UserLastName: userDetail.userLastName?.trim() || "یافت نشد",
-        FullName:
-          `${userDetail.userFirstName ?? ""} ${userDetail.userLastName ?? ""}`.trim() ||
-          "یافت نشد",
-        PhoneNumber: userDetail.phoneNumber?.trim() || "یافت نشد",
-        CityName: userDetail.cityName?.trim() || "یافت نشد",
-        ProvinceName: userDetail.provinceName?.trim() || "یافت نشد",
-        PostalCode: userDetail.postalCode?.trim() || null,
-        Address: userDetail.address?.trim() || "یافت نشد",
+      Recipients: (response.recipients ?? []).map((recipient) => {
+        const firstName = recipient.firstName?.trim() ?? "";
+        const lastName = recipient.lastName?.trim() ?? "";
+
+        return {
+          ProductName: displayText(recipient.productName),
+          DeliveryDate: displayText(recipient.deliveryDate),
+          DeliveryCount: displayText(recipient.deliveryCount),
+          SizeName: displayText(recipient.sizeName),
+          ColorName: displayText(recipient.colorName),
+          FirstName: firstName,
+          LastName: lastName,
+          FullName: fullName(firstName, lastName),
+          PhoneNumber: displayText(recipient.phoneNumber),
+          ProvinceName: displayText(recipient.provinceName),
+          CityName: displayText(recipient.cityName),
+        };
+      }),
+      Receiver: {
+        FirstName: receiver.firstName?.trim() ?? "",
+        LastName: receiver.lastName?.trim() ?? "",
+        FullName: fullName(
+          receiver.firstName?.trim() ?? "",
+          receiver.lastName?.trim() ?? "",
+        ),
+        PhoneNumber: displayText(receiver.phoneNumber),
+        ProvinceName: displayText(receiver.provinceName),
+        CityName: displayText(receiver.cityName),
+        PostalCode: displayText(receiver.postalCode),
+        Address: displayText(receiver.address),
       },
     };
   };

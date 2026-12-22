@@ -24,8 +24,17 @@ const PageSizeSelect = ({
           if (query.orderNumber) {
             params.set("orderNumber", query.orderNumber);
           }
+          if (query.searchQuery) {
+            params.set("searchQuery", query.searchQuery);
+          }
           if (query.status) {
             params.set("status", query.status);
+          }
+          if (query.fromDate) {
+            params.set("fromDate", query.fromDate);
+          }
+          if (query.toDate) {
+            params.set("toDate", query.toDate);
           }
           if (query.orderCodeQuery) {
             params.set("orderCodeQuery", query.orderCodeQuery);

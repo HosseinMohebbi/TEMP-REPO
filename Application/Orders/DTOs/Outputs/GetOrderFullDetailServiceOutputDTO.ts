@@ -1,29 +1,39 @@
-interface GetOrderFullDetailItemServiceOutputDTO {
-  OrderItemId: number;
+export interface GetOrderFullDetailItemServiceOutputDTO {
   ProductName: string;
-  ProductCode: string | null;
   ProviderName: string;
-  Count: number;
-  Unit: string | null;
+  Count: string;
+  UnitName: string;
   ColorName: string;
-  Size: string;
-  TechnicalDetails: string | null;
+  SizeName: string;
 }
 
-export interface GetOrderFullDetailUserDetailServiceOutputDTO {
-  PeopleGroupName: string;
-  PeopleGroupCode: string | null;
-  UserFirstName: string;
-  UserLastName: string;
+export interface GetOrderFullDetailRecipientServiceOutputDTO {
+  ProductName: string;
+  DeliveryDate: string;
+  DeliveryCount: string;
+  SizeName: string;
+  ColorName: string;
+  FirstName: string;
+  LastName: string;
   FullName: string;
   PhoneNumber: string;
-  CityName: string;
   ProvinceName: string;
-  PostalCode: string | null;
+  CityName: string;
+}
+
+export interface GetOrderFullDetailReceiverServiceOutputDTO {
+  FirstName: string;
+  LastName: string;
+  FullName: string;
+  PhoneNumber: string;
+  ProvinceName: string;
+  CityName: string;
+  PostalCode: string;
   Address: string;
 }
 
 export interface GetOrderFullDetailServiceOutputDTO {
   Items: GetOrderFullDetailItemServiceOutputDTO[];
-  UserDetail: GetOrderFullDetailUserDetailServiceOutputDTO;
+  Recipients: GetOrderFullDetailRecipientServiceOutputDTO[];
+  Receiver: GetOrderFullDetailReceiverServiceOutputDTO;
 }

@@ -3,7 +3,10 @@ import { toPersianDigits } from "@/Application/utils/toPersianDigits";
 
 export type OrdersPaginationQuery = {
   orderNumber?: string;
+  searchQuery?: string;
   status?: string;
+  fromDate?: string;
+  toDate?: string;
   pageCount?: string;
   orderCodeQuery?: string;
   phoneQuery?: string;
@@ -29,8 +32,17 @@ function buildHref(
   if (query.orderNumber) {
     params.set("orderNumber", query.orderNumber);
   }
+  if (query.searchQuery) {
+    params.set("searchQuery", query.searchQuery);
+  }
   if (query.status) {
     params.set("status", query.status);
+  }
+  if (query.fromDate) {
+    params.set("fromDate", query.fromDate);
+  }
+  if (query.toDate) {
+    params.set("toDate", query.toDate);
   }
   if (query.orderCodeQuery) {
     params.set("orderCodeQuery", query.orderCodeQuery);

@@ -1,5 +1,5 @@
-import { OrderStatus } from "@/Application/Domain/Enums/OrderStatus";
 import { PricingPolicy } from "@/Application/Domain/Enums/PricingPolicy";
+import { getOrderStatusLabel } from "@/Application/Orders/orderStatus";
 import { GetActiveOrdersForStockHolderService } from "@/Application/Orders/Services/GetActiveOrdersForStockHolderService";
 import { formatIsoDateFa } from "@/Application/utils/date";
 import { HttpServer } from "@/Infrastructure/Services/HttpServer";
@@ -8,16 +8,6 @@ import FilterBar, {
 } from "@/Presentation/Panel/StockOutbound/FilterBar";
 import OrdersContainer from "@/Presentation/Panel/StockOutbound/OrdersContainer";
 import type { OrdersContainerProps } from "@/Presentation/Panel/StockOutbound/OrdersContainer";
-
-const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
-  [OrderStatus.NEEDPAYMENT]: "نیاز به پرداخت",
-  [OrderStatus.PENDING]: "در انتظار تایید مدیر",
-  [OrderStatus.PAID]: "پرداخت‌شده",
-  [OrderStatus.APPROVED]: "تأیید شده",
-  [OrderStatus.SENT]: "در حال توزیع",
-  [OrderStatus.REJECTED]: "رد شده",
-  [OrderStatus.CANCELLED]: "لغو شده",
-};
 
 export type StockOutboundPageSearchParams = FilterBarSearchParams;
 
@@ -83,7 +73,7 @@ const StockOutboundPage = async ({
       orderId: order.Id,
       requesterName: order.UserFirstName || "—",
       orderDate: formatIsoDateFa(order.CreatedAt),
-      status: ORDER_STATUS_LABELS[order.Status] ?? String(order.Status),
+      status: getOrderStatusLabel(order.Status),
       items: order.Items.map((item) => ({
         productName: item.ProductName || "—",
         productCode: item.ProductCode || String(item.ProductId),

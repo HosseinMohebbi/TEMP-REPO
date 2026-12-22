@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { toPersianDigits } from "@/Application/utils/toPersianDigits";
 import TitleBox from "@/Presentation/Panel/Header/TitleBox";
 import { BagIcon } from "@/Presentation/Svgs/BagIcon";
 
@@ -150,10 +151,19 @@ function resolveTitle(pathname: string) {
     };
   }
 
-  if (pathname.startsWith("/panel/shipment-api/")) {
+  if (pathname.startsWith("/panel/orders/")) {
+    const orderId = pathname.split("/").filter(Boolean).at(-1) ?? "";
     return {
-      title: "آماده‌سازی مرسوله برای ارسال",
-      description: "اطلاعات ارسال و رهگیری مرسوله ثبت‌شده",
+      title: `جزئیات سفارش ${toPersianDigits(orderId)}`,
+      description: "",
+    };
+  }
+
+  if (pathname.startsWith("/panel/shipment-api/")) {
+    const orderId = pathname.split("/").filter(Boolean).at(-1) ?? "";
+    return {
+      title: "تحویل مرسوله به پست",
+      description: `شماره سفارش ${toPersianDigits(orderId)} به پست تحویل تحویل شده است و درخواست‌کننده می‌تواند از طریق کد رهگیری مرسوله و سامانه پست، مرسوله خود را رهگیری کند.`,
     };
   }
 
@@ -165,6 +175,7 @@ export default function PanelTitleBox() {
   const content = resolveTitle(pathname);
   const showBackToCart = pathname === "/panel/cart/review";
   const showBackToShipments = pathname.startsWith("/panel/shipment-api/");
+  const showBackToOrders = pathname.startsWith("/panel/orders/");
 
   return (
     <div className="flex flex-col gap-3">
@@ -185,6 +196,16 @@ export default function PanelTitleBox() {
             className="inline-flex h-10 items-center justify-center rounded-2xl bg-brand-soft px-4 text-sm font-bold text-brand transition-colors hover:bg-brand-soft/80"
           >
             بازگشت به لیست ارسالی‌ها
+          </Link>
+        </div>
+      ) : null}
+      {showBackToOrders ? (
+        <div className="flex justify-end">
+          <Link
+            href="/panel/orders"
+            className="inline-flex h-10 items-center justify-center rounded-2xl bg-brand-soft px-4 text-sm font-bold text-brand transition-colors hover:bg-brand-soft/80"
+          >
+            بازگشت به لیست سفارش‌ها
           </Link>
         </div>
       ) : null}

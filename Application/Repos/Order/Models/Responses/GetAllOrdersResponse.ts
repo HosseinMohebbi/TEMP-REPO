@@ -13,6 +13,7 @@ export interface GetAllOrdersResponseOrderItem {
   userName: string;
   peopleGroupId: number;
   peopleGroupName: string;
+  postCode: string;
 }
 
 export interface GetAllOrdersResponse {

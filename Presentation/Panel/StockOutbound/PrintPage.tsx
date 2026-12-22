@@ -148,8 +148,7 @@ const PrintPage = async ({
     ]);
 
     requesterName =
-      fullDetail.UserDetail.PeopleGroupName ||
-      fullDetail.UserDetail.FullName ||
+      fullDetail.Receiver.FullName ||
       order.PeopleGroupName ||
       order.UserName ||
       "—";
@@ -158,12 +157,8 @@ const PrintPage = async ({
     const technicalByKey = new Map<string, string>();
     for (const detailItem of fullDetail.Items) {
       technicalByKey.set(
-        detailKey(
-          detailItem.ProductCode,
-          detailItem.ColorName,
-          detailItem.Size,
-        ),
-        detailItem.TechnicalDetails?.trim() || "",
+        detailKey(null, detailItem.ColorName, detailItem.SizeName),
+        "",
       );
     }
 

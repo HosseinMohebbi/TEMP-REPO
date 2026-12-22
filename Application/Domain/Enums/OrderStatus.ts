@@ -6,4 +6,5 @@ export enum OrderStatus {
   CANCELLED = 5,
   NEEDPAYMENT = 6,
   PAID = 7,
+  CART = 8,
 }

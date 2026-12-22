@@ -1,28 +1,37 @@
 export interface GetOrderFullDetailResponseOrderItem {
-  orderItemId: number;
   productName: string;
-  productCode: string | null;
   providerName: string;
-  count: number;
-  unit: string | null;
+  count: string;
+  unitName: string;
   colorName: string;
-  size: string;
-  technicalDetails: string | null;
+  sizeName: string;
 }
 
-export interface GetOrderFullDetailResponseUserDetail {
-  peopleGroupName: string;
-  peopleGroupCode: string | null;
-  userFirstName: string;
-  userLastName: string;
+export interface GetOrderFullDetailResponseRecipient {
+  productName: string;
+  deliveryDate: string;
+  deliveryCount: string;
+  sizeName: string;
+  colorName: string;
+  firstName: string;
+  lastName: string;
   phoneNumber: string;
-  cityName: string;
   provinceName: string;
-  postalCode: string | null;
+  cityName: string;
+}
+
+export interface GetOrderFullDetailResponseReceiver {
+  firstName: string;
+  lastName: string;
+  phoneNumber: string;
+  provinceName: string;
+  cityName: string;
+  postalCode: string;
   address: string;
 }
 
 export interface GetOrderFullDetailResponse {
   items: GetOrderFullDetailResponseOrderItem[];
-  userDetail: GetOrderFullDetailResponseUserDetail;
+  recipients: GetOrderFullDetailResponseRecipient[];
+  receiver: GetOrderFullDetailResponseReceiver;
 }

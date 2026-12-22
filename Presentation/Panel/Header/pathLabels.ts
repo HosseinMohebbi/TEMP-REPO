@@ -3,6 +3,8 @@
  * Use `:param` in the key for dynamic segments; the same token in the
  * value is replaced with the actual path segment (e.g. product id).
  */
+import { toPersianDigits } from "@/Application/utils/toPersianDigits";
+
 export const PATH_LABELS: Record<string, string> = {
   "/panel": "داشبورد",
   // "/panel/donations": "پیشنهادهای اهدایی",
@@ -11,6 +13,7 @@ export const PATH_LABELS: Record<string, string> = {
   "/panel/lot-editor": "ثبت رسید انبار",
   "/panel/lot-editor/receipt/:id": "ثبت رسید انبار/رسید/:id",
   "/panel/orders": "لیست سفارش‌های ارسالی",
+  "/panel/orders/:orderId": "لیست سفارش‌های ارسالی/جزئیات/:orderId",
   "/panel/stockoutbound": "ثبت حواله خروج انبار",
   "/panel/stockoutbound/order/:id": "ثبت حواله خروج انبار/جزئیات/:id",
   "/panel/stockoutbound/detail/:id": "ثبت حواله خروج انبار/جزئیات/:id",
@@ -106,7 +109,8 @@ export function getPathLabel(pathname: string): string {
 
     let label = PATH_LABELS[pattern];
     for (const [name, value] of Object.entries(params)) {
-      label = label.replaceAll(`:${name}`, value);
+      const displayValue = name === "orderId" ? toPersianDigits(value) : value;
+      label = label.replaceAll(`:${name}`, displayValue);
     }
     return label;
   }

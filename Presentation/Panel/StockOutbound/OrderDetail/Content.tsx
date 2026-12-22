@@ -23,14 +23,12 @@ const Content = async ({ params }: ContentProps) => {
 
   let errorMessage: string | null = null;
   let items: ProductListItemProps[] = [];
-  let userDetail: {
-    PeopleGroupName: string;
-    PeopleGroupCode: string | null;
+  let receiver: {
     FullName: string;
     PhoneNumber: string;
     CityName: string;
     ProvinceName: string;
-    PostalCode: string | null;
+    PostalCode: string;
     Address: string;
   } | null = null;
 
@@ -41,15 +39,15 @@ const Content = async ({ params }: ContentProps) => {
 
     items = result.Items.map((item) => ({
       productName: item.ProductName || "—",
-      productCode: item.ProductCode || "—",
+      productCode: "—",
       providerName: item.ProviderName || "—",
-      requestCount: item.Count,
-      unit: item.Unit || "—",
+      requestCount: Number(item.Count) || 0,
+      unit: item.UnitName || "—",
       colorName: item.ColorName || "—",
-      size: item.Size || "—",
-      technicalDetails: item.TechnicalDetails || "—",
+      size: item.SizeName || "—",
+      technicalDetails: "—",
     }));
-    userDetail = result.UserDetail;
+    receiver = result.Receiver;
   } catch (error) {
     errorMessage =
       error instanceof Error
@@ -57,7 +55,7 @@ const Content = async ({ params }: ContentProps) => {
         : "دریافت جزئیات سفارش ناموفق بود.";
   }
 
-  if (errorMessage || !userDetail) {
+  if (errorMessage || !receiver) {
     return (
       <div className="rounded-2xl border border-border bg-white px-4 py-10 text-center text-sm text-red-700 shadow-sm">
         {errorMessage ?? "دریافت جزئیات سفارش ناموفق بود."}
@@ -70,14 +68,14 @@ const Content = async ({ params }: ContentProps) => {
       <ProductsContainer items={items} />
       <div className="grid gap-5 lg:grid-cols-2">
         <OrdererUserDetail
-          propleGroupName={userDetail.PeopleGroupName || "—"}
-          peopleGroupCode={userDetail.PeopleGroupCode || "—"}
-          ordererUserName={userDetail.FullName || "—"}
-          ordererUserPhoneNumber={userDetail.PhoneNumber || "—"}
-          cityName={userDetail.CityName || "—"}
-          provinceName={userDetail.ProvinceName || "—"}
-          postalCode={userDetail.PostalCode || "—"}
-          adress={userDetail.Address || "—"}
+          propleGroupName="—"
+          peopleGroupCode="—"
+          ordererUserName={receiver.FullName || "—"}
+          ordererUserPhoneNumber={receiver.PhoneNumber || "—"}
+          cityName={receiver.CityName || "—"}
+          provinceName={receiver.ProvinceName || "—"}
+          postalCode={receiver.PostalCode || "—"}
+          adress={receiver.Address || "—"}
         />
         <FinancialDetail />
       </div>

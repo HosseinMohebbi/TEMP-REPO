@@ -1,14 +1,15 @@
 import { cookies } from "next/headers";
 import { connection } from "next/server";
 import { ACCESS_TOKEN_COOKIE } from "@/Application/Auth/Services/RoleRoutesService";
-import { OrderStatus } from "@/Application/Domain/Enums/OrderStatus";
 import type { IHttpMethod } from "@/Application/Interfaces/IHttpMethod";
 import {
+  getOrderStatusLabel,
   orderStatusToQueryValue,
   parseOrderStatus,
 } from "@/Application/Orders/orderStatus";
 import { GetAllOrdersService } from "@/Application/Orders/Services/GetAllOrdersService";
-import { formatIsoDateFa } from "@/Application/utils/date";
+import { dateInputToIso, formatIsoDateFa } from "@/Application/utils/date";
+import { toEnglishDigits } from "@/Application/utils/toPersianDigits";
 import { HttpServer } from "@/Infrastructure/Services/HttpServer";
 import ListContainer from "@/Presentation/Panel/Orders/ListContainer";
 import type { ListItemsProps } from "@/Presentation/Panel/Orders/ListItems";
@@ -18,16 +19,6 @@ import Pagination from "@/Presentation/Panel/Orders/Pagination";
 import TopBar from "@/Presentation/Panel/Orders/TopBar";
 
 const PAGE_SIZE_OPTIONS = [10, 20, 50] as const;
-
-const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
-  [OrderStatus.NEEDPAYMENT]: "نیاز به پرداخت",
-  [OrderStatus.PENDING]: "در انتظار",
-  [OrderStatus.PAID]: "پرداخت‌شده",
-  [OrderStatus.APPROVED]: "تأیید شده",
-  [OrderStatus.SENT]: "در حال توزیع",
-  [OrderStatus.REJECTED]: "رد شده",
-  [OrderStatus.CANCELLED]: "لغو شده",
-};
 
 type OrdersListProps = {
   searchParams: Promise<OrdersPageSearchParams>;
@@ -40,6 +31,32 @@ function resolvePageCount(value: string | undefined): number {
   )
     ? parsed
     : 10;
+}
+
+function toApiDateTime(
+  value: string,
+  bound: "start" | "end",
+): string | undefined {
+  const trimmed = value.trim();
+  if (!trimmed) {
+    return undefined;
+  }
+
+  try {
+    if (bound === "start") {
+      return dateInputToIso(trimmed);
+    }
+
+    const normalized = toEnglishDigits(trimmed).replace(/\//g, "-");
+    const date = new Date(`${normalized}T23:59:59.999Z`);
+    if (Number.isNaN(date.getTime())) {
+      return undefined;
+    }
+
+    return date.toISOString();
+  } catch {
+    return undefined;
+  }
 }
 
 async function createHttpWithAuth(): Promise<IHttpMethod> {
@@ -70,8 +87,11 @@ async function createHttpWithAuth(): Promise<IHttpMethod> {
 const OrdersList = async ({ searchParams }: OrdersListProps) => {
   const params = await searchParams;
   const pageCount = resolvePageCount(params.pageCount);
-  const orderNumber = params.orderNumber?.trim() ?? "";
+  const searchQuery =
+    params.searchQuery?.trim() || params.orderNumber?.trim() || "";
   const status = parseOrderStatus(params.status);
+  const fromDate = params.fromDate?.trim() ?? "";
+  const toDate = params.toDate?.trim() ?? "";
   const page = Math.max(1, Number(params.page) || 1);
 
   let orders: ListItemsProps[] = [];
@@ -84,26 +104,22 @@ const OrdersList = async ({ searchParams }: OrdersListProps) => {
       await createHttpWithAuth(),
     ).GetAll({
       Status: status === "" ? undefined : status,
+      FromDate: toApiDateTime(fromDate, "start"),
+      ToDate: toApiDateTime(toDate, "end"),
+      SearchQuery: searchQuery || undefined,
       Page: page,
       PageSize: pageCount,
     });
 
-    const items = orderNumber
-      ? result.Items.filter((item) =>
-          String(item.Id).includes(
-            orderNumber.replace(/\D/g, "") || orderNumber,
-          ),
-        )
-      : result.Items;
-
-    orders = items.map((item) => ({
+    orders = result.Items.map((item) => ({
       orderId: String(item.Id),
       orderDate: formatIsoDateFa(item.CreatedAt),
       orderQuantity: item.ProductCount,
       orderUnit: "عدد",
       orderItemQuantity: item.ItemCount,
       orderPaymentAmount: item.TotalCost,
-      orderStatus: ORDER_STATUS_LABELS[item.Status] ?? String(item.Status),
+      postCode: item.PostCode.trim(),
+      orderStatus: getOrderStatusLabel(item.Status),
       orderRecipientName: item.UserName || "—",
     }));
     totalCount = result.TotalCount;
@@ -116,16 +132,20 @@ const OrdersList = async ({ searchParams }: OrdersListProps) => {
   }
 
   const query = {
-    orderNumber: orderNumber || undefined,
+    searchQuery: searchQuery || undefined,
     status: status === "" ? undefined : orderStatusToQueryValue(status),
+    fromDate: fromDate || undefined,
+    toDate: toDate || undefined,
     pageCount: String(pageCount),
   };
 
   return (
     <div className="rounded-2xl border border-border bg-white p-4 shadow-sm sm:p-5">
       <TopBar
-        orderNumber={orderNumber}
+        searchQuery={searchQuery}
         status={status}
+        fromDate={fromDate}
+        toDate={toDate}
         pageCount={pageCount}
       />
 

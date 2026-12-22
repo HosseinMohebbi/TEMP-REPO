@@ -34,6 +34,7 @@ const TrackingCodeForm = ({ orderId }: TrackingCodeFormProps) => {
         PostCode: trimmed,
       });
       setSavedPostCode(result.PostCode);
+      router.push("/panel/shipment-api");
       router.refresh();
     } catch (submitError) {
       setError(
