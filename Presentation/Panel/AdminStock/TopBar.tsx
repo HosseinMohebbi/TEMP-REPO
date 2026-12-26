@@ -40,7 +40,7 @@ const TopBar = ({ searchQuery = "", pageCount = 10 }: TopBarProps) => {
       <input type="hidden" name="pageCount" value={String(pageCount)} />
 
       <label className="block text-sm font-medium text-foreground">
-        جستجو
+        جستجوی کالا
         <input
           type="text"
           name="searchQuery"

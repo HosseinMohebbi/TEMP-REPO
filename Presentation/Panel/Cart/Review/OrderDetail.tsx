@@ -11,7 +11,7 @@ type Props = {
 const OrderDetail = ({ items, className = "" }: Props) => {
   return (
     <section
-      className={`rounded-3xl border border-border bg-white p-4 shadow-sm sm:p-5 ${className}`}
+      className={`w-full rounded-3xl border border-border bg-white p-4 shadow-sm sm:p-5 ${className}`}
     >
       <StepTitleBox
         title="جزئیات سفارش"

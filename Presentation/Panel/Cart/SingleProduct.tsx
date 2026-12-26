@@ -62,8 +62,16 @@ const SingleProduct = ({ item, className = "" }: SingleProductProps) => {
       <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2">
         <SpecItem label="رنگ" value={item.ColorName || "—"} />
         <SpecItem label="سایز" value={item.SizeName || "—"} />
+        <SpecItem label="برند" value={item.BrandName || "—"} />
+        <SpecItem label="مدل" value={item.ModelName || "—"} />
+        <SpecItem label="جنس" value={item.MaterialName || "—"} />
         {item.MaxAvailable != null && item.MaxAvailable >= 0 ? (
-          <SpecItem label="حداکثر موجودی" value={String(item.MaxAvailable)} />
+          <SpecItem
+            label="حداکثر موجودی"
+            value={String(item.MaxAvailable)}
+            labelClassName="text-sky-600"
+            valueClassName="font-bold text-sky-600"
+          />
         ) : null}
       </div>
     </article>

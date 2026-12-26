@@ -30,6 +30,25 @@ function displayValue(value: string): string {
   return trimmed ? toPersianDigits(trimmed) : "—";
 }
 
+function formatPersonLabel(
+  fullName: string,
+  nationalId: string,
+  fallbackId?: number | null,
+): string {
+  const name = fullName.trim();
+  const id = nationalId.trim();
+
+  if (name && id) {
+    return `${name} - ${toPersianDigits(id)}`;
+  }
+
+  if (name) {
+    return name;
+  }
+
+  return fallbackId ? `فرد ${toPersianDigits(fallbackId)}` : "";
+}
+
 const NeedyPeopleTableItem = ({
   RowNumber,
   CartItemId,
@@ -54,7 +73,7 @@ const NeedyPeopleTableItem = ({
     NeedyPersonId
       ? {
           value: NeedyPersonId,
-          label: FullName.trim() || `فرد ${toPersianDigits(NeedyPersonId)}`,
+          label: formatPersonLabel(FullName, NationalId, NeedyPersonId),
           NationalId,
           GenderName,
           PhoneNumber,
@@ -64,7 +83,6 @@ const NeedyPeopleTableItem = ({
       : null,
   );
 
-  const shownNationalId = selectedPerson?.NationalId ?? NationalId;
   const shownGenderName = selectedPerson?.GenderName ?? GenderName;
   const shownPhoneNumber = selectedPerson?.PhoneNumber ?? PhoneNumber;
   const shownProvinceName = selectedPerson?.ProvinceName ?? ProvinceName;
@@ -119,7 +137,7 @@ const NeedyPeopleTableItem = ({
         NeedyPersonId
           ? {
               value: NeedyPersonId,
-              label: FullName.trim() || `فرد ${toPersianDigits(NeedyPersonId)}`,
+              label: formatPersonLabel(FullName, NationalId, NeedyPersonId),
               NationalId,
               GenderName,
               PhoneNumber,
@@ -143,7 +161,7 @@ const NeedyPeopleTableItem = ({
       <div className="panel-table-col w-10 shrink-0">
         {toPersianDigits(RowNumber)}
       </div>
-      <div className="panel-table-col-flex min-w-36 overflow-hidden truncate !text-start font-medium">
+      <div className="panel-table-col-flex min-w-32 overflow-hidden truncate !text-start font-medium">
         {ProductName}
       </div>
       <div className="panel-table-col w-20 shrink-0">
@@ -155,7 +173,7 @@ const NeedyPeopleTableItem = ({
       <div className="panel-table-col w-28 shrink-0 overflow-hidden truncate">
         {toPersianDigits(SizeName)}
       </div>
-      <div className="panel-table-col w-48 shrink-0 whitespace-normal">
+      <div className="panel-table-col w-72 shrink-0 whitespace-normal">
         <Select<NeedyPersonOption>
           loadOptions={async (inputValue) => {
             try {
@@ -166,10 +184,7 @@ const NeedyPeopleTableItem = ({
 
               return people.map((person) => ({
                 value: person.NeedyPersonId,
-                label: person.FullName,
-                description: person.NationalId
-                  ? toPersianDigits(person.NationalId)
-                  : undefined,
+                label: formatPersonLabel(person.FullName, person.NationalId),
                 NationalId: person.NationalId,
                 GenderName: person.GenderName,
                 PhoneNumber: person.PhoneNumber,
@@ -212,19 +227,16 @@ const NeedyPeopleTableItem = ({
           <p className="mt-1 text-[11px] leading-4 text-red-700">{error}</p>
         ) : null}
       </div>
-      <div className="panel-table-col w-24 shrink-0 overflow-hidden truncate">
-        {displayValue(shownNationalId)}
-      </div>
       <div className="panel-table-col w-16 shrink-0 overflow-hidden truncate">
         {shownGenderName.trim() || "—"}
       </div>
       <div className="panel-table-col w-28 shrink-0 overflow-hidden truncate">
         {displayValue(shownPhoneNumber)}
       </div>
-      <div className="panel-table-col w-20 shrink-0 overflow-hidden truncate">
+      <div className="panel-table-col w-28 shrink-0 overflow-hidden truncate">
         {shownProvinceName.trim() || "—"}
       </div>
-      <div className="panel-table-col w-20 shrink-0 overflow-hidden truncate">
+      <div className="panel-table-col w-28 shrink-0 overflow-hidden truncate">
         {shownCityName.trim() || "—"}
       </div>
     </div>

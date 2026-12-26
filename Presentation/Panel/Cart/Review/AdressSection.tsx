@@ -179,13 +179,18 @@ const AdressSection = ({
         icon={<MapPin className="size-5" />}
       />
 
+      <p className="mb-4 rounded-xl border border-red-200 bg-red-100 px-3 py-2.5 text-sm leading-7 text-red-800">
+        لطفاً مشخصات تحویل‌گیرنده و نشانی محل تحویل را با دقت وارد نمایید؛ سفارش
+        شما به نشانی ثبت‌شده ارسال خواهد شد.
+      </p>
+
       {loadError ? (
         <p className="mb-4 rounded-xl bg-red-50 px-3 py-2 text-xs text-red-700">
           {loadError}
         </p>
       ) : null}
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <InputField
           label="نام فرد تحویل‌گیرنده"
           name="RecipientName"
@@ -243,7 +248,7 @@ const AdressSection = ({
         />
 
         <DropDownField
-          label="شهر"
+          label="شهرستان"
           name="CityId"
           placeholder={
             hasProvince ? "انتخاب شهر" : "ابتدا استان را انتخاب کنید"

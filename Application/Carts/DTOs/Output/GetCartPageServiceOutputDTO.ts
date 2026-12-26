@@ -23,6 +23,9 @@ export type GetCartPageItemServiceOutputDTO = {
   ProviderName: string;
   ColorName: string;
   SizeName: string;
+  BrandName: string;
+  ModelName: string;
+  MaterialName: string;
   UnitPrice: number;
   ServiceCost: number;
   FinalPrice: number;

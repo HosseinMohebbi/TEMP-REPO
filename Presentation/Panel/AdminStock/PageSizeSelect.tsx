@@ -1,8 +1,10 @@
-import Link from "next/link";
+"use client";
+
+import { useRouter } from "next/navigation";
 import { toPersianDigits } from "@/Application/utils/toPersianDigits";
 import type { AdminStockPaginationQuery } from "@/Presentation/Panel/AdminStock/Pagination";
 
-const PAGE_SIZE_OPTIONS = [10, 20, 50] as const;
+const PAGE_SIZE_OPTIONS = [5, 10, 20, 50] as const;
 
 type PageSizeSelectProps = {
   pageCount: number;
@@ -15,36 +17,35 @@ const PageSizeSelect = ({
   query = {},
   basePath = "/panel/admin-stock",
 }: PageSizeSelectProps) => {
+  const router = useRouter();
+
   return (
     <div className="flex flex-wrap items-center justify-end gap-2 text-sm text-foreground">
-      <span>تعداد نمایش در صفحه</span>
-      <div className="inline-flex overflow-hidden rounded-lg border border-border bg-white">
-        {PAGE_SIZE_OPTIONS.map((size) => {
-          const params = new URLSearchParams();
-          if (query.searchQuery) {
-            params.set("searchQuery", query.searchQuery);
-          }
-          params.set("pageCount", String(size));
-          params.set("page", "1");
+      <label className="inline-flex items-center gap-2">
+        تعداد نمایش در صفحه
+        <select
+          value={pageCount}
+          onChange={(event) => {
+            const size = Number(event.target.value);
+            const params = new URLSearchParams();
 
-          const href = `${basePath}?${params.toString()}`;
-          const isActive = size === pageCount;
+            if (query.searchQuery) {
+              params.set("searchQuery", query.searchQuery);
+            }
+            params.set("pageCount", String(size));
+            params.set("page", "1");
 
-          return (
-            <Link
-              key={size}
-              href={href}
-              className={`px-2.5 py-1.5 transition-colors ${
-                isActive
-                  ? "bg-brand font-bold text-white"
-                  : "hover:bg-surface"
-              }`}
-            >
+            router.push(`${basePath}?${params.toString()}`);
+          }}
+          className="rounded-lg border border-border bg-white px-2.5 py-1.5 text-sm outline-none focus:border-brand"
+        >
+          {PAGE_SIZE_OPTIONS.map((size) => (
+            <option key={size} value={size}>
               {toPersianDigits(size)}
-            </Link>
-          );
-        })}
-      </div>
+            </option>
+          ))}
+        </select>
+      </label>
     </div>
   );
 };

@@ -24,10 +24,6 @@ export class CreateOrderService implements ICreateOrderService {
       throw new Error("سبد خرید خالی است.");
     }
 
-    if (!input.AcceptTerms) {
-      throw new Error("پذیرش شرایط و قوانین برای ثبت سفارش الزامی است.");
-    }
-
     const address = input.Address;
     if (!address) {
       throw new Error("آدرس سفارش الزامی است.");

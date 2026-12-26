@@ -12,10 +12,10 @@ const OrderDetailTableItem = ({
 }: OrderDetailTableItemProps) => {
   return (
     <div className="panel-table-row w-full gap-1">
-      <div className="panel-table-col-flex min-w-0 overflow-hidden truncate !text-start font-medium">
+      <div className="panel-table-col-flex min-w-44 overflow-hidden truncate !text-start font-medium">
         {ProductName}
       </div>
-      <div className="panel-table-col w-32 shrink-0 overflow-hidden truncate !text-start">
+      <div className="panel-table-col-flex min-w-44 overflow-hidden truncate !text-start">
         {ProviderName}
       </div>
       <div className="panel-table-col w-20 shrink-0 overflow-hidden truncate">

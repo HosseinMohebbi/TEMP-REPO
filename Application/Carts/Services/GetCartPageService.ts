@@ -3,6 +3,7 @@ import { GetProductAllColorsAndSizesService } from "@/Application/Products/Servi
 import { GetProductAvailableCountBySizeColorProviderService } from "@/Application/Products/Services/GetProductAvailableCountBySizeColorProviderService";
 import { GetProductForShopService } from "@/Application/Products/Services/GetProductForShopService";
 import { GetProductProvidersService } from "@/Application/Products/Services/GetProductProvidersService";
+import { GetProductService } from "@/Application/Products/Services/GetProductService";
 import { GetProductsPricesService } from "@/Application/Products/Services/GetProductsPricesService";
 import { getProductUnitCount } from "@/Application/Products/Services/GetProductUnitCount";
 import type {
@@ -22,6 +23,9 @@ type ProductMeta = {
   Sizes: Map<number, string>;
   Providers: Map<number, string>;
   UnitCount: number;
+  BrandName: string;
+  ModelName: string;
+  MaterialName: string;
 };
 
 type PriceMeta = {
@@ -83,22 +87,24 @@ export class GetCartPageService {
       ...productIds.map(async (productId) => {
         const providerIds = providerIdsByProduct.get(productId) ?? [];
 
-        const [shop, providers, ...colorsAndSizesResults] = await Promise.all([
-          new GetProductForShopService(this.http)
-            .GetForShop({ ProductId: productId })
-            .catch(() => null),
-          new GetProductProvidersService(this.http)
-            .GetProviders({ ProductId: productId })
-            .catch(() => null),
-          ...providerIds.map((providerId) =>
-            new GetProductAllColorsAndSizesService(this.http)
-              .GetAllColorsAndSizes({
-                ProductId: productId,
-                ProviderId: providerId,
-              })
+        const [shop, productDetail, providers, ...colorsAndSizesResults] =
+          await Promise.all([
+            new GetProductForShopService(this.http)
+              .GetForShop({ ProductId: productId })
               .catch(() => null),
-          ),
-        ]);
+            new GetProductService(this.http).GetById(productId).catch(() => null),
+            new GetProductProvidersService(this.http)
+              .GetProviders({ ProductId: productId })
+              .catch(() => null),
+            ...providerIds.map((providerId) =>
+              new GetProductAllColorsAndSizesService(this.http)
+                .GetAllColorsAndSizes({
+                  ProductId: productId,
+                  ProviderId: providerId,
+                })
+                .catch(() => null),
+            ),
+          ]);
 
         const colors = new Map<number, string>();
         const sizes = new Map<number, string>();
@@ -119,6 +125,13 @@ export class GetCartPageService {
 
         const mainImage =
           shop?.Images.find((image) => image.IsMain) ?? shop?.Images[0];
+        const brandName = (shop?.Brands ?? [])
+          .map((brand) => brand.Name.trim())
+          .filter(Boolean)
+          .join("، ");
+        const modelName =
+          shop?.SubCategoryType?.Name?.trim() || shop?.Type?.trim() || "";
+        const materialName = productDetail?.Material?.Name?.trim() || "";
 
         return {
           ProductId: productId,
@@ -130,6 +143,9 @@ export class GetCartPageService {
             Sizes: sizes,
             Providers: providersMap,
             UnitCount: getProductUnitCount(shop?.ProductUnit ?? null),
+            BrandName: brandName,
+            ModelName: modelName,
+            MaterialName: materialName,
           } satisfies ProductMeta,
         };
       }),
@@ -192,6 +208,9 @@ export class GetCartPageService {
         ColorName: meta?.Colors.get(item.ColorId) || `رنگ #${item.ColorId}`,
         SizeName:
           meta?.Sizes.get(item.SizeUnitId) || `سایز #${item.SizeUnitId}`,
+        BrandName: meta?.BrandName || "—",
+        ModelName: meta?.ModelName || "—",
+        MaterialName: meta?.MaterialName || "—",
         UnitPrice: unitPrice,
         ServiceCost: serviceCost,
         FinalPrice: (unitPrice + serviceCost) * item.Count,

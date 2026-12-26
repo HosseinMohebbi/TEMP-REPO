@@ -27,7 +27,7 @@ const PAGE_TITLES: Record<
   },
   "/panel/cart/review": {
     title: "نهایی کردن سفارش",
-    description: "نشانی تحویل، تعهدات و جزئیات پرداخت را بررسی و سفارش را ثبت کنید.",
+    description: "نشانی تحویل و جزئیات پرداخت را بررسی و سفارش را ثبت کنید.",
     showBagIcon: false,
   },
   "/panel/lot-editor": {

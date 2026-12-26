@@ -12,7 +12,6 @@ import { HttpClient } from "@/Infrastructure/Services/HttpClient";
 export type SubmitOrderButtonProps = {
   items: CartItemDTO[];
   address: CreateOrderAddressInputDTO;
-  acceptTerms: boolean;
   label?: string;
   disabled?: boolean;
   className?: string;
@@ -23,7 +22,6 @@ export type SubmitOrderButtonProps = {
 const SubmitOrderButton = ({
   items,
   address,
-  acceptTerms,
   label = "پرداخت و ثبت سفارش",
   disabled = false,
   className = "",
@@ -57,7 +55,7 @@ const SubmitOrderButton = ({
               const http = new HttpClient();
               const result = await new CreateOrderService(http).Create({
                 Cart: { items },
-                AcceptTerms: acceptTerms,
+                AcceptTerms: true,
                 Address: address,
               });
               try {

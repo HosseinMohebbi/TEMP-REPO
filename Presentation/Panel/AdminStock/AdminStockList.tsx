@@ -7,7 +7,7 @@ import PageSizeSelect from "@/Presentation/Panel/AdminStock/PageSizeSelect";
 import Pagination from "@/Presentation/Panel/AdminStock/Pagination";
 import TopBar from "@/Presentation/Panel/AdminStock/TopBar";
 
-const PAGE_SIZE_OPTIONS = [10, 20, 50] as const;
+const PAGE_SIZE_OPTIONS = [5, 10, 20, 50] as const;
 
 type AdminStockListProps = {
   searchParams: Promise<AdminStockPageSearchParams>;
