@@ -28,6 +28,8 @@ type WarehouseReceiptItemFormProps = {
   onProductsChange: (products: WarehouseReceiptProductOption[]) => void;
   onAddToTable: () => void;
   onStartNewItem: () => void;
+  showError?: boolean;
+  fieldsResetKey?: number;
 };
 
 function getScalar(value: CreateProductFormData[string] | undefined): string {
@@ -45,6 +47,8 @@ export function WarehouseReceiptItemForm({
   onProductsChange,
   onAddToTable,
   onStartNewItem,
+  showError = false,
+  fieldsResetKey = 0,
 }: WarehouseReceiptItemFormProps) {
   const [isLoadingProducts, setIsLoadingProducts] = useState(true);
   const [productsError, setProductsError] = useState<string | null>(null);
@@ -392,7 +396,7 @@ export function WarehouseReceiptItemForm({
         </p>
       ) : null}
 
-      <div className="space-y-3">
+      <div key={fieldsResetKey} className="space-y-3">
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
           <DropDownField
             label="انتخاب کالا"
@@ -407,6 +411,7 @@ export function WarehouseReceiptItemForm({
             state={state}
             setter={setStateWithLabels}
             required
+            showError={showError}
             disabled={isLoadingProducts || products.length === 0}
             validationMessage="انتخاب کالا الزامی است."
           />
@@ -435,6 +440,7 @@ export function WarehouseReceiptItemForm({
             state={state}
             setter={setStateWithLabels}
             required
+            showError={showError}
             disabled={isLoadingStocks || stockOptions.length === 0}
             validationMessage="انتخاب انبار الزامی است."
           />
@@ -457,6 +463,7 @@ export function WarehouseReceiptItemForm({
             state={state}
             setter={setStateWithLabels}
             required
+            showError={showError}
             disabled={
               !hasValidStock ||
               isLoadingPositions ||
@@ -471,6 +478,7 @@ export function WarehouseReceiptItemForm({
             state={state}
             setter={setStateWithLabels}
             required
+            showError={showError}
             validationMessage="تعداد باید بیشتر از صفر باشد."
             validationFunction={(value) => {
               const parsed = Number(value);
@@ -494,6 +502,7 @@ export function WarehouseReceiptItemForm({
             state={state}
             setter={setStateWithLabels}
             required
+            showError={showError}
             disabled={isLoadingColors || colorOptions.length === 0}
             validationMessage="انتخاب رنگ الزامی است."
           />
@@ -514,6 +523,7 @@ export function WarehouseReceiptItemForm({
             state={state}
             setter={setStateWithLabels}
             required
+            showError={showError}
             disabled={isLoadingSizes || sizeOptions.length === 0}
             validationMessage="انتخاب سایز الزامی است."
           />

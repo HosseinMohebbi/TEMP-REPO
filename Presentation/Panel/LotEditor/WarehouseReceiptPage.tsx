@@ -52,6 +52,23 @@ function createItemId() {
   return `item-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
+function isSameReceiptItem(
+  item: WarehouseReceiptItem,
+  nextItem: Omit<WarehouseReceiptItem, "Id" | "Quantity">,
+): boolean {
+  return (
+    item.ProductId === nextItem.ProductId &&
+    item.ProductCode === nextItem.ProductCode &&
+    item.StockId === nextItem.StockId &&
+    item.StoragePositionId === nextItem.StoragePositionId &&
+    item.ProductUnit === nextItem.ProductUnit &&
+    item.SizeUnitId === nextItem.SizeUnitId &&
+    item.ColorId === nextItem.ColorId &&
+    item.MaxPerOrder === nextItem.MaxPerOrder &&
+    item.Description === nextItem.Description
+  );
+}
+
 export function WarehouseReceiptPage() {
   const router = useRouter();
   const [receiptState, setReceiptState] = useState<CreateProductFormData>(
@@ -66,6 +83,8 @@ export function WarehouseReceiptPage() {
     "error",
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showItemErrors, setShowItemErrors] = useState(false);
+  const [itemFieldsResetKey, setItemFieldsResetKey] = useState(0);
 
   const handleProductsChange = useCallback(
     (nextProducts: WarehouseReceiptProductOption[]) => {
@@ -127,6 +146,8 @@ export function WarehouseReceiptPage() {
 
   const resetItemForm = () => {
     setItemState(INITIAL_ITEM_STATE);
+    setShowItemErrors(false);
+    setItemFieldsResetKey((current) => current + 1);
   };
 
   const handleAddToTable = () => {
@@ -154,6 +175,7 @@ export function WarehouseReceiptPage() {
       !quantity ||
       Number(quantity) <= 0
     ) {
+      setShowItemErrors(true);
       setFeedbackTone("error");
       setFeedback("لطفاً فیلدهای الزامی قلم کالا را تکمیل کنید.");
       return;
@@ -172,36 +194,72 @@ export function WarehouseReceiptPage() {
       !sizeUnitName ||
       !productUnitName
     ) {
+      setShowItemErrors(true);
       setFeedbackTone("error");
       setFeedback("لطفاً فیلدهای الزامی قلم کالا را تکمیل کنید.");
       return;
     }
 
-    setItems((current) => [
-      ...current,
-      {
-        Id: createItemId(),
-        ProductId: product.id,
-        ProductName: product.name,
-        ProductCode: getScalar(itemState.ProductCode) || product.code,
-        StockId: stockId,
-        StockName: stockName,
-        StoragePositionId: storagePositionId,
-        StoragePosition: storagePosition,
-        Quantity: quantity,
-        ProductUnit: productUnit,
-        ProductUnitName: productUnitName,
-        SizeUnitId: sizeUnitId,
-        SizeUnitName: sizeUnitName,
-        ColorId: colorId,
-        ColorName: colorName,
-        MaxPerOrder: getScalar(itemState.MaxPerOrder).trim(),
-        Description: getScalar(itemState.ItemDescription).trim(),
-      },
-    ]);
+    const nextItem = {
+      ProductId: product.id,
+      ProductName: product.name,
+      ProductCode: getScalar(itemState.ProductCode) || product.code,
+      StockId: stockId,
+      StockName: stockName,
+      StoragePositionId: storagePositionId,
+      StoragePosition: storagePosition,
+      ProductUnit: productUnit,
+      ProductUnitName: productUnitName,
+      SizeUnitId: sizeUnitId,
+      SizeUnitName: sizeUnitName,
+      ColorId: colorId,
+      ColorName: colorName,
+      MaxPerOrder: getScalar(itemState.MaxPerOrder).trim(),
+      Description: getScalar(itemState.ItemDescription).trim(),
+    };
+
+    const existingItem = items.find((item) => isSameReceiptItem(item, nextItem));
+
+    setItems((current) => {
+      const existingIndex = current.findIndex((item) =>
+        isSameReceiptItem(item, nextItem),
+      );
+
+      if (existingIndex < 0) {
+        return [
+          ...current,
+          {
+            Id: createItemId(),
+            ...nextItem,
+            Quantity: quantity,
+          },
+        ];
+      }
+
+      return current.map((item, index) => {
+        if (index !== existingIndex) {
+          return item;
+        }
+
+        const currentQuantity = Number(item.Quantity);
+        const addedQuantity = Number(quantity);
+        const nextQuantity =
+          (Number.isFinite(currentQuantity) ? currentQuantity : 0) +
+          (Number.isFinite(addedQuantity) ? addedQuantity : 0);
+
+        return {
+          ...item,
+          Quantity: String(nextQuantity),
+        };
+      });
+    });
 
     setFeedbackTone("success");
-    setFeedback("کالا به جدول رسید اضافه شد.");
+    setFeedback(
+      existingItem
+        ? "تعداد کالای مشابه در جدول به‌روزرسانی شد."
+        : "کالا به جدول رسید اضافه شد.",
+    );
     resetItemForm();
   };
 
@@ -290,6 +348,8 @@ export function WarehouseReceiptPage() {
         onProductsChange={handleProductsChange}
         onAddToTable={handleAddToTable}
         onStartNewItem={resetItemForm}
+        showError={showItemErrors}
+        fieldsResetKey={itemFieldsResetKey}
       />
 
       <WarehouseReceiptItemsTable
