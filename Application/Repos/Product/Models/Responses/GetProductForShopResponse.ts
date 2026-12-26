@@ -32,8 +32,8 @@ export interface GetProductForShopResponseServiceCostGroupItem {
 export interface GetProductForShopResponse {
   name: string;
   description: string;
-  /** Derived from Product.SubCategoryType.Name */
   type: string;
+  model?: string | null;
   productCode: string | null;
   productUnit: ProductUnit | null;
   category: GetProductForShopResponseCategoryItem;

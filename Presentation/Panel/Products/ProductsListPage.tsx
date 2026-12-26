@@ -36,7 +36,7 @@ const EMPTY_STATUSES: GetProductsStatusesServiceOutputDTO = {
   TotalProductsCount: 0,
   PublishedProductsCount: 0,
   PendingProductsCount: 0,
-  MainCategoriesCount: 0,
+  SubCategoriesCount: 0,
 };
 
 const PAGE_SIZE_OPTIONS = [5, 10, 15, 20] as const;
@@ -327,8 +327,8 @@ export function ProductsListPage() {
       icon: <Clock3 className="size-5" strokeWidth={1.8} />,
     },
     {
-      title: "تعداد دسته های اصلی",
-      count: statuses.MainCategoriesCount,
+      title: "تعداد زیردسته های کالا",
+      count: statuses.SubCategoriesCount,
       color: "bg-[#f3eef8]",
       icon: <Folders className="size-5" strokeWidth={1.8} />,
     },

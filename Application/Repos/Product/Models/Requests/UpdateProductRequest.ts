@@ -11,11 +11,13 @@ export interface UpdateProductRequest {
   name: string;
   mainCategoryId: number;
   subCategoryTypeId: number;
+  type: string;
   audienceGroup: ProductAudienceGroup;
   brandId: number;
   materialId?: number | null;
   details?: string | null;
   description?: string | null;
+  model: string;
   serviceCostCategoryId: number;
   productUnit?: ProductUnit | null;
   imageItems: UpdateProductRequestImageItem[];

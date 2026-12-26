@@ -57,7 +57,7 @@ const ProductContainer = async ({
     <section
       className={`overflow-hidden rounded-3xl border border-border bg-white p-4 shadow-sm sm:p-6 ${className}`}
     >
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-8">
+      <div className="grid items-stretch gap-6 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-8">
         <ImageContainer
           alt={product.Name}
           images={product.Images.map((image) => ({
@@ -76,9 +76,8 @@ const ProductContainer = async ({
             id: item.Id,
             name: item.Name,
           }))}
-          type={
-            product.SubCategoryType?.Name?.trim() || product.Type || ""
-          }
+          type={product.Type}
+          model={product.Model}
           serviceGroupCost={product.ServiceCostGroup?.Price ?? null}
         />
       </div>

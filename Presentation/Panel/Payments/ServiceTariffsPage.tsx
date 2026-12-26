@@ -8,6 +8,8 @@ import {
 } from "@/Application/Attributes/Services/ServiceCostCategoriesService";
 import { toPersianDigits } from "@/Application/utils/toPersianDigits";
 import { HttpClient } from "@/Infrastructure/Services/HttpClient";
+import { ConfirmDeleteModal } from "@/Presentation/Panel/Stocks/ConfirmDeleteModal";
+import { ConfirmServiceTariffStatusModal } from "./ConfirmServiceTariffStatusModal";
 import { ServiceTariffFormModal } from "./ServiceTariffFormModal";
 import { ServiceTariffHistoryModal } from "./ServiceTariffHistoryModal";
 import ServiceTariffsContainerHeader from "./ServiceTariffsContainerHeader";
@@ -24,6 +26,16 @@ export function ServiceTariffsPage() {
     useState<ServiceCostCategoryItemDTO | null>(null);
   const [historyItem, setHistoryItem] =
     useState<ServiceCostCategoryItemDTO | null>(null);
+
+  const [statusTargetItem, setStatusTargetItem] =
+    useState<ServiceCostCategoryItemDTO | null>(null);
+  const [isStatusSubmitting, setIsStatusSubmitting] = useState(false);
+  const [statusFeedback, setStatusFeedback] = useState<string | null>(null);
+
+  const [deletingItem, setDeletingItem] =
+    useState<ServiceCostCategoryItemDTO | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteFeedback, setDeleteFeedback] = useState<string | null>(null);
 
   const loadItems = async () => {
     setIsLoading(true);
@@ -49,6 +61,69 @@ export function ServiceTariffsPage() {
   useEffect(() => {
     void loadItems();
   }, []);
+
+  const handleRequestToggleStatus = (item: ServiceCostCategoryItemDTO) => {
+    setStatusMessage(null);
+    setStatusFeedback(null);
+    setStatusTargetItem(item);
+  };
+
+  const handleConfirmToggleStatus = async () => {
+    if (!statusTargetItem) {
+      return;
+    }
+
+    setIsStatusSubmitting(true);
+    setStatusFeedback(null);
+    setStatusMessage(null);
+
+    const service = new ServiceCostCategoriesService(new HttpClient());
+    const result = statusTargetItem.IsActive
+      ? await service.DeActive(statusTargetItem.Id)
+      : await service.Active(statusTargetItem.Id);
+
+    setIsStatusSubmitting(false);
+
+    if (!result.Success) {
+      setStatusFeedback(result.Message);
+      return;
+    }
+
+    setStatusTargetItem(null);
+    setStatusMessage(result.Message);
+    await loadItems();
+  };
+
+  const handleRequestDelete = (item: ServiceCostCategoryItemDTO) => {
+    setStatusMessage(null);
+    setDeleteFeedback(null);
+    setDeletingItem(item);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deletingItem) {
+      return;
+    }
+
+    setIsDeleting(true);
+    setDeleteFeedback(null);
+    setStatusMessage(null);
+
+    const result = await new ServiceCostCategoriesService(
+      new HttpClient(),
+    ).Delete(deletingItem.Id);
+
+    setIsDeleting(false);
+
+    if (!result.Success) {
+      setDeleteFeedback(result.Message);
+      return;
+    }
+
+    setDeletingItem(null);
+    setStatusMessage(result.Message);
+    await loadItems();
+  };
 
   return (
     <div className="space-y-4">
@@ -85,7 +160,7 @@ export function ServiceTariffsPage() {
 
       <div className="rounded-2xl border border-border bg-white p-4 shadow-sm sm:p-5">
         <div className="overflow-x-auto rounded-xl border border-border">
-          <div className="w-full min-w-[44rem]">
+          <div className="w-full min-w-[60rem]">
             <ServiceTariffsContainerHeader />
             {isLoading ? (
               <p className="px-4 py-8 text-center text-sm text-muted">
@@ -102,8 +177,14 @@ export function ServiceTariffsPage() {
                   rowNumber={index + 1}
                   name={item.Name}
                   currentCost={item.CurrentCost}
+                  isActive={item.IsActive}
+                  isToggling={
+                    isStatusSubmitting && statusTargetItem?.Id === item.Id
+                  }
                   onViewHistory={() => setHistoryItem(item)}
                   onEdit={() => setEditingItem(item)}
+                  onToggleStatus={() => handleRequestToggleStatus(item)}
+                  onDelete={() => handleRequestDelete(item)}
                 />
               ))
             )}
@@ -139,6 +220,42 @@ export function ServiceTariffsPage() {
         tariffId={historyItem?.Id ?? null}
         tariffName={historyItem?.Name ?? ""}
         onClose={() => setHistoryItem(null)}
+      />
+
+      <ConfirmServiceTariffStatusModal
+        isOpen={statusTargetItem !== null}
+        tariffName={statusTargetItem?.Name ?? ""}
+        nextIsActive={!(statusTargetItem?.IsActive ?? false)}
+        isSubmitting={isStatusSubmitting}
+        feedback={statusFeedback}
+        onClose={() => {
+          if (isStatusSubmitting) {
+            return;
+          }
+          setStatusTargetItem(null);
+          setStatusFeedback(null);
+        }}
+        onConfirm={() => {
+          void handleConfirmToggleStatus();
+        }}
+      />
+
+      <ConfirmDeleteModal
+        isOpen={deletingItem !== null}
+        title="حذف تعرفه"
+        description={`آیا از حذف تعرفه «${deletingItem ? toPersianDigits(deletingItem.Name) : ""}» مطمئن هستید؟ این عملیات قابل بازگشت نیست.`}
+        isSubmitting={isDeleting}
+        feedback={deleteFeedback}
+        onClose={() => {
+          if (isDeleting) {
+            return;
+          }
+          setDeletingItem(null);
+          setDeleteFeedback(null);
+        }}
+        onConfirm={() => {
+          void handleConfirmDelete();
+        }}
       />
     </div>
   );

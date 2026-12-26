@@ -5,4 +5,5 @@ export interface GetOutboundedOrdersRequest {
   productName?: string;
   providerId?: number;
   pricingPolicy?: PricingPolicy;
+  searchQuery?: string;
 }

@@ -9,6 +9,7 @@ import { UpdateProductRequest } from "@/Application/Repos/Product/Models/Request
 import { CreateProductResponse } from "@/Application/Repos/Product/Models/Responses/CreateProductResponse";
 import { GetAllProductsCountAndStoragePositionsResponse } from "@/Application/Repos/Product/Models/Responses/GetAllProductsCountAndStoragePositionsResponse";
 import { GetAllProductsResponse } from "@/Application/Repos/Product/Models/Responses/GetAllProductsResponse";
+import { GetProductForUpdateResponse } from "@/Application/Repos/Product/Models/Responses/GetProductForUpdateResponse";
 import { GetProductResponse } from "@/Application/Repos/Product/Models/Responses/GetProductResponse";
 import { UpdateProductResponse } from "@/Application/Repos/Product/Models/Responses/UpdateProductResponse";
 import { GetProductAvailableCountBySizeColorProviderResponse } from "@/Application/Repos/Product/Models/Responses/GetProductAvailableCountBySizeColorProviderResponse";
@@ -40,11 +41,13 @@ export class ProductRepository implements IProductRepository {
         name: request.name,
         mainCategoryId: request.mainCategoryId,
         subCategoryTypeId: request.subCategoryTypeId,
+        type: request.type,
         audienceGroup: request.audienceGroup,
         brandId: request.brandId,
         materialId: request.materialId ?? null,
         details: request.details ?? null,
         description: request.description ?? null,
+        model: request.model,
         serviceCostCategoryId: request.serviceCostCategoryId,
         productUnit: request.productUnit ?? null,
         imageItems: (request.imageItems ?? []).map((item) => ({
@@ -75,11 +78,13 @@ export class ProductRepository implements IProductRepository {
           name: request.name,
           mainCategoryId: request.mainCategoryId,
           subCategoryTypeId: request.subCategoryTypeId,
+          type: request.type,
           audienceGroup: request.audienceGroup,
           brandId: request.brandId,
           materialId: request.materialId ?? null,
           details: request.details ?? null,
           description: request.description ?? null,
+          model: request.model,
           serviceCostCategoryId: request.serviceCostCategoryId,
           productUnit: request.productUnit ?? null,
           imageItems: (request.imageItems ?? []).map((item) => ({
@@ -124,6 +129,24 @@ export class ProductRepository implements IProductRepository {
 
     if (!response.ok || !payload.data) {
       throw new Error(payload.errors?.[0] ?? "دریافت جزئیات محصول ناموفق بود.");
+    }
+
+    return payload.data;
+  };
+
+  GetForUpdate = async (
+    productId: number,
+  ): Promise<GetProductForUpdateResponse> => {
+    const response = await this._http.Fetch(
+      backendUrl(`/api/Product/getforupdate/${productId}`),
+    );
+    const payload: ApiResponse<GetProductForUpdateResponse> =
+      await response.json();
+
+    if (!response.ok || !payload.data) {
+      throw new Error(
+        payload.errors?.[0] ?? "دریافت اطلاعات ویرایش محصول ناموفق بود.",
+      );
     }
 
     return payload.data;

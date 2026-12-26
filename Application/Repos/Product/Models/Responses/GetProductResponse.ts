@@ -47,6 +47,8 @@ export interface GetProductResponseImageItem {
 export interface GetProductResponse {
   productName: string;
   productCode: string | null;
+  model?: string | null;
+  type?: string | null;
   productUnit: ProductUnit | null;
   productDescription: string | null;
   barcodeFileId: number | null;

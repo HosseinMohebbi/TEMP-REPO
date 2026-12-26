@@ -60,12 +60,12 @@ const OrderPricingDetail = ({
           label="سایز"
           value={sizeName?.trim() ? toPersianDigits(sizeName) : "—"}
         />
-        {hasMax ? (
+        {/* {hasMax ? (
           <OrderPricingDetailRow
             label="موجودی قابل سفارش"
             value={toPersianDigits(String(maxAvailable))}
           />
-        ) : null}
+        ) : null} */}
       </div>
 
       <div className="px-1">
@@ -86,11 +86,11 @@ const OrderPricingDetail = ({
           value={`${formatMoneyFa(serviceTotal)} تومان`}
           highlight
         />
-        <OrderPricingDetailRow
+        {/* <OrderPricingDetailRow
           label="مبلغ نهایی"
           value={`${formatMoneyFa(finalTotal)} تومان`}
           highlight
-        />
+        /> */}
       </div>
     </div>
   );

@@ -5,4 +5,5 @@ export interface GetActiveOrdersForStockHolderRequest {
   productName?: string;
   providerId?: number;
   pricingPolicy?: PricingPolicy;
+  searchQuery?: string;
 }

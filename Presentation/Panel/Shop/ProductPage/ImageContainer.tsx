@@ -32,7 +32,7 @@ const ImageContainer = ({
   const thumbs = sorted.slice(0, THUMB_SLOTS);
 
   return (
-    <div className={`flex w-full flex-col gap-3 ${className}`}>
+    <div className={`flex h-full w-full flex-col gap-3 ${className}`}>
       <div className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-brand-soft/70 sm:aspect-square">
         {activeImage ? (
           <ImageHandler

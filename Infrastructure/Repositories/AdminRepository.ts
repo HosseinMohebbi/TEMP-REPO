@@ -84,7 +84,7 @@ export class AdminRepository implements IAdminRepository {
       totalProductsCount: Number(payload.data.totalProductsCount ?? 0),
       publishedProductsCount: Number(payload.data.publishedProductsCount ?? 0),
       pendingProductsCount: Number(payload.data.pendingProductsCount ?? 0),
-      mainCategoriesCount: Number(payload.data.mainCategoriesCount ?? 0),
+      subCategoriesCount: Number(payload.data.subCategoriesCount ?? 0),
     };
   };
 

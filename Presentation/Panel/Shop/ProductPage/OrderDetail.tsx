@@ -18,6 +18,7 @@ export type OrderDetailProps = {
   colors?: NamedItem[];
   brands?: NamedItem[];
   type?: string;
+  model?: string;
   material?: string | null;
   serviceGroupCost?: number | null;
   className?: string;
@@ -58,6 +59,7 @@ const OrderDetail = ({
   colors = [],
   brands = [],
   type,
+  model,
   material,
   serviceGroupCost,
   className = "",
@@ -99,7 +101,7 @@ const OrderDetail = ({
         </p>
       ) : null}
 
-      <div className="mt-5">
+      <div className="mt-5 flex flex-1 flex-col justify-between">
         <SpecRow
           label="گروه استفاده‌کننده"
           value={audienceType ? toPersianDigits(audienceType) : "—"}
@@ -109,8 +111,12 @@ const OrderDetail = ({
         <SpecRow label="رنگ" value={colorsText} />
         <SpecRow label="برند" value={brandsText} />
         <SpecRow
-          label="مدل"
+          label="نوع"
           value={type?.trim() ? toPersianDigits(type) : "—"}
+        />
+        <SpecRow
+          label="مدل"
+          value={model?.trim() ? toPersianDigits(model) : "—"}
         />
         <SpecRow
           label="جنس"

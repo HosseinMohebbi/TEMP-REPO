@@ -16,8 +16,7 @@ import type {
 } from "@/Application/Product/DTOs/Input/CreateProductServiceInputDTO";
 import type { UpdateProductServiceInputDTO } from "@/Application/Product/DTOs/Input/UpdateProductServiceInputDTO";
 import { UpdateProductService } from "@/Application/Product/Services/UpdateProductService";
-import { GetAllProductsService } from "@/Application/Products/Services/GetAllProductsService";
-import { GetProductService } from "@/Application/Products/Services/GetProductService";
+import { GetProductForUpdateService } from "@/Application/Products/Services/GetProductForUpdateService";
 import { HttpClient } from "@/Infrastructure/Services/HttpClient";
 import Form from "@/Presentation/Panel/createnewproduct/Form";
 import UploadContainer from "@/Presentation/Panel/createnewproduct/UploadContainer";
@@ -40,6 +39,9 @@ const EMPTY_FORM: CreateProductFormData = {
   BrandId: "",
   BrandName: "",
   Type: "",
+  SubCategoryTypeId: "",
+  SubCategoryTypeName: "",
+  Model: "",
   MaterialId: "",
   Details: "",
   Description: "",
@@ -116,6 +118,7 @@ function mapFormToUpdateInput(
         : "",
     MainCategoryId: readRequiredNumber(formData.MainCategoryId),
     SubCategoryTypeId: readRequiredNumber(formData.SubCategoryTypeId),
+    Type: readScalar(formData.SubCategoryTypeName) || readScalar(formData.Type),
     AudienceGroup: readRequiredNumber(
       formData.AudienceGroup,
     ) as ProductAudienceGroup,
@@ -123,6 +126,7 @@ function mapFormToUpdateInput(
     MaterialId: readOptionalNumber(formData.MaterialId),
     Details: details || null,
     Description: description || null,
+    Model: readScalar(formData.Model),
     ServiceCostCategoryId: readRequiredNumber(formData.ServiceCostCategoryId),
     ProductUnit: productUnit as ProductUnit | null,
     ImageItems: imageItems,
@@ -201,46 +205,41 @@ export function EditProductModal({
       setIsSubmitting(false);
 
       try {
-        const http = new HttpClient();
-        const [listResult, detail] = await Promise.all([
-          new GetAllProductsService(http).GetAll({
-            AdminList: true,
-            ProductId: productId,
-            Page: 1,
-            PageSize: 1,
-          }),
-          new GetProductService(http).GetById(productId),
-        ]);
+        const detail = await new GetProductForUpdateService(
+          new HttpClient(),
+        ).GetForUpdate({
+          ProductId: productId,
+        });
 
         if (cancelled) {
           return;
         }
 
-        const listItem = listResult.Items[0] ?? null;
         const category = detail.Categories[0] ?? null;
-        const mainCategoryId =
-          listItem?.MainCategory?.Id ?? category?.Id ?? "";
-        const subCategoryId =
-          listItem?.SubCategory?.Id ?? category?.SubCategory?.Id ?? "";
-        const subCategoryName =
-          listItem?.SubCategory?.Name ?? category?.SubCategory?.Name ?? "";
-        const brandId = listItem?.ProductBrand?.Id ?? "";
-        const brandName = listItem?.ProductBrand?.Name ?? "";
 
         setFormData({
-          ProductName: detail.ProductName || listItem?.ProductName || "",
-          MainCategoryId: mainCategoryId,
-          SubCategoryId: subCategoryId,
-          SubCategoryName: subCategoryName,
-          AudienceGroup: listItem?.AudienceGroup ?? "",
-          ProductUnit: listItem?.ProductUnit ?? "",
-          BrandId: brandId,
-          BrandName: brandName,
-          Type: listItem?.Type ?? "",
-          MaterialId: detail.Material?.Id ?? "",
-          Details: "",
-          Description: detail.ProductDescription ?? "",
-          ServiceCostCategoryId: detail.ServiceCostCategory?.Id ?? "",
+          ProductName: detail.ProductName,
+          MainCategoryId: detail.MainCategoryId ?? category?.Id ?? "",
+          SubCategoryId:
+            detail.SubCategoryId ?? category?.SubCategory?.Id ?? "",
+          SubCategoryName: category?.SubCategory?.Name ?? "",
+          AudienceGroup: detail.AudienceGroup ?? "",
+          ProductUnit: detail.ProductUnit ?? "",
+          BrandId: detail.BrandId ?? detail.Brand?.Id ?? "",
+          BrandName: detail.Brand?.Name ?? "",
+          Type: detail.Type,
+          SubCategoryTypeId:
+            detail.SubCategoryTypeId ?? category?.SubCategoryType?.Id ?? "",
+          SubCategoryTypeName:
+            category?.SubCategoryType?.Name ?? detail.Type ?? "",
+          Model: detail.Model,
+          MaterialId: detail.MaterialId ?? detail.Material?.Id ?? "",
+          Details: detail.Details,
+          Description: detail.ProductDescription,
+          ServiceCostCategoryId:
+            detail.ServiceCostCategoryId ??
+            detail.ServiceCostCategory?.Id ??
+            "",
           images: buildImagesFormValue(detail.Images),
         });
         setFormKey((current) => current + 1);

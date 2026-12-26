@@ -18,7 +18,7 @@ export class GetProductsStatusesService implements IGetProductsStatusesService {
       TotalProductsCount: Number(response.totalProductsCount ?? 0),
       PublishedProductsCount: Number(response.publishedProductsCount ?? 0),
       PendingProductsCount: Number(response.pendingProductsCount ?? 0),
-      MainCategoriesCount: Number(response.mainCategoriesCount ?? 0),
+      SubCategoriesCount: Number(response.subCategoriesCount ?? 0),
     };
   };
 }

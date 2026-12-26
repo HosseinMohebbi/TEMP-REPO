@@ -5,7 +5,8 @@ const ServiceTariffsContainerHeader = () => {
       <div className="panel-table-col-flex">نام تعرفه</div>
       <div className="panel-table-col-flex min-w-48">هزینه خدمات به ازای هر قلم</div>
       <div className="panel-table-col w-40">سوابق</div>
-      <div className="panel-table-col-flex min-w-40">عملیات</div>
+      <div className="panel-table-col w-40">وضعیت</div>
+      <div className="panel-table-col-flex min-w-52">عملیات</div>
     </div>
   );
 };

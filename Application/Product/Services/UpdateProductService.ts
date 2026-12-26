@@ -40,6 +40,16 @@ export class UpdateProductService implements IUpdateProductService {
         throw new Error("نوع زیردسته الزامی است.");
       }
 
+      const type = input.Type?.trim() ?? "";
+      if (!type) {
+        throw new Error("نوع کالا الزامی است.");
+      }
+
+      const model = input.Model?.trim() ?? "";
+      if (!model) {
+        throw new Error("مدل کالا الزامی است.");
+      }
+
       if (!Number.isFinite(input.BrandId) || input.BrandId <= 0) {
         throw new Error("برند الزامی است.");
       }
@@ -70,11 +80,13 @@ export class UpdateProductService implements IUpdateProductService {
         name,
         mainCategoryId: input.MainCategoryId,
         subCategoryTypeId: input.SubCategoryTypeId,
+        type,
         audienceGroup: input.AudienceGroup,
         brandId: input.BrandId,
         materialId: input.MaterialId ?? null,
         details: input.Details?.trim() || null,
         description: input.Description?.trim() || null,
+        model,
         serviceCostCategoryId: input.ServiceCostCategoryId,
         productUnit: input.ProductUnit ?? null,
         imageItems,

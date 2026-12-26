@@ -27,6 +27,7 @@ export type GetProductForShopServiceOutputDTO = {
   Name: string;
   Description: string;
   Type: string;
+  Model: string;
   ProductCode: string | null;
   ProductUnit: ProductUnit | null;
   Category: GetProductForShopCategoryItemServiceOutputDTO | null;

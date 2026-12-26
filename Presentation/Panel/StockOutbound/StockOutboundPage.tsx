@@ -1,7 +1,7 @@
-import { PricingPolicy } from "@/Application/Domain/Enums/PricingPolicy";
 import { getOrderStatusLabel } from "@/Application/Orders/orderStatus";
 import { GetActiveOrdersForStockHolderService } from "@/Application/Orders/Services/GetActiveOrdersForStockHolderService";
 import { formatIsoDateFa } from "@/Application/utils/date";
+import { toEnglishDigits } from "@/Application/utils/toPersianDigits";
 import { HttpServer } from "@/Infrastructure/Services/HttpServer";
 import FilterBar, {
   type FilterBarSearchParams,
@@ -15,29 +15,6 @@ type StockOutboundPageProps = {
   searchParams?: StockOutboundPageSearchParams;
 };
 
-function parsePricingPolicy(
-  value: string | undefined,
-): PricingPolicy | undefined {
-  if (!value) {
-    return undefined;
-  }
-
-  const asNumber = Number(value);
-  if (Number.isFinite(asNumber) && asNumber in PricingPolicy) {
-    return asNumber as PricingPolicy;
-  }
-
-  const upper = value.trim().toUpperCase();
-  if (upper === "FREE") {
-    return PricingPolicy.FREE;
-  }
-  if (upper === "DISCOUNT") {
-    return PricingPolicy.DISCOUNT;
-  }
-
-  return undefined;
-}
-
 const StockOutboundPage = async ({
   searchParams = {},
 }: StockOutboundPageProps) => {
@@ -48,7 +25,8 @@ const StockOutboundPage = async ({
   const providerId = searchParams.providerId
     ? Number(searchParams.providerId)
     : undefined;
-  const pricingPolicy = parsePricingPolicy(searchParams.pricingPolicy);
+  const searchQuery =
+    toEnglishDigits(searchParams.searchQuery ?? "").trim() || undefined;
 
   let orders: OrdersContainerProps[] = [];
   let errorMessage: string | null = null;
@@ -66,7 +44,7 @@ const StockOutboundPage = async ({
         providerId != null && Number.isFinite(providerId)
           ? providerId
           : undefined,
-      PricingPolicy: pricingPolicy,
+      SearchQuery: searchQuery,
     });
 
     orders = result.Orders.map((order) => ({

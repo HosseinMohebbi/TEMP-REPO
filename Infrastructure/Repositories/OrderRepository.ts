@@ -296,6 +296,9 @@ export class OrderRepository implements IOrderRepository {
         toPricingPolicyQueryValue(request.pricingPolicy),
       );
     }
+    if (request.searchQuery) {
+      url.searchParams.set("SearchQuery", request.searchQuery);
+    }
 
     const response = await this._http.Fetch(url.toString());
     const payload: ApiResponse<GetActiveOrdersForStockHolderResponse> =
@@ -329,6 +332,9 @@ export class OrderRepository implements IOrderRepository {
         "PricingPolicy",
         toPricingPolicyQueryValue(request.pricingPolicy),
       );
+    }
+    if (request.searchQuery) {
+      url.searchParams.set("SearchQuery", request.searchQuery);
     }
 
     const response = await this._http.Fetch(url.toString());

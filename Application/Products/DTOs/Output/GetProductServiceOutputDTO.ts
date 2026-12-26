@@ -41,6 +41,8 @@ export type GetProductServiceCostCategoryServiceOutputDTO = {
 export type GetProductServiceOutputDTO = {
   ProductName: string;
   ProductCode: string | null;
+  Model: string;
+  Type: string;
   ProductUnit: ProductUnit | null;
   ProductDescription: string;
   BarcodeFileId: number | null;

@@ -20,11 +20,16 @@ import type {
   CreateProductFormDataValue,
 } from "@/Application/Product/DTOs/Input/CreateProductServiceInputDTO";
 import DropDownField from "@/Presentation/Panel/ui/DropDownField";
+import InputField from "@/Presentation/Panel/ui/InputField";
 import TextAreaField from "@/Presentation/Panel/ui/TextAreaField";
 
 type OptionItem = {
   id: number;
   name: string;
+};
+
+type TypeOptionItem = OptionItem & {
+  subCategoryId: number;
 };
 
 type FormProps = {
@@ -70,7 +75,7 @@ const Form = ({ formData, setFormData, showErrors = false }: FormProps) => {
   const [brandsFor, setBrandsFor] = useState<string | number>("");
   const [materialOptions, setMaterialOptions] = useState<OptionItem[]>([]);
   const [materialsFor, setMaterialsFor] = useState<string | number>("");
-  const [typeOptions, setTypeOptions] = useState<OptionItem[]>([]);
+  const [typeOptions, setTypeOptions] = useState<TypeOptionItem[]>([]);
   const [typesFor, setTypesFor] = useState<string | number>("");
   const [serviceCostCategoryOptions, setServiceCostCategoryOptions] = useState<
     OptionItem[]
@@ -98,20 +103,31 @@ const Form = ({ formData, setFormData, showErrors = false }: FormProps) => {
         };
       }
 
-      if (next.SubCategoryId !== prev.SubCategoryId) {
-        const selectedSubCategoryId = Number(getScalarValue(next.SubCategoryId));
+      if (next.SubCategoryTypeId !== prev.SubCategoryTypeId) {
+        const selectedTypeId = Number(getScalarValue(next.SubCategoryTypeId));
+        const selectedType = typeOptions.find(
+          (item) => item.id === selectedTypeId,
+        );
+        const derivedSubCategoryId = selectedType?.subCategoryId ?? "";
         const subCategoryName =
-          subCategoryOptions.find((item) => item.id === selectedSubCategoryId)
+          subCategoryOptions.find((item) => item.id === derivedSubCategoryId)
             ?.name ?? "";
+        const subCategoryChanged =
+          String(derivedSubCategoryId) !==
+          String(getScalarValue(prev.SubCategoryId));
 
         next = {
           ...next,
-          BrandId: "",
-          MaterialId: "",
-          SubCategoryTypeId: "",
+          SubCategoryId: derivedSubCategoryId,
           SubCategoryName: subCategoryName,
-          BrandName: "",
-          SubCategoryTypeName: "",
+          SubCategoryTypeName: selectedType?.name ?? "",
+          ...(subCategoryChanged
+            ? {
+                BrandId: "",
+                MaterialId: "",
+                BrandName: "",
+              }
+            : {}),
         };
       }
 
@@ -123,17 +139,6 @@ const Form = ({ formData, setFormData, showErrors = false }: FormProps) => {
         next = {
           ...next,
           BrandName: brandName,
-        };
-      }
-
-      if (next.SubCategoryTypeId !== prev.SubCategoryTypeId) {
-        const selectedTypeId = Number(getScalarValue(next.SubCategoryTypeId));
-        const typeName =
-          typeOptions.find((item) => item.id === selectedTypeId)?.name ?? "";
-
-        next = {
-          ...next,
-          SubCategoryTypeName: typeName,
         };
       }
 
@@ -212,6 +217,54 @@ const Form = ({ formData, setFormData, showErrors = false }: FormProps) => {
   }, [mainCategoryId]);
 
   useEffect(() => {
+    if (
+      mainCategoryId === "" ||
+      mainCategoryId == null ||
+      subCategoriesFor !== mainCategoryId
+    ) {
+      return;
+    }
+
+    let cancelled = false;
+    const http = new HttpClient();
+
+    const loadTypesForMainCategory = async () => {
+      try {
+        const lists = await Promise.all(
+          subCategoryOptions.map(async (subCategory) => {
+            const types = await new ProductTypesService(http).GetAll(
+              subCategory.id,
+              true,
+            );
+
+            return types.map((item) => ({
+              id: item.Id,
+              name: item.Name,
+              subCategoryId: item.SubCategoryId || subCategory.id,
+            }));
+          }),
+        );
+
+        if (!cancelled) {
+          setTypeOptions(lists.flat());
+          setTypesFor(mainCategoryId);
+        }
+      } catch {
+        if (!cancelled) {
+          setTypeOptions([]);
+          setTypesFor(mainCategoryId);
+        }
+      }
+    };
+
+    void loadTypesForMainCategory();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [mainCategoryId, subCategoriesFor, subCategoryOptions]);
+
+  useEffect(() => {
     if (subCategoryId === "" || subCategoryId == null) {
       return;
     }
@@ -221,10 +274,9 @@ const Form = ({ formData, setFormData, showErrors = false }: FormProps) => {
 
     const loadSubCategoryOptions = async () => {
       try {
-        const [brands, materials, types] = await Promise.all([
+        const [brands, materials] = await Promise.all([
           new ProductBrandsService(http).GetAll(Number(subCategoryId), true),
           new ProductMaterialsService(http).GetAll(Number(subCategoryId), true),
-          new ProductTypesService(http).GetAll(Number(subCategoryId), true),
         ]);
 
         if (!cancelled) {
@@ -236,10 +288,6 @@ const Form = ({ formData, setFormData, showErrors = false }: FormProps) => {
             materials.map((item) => ({ id: item.Id, name: item.Name })),
           );
           setMaterialsFor(subCategoryId);
-          setTypeOptions(
-            types.map((item) => ({ id: item.Id, name: item.Name })),
-          );
-          setTypesFor(subCategoryId);
         }
       } catch {
         if (!cancelled) {
@@ -247,8 +295,6 @@ const Form = ({ formData, setFormData, showErrors = false }: FormProps) => {
           setBrandsFor(subCategoryId);
           setMaterialOptions([]);
           setMaterialsFor(subCategoryId);
-          setTypeOptions([]);
-          setTypesFor(subCategoryId);
         }
       }
     };
@@ -260,13 +306,12 @@ const Form = ({ formData, setFormData, showErrors = false }: FormProps) => {
     };
   }, [subCategoryId]);
 
-  const visibleSubCategoryOptions =
-    subCategoriesFor === mainCategoryId ? subCategoryOptions : [];
   const visibleBrandOptions =
     brandsFor === subCategoryId ? brandOptions : [];
   const visibleMaterialOptions =
     materialsFor === subCategoryId ? materialOptions : [];
-  const visibleTypeOptions = typesFor === subCategoryId ? typeOptions : [];
+  const visibleTypeOptions =
+    typesFor === mainCategoryId ? typeOptions : [];
 
   return (
     <div className="flex w-full flex-col gap-5">
@@ -282,17 +327,31 @@ const Form = ({ formData, setFormData, showErrors = false }: FormProps) => {
           showError={showErrors}
           validationMessage="دسته اصلی را انتخاب کنید"
         />
+        {/*
         <DropDownField
           label="زیرگروه"
           name="SubCategoryId"
           placeholder="انتخاب کنید..."
-          options={visibleSubCategoryOptions}
+          options={subCategoriesFor === mainCategoryId ? subCategoryOptions : []}
           state={formData}
           setter={setFormDataWithCascade}
           required
           showError={showErrors}
           disabled={mainCategoryId === ""}
           validationMessage="زیرگروه را انتخاب کنید"
+        />
+        */}
+        <DropDownField
+          label="نوع"
+          name="SubCategoryTypeId"
+          placeholder="انتخاب کنید..."
+          options={visibleTypeOptions}
+          state={formData}
+          setter={setFormDataWithCascade}
+          required
+          showError={showErrors}
+          disabled={mainCategoryId === ""}
+          validationMessage="نوع کالا را انتخاب کنید"
         />
         <DropDownField
           label="گروه استفاده‌کننده"
@@ -328,17 +387,16 @@ const Form = ({ formData, setFormData, showErrors = false }: FormProps) => {
           disabled={subCategoryId === ""}
           validationMessage="برند را انتخاب کنید"
         />
-        <DropDownField
+        <InputField
           label="مدل"
-          name="SubCategoryTypeId"
-          placeholder="انتخاب کنید..."
-          options={visibleTypeOptions}
+          name="Model"
+          placeholder="مدل کالا را وارد کنید"
           state={formData}
           setter={setFormDataWithCascade}
           required
           showError={showErrors}
-          disabled={subCategoryId === ""}
-          validationMessage="مدل کالا را انتخاب کنید"
+          validationMessage="مدل کالا را وارد کنید"
+          validationFunction={(value) => String(value).trim().length > 0}
         />
         <DropDownField
           label="جنس"

@@ -20,12 +20,13 @@ import { GetProviderUsersService } from "@/Application/Providers/Services/GetPro
 import { UpdateProviderService } from "@/Application/Providers/Services/UpdateProviderService";
 import type { GetAllUsersItemServiceOutputDTO } from "@/Application/Users/DTOs/Output/GetAllUsersServiceOutputDTO";
 import { GetAllUsersService } from "@/Application/Users/Services/GetAllUsersService";
+import { toPersianDigits } from "@/Application/utils/toPersianDigits";
 import { HttpClient } from "@/Infrastructure/Services/HttpClient";
 import DropDownField from "@/Presentation/Panel/ui/DropDownField";
 import InputField from "@/Presentation/Panel/ui/InputField";
+import MultiSelectDropDown from "@/Presentation/Panel/ui/MultiSelectDropDown";
 import TextAreaField from "@/Presentation/Panel/ui/TextAreaField";
-import UserPickerButton from "@/Presentation/Panel/ui/UserPicker/UserPickerButton";
-import UserPickerModal from "@/Presentation/Panel/ui/UserPicker/UserPickerModal";
+import SelectedUsers from "@/Presentation/Panel/ui/UserPicker/SelectedUsers";
 
 type EditProviderModalProps = {
   isOpen: boolean;
@@ -106,6 +107,50 @@ function getNumber(value: CreateProductFormData[string] | undefined): number {
   return Number.isFinite(parsed) ? parsed : NaN;
 }
 
+function getSelectedIds(
+  value: CreateProductFormData[string] | undefined,
+): number[] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+
+  return value.filter((item): item is number => typeof item === "number");
+}
+
+function formatUserOptionLabel(user: GetAllUsersItemServiceOutputDTO): string {
+  const fullName =
+    `${user.FirstName} ${user.LastName}`.trim() || user.UserName.trim();
+  const nationalId = user.NationalId.trim();
+
+  if (!nationalId) {
+    return toPersianDigits(fullName);
+  }
+
+  return `${toPersianDigits(fullName)}-${toPersianDigits(nationalId)}`;
+}
+
+async function loadAllActiveUsers(): Promise<GetAllUsersItemServiceOutputDTO[]> {
+  const service = new GetAllUsersService(new HttpClient());
+  const pageSize = 100;
+  const firstPage = await service.GetAll({
+    IsActive: true,
+    Page: 1,
+    PageSize: pageSize,
+  });
+  const users = [...firstPage.Items];
+
+  for (let page = 2; page <= firstPage.TotalPages; page += 1) {
+    const nextPage = await service.GetAll({
+      IsActive: true,
+      Page: page,
+      PageSize: pageSize,
+    });
+    users.push(...nextPage.Items);
+  }
+
+  return users;
+}
+
 export function EditProviderModal({
   isOpen,
   providerId,
@@ -126,7 +171,6 @@ export function EditProviderModal({
   const [isSuccess, setIsSuccess] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isLoadingOptions, setIsLoadingOptions] = useState(true);
-  const [isUserPickerOpen, setIsUserPickerOpen] = useState(false);
 
   const setFormStateWithErrorClear: Dispatch<
     SetStateAction<CreateProductFormData>
@@ -184,7 +228,6 @@ export function EditProviderModal({
       setIsSuccess(false);
       setIsSubmitting(false);
       setIsLoadingOptions(true);
-      setIsUserPickerOpen(false);
       setActiveUsers([]);
       setFormKey((current) => current + 1);
       return;
@@ -196,17 +239,13 @@ export function EditProviderModal({
       try {
         const http = new HttpClient();
 
-        const [types, provider, providerUsers, usersResult] = await Promise.all([
+        const [types, provider, providerUsers, users] = await Promise.all([
           new GetActivityTypesService(http).GetActivityTypes(),
           // /api/Provider/get/{id}
           new GetProviderService(http).Get({ Id: providerId }),
           // /api/Provider/getusers/{id}
           new GetProviderUsersService(http).GetUsers(providerId),
-          new GetAllUsersService(http).GetAll({
-            IsActive: true,
-            Page: 1,
-            PageSize: 100,
-          }),
+          loadAllActiveUsers(),
         ]);
 
         if (cancelled) {
@@ -224,7 +263,7 @@ export function EditProviderModal({
           provider.MaxOrdersCount < UnlimitedMaxOrdersCount;
 
         const usersById = new Map<number, GetAllUsersItemServiceOutputDTO>();
-        for (const user of usersResult.Items) {
+        for (const user of users) {
           usersById.set(user.Id, user);
         }
         for (const user of providerUsers.Users) {
@@ -288,12 +327,17 @@ export function EditProviderModal({
 
   const pricingPolicy = getNumber(formState.PricingPolicy);
   const hasOrderLimit = getNumber(formState.HasOrderLimit) === 1;
-  const selectedUserIds = Array.isArray(formState.UserIds)
-    ? formState.UserIds.filter(
-        (value): value is number =>
-          typeof value === "number" && Number.isFinite(value),
-      )
-    : [];
+  const selectedUserIds = getSelectedIds(formState.UserIds);
+  const selectedUsers = selectedUserIds
+    .map((userId) => activeUsers.find((user) => user.Id === userId))
+    .filter((user): user is GetAllUsersItemServiceOutputDTO => user != null);
+
+  const removeSelectedUser = (userId: number) => {
+    setFormStateWithErrorClear((previous) => ({
+      ...previous,
+      UserIds: getSelectedIds(previous.UserIds).filter((id) => id !== userId),
+    }));
+  };
 
   const validateForm = (): FieldErrors => {
     const errors: FieldErrors = {};
@@ -382,7 +426,7 @@ export function EditProviderModal({
     const discount =
       pricingPolicy === PricingPolicy.Discount
         ? Number(getScalar(formState.DiscountPercent).trim())
-        : 0;
+        : null;
 
     const result = await new UpdateProviderService(new HttpClient()).Update({
       Id: providerId,
@@ -637,22 +681,14 @@ export function EditProviderModal({
               </div>
 
               <div className="flex w-full flex-col gap-1.5 sm:col-span-2 lg:col-span-3">
-                <UserPickerButton
-                  label="کاربران تأمین‌کننده"
-                  count={
-                    Array.isArray(formState.UserIds)
-                      ? formState.UserIds.filter(
-                          (item): item is number => typeof item === "number",
-                        ).length
-                      : 0
-                  }
-                  onClick={() => setIsUserPickerOpen(true)}
-                />
-                <UserPickerModal
-                  isOpen={isUserPickerOpen}
-                  onClose={() => setIsUserPickerOpen(false)}
+                <MultiSelectDropDown
                   label="کاربران تأمین‌کننده"
                   name="UserIds"
+                  placeholder="انتخاب کاربران"
+                  options={activeUsers.map((user) => ({
+                    id: user.Id,
+                    name: formatUserOptionLabel(user),
+                  }))}
                   state={formState}
                   setter={setFormStateWithErrorClear}
                   required
@@ -662,6 +698,17 @@ export function EditProviderModal({
                   <span className="text-xs text-red-500">
                     {fieldErrors.UserIds}
                   </span>
+                ) : null}
+                {selectedUsers.length > 0 ? (
+                  <div className="mt-2 flex flex-col gap-1.5">
+                    <span className="text-sm font-medium text-foreground">
+                      کاربران انتخاب‌شده
+                    </span>
+                    <SelectedUsers
+                      users={selectedUsers}
+                      onRemove={removeSelectedUser}
+                    />
+                  </div>
                 ) : null}
               </div>
             </div>

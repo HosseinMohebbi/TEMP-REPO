@@ -38,6 +38,18 @@ const getRequiredNumber = (
   return value;
 };
 
+const getRequiredString = (
+  formData: CreateProductFormData,
+  key: string,
+  label: string,
+): string => {
+  const value = getScalar(formData, key);
+  if (!value) {
+    throw new Error(`${label} الزامی است.`);
+  }
+  return value;
+};
+
 const getOptionalEnumNumber = (
   formData: CreateProductFormData,
   key: string,
@@ -98,8 +110,9 @@ const mapFormDataToRequest = (
     subCategoryTypeId: getRequiredNumber(
       formData,
       "SubCategoryTypeId",
-      "نوع/مدل کالا",
+      "نوع کالا",
     ),
+    type: getRequiredString(formData, "SubCategoryTypeName", "نوع کالا"),
     audienceGroup: getRequiredNumber(
       formData,
       "AudienceGroup",
@@ -109,6 +122,7 @@ const mapFormDataToRequest = (
     materialId,
     details: details || null,
     description: description || null,
+    model: getRequiredString(formData, "Model", "مدل کالا"),
     serviceCostCategoryId: getRequiredNumber(
       formData,
       "ServiceCostCategoryId",

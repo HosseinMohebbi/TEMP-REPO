@@ -187,6 +187,34 @@ export class ServiceCostCategoriesService {
     }
   };
 
+  Delete = async (id: number): Promise<AttributeMutationServiceOutputDTO> => {
+    try {
+      const response = await this.repo.Attributes.DeleteServiceCostCategory(id);
+
+      if (response?.status === false) {
+        return {
+          Success: false,
+          Message:
+            response.message?.trim() || "حذف تعرفه خدمات ناموفق بود.",
+        };
+      }
+
+      return {
+        Success: true,
+        Message:
+          response.message?.trim() || "تعرفه خدمات با موفقیت حذف شد.",
+      };
+    } catch (error) {
+      return {
+        Success: false,
+        Message:
+          error instanceof Error
+            ? error.message
+            : "حذف تعرفه خدمات ناموفق بود.",
+      };
+    }
+  };
+
   ActiveCost = async (
     id: number,
   ): Promise<AttributeMutationServiceOutputDTO> => {

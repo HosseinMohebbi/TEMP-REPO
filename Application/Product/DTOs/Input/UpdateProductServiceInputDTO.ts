@@ -11,11 +11,13 @@ export interface UpdateProductServiceInputDTO {
   Name: string;
   MainCategoryId: number;
   SubCategoryTypeId: number;
+  Type: string;
   AudienceGroup: ProductAudienceGroup;
   BrandId: number;
   MaterialId?: number | null;
   Details?: string | null;
   Description?: string | null;
+  Model: string;
   ServiceCostCategoryId: number;
   ProductUnit?: ProductUnit | null;
   ImageItems: UpdateProductServiceImageItemInputDTO[];

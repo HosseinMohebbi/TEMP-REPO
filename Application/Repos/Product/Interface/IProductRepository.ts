@@ -8,6 +8,7 @@ import { CreateProductResponse } from "@/Application/Repos/Product/Models/Respon
 import { UpdateProductResponse } from "@/Application/Repos/Product/Models/Responses/UpdateProductResponse";
 import { GetAllProductsCountAndStoragePositionsResponse } from "@/Application/Repos/Product/Models/Responses/GetAllProductsCountAndStoragePositionsResponse";
 import { GetAllProductsResponse } from "@/Application/Repos/Product/Models/Responses/GetAllProductsResponse";
+import { GetProductForUpdateResponse } from "@/Application/Repos/Product/Models/Responses/GetProductForUpdateResponse";
 import { GetProductResponse } from "@/Application/Repos/Product/Models/Responses/GetProductResponse";
 import { GetProductAvailableCountBySizeColorProviderResponse } from "@/Application/Repos/Product/Models/Responses/GetProductAvailableCountBySizeColorProviderResponse";
 import { GetProductAvailableCountResponse } from "@/Application/Repos/Product/Models/Responses/GetProductAvailableCountResponse";
@@ -33,6 +34,7 @@ export interface IProductRepository {
     request?: GetAllProductsCountAndStoragePositionsRequest,
   ) => Promise<GetAllProductsCountAndStoragePositionsResponse>;
   GetById: (productId: number) => Promise<GetProductResponse>;
+  GetForUpdate: (productId: number) => Promise<GetProductForUpdateResponse>;
   GetInventory: (productId: number) => Promise<GetProductInventoryResponse>;
   GetForShop: (productId: number) => Promise<GetProductForShopResponse>;
   GetProviders: (productId: number) => Promise<GetProductProvidersResponse>;

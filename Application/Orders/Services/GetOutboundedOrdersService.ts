@@ -25,6 +25,7 @@ export class GetOutboundedOrdersService implements IGetOutboundedOrdersService {
       productName: input.ProductName,
       providerId: input.ProviderId,
       pricingPolicy: input.PricingPolicy,
+      searchQuery: input.SearchQuery,
     });
 
     return {

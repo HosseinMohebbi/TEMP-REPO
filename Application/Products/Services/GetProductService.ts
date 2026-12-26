@@ -20,6 +20,11 @@ export class GetProductService {
     return {
       ProductName: response.productName ?? "",
       ProductCode: response.productCode ?? null,
+      Model: response.model?.trim() || "",
+      Type:
+        response.type?.trim() ||
+        response.categories?.[0]?.subCategoryType?.name?.trim() ||
+        "",
       ProductUnit: response.productUnit ?? null,
       ProductDescription: response.productDescription ?? "",
       BarcodeFileId:
